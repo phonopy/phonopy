@@ -41,7 +41,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install cibuildwheel
-        run: python -m pip install cibuildwheel==3.3.0
+        run: python -m pip install cibuildwheel==4.3.5
 
       - name: Build wheels on ubuntu
         if: ${{ startsWith(matrix.os, 'ubuntu') }}
