@@ -2316,6 +2316,9 @@ def _compute_permutation(
     Skipping the conditioning step makes this EXTREMELY slow on large
     structures.
 
+    lang="C" falls back to "Rust" when the C extension is not available.
+    When neither backend is available, the Python implementation is used.
+
     """
     permutation = np.zeros(shape=(len(positions_a),), dtype="int64")
 
@@ -2326,6 +2329,7 @@ def _compute_permutation(
         )
 
     try:
+        lang = resolve_lang(lang)
         if lang == "Rust":
             import phonors  # type: ignore
 
