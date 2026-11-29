@@ -280,12 +280,13 @@ def symmetrize_force_constants(
         1) Subtract drift force constants along row and column
         2) Average fc and fc.T
     lang : {"C", "Rust"}
-        Backend for the symmetrization kernel. Default is "C".  Rust
-        falls back to the C path automatically if the phonors extension
-        is not importable.
+        Backend for the symmetrization kernel. Default is "Rust".  "C"
+        falls back to "Rust" when the C extension is not available.  When
+        neither backend is available, the Python implementation is used.
 
     """
     try:
+        lang = resolve_lang(lang)
         if lang == "Rust":
             import phonors  # type: ignore
 
@@ -325,7 +326,8 @@ def symmetrize_compact_force_constants(
         1) Subtract drift force constants along row and column
         2) Average fc and fc.T
     lang : {"C", "Rust"}
-        Backend for the symmetrization kernel. Default is "C".
+        Backend for the symmetrization kernel. Default is "Rust".  "C"
+        falls back to "Rust" when the C extension is not available.
 
     """
     s2p_map = primitive.s2p_map
@@ -334,6 +336,7 @@ def symmetrize_compact_force_constants(
     permutations = primitive.atomic_permutations
     s2pp_map, nsym_list = get_nsym_list_and_s2pp(s2p_map, p2p_map, permutations)
     try:
+        lang = resolve_lang(lang)
         if lang == "Rust":
             import phonors  # type: ignore
 
@@ -388,9 +391,11 @@ def distribute_force_constants(
         First fc3 indices corresponding to indices of target atoms. Unless
         specified, `range(len(atom_list))` is used.
     lang : {"C", "Rust"}
-        Backend for the distribution kernel. Default is "C".
+        Backend for the distribution kernel. Default is "Rust".  "C"
+        falls back to "Rust" when the C extension is not available.
 
     """
+    lang = resolve_lang(lang)
     map_atoms, map_syms = _get_sym_mappings_from_permutations(
         permutations, atom_list_done
     )
