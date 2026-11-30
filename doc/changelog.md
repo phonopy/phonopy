@@ -2,6 +2,40 @@
 
 # Change Log
 
+## Nov-30-2026: Version 4.12.0
+
+- phonopy is built as a pure Python package with setuptools, and PyPI has one
+  wheel for all platforms. `pip install` no longer builds the C extension, and
+  the environment variable `PHONOPY_NO_C_EXT` is no longer used. The
+  computationally heavy parts run in phonors, as before. The C extension is
+  needed only for `lang="C"` and `--legacy-backend`. It is built by hand with
+  CMake; see {ref}`install_c_extension`. Without the C extension, these options
+  fall back to the Rust backend.
+- Bug fix: The atom-projected moments of the phonon DOS with a frequency range
+  (`freq_min` and `freq_max`) were normalized for each Cartesian direction
+  separately, and the three results were averaged. The three Cartesian
+  components are now summed before the normalization, as in the atom-projected
+  DOS. The moments over all frequencies do not change.
+- `Phonopy.replicate` and the methods using it pass `distinguish_symbol_index`
+  and `lang` to the new `Phonopy` instance. Before, the new instance used the
+  default values of these parameters.
+- `hermitianize_dynamical_matrix` of `Phonopy` is deprecated, and it will be
+  removed in v5. The dynamical matrix is always Hermitianized.
+  `get_dynamical_matrix(..., hermitianize=False)` in
+  `phonopy.harmonic.dynamical_matrix` gives the dynamical matrix without it.
+- `group_velocity_delta_q` of `Phonopy` and the `GV_DELTA_Q` tag are
+  deprecated, and they will be removed in v5. Group velocities are calculated
+  with the analytical derivative of the dynamical matrix by default. Finite
+  difference remains available with `GroupVelocity(q_length=...)`.
+- Command-line option names with underscores, deprecated since v1.12.2, will
+  not be accepted in v5. The deprecation warning says so. An empty
+  command-line argument no longer raises `IndexError`.
+- `phonopy.load` with a phonopy.yaml-like file accepts `primitive_matrix`
+  given as a NumPy array. Before, it raised `ValueError`.
+- The thermal displacements are computed from the thermal displacement
+  matrices in one loop over the mesh. The results agree with those of v4.11.0
+  within 4e-14 (relative) for Si and SnO2.
+
 ## Nov-21-2026: Version 4.11.0
 
 - phonors 0.9.0 or later is required.
