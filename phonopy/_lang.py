@@ -87,8 +87,8 @@ _fallback_warned = False
 def resolve_lang(lang: Literal["C", "Rust"]) -> Literal["C", "Rust"]:
     """Pick the best available backend, falling back from C to Rust.
 
-    When ``lang == "C"`` but the C extension is not installed (e.g. a
-    ``PHONOPY_NO_C_EXT=1`` build), flip to ``"Rust"`` and emit a one-time
+    When ``lang == "C"`` but the C extension is not installed (``pip
+    install`` does not build it), flip to ``"Rust"`` and emit a one-time
     informational message.  Raise ``ImportError`` if neither backend is
     available, or if Rust is requested without ``phonors`` installed.
 

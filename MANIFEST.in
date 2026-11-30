@@ -1,5 +1,4 @@
-graft c
-graft example
-include LICENSE
-recursive-include test *
-recursive-exclude test *.pyc
+prune .github
+prune doc
+prune tools
+exclude .gitignore .pre-commit-config.yaml cmake-format.py requirements.txt

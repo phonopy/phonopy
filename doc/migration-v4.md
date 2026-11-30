@@ -237,6 +237,11 @@ ph = phonopy.load("phonopy.yaml", lang="C")
 
 ### Optional C-extension builds
 
-Setting `PHONOPY_NO_C_EXT=1` at build time still skips the C extension
-entirely; in that case `lang="C"` silently falls back to Rust with a
-one-time notice.
+Up to v4.11, `pip install` built the C extension by default, and
+setting `PHONOPY_NO_C_EXT=1` at build time skipped it. In later
+releases, `pip install` does not build the C extension, and
+`PHONOPY_NO_C_EXT` is no longer used.
+
+To use `lang="C"` or `--legacy-backend`, build the C extension by hand
+as described in {ref}`install_c_extension`. Without the C extension,
+`lang="C"` falls back to Rust, and phonopy prints a notice once.

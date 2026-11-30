@@ -1,6 +1,6 @@
 [build-system]
-requires = ["scikit-build-core", "nanobind<2.10.0", "numpy"]
-build-backend = "scikit_build_core.build"
+requires = ["setuptools>=77", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "phonopy"
@@ -61,15 +61,11 @@ phonopy-vasp-efe = "phonopy.scripts.phonopy_vasp_efe:run"
 phonopy-qe-born = "phonopy.scripts.phonopy_qe_born:run"
 phonopy-octopus-born = "phonopy.scripts.phonopy_octopus_born:run"
 
-[tool.scikit-build]
-build.verbose = true
-logging.level = "INFO"
-metadata.version.provider = "scikit_build_core.metadata.setuptools_scm"
-sdist.exclude = ["*"]
-sdist.include = ["test", "LICENSE", "c", "example", "phonopy", "pyproject.toml", "CMakeLists.txt", "README.md"]
+[tool.setuptools.packages.find]
+include = ["phonopy*"]
 
-[tool.scikit-build.cmake.define]
-PHONOPY_USE_OMP = {env="PHONOPY_USE_OMP", default="ON"}
+[tool.setuptools.package-data]
+phonopy = ["py.typed"]
 
 [tool.setuptools_scm]
 write_to = "phonopy/_version.py"
