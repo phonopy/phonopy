@@ -13,9 +13,11 @@ built with [maturin](https://www.maturin.rs/) and
 [PyO3](https://pyo3.rs/).
 
 Since v4, `phonors` is the default backend and a required runtime
-dependency of phonopy. The legacy C extension is still built by default
-and can be selected per call via `lang="C"` or the `--legacy-backend`
-CLI flag; both paths are kept in the source tree for cross-checking.
+dependency of phonopy. The legacy C extension is kept in the source
+tree for cross-checking. `pip install` does not build it. It is built
+by hand as described in {ref}`install_c_extension`. After it is built,
+it can be selected per call via `lang="C"` or the `--legacy-backend`
+CLI flag.
 Numerical parity with the C path is verified by the regression tests
 under `test/`.
 
@@ -158,33 +160,17 @@ enabling it does not affect normal output.
 
 (rust_backend_no_c_ext)=
 
-## Building phonopy without the C extension
+## phonopy without the C extension
 
-For Rust-only deployments (or to validate that every dispatch site has
-a Rust path), phonopy can be installed with the C extension skipped:
+`pip install` builds phonopy without the C extension, so the modules
+`phonopy._phonopy` and `phonopy._recgrid` are not installed. At
+runtime, `Phonopy()` and `phonopy.load()` detect the missing C
+extension. When `lang="C"` is requested, phonopy prints a one-time
+`[phonopy] C extension ... is not available; falling back to
+lang='Rust' ...` message, and it uses `lang="Rust"` instead.
 
-```bash
-% PHONOPY_NO_C_EXT=1 pip install -e . -vvv
-```
-
-When the env var is set, `CMakeLists.txt` returns early and neither
-`phonopy._phonopy` nor `phonopy._recgrid` is built. At runtime,
-`Phonopy()` and `phonopy.load()` detect the missing C extension, emit
-a one-time `[phonopy] C extension ... is not available; falling back
-to lang='Rust' ...` message, and silently flip `lang="C"` requests to
-`lang="Rust"`.
-
-To restore the C extension, simply rebuild without the env var:
-
-```bash
-% pip install -e . -vvv
-```
-
-```{note}
-This option is intended for testing the Rust path and for packagers
-who want a Rust-only wheel. For day-to-day use the regular install
-(with the C extension) remains the recommended path.
-```
+To use the C extension, build it by hand as described in
+{ref}`install_c_extension`.
 
 ## Scope
 
