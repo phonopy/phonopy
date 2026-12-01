@@ -135,6 +135,16 @@ def test_trigonal_conf_file(conf: str, expected: bool | None, tmp_path):
     assert settings.is_trigonal_displacement is expected
 
 
+def test_fc_calculator_options_conf_file(tmp_path):
+    """Value of FC_CALCULATOR_OPTIONS may contain '='."""
+    conf_filename = tmp_path / "phonopy.conf"
+    conf_filename.write_text(
+        "FC_CALCULATOR = SYMFC\nFC_CALCULATOR_OPTIONS = cutoff = 5.0, penalty = 1e-6\n"
+    )
+    settings = PhonopyConfParser(filename=conf_filename).settings
+    assert settings.fc_calculator_options == "cutoff = 5.0, penalty = 1e-6"
+
+
 def test_fix_deprecated_option_names():  # REMOVE-AT-V5
     """Test replacement of underscores in option names by dashes.
 

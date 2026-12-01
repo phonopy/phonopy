@@ -1302,7 +1302,28 @@ calculator currently possible to be invoked from phonopy.
 (fc_calculator_options_tag)=
 ### `FC_CALCULATOR_OPTIONS`
 
-To be written.
+Options passed to the force constants calculator selected by
+{ref}`fc_calculator_tag`, given as `key = value` pairs separated by commas.
+Only the options for symfc are described here. For example,
+
+```bash
+% phonopy --symfc --fc-calc-opt "use_mkl = true" -p
+```
+
+An unknown key, an option not written as `key = value`, and a value that cannot
+be read stop phonopy with an error. The following keys are recognized.
+
+- `penalty` (**New in v4.13**): The least-squares fit of the force constants is
+  solved by ridge regression with this value as the penalty. Without it, symfc
+  stops with an error when the displacement-force dataset does not determine
+  all the force constants; the remedy is to add supercells with displacements.
+  The use of `penalty` is not encouraged in general, because the force
+  constants then depend on its value.
+- `cutoff`: Cutoff radius in angstrom of the force constants. symfc uses it for
+  third and higher order force constants.
+- `memsize`: Memory size in GB used to estimate the cutoff radius.
+- `use_mkl`: `true` to compute products of sparse matrices in symfc with the
+  sparse_dot_mkl package. Without the package, symfc uses scipy without notice.
 
 (fc_calculator_symfc_tag)=
 #### `SYMFC`

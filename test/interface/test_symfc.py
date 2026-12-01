@@ -3,14 +3,18 @@
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 import pytest
+import scipy.linalg
 
 from phonopy import Phonopy
 from phonopy.harmonic.force_constants import (
     compact_fc_to_full_fc,
     full_fc_to_compact_fc,
 )
+from phonopy.interface.fc_calculator import get_fc2
 from phonopy.interface.symfc import (
     SymfcFCSolver,
     estimate_symfc_memory_usage,
@@ -94,7 +98,8 @@ def test_symfc_auto_fallback_to_full_fc_on_primitive_mismatch(
     """
     ph = Phonopy(agno2_cell, supercell_matrix=[1, 1, 1], primitive_matrix=np.eye(3))
     assert len(ph.primitive.p2s_map) == 8
-    ph.generate_displacements(distance=0.01, number_of_snapshots=2, random_seed=1)
+    # Fewer than four snapshots leave X^T X of fc2 singular for symfc.
+    ph.generate_displacements(distance=0.01, number_of_snapshots=4, random_seed=1)
     n_atoms = len(ph.supercell)
     ph.forces = np.zeros((ph.displacements.shape[0], n_atoms, 3), dtype="double")
     ph.produce_force_constants(
@@ -329,6 +334,51 @@ def test_parse_symfc_options_str_multiple():
     assert result == {"cutoff": {2: 5.0}, "use_mkl": True}
 
 
+def test_parse_symfc_options_str_penalty():
+    """'penalty = 1e-6' parsed as float, not per order."""
+    result = parse_symfc_options("cutoff = 5.0, penalty = 1e-6", 3)
+    assert result == {"cutoff": {3: 5.0}, "penalty": 1e-6}
+
+
+def test_parse_symfc_options_str_penalty_invalid(capsys):
+    """Non-float penalty is ignored with a warning."""
+    result = parse_symfc_options("penalty = abc", 2)
+    assert result == {}
+    assert "Penalty value must be float" in capsys.readouterr().out
+
+
+def test_parse_symfc_options_str_use_mkl_false():
+    """'use_mkl = false' parsed as bool False."""
+    assert parse_symfc_options("use_mkl = false", 2) == {"use_mkl": False}
+
+
+def test_parse_symfc_options_str_trailing_comma():
+    """Empty option after a trailing comma is skipped."""
+    result = parse_symfc_options("penalty = 1e-6,", 2, raise_on_invalid=True)
+    assert result == {"penalty": 1e-6}
+
+
+def test_parse_symfc_options_str_skip_invalid():
+    """Without raise_on_invalid, invalid options are skipped and the rest is parsed."""
+    result = parse_symfc_options("cutoff 5, solver = dense, penalty = 1e-6", 3)
+    assert result == {"penalty": 1e-6}
+
+
+@pytest.mark.parametrize(
+    "options,match",
+    [
+        ("cutoff 5", "not written as"),
+        ("penalti = 1e-6", "Unknown symfc option"),
+        ("penalty = abc", "must be float"),
+        ("use_mkl = yes", "must be true or false"),
+    ],
+)
+def test_parse_symfc_options_str_raise_on_invalid(options: str, match: str):
+    """With raise_on_invalid, invalid options raise ValueError."""
+    with pytest.raises(ValueError, match=match):
+        parse_symfc_options(options, 2, raise_on_invalid=True)
+
+
 def test_parse_symfc_options_type_error():
     """Non-str/dict/None raises TypeError."""
     with pytest.raises(TypeError, match="options must be str or dict"):
@@ -385,6 +435,72 @@ def test_symfc_force_constants_before_run_raises(nacl_symfc_data):
     solver = SymfcFCSolver(supercell, symmetry=symmetry)
     with pytest.raises(RuntimeError, match="Run SymfcFCSolver.run"):
         _ = solver.force_constants
+
+
+@pytest.mark.parametrize("use_solve", [False, True])
+def test_symfc_penalty(ph_nacl: Phonopy, use_solve: bool):
+    """Penalty given as option string reaches the symfc solver.
+
+    Only the displacement of Na is used out of the two displacements of the
+    NaCl dataset, so X^T X of the normal equation for fc2 is singular.
+    Without penalty symfc raises LinAlgError, and with penalty it solves.
+
+    """
+    pytest.importorskip("symfc")
+    ph = ph_nacl
+    first_atom = ph.dataset["first_atoms"][0]
+    disps = np.zeros((1, len(ph.supercell), 3))
+    disps[0, first_atom["number"]] = first_atom["displacement"]
+    forces = np.array([first_atom["forces"]])
+
+    def _solve(options: str | None) -> SymfcFCSolver:
+        solver = SymfcFCSolver(
+            ph.supercell,
+            displacements=disps,
+            forces=forces,
+            symmetry=ph.symmetry,
+            options=parse_symfc_options(options, 2),
+        )
+        if use_solve:
+            solver.compute_basis_set(orders=[2])
+            solver.solve(orders=[2], is_compact_fc=True)
+        else:
+            solver.run(orders=[2], is_compact_fc=True)
+        return solver
+
+    with pytest.raises(scipy.linalg.LinAlgError, match="FC_CALCULATOR_OPTIONS"):
+        _solve(None)
+    solver = _solve("penalty = 1e-6")
+    fc = solver.force_constants[2]
+    assert fc.shape == (len(ph.primitive), len(ph.supercell), 3, 3)
+    assert np.isfinite(fc).all()
+
+
+def test_get_fc2_symfc_options(ph_nacl: Phonopy):
+    """fc_calculator_options string is parsed with raise_on_invalid for symfc.
+
+    The dataset has only the displacement of Na, for which fc2 is solved only
+    with penalty.
+
+    """
+    pytest.importorskip("symfc")
+    ph = ph_nacl
+    dataset = {
+        "natom": len(ph.supercell),
+        "first_atoms": [copy.deepcopy(ph.dataset["first_atoms"][0])],
+    }
+    kwargs = {
+        "primitive": ph.primitive,
+        "fc_calculator": "symfc",
+        "is_compact_fc": True,
+        "symmetry": ph.symmetry,
+    }
+    fc2 = get_fc2(
+        ph.supercell, dataset, fc_calculator_options="penalty = 1e-6", **kwargs
+    )
+    assert fc2.shape == (len(ph.primitive), len(ph.supercell), 3, 3)
+    with pytest.raises(ValueError, match="Unknown symfc option"):
+        get_fc2(ph.supercell, dataset, fc_calculator_options="penalti = 1e-6", **kwargs)
 
 
 def test_symfc_estimate_basis_size(nacl_symfc_data):
