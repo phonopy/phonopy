@@ -2,7 +2,7 @@
 
 # Change Log
 
-## XXX-XX-2026: Version 4.13.0
+## Dec-01-2026: Version 4.13.0
 
 - `penalty` in {ref}`fc_calculator_options_tag` (`--fc-calc-opt`) for symfc.
   With it, the least-squares fit of the force constants is solved with ridge
@@ -12,9 +12,6 @@
 - With symfc, an unknown key, an option not written as `key = value`, and a
   value that cannot be read in {ref}`fc_calculator_options_tag` are errors.
   Before, they were ignored, some of them without a warning.
-- Bug fix: A value of a tag in the configuration file can contain `=`. Before,
-  such a line stopped phonopy with an error, so that
-  `FC_CALCULATOR_OPTIONS = cutoff = 5` could only be given by `--fc-calc-opt`.
 
 ## Nov-30-2026: Version 4.12.0
 
