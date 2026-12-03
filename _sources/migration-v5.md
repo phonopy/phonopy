@@ -201,6 +201,53 @@ init parameters; neither carries over internal state such as force
 constants or NAC parameters. `copy()` is deprecated already in v4.x to
 extend the notice period.
 
+## Deprecated parameter: `group_velocity_delta_q`
+
+Group velocities are calculated with the analytical derivative of the
+dynamical matrix by default, also with the non-analytical term
+correction. The `group_velocity_delta_q` argument of `Phonopy(...)`,
+which selects finite difference instead, is deprecated and will be
+removed in v5.0. The `GV_DELTA_Q` tag and the `--gv-delta-q` option of
+the `phonopy` command are removed with it.
+
+To use finite difference from Python, use `GroupVelocity` directly.
+
+**Deprecated:**
+
+```python
+ph = Phonopy(unitcell, supercell_matrix, group_velocity_delta_q=1e-5)
+...
+gv = ph.run_qpoints(qpoints, with_group_velocities=True).group_velocities
+```
+
+**Replacement:**
+
+```python
+from phonopy.phonon.group_velocity import GroupVelocity
+
+gv_obj = GroupVelocity(
+    ph.dynamical_matrix, q_length=1e-5, symmetry=ph.primitive_symmetry
+)
+gv_obj.run(qpoints)
+gv = gv_obj.group_velocities
+```
+
+## Deprecated parameter: `hermitianize_dynamical_matrix`
+
+The `hermitianize_dynamical_matrix` argument of `Phonopy(...)` is
+deprecated and will be removed in v5.0. The dynamical matrix is always
+Hermitianized, D <- (D + D^H) / 2, which is the default already. To
+obtain the dynamical matrix without Hermitianization, pass
+`hermitianize=False` to
+`phonopy.harmonic.dynamical_matrix.get_dynamical_matrix`.
+
+## Deprecated: command option names with underscores
+
+Command option names are written with dashes, for example
+`--band-points`. Option names with underscores, such as `--band_points`,
+are still accepted with a warning in v4.x, and will not be accepted in
+v5.0. Setting tags such as `BAND_POINTS` are not affected.
+
 ## Moved modules: electronic states and free energies
 
 | Deprecated module | Replacement |

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Migrating from phonopy v3 to v4 &#8212; Phonopy v.4.11.0</title>
+    <title>Migrating from phonopy v3 to v4 &#8212; Phonopy v.4.13.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=7fb223d4"></script>
+    <script src="_static/documentation_options.js?v=5d774e4d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -54,7 +54,7 @@
     <link rel="prev" title="References" href="reference.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.11" />
+  <meta name="docsearch:version" content="4.13" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -179,7 +179,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.11.0</p>
+    <p class="title logo__title">Phonopy v.4.13.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -688,9 +688,13 @@ The conf-file equivalent is <code class="docutils literal notranslate"><span cla
 </section>
 <section id="optional-c-extension-builds">
 <h3><a class="toc-backref" href="#id14" role="doc-backlink">Optional C-extension builds</a><a class="headerlink" href="#optional-c-extension-builds" title="Link to this heading">#</a></h3>
-<p>Setting <code class="docutils literal notranslate"><span class="pre">PHONOPY_NO_C_EXT=1</span></code> at build time still skips the C extension
-entirely; in that case <code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> silently falls back to Rust with a
-one-time notice.</p>
+<p>Up to v4.11, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> built the C extension by default, and
+setting <code class="docutils literal notranslate"><span class="pre">PHONOPY_NO_C_EXT=1</span></code> at build time skipped it. In later
+releases, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> does not build the C extension, and
+<code class="docutils literal notranslate"><span class="pre">PHONOPY_NO_C_EXT</span></code> is no longer used.</p>
+<p>To use <code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code>, build the C extension by hand
+as described in <a class="reference internal" href="install.html#install-c-extension"><span class="std std-ref">Building the C extension</span></a>. Without the C extension,
+<code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> falls back to Rust, and phonopy prints a notice once.</p>
 </section>
 </section>
 </section>

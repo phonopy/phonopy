@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Formulations &#8212; Phonopy v.4.11.0</title>
+    <title>Formulations &#8212; Phonopy v.4.13.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=7fb223d4"></script>
+    <script src="_static/documentation_options.js?v=5d774e4d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
     <link rel="prev" title="API reference" href="api-reference.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.11" />
+  <meta name="docsearch:version" content="4.13" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -181,7 +181,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.11.0</p>
+    <p class="title logo__title">Phonopy v.4.13.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -832,8 +832,10 @@ so the same expression holds for the NAC-corrected dynamical matrix.</p>
 </section>
 <section id="finite-difference-method">
 <h3>Finite difference method<a class="headerlink" href="#finite-difference-method" title="Link to this heading">#</a></h3>
-<p>The finite-difference path is still available and is activated by the
-<code class="docutils literal notranslate"><span class="pre">GV_DELTA_Q</span></code> tag or the <code class="docutils literal notranslate"><span class="pre">--gv_delta_q</span></code> option:</p>
+<p>The finite-difference path is still available and is activated by <code class="docutils literal notranslate"><span class="pre">q_length</span></code>
+of <code class="docutils literal notranslate"><span class="pre">phonopy.phonon.group_velocity.GroupVelocity</span></code>, or by the <code class="docutils literal notranslate"><span class="pre">GV_DELTA_Q</span></code> tag
+or the <code class="docutils literal notranslate"><span class="pre">--gv_delta_q</span></code> option, which are deprecated and will be removed in
+phonopy v5:</p>
 <div class="math notranslate nohighlight">
 \[\mathbf{v}_\mathrm{g}(\mathbf{q}\nu) =
 \frac{1}{2\omega(\mathbf{q}\nu)}\left&lt;\mathbf{e}(\mathbf{q}\nu)\biggl|
@@ -848,7 +850,7 @@ difference is employed, and <span class="math notranslate nohighlight">\(+\Delta
 <span class="math notranslate nohighlight">\(-\Delta q_\alpha\)</span> are taken to calculate group velocity, where
 <span class="math notranslate nohighlight">\(\alpha\)</span> is the Cartesian index in reciprocal space.
 <span class="math notranslate nohighlight">\(\Delta q_\alpha\)</span> is specified in the unit of reciprocal space distance
-by the <code class="docutils literal notranslate"><span class="pre">--gv_delta_q</span></code> option or the <code class="docutils literal notranslate"><span class="pre">GV_DELTA_Q</span></code> tag.</p>
+by <code class="docutils literal notranslate"><span class="pre">q_length</span></code>, the <code class="docutils literal notranslate"><span class="pre">--gv_delta_q</span></code> option or the <code class="docutils literal notranslate"><span class="pre">GV_DELTA_Q</span></code> tag.</p>
 </section>
 </section>
 <section id="physical-unit-conversion">

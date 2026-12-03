@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Setting tags &#8212; Phonopy v.4.11.0</title>
+    <title>Setting tags &#8212; Phonopy v.4.13.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=7fb223d4"></script>
+    <script src="_static/documentation_options.js?v=5d774e4d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
     <link rel="prev" title="Output files" href="output-files.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.11" />
+  <meta name="docsearch:version" content="4.13" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -181,7 +181,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.11.0</p>
+    <p class="title logo__title">Phonopy v.4.13.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -1208,6 +1208,10 @@ calculated.</p>
 \[M_n^j(\omega_\text{min}, \omega_\text{max})
 =\frac{\int_{\omega_\text{min}}^{\omega_\text{max}} \omega^n g^j(\omega)
 d\omega} {\int_{\omega_\text{min}}^{\omega\_\text{max}} g^j(\omega) d\omega}.\]</div>
+<p>For each atom, the three Cartesian contributions to the PDOS are summed
+before normalizing the moment. This also applies when a frequency window is
+specified, so the atom-projected moment is independent of the Cartesian
+coordinate basis.</p>
 <p><span class="math notranslate nohighlight">\(\omega_\text{min}\)</span> and <span class="math notranslate nohighlight">\(\omega_\text{max}\)</span> are specified :using
 ref:<code class="docutils literal notranslate"><span class="pre">dos_fmin_fmax_tags</span></code> tags. When these are not specified, the moments are
 computed with the range of <span class="math notranslate nohighlight">\(\epsilon &lt; \omega &lt; \infty\)</span>, where
@@ -1526,6 +1530,10 @@ calculators are listed at <a class="reference internal" href="interfaces.html#in
 </section>
 <section id="gv-delta-q-tag">
 <span id="gv-delta-q"></span><h3><code class="docutils literal notranslate"><span class="pre">GV_DELTA_Q</span></code><a class="headerlink" href="#gv-delta-q-tag" title="Link to this heading">#</a></h3>
+<p>This tag is deprecated and will be removed in phonopy v5.  The analytical
+derivative, used by default, needs no step size.  In the Python API, the
+finite-difference path remains available through <code class="docutils literal notranslate"><span class="pre">q_length</span></code> of
+<code class="docutils literal notranslate"><span class="pre">phonopy.phonon.group_velocity.GroupVelocity</span></code>.</p>
 <p>The reciprocal distance used for the finite difference method is specified.
 Unless this tag is set, the analytical derivative of the dynamical matrix
 is used (including the Gonze-Lee non-analytical term correction, for which
@@ -1642,7 +1650,27 @@ calculator currently possible to be invoked from phonopy.</p>
 </section>
 <section id="fc-calculator-options-tag">
 <span id="fc-calculator-options"></span><h3><code class="docutils literal notranslate"><span class="pre">FC_CALCULATOR_OPTIONS</span></code><a class="headerlink" href="#fc-calculator-options-tag" title="Link to this heading">#</a></h3>
-<p>To be written.</p>
+<p>Options passed to the force constants calculator selected by
+<a class="reference internal" href="#fc-calculator-tag"><span class="std std-ref">FC_CALCULATOR</span></a>, given as <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">value</span></code> pairs separated by commas.
+Only the options for symfc are described here. For example,</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>phonopy<span class="w"> </span>--symfc<span class="w"> </span>--fc-calc-opt<span class="w"> </span><span class="s2">"use_mkl = true"</span><span class="w"> </span>-p
+</pre></div>
+</div>
+<p>An unknown key, an option not written as <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">value</span></code>, and a value that cannot
+be read stop phonopy with an error. The following keys are recognized.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">penalty</span></code> (<strong>New in v4.13</strong>): The least-squares fit of the force constants is
+solved by ridge regression with this value as the penalty. Without it, symfc
+stops with an error when the displacement-force dataset does not determine
+all the force constants; the remedy is to add supercells with displacements.
+The use of <code class="docutils literal notranslate"><span class="pre">penalty</span></code> is not encouraged in general, because the force
+constants then depend on its value.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cutoff</span></code>: Cutoff radius in angstrom of the force constants. symfc uses it for
+third and higher order force constants.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">memsize</span></code>: Memory size in GB used to estimate the cutoff radius.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">use_mkl</span></code>: <code class="docutils literal notranslate"><span class="pre">true</span></code> to compute products of sparse matrices in symfc with the
+sparse_dot_mkl package. Without the package, symfc uses scipy without notice.</p></li>
+</ul>
 <section id="fc-calculator-symfc-tag">
 <span id="symfc"></span><h4><code class="docutils literal notranslate"><span class="pre">SYMFC</span></code><a class="headerlink" href="#fc-calculator-symfc-tag" title="Link to this heading">#</a></h4>
 <p><strong>New in v2.25</strong> Symfc (<a class="github reference external" href="https://github.com/symfc/symfc">symfc/symfc</a>) is based on fitting

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Installation &#8212; Phonopy v.4.11.0</title>
+    <title>Installation &#8212; Phonopy v.4.13.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=7fb223d4"></script>
+    <script src="_static/documentation_options.js?v=5d774e4d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -54,7 +54,7 @@
     <link rel="prev" title="Welcome to phonopy" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.11" />
+  <meta name="docsearch:version" content="4.13" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -179,7 +179,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.11.0</p>
+    <p class="title logo__title">Phonopy v.4.13.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -427,6 +427,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#system-requirement">System requirement</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installing-required-packages-by-conda">Installing required packages by conda</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-setup-py">Building using <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-c-extension">Building the C extension</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install-trouble-shooting">Trouble shooting</a><ul class="nav section-nav flex-column">
@@ -544,28 +545,19 @@ which is downloaded at <a class="github reference external" href="https://github
 recommended to create conda’s virtual environment by
 <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">create</span> <span class="pre">-n</span> <span class="pre">&lt;venvname&gt;</span></code> as written above. The installation of necessary
 libraries is done as follows:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>numpy<span class="w"> </span>scipy<span class="w"> </span>h5py<span class="w"> </span>pyyaml<span class="w"> </span>matplotlib-base<span class="w"> </span>seekpath<span class="w"> </span>symfc<span class="w"> </span>spglib<span class="w"> </span>phonors<span class="w"> </span>cmake
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>numpy<span class="w"> </span>scipy<span class="w"> </span>h5py<span class="w"> </span>pyyaml<span class="w"> </span>matplotlib-base<span class="w"> </span>seekpath<span class="w"> </span>symfc<span class="w"> </span>spglib<span class="w"> </span>phonors
 </pre></div>
 </div>
 <p>Here <code class="docutils literal notranslate"><span class="pre">phonors</span></code> is the Rust backend, installed as a pre-built binary from conda;
 usually this is all that is needed. Only when a development version of <code class="docutils literal notranslate"><span class="pre">phonors</span></code>
 is required is it necessary to build <code class="docutils literal notranslate"><span class="pre">phonors</span></code> from source; see
 <a class="reference internal" href="rust-backend.html#rust-backend"><span class="std std-ref">Rust backend</span></a>.</p>
-<p>The default build below skips the C extension, so no C/C++ compiler is needed.
-To also build the legacy C extension, additionally install C/C++ compilers:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">%</span> <span class="n">conda</span> <span class="n">install</span> <span class="o">-</span><span class="n">c</span> <span class="n">conda</span><span class="o">-</span><span class="n">forge</span> <span class="n">c</span><span class="o">-</span><span class="n">compiler</span> <span class="n">cxx</span><span class="o">-</span><span class="n">compiler</span>
-</pre></div>
-</div>
 </section>
 <section id="install-setup-py">
 <span id="building-using-pip-install"></span><h3>Building using <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code><a class="headerlink" href="#install-setup-py" title="Link to this heading">#</a></h3>
-<p>If package installation is not possible or you want to compile with a special
-compiler or special options, phonopy is built using <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code>. In this case,
-manual modification of <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> may be needed.</p>
-<p>Note that at version 2.26.0, the build system of phonopy was modernized.
-Nanobind, cmake, and scikit-build-core are used for the building. The receipt is
-written in <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> and <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>. The old <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> was
-removed.</p>
+<p>phonopy can be installed from the source code with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code>, for example
+to use the development version on GitHub. phonopy is a pure Python package, and
+it is built with setuptools. No C/C++ compiler is needed.</p>
 <ol class="arabic">
 <li><p>Get the source code from github</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/phonopy/phonopy.git
@@ -574,19 +566,71 @@ removed.</p>
 </div>
 </li>
 <li><p>Run <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">%</span> <span class="n">PHONOPY_NO_C_EXT</span><span class="o">=</span><span class="mi">1</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">.</span> <span class="o">-</span><span class="n">vvv</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">%</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">.</span> <span class="o">-</span><span class="n">vvv</span>
 </pre></div>
 </div>
-<p>The editable install (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span></code>) may not work depending on the
-computer environment.</p>
+<p>For development, the editable install (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span> <span class="pre">-vvv</span></code>) can be used
+instead.</p>
 </li>
 </ol>
-<p>Since v4, <code class="docutils literal notranslate"><span class="pre">phonors</span></code> is the default backend and a required runtime dependency.
-It is installed automatically from PyPI by <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">phonopy</span></code>, so the C
-extension is not required; setting <code class="docutils literal notranslate"><span class="pre">PHONOPY_NO_C_EXT=1</span></code> skips building it
-entirely (no C/C++ compiler needed). To also build the legacy C extension,
-which remains selectable at run time (<code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> / <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code>), run
-<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">.</span> <span class="pre">-vvv</span></code> without the env var. See <a class="reference internal" href="rust-backend.html#rust-backend"><span class="std std-ref">Rust backend</span></a> for details.</p>
+<p>The computationally heavy parts of phonopy run in <code class="docutils literal notranslate"><span class="pre">phonors</span></code>, the Rust backend.
+<code class="docutils literal notranslate"><span class="pre">phonors</span></code> is a required dependency, and <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> installs it
+automatically. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> does not build the C extension of phonopy. The C
+extension is needed only to use the legacy backend (<code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> in the Python
+API or <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code> on the command line). How to build it is described in
+<a class="reference internal" href="#install-c-extension"><span class="std std-ref">Building the C extension</span></a>. See <a class="reference internal" href="rust-backend.html#rust-backend"><span class="std std-ref">Rust backend</span></a> for the backends.</p>
+</section>
+<section id="install-c-extension">
+<span id="building-the-c-extension"></span><h3>Building the C extension<a class="headerlink" href="#install-c-extension" title="Link to this heading">#</a></h3>
+<p>The C extension of phonopy consists of the modules <code class="docutils literal notranslate"><span class="pre">phonopy._phonopy</span></code> and
+<code class="docutils literal notranslate"><span class="pre">phonopy._recgrid</span></code>. It is the legacy backend, and phonopy uses it only when
+<code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code> is given. Without the C extension, these
+options fall back to the Rust backend, and phonopy prints a message once.</p>
+<p>The C extension is built by hand with CMake. phonopy’s tests on GitHub Actions
+build it with the same commands.</p>
+<ol class="arabic">
+<li><p>Install a C/C++ compiler, CMake (3.20 or later) and nanobind (earlier than
+2.10.0). With conda, they are installed by</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>c-compiler<span class="w"> </span>cxx-compiler<span class="w"> </span>cmake<span class="w"> </span><span class="s2">"nanobind&lt;2.10"</span>
+</pre></div>
+</div>
+</li>
+<li><p>Get the source code from github, and install phonopy as an editable
+install:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/phonopy/phonopy.git
+%<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>phonopy
+%<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.<span class="w"> </span>-vvv
+</pre></div>
+</div>
+<p>The next step places the C extension in the <code class="docutils literal notranslate"><span class="pre">phonopy</span></code> directory of the
+source code. An editable install loads phonopy from this directory, so the C
+extension is found there. A normal install (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">.</span></code>) copies the
+files of phonopy to <code class="docutils literal notranslate"><span class="pre">site-packages</span></code> when it is run. A C extension placed in
+the source code after that is not found.</p>
+</li>
+<li><p>Build the C extension, and place it in the <code class="docutils literal notranslate"><span class="pre">phonopy</span></code> directory:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build/cmake<span class="w"> </span>-DPython_EXECUTABLE<span class="o">=</span><span class="k">$(</span>which<span class="w"> </span>python<span class="k">)</span>
+%<span class="w"> </span>cmake<span class="w"> </span>--build<span class="w"> </span>build/cmake
+%<span class="w"> </span>cmake<span class="w"> </span>--install<span class="w"> </span>build/cmake<span class="w"> </span>--prefix<span class="w"> </span>.
+</pre></div>
+</div>
+<p>The first command configures the build in <code class="docutils literal notranslate"><span class="pre">build/cmake</span></code>, and the second
+command compiles the C extension there. The third command copies the two
+modules to the <code class="docutils literal notranslate"><span class="pre">phonopy</span></code> directory, for example as <code class="docutils literal notranslate"><span class="pre">phonopy/_phonopy.abi3.so</span></code>
+and <code class="docutils literal notranslate"><span class="pre">phonopy/_recgrid.abi3.so</span></code> on Linux and macOS.</p>
+<p>OpenMP is used when CMake finds it. To build the C extension without OpenMP,
+add <code class="docutils literal notranslate"><span class="pre">-DPHONOPY_USE_OMP=OFF</span></code> to the first command.</p>
+</li>
+<li><p>Check that the C extension is loaded:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import phonopy._phonopy, phonopy._recgrid"</span>
+</pre></div>
+</div>
+<p>This command prints nothing when the C extension is found. It prints
+<code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code> when the C extension is not found.</p>
+</li>
+</ol>
+<p>When the C source code in <code class="docutils literal notranslate"><span class="pre">c/</span></code> is changed, for example by <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code>, run step
+3 again.</p>
 </section>
 </section>
 <section id="install-trouble-shooting">
@@ -637,7 +681,8 @@ really need. Then logout from the current shell (terminal) and open new shell
 </section>
 <section id="missing-or-unknown-cxx-compiler">
 <h3>Missing or unknown CXX compiler<a class="headerlink" href="#missing-or-unknown-cxx-compiler" title="Link to this heading">#</a></h3>
-<p>CMake errors may occur during installation related to the CXX compiler.</p>
+<p>When the C extension is built (<a class="reference internal" href="#install-c-extension"><span class="std std-ref">Building the C extension</span></a>), CMake errors may
+occur related to the CXX compiler.</p>
 <p>This can typically be resolved by ensuring your C++ compiler is updated, and
 that the CXX environment variable
 (<a class="reference external" href="https://cmake.org/cmake/help/latest/envvar/CXX.html">https://cmake.org/cmake/help/latest/envvar/CXX.html</a>) is set.</p>
@@ -703,6 +748,7 @@ that the CXX environment variable
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#system-requirement">System requirement</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installing-required-packages-by-conda">Installing required packages by conda</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-setup-py">Building using <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-c-extension">Building the C extension</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install-trouble-shooting">Trouble shooting</a><ul class="nav section-nav flex-column">

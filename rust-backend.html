@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Rust backend &#8212; Phonopy v.4.11.0</title>
+    <title>Rust backend &#8212; Phonopy v.4.13.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=7fb223d4"></script>
+    <script src="_static/documentation_options.js?v=5d774e4d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -54,7 +54,7 @@
     <link rel="prev" title="Installation" href="install.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.11" />
+  <meta name="docsearch:version" content="4.13" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -179,7 +179,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.11.0</p>
+    <p class="title logo__title">Phonopy v.4.13.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -430,7 +430,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dispatch-tracing">Dispatch tracing</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rust-backend-no-c-ext">Building phonopy without the C extension</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rust-backend-no-c-ext">phonopy without the C extension</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope">Scope</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#known-limitations">Known limitations</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#differences-in-results">Differences in results</a></li>
@@ -459,9 +459,11 @@ maintained in its own top-level repository at
 built with <a class="reference external" href="https://www.maturin.rs/">maturin</a> and
 <a class="reference external" href="https://pyo3.rs/">PyO3</a>.</p>
 <p>Since v4, <code class="docutils literal notranslate"><span class="pre">phonors</span></code> is the default backend and a required runtime
-dependency of phonopy. The legacy C extension is still built by default
-and can be selected per call via <code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> or the <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code>
-CLI flag; both paths are kept in the source tree for cross-checking.
+dependency of phonopy. The legacy C extension is kept in the source
+tree for cross-checking. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> does not build it. It is built
+by hand as described in <a class="reference internal" href="install.html#install-c-extension"><span class="std std-ref">Building the C extension</span></a>. After it is built,
+it can be selected per call via <code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> or the <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code>
+CLI flag.
 Numerical parity with the C path is verified by the regression tests
 under <code class="docutils literal notranslate"><span class="pre">test/</span></code>.</p>
 <nav class="contents local" id="contents">
@@ -480,7 +482,7 @@ under <code class="docutils literal notranslate"><span class="pre">test/</span><
 <li><p><a class="reference internal" href="#dispatch-tracing" id="id9">Dispatch tracing</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#rust-backend-no-c-ext" id="id10">Building phonopy without the C extension</a></p></li>
+<li><p><a class="reference internal" href="#rust-backend-no-c-ext" id="id10">phonopy without the C extension</a></p></li>
 <li><p><a class="reference internal" href="#scope" id="id11">Scope</a></p>
 <ul>
 <li><p><a class="reference internal" href="#known-limitations" id="id12">Known limitations</a></p></li>
@@ -602,27 +604,14 @@ enabling it does not affect normal output.</p>
 </section>
 </section>
 <section id="rust-backend-no-c-ext">
-<span id="building-phonopy-without-the-c-extension"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">Building phonopy without the C extension</a><a class="headerlink" href="#rust-backend-no-c-ext" title="Link to this heading">#</a></h2>
-<p>For Rust-only deployments (or to validate that every dispatch site has
-a Rust path), phonopy can be installed with the C extension skipped:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span><span class="nv">PHONOPY_NO_C_EXT</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.<span class="w"> </span>-vvv
-</pre></div>
-</div>
-<p>When the env var is set, <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> returns early and neither
-<code class="docutils literal notranslate"><span class="pre">phonopy._phonopy</span></code> nor <code class="docutils literal notranslate"><span class="pre">phonopy._recgrid</span></code> is built. At runtime,
-<code class="docutils literal notranslate"><span class="pre">Phonopy()</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy.load()</span></code> detect the missing C extension, emit
-a one-time <code class="docutils literal notranslate"><span class="pre">[phonopy]</span> <span class="pre">C</span> <span class="pre">extension</span> <span class="pre">...</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">available;</span> <span class="pre">falling</span> <span class="pre">back</span> <span class="pre">to</span> <span class="pre">lang='Rust'</span> <span class="pre">...</span></code> message, and silently flip <code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> requests to
-<code class="docutils literal notranslate"><span class="pre">lang=&quot;Rust&quot;</span></code>.</p>
-<p>To restore the C extension, simply rebuild without the env var:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.<span class="w"> </span>-vvv
-</pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This option is intended for testing the Rust path and for packagers
-who want a Rust-only wheel. For day-to-day use the regular install
-(with the C extension) remains the recommended path.</p>
-</div>
+<span id="phonopy-without-the-c-extension"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">phonopy without the C extension</a><a class="headerlink" href="#rust-backend-no-c-ext" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> builds phonopy without the C extension, so the modules
+<code class="docutils literal notranslate"><span class="pre">phonopy._phonopy</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy._recgrid</span></code> are not installed. At
+runtime, <code class="docutils literal notranslate"><span class="pre">Phonopy()</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy.load()</span></code> detect the missing C
+extension. When <code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> is requested, phonopy prints a one-time
+<code class="docutils literal notranslate"><span class="pre">[phonopy]</span> <span class="pre">C</span> <span class="pre">extension</span> <span class="pre">...</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">available;</span> <span class="pre">falling</span> <span class="pre">back</span> <span class="pre">to</span> <span class="pre">lang='Rust'</span> <span class="pre">...</span></code> message, and it uses <code class="docutils literal notranslate"><span class="pre">lang=&quot;Rust&quot;</span></code> instead.</p>
+<p>To use the C extension, build it by hand as described in
+<a class="reference internal" href="install.html#install-c-extension"><span class="std std-ref">Building the C extension</span></a>.</p>
 </section>
 <section id="scope">
 <h2><a class="toc-backref" href="#id11" role="doc-backlink">Scope</a><a class="headerlink" href="#scope" title="Link to this heading">#</a></h2>
@@ -735,7 +724,7 @@ same result in the test suites of phonopy and phono3py.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dispatch-tracing">Dispatch tracing</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rust-backend-no-c-ext">Building phonopy without the C extension</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rust-backend-no-c-ext">phonopy without the C extension</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope">Scope</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#known-limitations">Known limitations</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#differences-in-results">Differences in results</a></li>

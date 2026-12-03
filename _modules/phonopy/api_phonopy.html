@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>phonopy.api_phonopy &#8212; Phonopy v.4.11.0</title>
+    <title>phonopy.api_phonopy &#8212; Phonopy v.4.13.0</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../_static/documentation_options.js?v=7fb223d4"></script>
+    <script src="../../_static/documentation_options.js?v=5d774e4d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -409,7 +409,7 @@ window.runMermaid = runMermaid;</script>
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.11" />
+  <meta name="docsearch:version" content="4.13" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -532,7 +532,7 @@ window.runMermaid = runMermaid;</script>
   
   
   
-    <p class="title logo__title">Phonopy v.4.11.0</p>
+    <p class="title logo__title">Phonopy v.4.13.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -875,12 +875,12 @@ window.runMermaid = runMermaid;</script>
         <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span>
         <span class="o">|</span> <span class="n">NDArray</span>
         <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
-        <span class="n">group_velocity_delta_q</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">group_velocity_delta_q</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># REMOVE-AT-V5</span>
         <span class="n">symprec</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-5</span><span class="p">,</span>
         <span class="n">is_symmetry</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">distinguish_symbol_index</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">use_SNF_supercell</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="n">hermitianize_dynamical_matrix</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">hermitianize_dynamical_matrix</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># REMOVE-AT-V5</span>
         <span class="n">calculator</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">log_level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">lang</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"Rust"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Rust"</span><span class="p">,</span>
@@ -903,7 +903,12 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            (identity transformation), pass ``"P"``. ``None`` is treated</span>
 <span class="sd">            the same as ``"auto"``.</span>
 <span class="sd">        group_velocity_delta_q : float, optional</span>
-<span class="sd">            Delta-q distance to calculate group velocity.</span>
+<span class="sd">            Deprecated.  Delta-q distance to calculate group velocity by</span>
+<span class="sd">            finite difference.  Group velocities are calculated with the</span>
+<span class="sd">            analytical derivative of the dynamical matrix by default.  To</span>
+<span class="sd">            use finite difference, use</span>
+<span class="sd">            :class:`~phonopy.phonon.group_velocity.GroupVelocity` with</span>
+<span class="sd">            ``q_length``.</span>
 <span class="sd">        symprec : float, optional</span>
 <span class="sd">            Symmetry search precision. Default is 1e-5.</span>
 <span class="sd">        is_symmetry : bool, optional</span>
@@ -923,8 +928,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            be different. Backward compatibility with old data (e.g.,</span>
 <span class="sd">            force constants) is therefore not guaranteed.</span>
 <span class="sd">        hermitianize_dynamical_matrix : bool, optional</span>
-<span class="sd">            Whether to force-Hermitianize the dynamical matrix. Default</span>
-<span class="sd">            is True, i.e., ``D &lt;- (D + D^H) / 2``.</span>
+<span class="sd">            Deprecated. The dynamical matrix is always Hermitianized,</span>
+<span class="sd">            i.e., ``D &lt;- (D + D^H) / 2``. To obtain it without</span>
+<span class="sd">            Hermitianization, use ``hermitianize`` of</span>
+<span class="sd">            :func:`~phonopy.harmonic.dynamical_matrix.get_dynamical_matrix`.</span>
 <span class="sd">        calculator : str, optional</span>
 <span class="sd">            Calculator name such as ``'vasp'``, ``'qe'``, etc. Default</span>
 <span class="sd">            is None.</span>
@@ -946,7 +953,18 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">_symprec</span> <span class="o">=</span> <span class="n">symprec</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry</span> <span class="o">=</span> <span class="n">is_symmetry</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_distinguish_symbol_index</span> <span class="o">=</span> <span class="n">distinguish_symbol_index</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span> <span class="o">=</span> <span class="n">hermitianize_dynamical_matrix</span>
+        <span class="c1"># REMOVE-AT-V5</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">hermitianize_dynamical_matrix</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="s2">"hermitianize_dynamical_matrix of Phonopy is deprecated. The "</span>
+                <span class="s2">"dynamical matrix is always Hermitianized. To obtain it without "</span>
+                <span class="s2">"Hermitianization, use hermitianize of "</span>
+                <span class="s2">"phonopy.harmonic.dynamical_matrix.get_dynamical_matrix."</span><span class="p">,</span>
+                <span class="ne">DeprecationWarning</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span> <span class="o">=</span> <span class="n">hermitianize_dynamical_matrix</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_calculator</span> <span class="o">=</span> <span class="n">calculator</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"Rust"</span><span class="p">]</span> <span class="o">=</span> <span class="n">lang</span>
 
@@ -1034,7 +1052,17 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">_qpoints</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_group_velocity</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="c1"># REMOVE-AT-V5</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_gv_delta_q</span> <span class="o">=</span> <span class="n">group_velocity_delta_q</span>
+        <span class="k">if</span> <span class="n">group_velocity_delta_q</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="s2">"group_velocity_delta_q of Phonopy is deprecated. Group "</span>
+                <span class="s2">"velocities are calculated with the analytical derivative of "</span>
+                <span class="s2">"the dynamical matrix. To use finite difference, use "</span>
+                <span class="s2">"phonopy.phonon.group_velocity.GroupVelocity with q_length."</span><span class="p">,</span>
+                <span class="ne">DeprecationWarning</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+            <span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">version</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -1983,8 +2011,9 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Symmetrize force constants using space group operations.</span>
 
-<span class="sd">        Space group operations except for pure translations are applied</span>
-<span class="sd">        to force constants.</span>
+<span class="sd">        All space group operations of the supercell, including pure</span>
+<span class="sd">        translations, are applied to force constants, and the results are</span>
+<span class="sd">        averaged.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -4787,13 +4816,18 @@ window.runMermaid = runMermaid;</script>
             <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unmerged_unitcell</span><span class="p">,</span>
             <span class="n">supercell_matrix</span><span class="o">=</span><span class="n">smat</span><span class="p">,</span>
             <span class="n">primitive_matrix</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive_matrix</span><span class="p">,</span>
-            <span class="n">group_velocity_delta_q</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_gv_delta_q</span><span class="p">,</span>
             <span class="n">symprec</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_symprec</span><span class="p">,</span>
             <span class="n">is_symmetry</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry</span><span class="p">,</span>
+            <span class="n">distinguish_symbol_index</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_distinguish_symbol_index</span><span class="p">,</span>
             <span class="n">use_SNF_supercell</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_use_SNF_supercell</span><span class="p">,</span>
             <span class="n">calculator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_calculator</span><span class="p">,</span>
             <span class="n">log_level</span><span class="o">=</span><span class="n">_log_level</span><span class="p">,</span>
+            <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
             <span class="n">site_mixture_scheme</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_site_mixture_scheme</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">ph</span><span class="o">.</span><span class="n">_gv_delta_q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gv_delta_q</span>  <span class="c1"># REMOVE-AT-V5</span>
+        <span class="n">ph</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span> <span class="o">=</span> <span class="p">(</span>  <span class="c1"># REMOVE-AT-V5</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unit_conversion_factor_overridden</span><span class="p">:</span>
             <span class="n">ph</span><span class="o">.</span><span class="n">unit_conversion_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unit_conversion_factor</span>
@@ -4879,7 +4913,7 @@ window.runMermaid = runMermaid;</script>
             <span class="bp">self</span><span class="o">.</span><span class="n">_supercell</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="p">,</span>
             <span class="n">nac_params</span><span class="o">=</span><span class="n">nac_params</span><span class="p">,</span>
-            <span class="n">hermitianize</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span><span class="p">,</span>
+            <span class="n">hermitianize</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span><span class="p">,</span>  <span class="c1"># REMOVE-AT-V5</span>
             <span class="n">log_level</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_log_level</span><span class="p">,</span>
             <span class="n">use_openmp</span><span class="o">=</span><span class="n">c_use_openmp</span><span class="p">(),</span>
             <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
@@ -4929,7 +4963,7 @@ window.runMermaid = runMermaid;</script>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_group_velocity</span> <span class="o">=</span> <span class="n">GroupVelocity</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_dynamical_matrix</span><span class="p">,</span>
-            <span class="n">q_length</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_gv_delta_q</span><span class="p">,</span>
+            <span class="n">q_length</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_gv_delta_q</span><span class="p">,</span>  <span class="c1"># REMOVE-AT-V5</span>
             <span class="n">symmetry</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive_symmetry</span><span class="p">,</span>
             <span class="n">frequency_factor_to_THz</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_unit_conversion_factor</span><span class="p">,</span>
         <span class="p">)</span>

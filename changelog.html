@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Change Log &#8212; Phonopy v.4.11.0</title>
+    <title>Change Log &#8212; Phonopy v.4.13.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=7fb223d4"></script>
+    <script src="_static/documentation_options.js?v=5d774e4d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,7 +55,7 @@
     <link rel="prev" title="Development" href="development.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.11" />
+  <meta name="docsearch:version" content="4.13" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -180,7 +180,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.11.0</p>
+    <p class="title logo__title">Phonopy v.4.13.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -419,6 +419,8 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-01-2026-version-4-13-0">Dec-01-2026: Version 4.13.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-30-2026-version-4-12-0">Nov-30-2026: Version 4.12.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-21-2026-version-4-11-0">Nov-21-2026: Version 4.11.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-06-2026-version-4-10-0">Nov-06-2026: Version 4.10.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-05-2026-version-4-9-0">Nov-05-2026: Version 4.9.0</a></li>
@@ -663,6 +665,55 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="changelog">
 <span id="change-log"></span><h1>Change Log<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h1>
+<section id="dec-01-2026-version-4-13-0">
+<h2>Dec-01-2026: Version 4.13.0<a class="headerlink" href="#dec-01-2026-version-4-13-0" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">penalty</span></code> in <a class="reference internal" href="setting-tags.html#fc-calculator-options-tag"><span class="std std-ref">FC_CALCULATOR_OPTIONS</span></a> (<code class="docutils literal notranslate"><span class="pre">--fc-calc-opt</span></code>) for symfc.
+With it, the least-squares fit of the force constants is solved with ridge
+regression. Its use is not encouraged in general; when the displacement-force
+dataset does not determine all the force constants, add supercells with
+displacements. symfc 1.9 or later is required.</p></li>
+<li><p>With symfc, an unknown key, an option not written as <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">value</span></code>, and a
+value that cannot be read in <a class="reference internal" href="setting-tags.html#fc-calculator-options-tag"><span class="std std-ref">FC_CALCULATOR_OPTIONS</span></a> are errors.
+Before, they were ignored, some of them without a warning.</p></li>
+</ul>
+</section>
+<section id="nov-30-2026-version-4-12-0">
+<h2>Nov-30-2026: Version 4.12.0<a class="headerlink" href="#nov-30-2026-version-4-12-0" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>phonopy is built as a pure Python package with setuptools, and PyPI has one
+wheel for all platforms. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> no longer builds the C extension, and
+the environment variable <code class="docutils literal notranslate"><span class="pre">PHONOPY_NO_C_EXT</span></code> is no longer used. The
+computationally heavy parts run in phonors, as before. The C extension is
+needed only for <code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code>. It is built by hand with
+CMake; see <a class="reference internal" href="install.html#install-c-extension"><span class="std std-ref">Building the C extension</span></a>. Without the C extension, these options
+fall back to the Rust backend.</p></li>
+<li><p>Bug fix: The atom-projected moments of the phonon DOS with a frequency range
+(<code class="docutils literal notranslate"><span class="pre">freq_min</span></code> and <code class="docutils literal notranslate"><span class="pre">freq_max</span></code>) were normalized for each Cartesian direction
+separately, and the three results were averaged. The three Cartesian
+components are now summed before the normalization, as in the atom-projected
+DOS. The moments over all frequencies do not change.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Phonopy.replicate</span></code> and the methods using it pass <code class="docutils literal notranslate"><span class="pre">distinguish_symbol_index</span></code>
+and <code class="docutils literal notranslate"><span class="pre">lang</span></code> to the new <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> instance. Before, the new instance used the
+default values of these parameters.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hermitianize_dynamical_matrix</span></code> of <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> is deprecated, and it will be
+removed in v5. The dynamical matrix is always Hermitianized.
+<code class="docutils literal notranslate"><span class="pre">get_dynamical_matrix(...,</span> <span class="pre">hermitianize=False)</span></code> in
+<code class="docutils literal notranslate"><span class="pre">phonopy.harmonic.dynamical_matrix</span></code> gives the dynamical matrix without it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">group_velocity_delta_q</span></code> of <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> and the <code class="docutils literal notranslate"><span class="pre">GV_DELTA_Q</span></code> tag are
+deprecated, and they will be removed in v5. Group velocities are calculated
+with the analytical derivative of the dynamical matrix by default. Finite
+difference remains available with <code class="docutils literal notranslate"><span class="pre">GroupVelocity(q_length=...)</span></code>.</p></li>
+<li><p>Command-line option names with underscores, deprecated since v1.12.2, will
+not be accepted in v5. The deprecation warning says so. An empty
+command-line argument no longer raises <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">phonopy.load</span></code> with a phonopy.yaml-like file accepts <code class="docutils literal notranslate"><span class="pre">primitive_matrix</span></code>
+given as a NumPy array. Before, it raised <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
+<li><p>The thermal displacements are computed from the thermal displacement
+matrices in one loop over the mesh. The results agree with those of v4.11.0
+within 4e-14 (relative) for Si and SnO2.</p></li>
+</ul>
+</section>
 <section id="nov-21-2026-version-4-11-0">
 <h2>Nov-21-2026: Version 4.11.0<a class="headerlink" href="#nov-21-2026-version-4-11-0" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -3018,6 +3069,8 @@ structure with atomic displacements.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-01-2026-version-4-13-0">Dec-01-2026: Version 4.13.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-30-2026-version-4-12-0">Nov-30-2026: Version 4.12.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-21-2026-version-4-11-0">Nov-21-2026: Version 4.11.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-06-2026-version-4-10-0">Nov-06-2026: Version 4.10.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-05-2026-version-4-9-0">Nov-05-2026: Version 4.9.0</a></li>
