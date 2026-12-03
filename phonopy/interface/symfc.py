@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
+import scipy.linalg
 from numpy.typing import NDArray
 
 from phonopy.harmonic.force_constants import (
@@ -96,7 +97,15 @@ class SymfcFCSolver:
         """Run symfc (compute basis set and solve in one call)."""
         self.begin_run_log(orders)
         self._orders = orders
-        self._symfc.run(orders=orders, is_compact_fc=is_compact_fc)
+        try:
+            self._symfc.run(
+                orders=orders,
+                is_compact_fc=is_compact_fc,
+                penalty=self._options.get("penalty"),
+            )
+        except scipy.linalg.LinAlgError as exc:
+            exc.add_note(self._penalty_hint())
+            raise
         self.end_run_log()
 
     def solve(self, orders: Sequence[int], is_compact_fc: bool = False) -> None:
@@ -108,7 +117,41 @@ class SymfcFCSolver:
 
         """
         self._orders = orders
-        self._symfc.solve(orders=orders, is_compact_fc=is_compact_fc)
+        try:
+            self._symfc.solve(
+                orders=orders,
+                is_compact_fc=is_compact_fc,
+                penalty=self._options.get("penalty"),
+            )
+        except scipy.linalg.LinAlgError as exc:
+            exc.add_note(self._penalty_hint())
+            raise
+
+    def _penalty_hint(self) -> str:
+        """Return the note added to LinAlgError of symfc.
+
+        symfc raises scipy.linalg.LinAlgError when X^T X of the normal
+        equation of the least-squares fit is not positive definite, and its
+        message suggests adding supercells or a penalty.  run() and solve()
+        add this note to the exception and raise it again.  The note puts
+        adding supercells first, because the force constants obtained with a
+        penalty depend on its value, and says how the penalty is given
+        through phonopy.
+
+        """
+        penalty = self._options.get("penalty")
+        if penalty is None:
+            return (
+                "The remedy is to add supercells with displacements to the "
+                "dataset. A penalty, whose use is not encouraged in general, "
+                'is set by "penalty = <value>" in FC_CALCULATOR_OPTIONS '
+                "(--fc-calc-opt, or fc_calculator_options in the Python API)."
+            )
+        return (
+            f"The equation was not solved with penalty = {penalty} given in "
+            "FC_CALCULATOR_OPTIONS. The remedy is to add supercells with "
+            "displacements to the dataset."
+        )
 
     def begin_run_log(self, orders: Sequence[int]) -> None:
         """Print the symfc-start banner (no-op when log_level is 0)."""
@@ -282,56 +325,96 @@ class SymfcFCSolver:
             self._symfc.forces = forces
 
 
+_SYMFC_FLOAT_OPTIONS = ("cutoff", "memsize", "penalty")
+_SYMFC_OPTIONS = (*_SYMFC_FLOAT_OPTIONS, "use_mkl")
+
+
 def parse_symfc_options(
-    options: str | dict[str, Any] | None, order: int
+    options: str | dict[str, Any] | None, order: int, raise_on_invalid: bool = False
 ) -> dict[str, Any]:
     """Parse symfc options.
 
     Parameters
     ----------
-    options : Union[str, dict]
-        Options for symfc.
+    options : str or dict or None
+        Options for symfc.  A dict is returned as it is.
     order : int
-        Order of force constants.
+        Order of force constants.  cutoff and memsize are stored for this
+        order.
+    raise_on_invalid : bool, optional
+        When True, an option that is not written as "key = value", an unknown
+        key, and a value that cannot be read raise ValueError.  When False,
+        such options are skipped, with a warning for a value that cannot be
+        read.  Use True where the string is given only to symfc.  phono3py
+        reads cutoff and memsize also from strings written for other force
+        constants calculators, which needs False.  Default is False.
 
     Returns
     -------
     dict
 
-    Note
-    ----
-    When str, it should be written as follows:
+    Notes
+    -----
+    Options in str are separated by commas, e.g.,
 
-        "cutoff = 10.0"
+        "cutoff = 10.0, penalty = 1e-6"
+
+    Recognized keys are cutoff, memsize and penalty (float) and use_mkl
+    (true or false).  cutoff and memsize are stored per order of force
+    constants, and penalty is passed to the symfc solver, which then solves
+    (X^T X + penalty * I) c = X^T y.
 
     """
     if options is None:
         return {}
     if isinstance(options, dict):
         return options
-    elif isinstance(options, str):
-        options_dict: dict[str, Any] = {}
-        for option in options.split(","):
-            key_val = [v.strip().lower() for v in option.split("=")]
-            if len(key_val) != 2:
-                break
-            key, val = key_val
-            if key == "cutoff":
-                try:
-                    options_dict[key] = {order: float(val)}
-                except ValueError:
-                    print("Warning: Cutoff value must be float.")
-            if key == "memsize":
-                try:
-                    options_dict[key] = {order: float(val)}
-                except ValueError:
-                    print("Warning: Memsize value must be float.")
-            if key == "use_mkl":
-                if val.strip().lower() == "true":
-                    options_dict[key] = True
-        return options_dict
-    else:
+    if not isinstance(options, str):
         raise TypeError(f"options must be str or dict, not {type(options)}.")
+
+    options_dict: dict[str, Any] = {}
+    for option in options.split(","):
+        if option.strip() == "":
+            continue
+        if "=" not in option:
+            if raise_on_invalid:
+                raise ValueError(
+                    f'symfc option "{option.strip()}" is not written as "key = value".'
+                )
+            continue
+        key, val = [v.strip().lower() for v in option.split("=", 1)]
+        if key not in _SYMFC_OPTIONS:
+            if raise_on_invalid:
+                raise ValueError(
+                    f'Unknown symfc option "{key}". Recognized options are '
+                    f"{', '.join(_SYMFC_OPTIONS)}."
+                )
+            continue
+        if key in _SYMFC_FLOAT_OPTIONS:
+            try:
+                value = float(val)
+            except ValueError as exc:
+                if raise_on_invalid:
+                    raise ValueError(
+                        f'Value of symfc option "{key}" must be float, not "{val}".'
+                    ) from exc
+                print(f"Warning: {key.capitalize()} value must be float.")
+                continue
+            if key == "penalty":
+                options_dict[key] = value
+            else:
+                options_dict[key] = {order: value}
+        elif key == "use_mkl":
+            if val == "true":
+                options_dict[key] = True
+            elif val == "false":
+                options_dict[key] = False
+            elif raise_on_invalid:
+                raise ValueError(
+                    f'Value of symfc option "use_mkl" must be true or false, '
+                    f'not "{val}".'
+                )
+    return options_dict
 
 
 def estimate_symfc_memory_usage(

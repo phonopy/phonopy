@@ -181,7 +181,7 @@ class ConfParser(Generic[TSettings]):
                     is_continue = False
 
                 if line.find("=") != -1:
-                    left, right = [x.strip() for x in line.split("=")]
+                    left, right = [x.strip() for x in line.split("=", 1)]
                     self._confs[left.lower()] = right
 
                 if line.find("+++") != -1:

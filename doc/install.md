@@ -110,7 +110,7 @@ recommended to create conda's virtual environment by
 libraries is done as follows:
 
 ```bash
-% conda install -c conda-forge numpy scipy h5py pyyaml matplotlib-base seekpath symfc spglib phonors cmake
+% conda install -c conda-forge numpy scipy h5py pyyaml matplotlib-base seekpath symfc spglib phonors
 ```
 
 Here `phonors` is the Rust backend, installed as a pre-built binary from conda;
@@ -118,25 +118,13 @@ usually this is all that is needed. Only when a development version of `phonors`
 is required is it necessary to build `phonors` from source; see
 {ref}`rust_backend`.
 
-The default build below skips the C extension, so no C/C++ compiler is needed.
-To also build the legacy C extension, additionally install C/C++ compilers:
-
-```
-% conda install -c conda-forge c-compiler cxx-compiler
-```
-
 (install_setup_py)=
 
 ### Building using `pip install`
 
-If package installation is not possible or you want to compile with a special
-compiler or special options, phonopy is built using `pip install`. In this case,
-manual modification of `CMakeLists.txt` may be needed.
-
-Note that at version 2.26.0, the build system of phonopy was modernized.
-Nanobind, cmake, and scikit-build-core are used for the building. The receipt is
-written in `CMakeLists.txt` and `pyproject.toml`. The old `setup.py` was
-removed.
+phonopy can be installed from the source code with `pip install`, for example
+to use the development version on GitHub. phonopy is a pure Python package, and
+it is built with setuptools. No C/C++ compiler is needed.
 
 1. Get the source code from github
 
@@ -148,18 +136,80 @@ removed.
 2. Run `pip install`
 
    ```
-   % PHONOPY_NO_C_EXT=1 pip install . -vvv
+   % pip install . -vvv
    ```
 
-   The editable install (`pip install -e`) may not work depending on the
-   computer environment.
+   For development, the editable install (`pip install -e . -vvv`) can be used
+   instead.
 
-Since v4, `phonors` is the default backend and a required runtime dependency.
-It is installed automatically from PyPI by `pip install phonopy`, so the C
-extension is not required; setting `PHONOPY_NO_C_EXT=1` skips building it
-entirely (no C/C++ compiler needed). To also build the legacy C extension,
-which remains selectable at run time (`lang="C"` / `--legacy-backend`), run
-`pip install . -vvv` without the env var. See {ref}`rust_backend` for details.
+The computationally heavy parts of phonopy run in `phonors`, the Rust backend.
+`phonors` is a required dependency, and `pip install` installs it
+automatically. `pip install` does not build the C extension of phonopy. The C
+extension is needed only to use the legacy backend (`lang="C"` in the Python
+API or `--legacy-backend` on the command line). How to build it is described in
+{ref}`install_c_extension`. See {ref}`rust_backend` for the backends.
+
+(install_c_extension)=
+
+### Building the C extension
+
+The C extension of phonopy consists of the modules `phonopy._phonopy` and
+`phonopy._recgrid`. It is the legacy backend, and phonopy uses it only when
+`lang="C"` or `--legacy-backend` is given. Without the C extension, these
+options fall back to the Rust backend, and phonopy prints a message once.
+
+The C extension is built by hand with CMake. phonopy's tests on GitHub Actions
+build it with the same commands.
+
+1. Install a C/C++ compiler, CMake (3.20 or later) and nanobind (earlier than
+   2.10.0). With conda, they are installed by
+
+   ```bash
+   % conda install -c conda-forge c-compiler cxx-compiler cmake "nanobind<2.10"
+   ```
+
+2. Get the source code from github, and install phonopy as an editable
+   install:
+
+   ```bash
+   % git clone https://github.com/phonopy/phonopy.git
+   % cd phonopy
+   % pip install -e . -vvv
+   ```
+
+   The next step places the C extension in the `phonopy` directory of the
+   source code. An editable install loads phonopy from this directory, so the C
+   extension is found there. A normal install (`pip install .`) copies the
+   files of phonopy to `site-packages` when it is run. A C extension placed in
+   the source code after that is not found.
+
+3. Build the C extension, and place it in the `phonopy` directory:
+
+   ```bash
+   % cmake -S . -B build/cmake -DPython_EXECUTABLE=$(which python)
+   % cmake --build build/cmake
+   % cmake --install build/cmake --prefix .
+   ```
+
+   The first command configures the build in `build/cmake`, and the second
+   command compiles the C extension there. The third command copies the two
+   modules to the `phonopy` directory, for example as `phonopy/_phonopy.abi3.so`
+   and `phonopy/_recgrid.abi3.so` on Linux and macOS.
+
+   OpenMP is used when CMake finds it. To build the C extension without OpenMP,
+   add `-DPHONOPY_USE_OMP=OFF` to the first command.
+
+4. Check that the C extension is loaded:
+
+   ```bash
+   % python -c "import phonopy._phonopy, phonopy._recgrid"
+   ```
+
+   This command prints nothing when the C extension is found. It prints
+   `ModuleNotFoundError` when the C extension is not found.
+
+When the C source code in `c/` is changed, for example by `git pull`, run step
+3 again.
 
 (install_trouble_shooting)=
 
@@ -216,7 +266,8 @@ really need. Then logout from the current shell (terminal) and open new shell
 
 ### Missing or unknown CXX compiler
 
-CMake errors may occur during installation related to the CXX compiler.
+When the C extension is built ({ref}`install_c_extension`), CMake errors may
+occur related to the CXX compiler.
 
 This can typically be resolved by ensuring your C++ compiler is updated, and
 that the CXX environment variable

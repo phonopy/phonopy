@@ -280,7 +280,7 @@ class FCSolver:
         )
 
     def _set_symfc_solver(self, order: int = 2) -> SymfcFCSolver:
-        options = parse_symfc_options(self._options, order)
+        options = parse_symfc_options(self._options, order, raise_on_invalid=True)
         options.pop("memsize", None)
         if self._dataset is None:
             # Estimation-only path; no FC to compute, so no compact/full

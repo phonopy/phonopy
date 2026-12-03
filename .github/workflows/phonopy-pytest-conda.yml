@@ -26,7 +26,7 @@ jobs:
         run: |
           conda activate test
           conda install --yes -c conda-forge python=${{ matrix.python-version }}
-          conda install --yes -c conda-forge matplotlib-base pyyaml scipy numpy spglib h5py pip pytest codecov pytest-cov c-compiler cxx-compiler cmake pypolymlp ase maturin
+          conda install --yes -c conda-forge matplotlib-base pyyaml scipy numpy spglib h5py pip pytest codecov pytest-cov c-compiler cxx-compiler cmake "nanobind<2.10" pypolymlp ase maturin
       - name: Setup symfc
         run: |
           conda activate test
@@ -44,6 +44,16 @@ jobs:
         run: |
           conda activate test
           pip install -e . -vvv
+      # pip does not build the C extension.  Build it in place as in
+      # "Building the C extension" of doc/install.md, so that the tests
+      # comparing lang="C" with lang="Rust" run.
+      - name: Build C extension
+        run: |
+          conda activate test
+          cmake -S . -B build/cmake -DPython_EXECUTABLE=$(which python)
+          cmake --build build/cmake
+          cmake --install build/cmake --prefix .
+          python -c "import phonopy._phonopy, phonopy._recgrid"
       - name: Test with pytest
         run: |
           conda activate test

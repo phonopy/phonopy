@@ -43,8 +43,6 @@ jobs:
           cd phonors
           maturin develop --release
       - name: Setup phonopy
-        env:
-          PHONOPY_NO_C_EXT: "1"
         run: |
           conda activate test
           pip install -e . -vvv
