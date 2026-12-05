@@ -10,11 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from phonopy.harmonic.derivative_dynmat import DerivativeOfDynamicalMatrix
-from phonopy.harmonic.dynamical_matrix import (
-    DynamicalMatrix,
-    diagonalize_dynamical_matrices,
-    get_dynamical_matrices_at_qpoints,
-)
+from phonopy.harmonic.dynamical_matrix import DynamicalMatrix, get_phonons_at_qpoints
 from phonopy.phonon.degeneracy import (
     delta_dynamical_matrix,
     derivative_along_direction,
@@ -23,6 +19,123 @@ from phonopy.phonon.degeneracy import (
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.symmetry import Symmetry
 from phonopy.utils import similarity_transformation
+
+
+def get_little_group_projector(
+    q: Sequence[float] | NDArray[np.double],
+    reciprocal_operations: NDArray[np.int64],
+    rotations_cartesian: NDArray[np.double],
+    tolerance: float = 1e-5,
+) -> NDArray[np.double]:
+    """Return the mean of the Cartesian matrices of the little group of q.
+
+    An operation R is in the little group when R q = q within ``tolerance``
+    for q reduced to [-1/2, 1/2] by ``np.rint``.  The operations that map q
+    to q + G with G != 0 on the boundary of the Brillouin zone are therefore
+    not taken.  The mean is the projector onto the vectors invariant under the
+    little group.  A vector v at q, such as a group velocity, is projected by
+    ``projector @ v``.
+
+    Parameters
+    ----------
+    q : array_like
+        q-point in reduced coordinates.  shape=(3,)
+    reciprocal_operations : ndarray
+        Operations on q-points in reduced coordinates.
+        shape=(num_ops, 3, 3), dtype='int64'
+    rotations_cartesian : ndarray
+        Cartesian matrices of the same operations in the same order.
+        shape=(num_ops, 3, 3), dtype='double'
+    tolerance : float, optional
+        Tolerance of R q = q in reduced coordinates.  Default is 1e-5.
+
+    Returns
+    -------
+    ndarray
+        shape=(3, 3), dtype='double'
+
+    """
+    q_reduced = np.asarray(q, dtype="double")
+    q_reduced = q_reduced - np.rint(q_reduced)
+    diff = q_reduced - np.asarray(reciprocal_operations) @ q_reduced
+    is_little = (np.abs(diff) < tolerance).all(axis=1)
+    return np.asarray(rotations_cartesian, dtype="double")[is_little].mean(axis=0)
+
+
+def get_dynamical_matrix_derivatives(
+    dynamical_matrix: DynamicalMatrix,
+    qpoints: NDArray[np.double],
+    q_length: float | None = None,
+    derivative: DerivativeOfDynamicalMatrix | None = None,
+    lifting_direction: NDArray[np.double] | None = None,
+) -> tuple[NDArray[np.cdouble] | None, NDArray[np.cdouble]]:
+    """Return derivatives of dynamical matrices at q-points.
+
+    The arrays of all q-points are allocated at once.  Call this before a
+    loop over q-points that calls BLAS, so that kernels of phonors are not
+    called in that loop.
+
+    Parameters
+    ----------
+    dynamical_matrix : DynamicalMatrix
+        Dynamical matrix class instance.
+    qpoints : ndarray
+        q-points in reduced coordinates.  shape=(num_qpoints, 3)
+    q_length : float, optional
+        When set, the derivatives are approximated by central finite
+        differences D(q + dq) - D(q - dq) with |dq| = q_length in Cartesian
+        coordinates.  Default is None, which selects the analytical
+        derivatives.
+    derivative : DerivativeOfDynamicalMatrix, optional
+        Used for the analytical derivatives.  When None, one is created.
+    lifting_direction : ndarray, optional
+        Cartesian unit vector.  When given, the derivatives along it are
+        also returned.  shape=(3,)
+
+    Returns
+    -------
+    dD_lifting : ndarray or None
+        Derivatives along lifting_direction, or None when it is None.
+        shape=(num_qpoints, num_band, num_band), dtype='cdouble'
+    dD_cart : ndarray
+        Derivatives with respect to Cartesian components of q.
+        shape=(num_qpoints, 3, num_band, num_band), dtype='cdouble'
+
+    """
+    if q_length is None:
+        if derivative is None:
+            derivative = DerivativeOfDynamicalMatrix(
+                dynamical_matrix, lang=dynamical_matrix.lang
+            )
+        dD_cart = derivative.run_at_qpoints(qpoints)
+        if lifting_direction is None:
+            return None, dD_cart
+        # derivative_along_direction takes the Cartesian axis first.
+        dD_lifting = derivative_along_direction(
+            dD_cart.transpose(1, 0, 2, 3), lifting_direction
+        )
+        return dD_lifting, dD_cart
+
+    def _get_dD_FD(
+        q: NDArray[np.double], direction: NDArray[np.double]
+    ) -> NDArray[np.cdouble]:
+        dq_cart = direction / np.linalg.norm(direction) * q_length
+        dq = dynamical_matrix.primitive.cell @ dq_cart
+        return delta_dynamical_matrix(q, dq, dynamical_matrix) / q_length / 2
+
+    dD_lifting_fd: NDArray[np.cdouble] | None = None
+    if lifting_direction is not None:
+        dD_lifting_fd = np.array(
+            [_get_dD_FD(q, lifting_direction) for q in qpoints],
+            dtype="cdouble",
+            order="C",
+        )
+    dD_cart = np.array(
+        [[_get_dD_FD(q, direction) for direction in np.eye(3)] for q in qpoints],
+        dtype="cdouble",
+        order="C",
+    )
+    return dD_lifting_fd, dD_cart
 
 
 class GroupVelocity:
@@ -77,10 +190,8 @@ class GroupVelocity:
 
         """
         self._dynmat = dynamical_matrix
-        primitive = dynamical_matrix.primitive
-        self._reciprocal_lattice_inv = primitive.cell
         self._reciprocal_lattice: NDArray[np.double] = np.linalg.inv(
-            self._reciprocal_lattice_inv
+            dynamical_matrix.primitive.cell
         )  # type: ignore
         self._ddm: DerivativeOfDynamicalMatrix | None = None
         self.q_length = q_length
@@ -147,8 +258,16 @@ class GroupVelocity:
             self._group_velocities = np.array([], dtype="double")
             return
 
-        freqs, eigvecs = self._get_frequencies_and_eigenvectors(qpoints)
-        dD_lifting, dD_cart = self._get_dD(qpoints)
+        freqs, eigvecs = get_phonons_at_qpoints(self._dynmat, qpoints, self._factor)
+        assert eigvecs is not None
+        dD_lifting, dD_cart = get_dynamical_matrix_derivatives(
+            self._dynmat,
+            qpoints,
+            q_length=self._q_length,
+            derivative=self._ddm,
+            lifting_direction=self._lifting_direction,
+        )
+        assert dD_lifting is not None
         gv = np.array(
             [
                 self._calculate_group_velocity_at_q(
@@ -189,33 +308,6 @@ class GroupVelocity:
         """Return group velocities."""
         return self._group_velocities
 
-    def _get_frequencies_and_eigenvectors(
-        self, qpoints: NDArray[np.double]
-    ) -> tuple[NDArray[np.double], NDArray[np.cdouble]]:
-        """Return frequencies and eigenvectors at q-points.
-
-        Dynamical matrices at all q-points are built and diagonalized at
-        once.
-
-        Returns
-        -------
-        freqs : ndarray
-            Frequencies in THz. Imaginary frequencies are given as negative
-            values.
-            shape=(num_qpoints, num_band), dtype='double'
-        eigvecs : ndarray
-            Eigenvectors in columns.
-            shape=(num_qpoints, num_band, num_band), dtype='cdouble'
-
-        """
-        dynmats = get_dynamical_matrices_at_qpoints(self._dynmat, qpoints)
-        eigvals, eigvecs = diagonalize_dynamical_matrices(
-            dynmats, lang=self._dynmat.lang
-        )
-        assert eigvecs is not None
-        freqs = np.sqrt(np.abs(eigvals)) * np.sign(eigvals) * self._factor
-        return freqs, eigvecs
-
     def _calculate_group_velocity_at_q(
         self,
         freqs: NDArray[np.double],
@@ -225,7 +317,8 @@ class GroupVelocity:
     ) -> NDArray[np.double]:
         """Return group velocities at a q-point.
 
-        dD_lifting and dD_cart are those of ``_get_dD`` at this q-point.
+        dD_lifting and dD_cart are those of
+        ``get_dynamical_matrix_derivatives`` at this q-point.
 
         """
         gv = np.zeros((len(freqs), 3), dtype="double", order="C")
@@ -254,16 +347,19 @@ class GroupVelocity:
         qpoints : shape=(qpoints, 3)
 
         """
-        q_in_BZ = qpoints - np.rint(qpoints)
-        r_cart_mean = np.array([self._get_r_cart_mean(q) for q in q_in_BZ])
-        return gv @ r_cart_mean.transpose(0, 2, 1)
-
-    def _get_r_cart_mean(self, q: NDArray[np.double]) -> NDArray[np.double]:
-        """Return the mean of the Cartesian rotations that satisfy R q = q."""
         assert self._symmetry is not None
-        diff = q - self._reciprocal_ops @ q
-        is_little = (np.abs(diff) < self._symmetry.tolerance).all(axis=1)
-        return self._reciprocal_ops_cart[is_little].mean(axis=0)
+        projectors = np.array(
+            [
+                get_little_group_projector(
+                    q,
+                    self._reciprocal_ops,
+                    self._reciprocal_ops_cart,
+                    tolerance=self._symmetry.tolerance,
+                )
+                for q in qpoints
+            ]
+        )
+        return gv @ projectors.transpose(0, 2, 1)
 
     def _handle_deprecated_perturbation(
         self,
@@ -305,81 +401,3 @@ class GroupVelocity:
         else:
             direction = np.dot(self._reciprocal_lattice, degeneracy_lifting_direction)
         return direction / np.linalg.norm(direction)
-
-    def _get_dD(
-        self, qpoints: NDArray[np.double]
-    ) -> tuple[NDArray[np.cdouble], NDArray[np.cdouble]]:
-        """Compute derivatives or finite differences of dynamcial matrices.
-
-        The arrays of all q-points are allocated at once.  This is done
-        before the loop over q-points that calls BLAS, so that kernels of
-        phonors are not called in that loop.
-
-        Parameters
-        ----------
-        qpoints : ndarray
-            q-points in reduced coordinates.
-            shape=(num_qpoints, 3)
-
-        Returns
-        -------
-        dD_lifting : ndarray
-            Derivatives along self._lifting_direction.
-            shape=(num_qpoints, num_band, num_band)
-        dD_cart : ndarray
-            Derivatives with respect to Cartesian components of q.
-            shape=(num_qpoints, 3, num_band, num_band)
-
-        """
-        if self._q_length is None:
-            return self._get_dD_analytical(qpoints)
-        return self._get_dD_FD_at_qpoints(qpoints)
-
-    def _get_dD_FD_at_qpoints(
-        self, qpoints: NDArray[np.double]
-    ) -> tuple[NDArray[np.cdouble], NDArray[np.cdouble]]:
-        """Compute finite differences of dynamcial matrices at q-points."""
-        dD_lifting = np.array(
-            [self._get_dD_FD(q, self._lifting_direction) for q in qpoints],
-            dtype="cdouble",
-            order="C",
-        )
-        dD_cart = np.array(
-            [
-                [self._get_dD_FD(q, direction) for direction in np.eye(3)]
-                for q in qpoints
-            ],
-            dtype="cdouble",
-            order="C",
-        )
-        return dD_lifting, dD_cart
-
-    def _get_dD_analytical(
-        self, qpoints: NDArray[np.double]
-    ) -> tuple[NDArray[np.cdouble], NDArray[np.cdouble]]:
-        """Compute derivatives of dynamcial matrices at q-points."""
-        assert self._ddm is not None
-        dD_cart = self._ddm.run_at_qpoints(qpoints)
-        # derivative_along_direction takes the Cartesian axis first.
-        dD_lifting = derivative_along_direction(
-            dD_cart.transpose(1, 0, 2, 3), self._lifting_direction
-        )
-        return dD_lifting, dD_cart
-
-    def _get_dD_FD(
-        self,
-        q: NDArray[np.double],
-        direction: NDArray[np.double],
-    ) -> NDArray[np.cdouble]:
-        """Compute finite difference of dynamcial matrices.
-
-        dq :
-            q-shift in reduced coordinates in reciprocal space.
-            dq = L*^-1 dq_cart
-
-        """
-        assert self._q_length is not None
-        dq_cart = direction / np.linalg.norm(direction) * self._q_length
-        dq = self._dynmat.primitive.cell @ dq_cart
-        ddm = delta_dynamical_matrix(q, dq, self._dynmat) / self._q_length / 2
-        return ddm

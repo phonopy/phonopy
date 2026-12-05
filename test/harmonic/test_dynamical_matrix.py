@@ -16,6 +16,7 @@ from phonopy.harmonic.dynamical_matrix import (
     diagonalize_dynamical_matrices,
     get_dynamical_matrices_at_qpoints,
     get_dynamical_matrix,
+    get_phonons_at_qpoints,
 )
 
 dynmat_ref_000 = [
@@ -1217,3 +1218,32 @@ def test_diagonalize_dynamical_matrices_non_destructive(ph_nacl: Phonopy):
     # The values-only kernel must also leave the input untouched.
     diagonalize_dynamical_matrices(dynmat, with_eigenvectors=False, lang="Rust")
     np.testing.assert_array_equal(dynmat, dynmat_ref)
+
+
+def test_get_phonons_at_qpoints(ph_nacl: Phonopy):
+    """Test get_phonons_at_qpoints by NaCl with NAC.
+
+    The frequencies agree with those of Phonopy.run_qpoints, and the
+    eigenvectors diagonalize the dynamical matrices.
+
+    """
+    dm = ph_nacl.dynamical_matrix
+    assert dm is not None
+    factor = ph_nacl.unit_conversion_factor
+    freqs, eigvecs = get_phonons_at_qpoints(dm, _PARITY_QPOINTS, factor)
+    assert eigvecs is not None
+    ph_nacl.run_qpoints(_PARITY_QPOINTS)
+    assert ph_nacl.qpoints is not None
+    np.testing.assert_allclose(freqs, ph_nacl.qpoints.frequencies, atol=1e-8)
+
+    dynmats = get_dynamical_matrices_at_qpoints(dm, _PARITY_QPOINTS)
+    eigvals = np.sign(freqs) * (freqs / factor) ** 2
+    np.testing.assert_allclose(
+        dynmats @ eigvecs, eigvecs * eigvals[:, None, :], atol=1e-8
+    )
+
+    freqs_only, none = get_phonons_at_qpoints(
+        dm, _PARITY_QPOINTS, factor, with_eigenvectors=False
+    )
+    assert none is None
+    np.testing.assert_allclose(freqs_only, freqs, atol=1e-8)

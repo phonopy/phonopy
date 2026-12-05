@@ -7,6 +7,7 @@ from numpy.typing import NDArray
 
 from phonopy import Phonopy
 from phonopy.harmonic.derivative_dynmat import DerivativeOfDynamicalMatrix
+from phonopy.harmonic.dynamical_matrix import get_phonons_at_qpoints
 from phonopy.phonon.degeneracy import degenerate_sets
 from phonopy.phonon.grid import BZGrid
 from phonopy.phonon.group_velocity import GroupVelocity
@@ -14,114 +15,177 @@ from phonopy.phonon.velocity_matrix import VelocityMatrix
 from phonopy.physical_units import get_physical_units
 
 
-def test_velocity_matrices_are_not_projected(ph_si: Phonopy):
-    """Test that run does not overwrite the diagonal of velocity matrices.
+def _rotate_degenerate_set(
+    eigvecs: NDArray[np.cdouble], bands: list[int]
+) -> tuple[NDArray[np.cdouble], NDArray[np.cdouble]]:
+    """Return eigenvectors rotated in a set of degenerate bands.
 
-    Group velocities are projected by the little group of q, but velocity
-    matrices are not. The diagonal is compared with the group velocities of
-    GroupVelocity without symmetry, which are not projected. The q-point is on
-    Gamma-L, where the projection changes the group velocities of some bands,
-    as the test asserts. At a q-point where the projection does nothing, this
-    test would pass with the overwritten diagonal.
+    The set must have two bands.  The unitary matrix is block-diagonal, with
+    a fixed 2x2 unitary block at the bands of the set.
 
     """
-    bz_grid = BZGrid(
-        [9, 9, 9],
-        lattice=ph_si.primitive.cell,
-        symmetry_dataset=ph_si.primitive_symmetry.dataset,
-    )
-    velocity = VelocityMatrix(
-        ph_si.dynamical_matrix,
-        rotations_cartesian=bz_grid.rotations_cartesian,
-        reciprocal_operations=bz_grid.reciprocal_operations,
-    )
+    block = np.array([[0.6, 0.8j], [0.8j, 0.6]], dtype="cdouble")
+    unitary = np.eye(len(eigvecs), dtype="cdouble")
+    unitary[np.ix_(bands, bands)] = block
+    return eigvecs @ unitary, unitary
+
+
+def test_velocity_matrices_with_given_eigenvectors(ph_si: Phonopy):
+    """Test velocity matrices computed from eigenvectors given to run.
+
+    With the eigenvectors of numpy.linalg.eigh, the velocity matrix agrees
+    with the reference element by element.  With eigenvectors rotated by a
+    unitary matrix U in a set of degenerate transverse bands on Gamma-L, it
+    is U^H V U, which differs from V, as the test asserts.
+
+    """
     assert ph_si.dynamical_matrix is not None
-    group_velocity = GroupVelocity(ph_si.dynamical_matrix)
-    q_point = np.array([1, 1, 1], dtype="double") / 9
+    q_point = [0.1, 0.1, 0.1]
+    vm_ref, freqs = _get_reference_velocity_matrix(ph_si, q_point)
+    dynmat = ph_si.dynamical_matrix
+    dynmat.run(q_point)
+    assert dynmat.dynamical_matrix is not None
+    _, eigvecs = np.linalg.eigh(dynmat.dynamical_matrix)
+    sets = degenerate_sets(freqs)
+    bands = next(s for s in sets if len(s) == 2 and freqs[s[0]] > 1)
+    rot_eigvecs, unitary = _rotate_degenerate_set(eigvecs, bands)
 
-    velocity.run([q_point])
-    group_velocity.run([q_point])
-
+    velocity = VelocityMatrix(dynmat)
+    velocity.run(
+        [q_point, q_point],
+        frequencies=np.array([freqs, freqs]),
+        eigenvectors=np.array([eigvecs, rot_eigvecs]),
+    )
     assert velocity.velocity_matrices is not None
-    assert velocity.group_velocities is not None
-    assert group_velocity.group_velocities is not None
-    diagonal = np.einsum("aii->ia", velocity.velocity_matrices[0]).real
-    expected_diagonal = group_velocity.group_velocities[0]
-    projected = expected_diagonal @ velocity._get_projector(q_point).T
+    vm, vm_rot = velocity.velocity_matrices
+    np.testing.assert_allclose(vm, vm_ref, rtol=0, atol=1e-8)
+    expected = unitary.T.conj() @ vm_ref @ unitary
+    assert not np.allclose(vm_rot, vm_ref, atol=1e-2)
+    np.testing.assert_allclose(vm_rot, expected, rtol=0, atol=1e-8)
 
-    assert not np.allclose(expected_diagonal, projected, atol=1e-2)
-    np.testing.assert_allclose(diagonal, expected_diagonal, atol=1e-8)
-    np.testing.assert_allclose(velocity.group_velocities[0], projected, atol=1e-8)
+
+def test_velocity_matrices_without_lifting(ph_si: Phonopy):
+    """Test that run does not rotate the eigenvectors of the eigensolver.
+
+    The velocity matrix of run without eigenvectors agrees with that of the
+    eigenvectors of the same eigensolver given to run.  On Gamma-L, the
+    deprecated lifting along a direction changes it, as the test asserts.
+
+    """
+    assert ph_si.dynamical_matrix is not None
+    q_points = np.array([[0.1, 0.1, 0.1]])
+    velocity = VelocityMatrix(ph_si.dynamical_matrix)
+    freqs, eigvecs = get_phonons_at_qpoints(
+        ph_si.dynamical_matrix, q_points, get_physical_units().DefaultToTHz
+    )
+    velocity.run(q_points)
+    assert velocity.velocity_matrices is not None
+    vm = velocity.velocity_matrices.copy()
+    velocity.run(q_points, frequencies=freqs, eigenvectors=eigvecs)
+    np.testing.assert_allclose(velocity.velocity_matrices, vm, rtol=0, atol=1e-12)
+
+    # REMOVE-AT-V5: degeneracy_lifting_direction is removed.
+    with pytest.warns(DeprecationWarning, match="degeneracy_lifting_direction"):
+        velocity.run(q_points, degeneracy_lifting_direction=[1, 0, 0])
+    assert not np.allclose(velocity.velocity_matrices, vm, atol=1e-2)
+
+
+def test_velocity_matrices_given_eigenvectors_errors(ph_si: Phonopy):
+    """Test errors of frequencies and eigenvectors given to run."""
+    assert ph_si.dynamical_matrix is not None
+    velocity = VelocityMatrix(ph_si.dynamical_matrix)
+    q_points = np.array([[0.1, 0.1, 0.1]])
+    freqs, eigvecs = get_phonons_at_qpoints(
+        ph_si.dynamical_matrix, q_points, get_physical_units().DefaultToTHz
+    )
+    with pytest.raises(ValueError, match="given together"):
+        velocity.run(q_points, frequencies=freqs)
+    with pytest.raises(ValueError, match="given together"):
+        velocity.run(q_points, eigenvectors=eigvecs)
+    with pytest.raises(ValueError, match="Shapes"):
+        velocity.run(q_points, frequencies=freqs[0], eigenvectors=eigvecs[0])
+    with pytest.raises(ValueError, match="Shapes"):
+        velocity.run(
+            [[0, 0, 0], [0.1, 0.1, 0.1]], frequencies=freqs, eigenvectors=eigvecs
+        )
 
 
 def test_velocity_matrices_degeneracy_lifting_direction(ph_si: Phonopy):
-    """Test degeneracy_lifting_direction of VelocityMatrix.run by Si.
+    """Test the deprecated degeneracy_lifting_direction of VelocityMatrix.run.
 
     The q-point is on Gamma-L, where transverse bands are doubly degenerate,
     so that velocity matrices depend on the lifting direction, as the test
     asserts. ``perturbation`` is a deprecated alias.
 
+    REMOVE-AT-V5: this test is removed.
+
     """
-    bz_grid = BZGrid(
-        [9, 9, 9],
-        lattice=ph_si.primitive.cell,
-        symmetry_dataset=ph_si.primitive_symmetry.dataset,
-    )
-    velocity = VelocityMatrix(
-        ph_si.dynamical_matrix,
-        rotations_cartesian=bz_grid.rotations_cartesian,
-        reciprocal_operations=bz_grid.reciprocal_operations,
-    )
+    assert ph_si.dynamical_matrix is not None
+    velocity = VelocityMatrix(ph_si.dynamical_matrix)
     q_points = [[0.1, 0.1, 0.1]]
 
-    velocity.run(q_points, degeneracy_lifting_direction=[1, 0, 0])
+    with pytest.warns(DeprecationWarning, match="degeneracy_lifting_direction"):
+        velocity.run(q_points, degeneracy_lifting_direction=[1, 0, 0])
     vm_100 = velocity.velocity_matrices
-    velocity.run(q_points, degeneracy_lifting_direction=[0, 1, 0])
+    with pytest.warns(DeprecationWarning, match="degeneracy_lifting_direction"):
+        velocity.run(q_points, degeneracy_lifting_direction=[0, 1, 0])
     vm_010 = velocity.velocity_matrices
     assert vm_100 is not None and vm_010 is not None
     assert not np.allclose(vm_100, vm_010, atol=1e-2)
 
-    with pytest.warns(DeprecationWarning, match="degeneracy_lifting_direction"):
+    with pytest.warns(DeprecationWarning, match="perturbation"):
         velocity.run(q_points, perturbation=[1, 0, 0])
     np.testing.assert_array_equal(velocity.velocity_matrices, vm_100)
 
+    with pytest.raises(ValueError, match="cannot be given together"):
+        velocity.run(
+            q_points, perturbation=[1, 0, 0], degeneracy_lifting_direction=[1, 0, 0]
+        )
+
 
 def test_group_velocities_agree_with_group_velocity(ph_si: Phonopy):
-    """Test group velocities of VelocityMatrix against GroupVelocity by Si.
+    """Test the deprecated group velocities of VelocityMatrix by Si.
 
-    Both classes lift the degeneracy along the same direction and project
-    the group velocities by the little group of q. The q-points on Gamma-L
-    and at W have degenerate bands whose group velocities are changed by the
+    They agree with those of GroupVelocity when the degeneracy is lifted along
+    the same direction, (1, 2, 3) in Cartesian coordinates, given in reduced
+    coordinates of the reciprocal lattice.  The q-points on Gamma-L and at W
+    have degenerate bands whose group velocities are changed by the
     projection, as the test asserts.
 
+    REMOVE-AT-V5: this test is removed.
+
     """
+    assert ph_si.dynamical_matrix is not None
     bz_grid = BZGrid(
         [9, 9, 9],
         lattice=ph_si.primitive.cell,
         symmetry_dataset=ph_si.primitive_symmetry.dataset,
     )
-    velocity = VelocityMatrix(
-        ph_si.dynamical_matrix,
-        rotations_cartesian=bz_grid.rotations_cartesian,
-        reciprocal_operations=bz_grid.reciprocal_operations,
-    )
+    with pytest.warns(DeprecationWarning, match="rotations_cartesian"):
+        velocity = VelocityMatrix(
+            ph_si.dynamical_matrix,
+            rotations_cartesian=bz_grid.rotations_cartesian,
+            reciprocal_operations=bz_grid.reciprocal_operations,
+        )
     group_velocity = GroupVelocity(
         ph_si.dynamical_matrix, symmetry=ph_si.primitive_symmetry
     )
     q_points = [[0.1, 0, 0], [0.5, 0.25, 0.75], [0.1, 0.2, 0.3]]
+    direction = ph_si.primitive.cell @ np.array([1, 2, 3], dtype="double")
 
-    velocity.run(q_points)
+    with pytest.warns(DeprecationWarning, match="degeneracy_lifting_direction"):
+        velocity.run(q_points, degeneracy_lifting_direction=direction)
     group_velocity.run(q_points)
 
     assert velocity.velocity_matrices is not None
-    assert velocity.group_velocities is not None
+    with pytest.warns(DeprecationWarning, match="group_velocities"):
+        gv = velocity.group_velocities
+    assert gv is not None
     assert group_velocity.group_velocities is not None
     diagonal = np.einsum("qaii->qia", velocity.velocity_matrices).real
     for i in (0, 1):
-        assert not np.allclose(diagonal[i], velocity.group_velocities[i], atol=1e-2)
-    np.testing.assert_allclose(
-        velocity.group_velocities, group_velocity.group_velocities, atol=1e-8
-    )
+        assert not np.allclose(diagonal[i], gv[i], atol=1e-2)
+    np.testing.assert_allclose(gv, group_velocity.group_velocities, atol=1e-8)
 
 
 # Block sums at the H point of Zr3N4, sum_a sum_{s in I, s' in J}
@@ -191,16 +255,7 @@ block_sums_zr3n4_H = [
 
 def _get_velocity_matrix(ph: Phonopy) -> VelocityMatrix:
     assert ph.dynamical_matrix is not None
-    bz_grid = BZGrid(
-        [4, 4, 4],
-        lattice=ph.primitive.cell,
-        symmetry_dataset=ph.primitive_symmetry.dataset,
-    )
-    return VelocityMatrix(
-        ph.dynamical_matrix,
-        rotations_cartesian=bz_grid.rotations_cartesian,
-        reciprocal_operations=bz_grid.reciprocal_operations,
-    )
+    return VelocityMatrix(ph.dynamical_matrix)
 
 
 def _get_block_sums(
@@ -343,42 +398,32 @@ def test_velocity_matrices_many_qpoints(ph_si: Phonopy, q_length: float | None):
     """Test that VelocityMatrix.run at many q-points agrees with one by one.
 
     Derivatives of dynamical matrices of all q-points are computed before
-    the loop over q-points. The products V^a_ss' conj(V^b_ss') are compared,
-    because they do not depend on the phases of eigenvectors. They differ
-    among the q-points, as the test asserts, so that results stored in a
-    wrong order are detected. The first two q-points have degenerate bands.
+    the loop over q-points. The sums of V^a_ss' conj(V^b_ss') over pairs of
+    degenerate sets are compared, because they depend neither on the phases
+    of eigenvectors nor on their choice in degenerate sets, see
+    _get_block_sums. They differ among the q-points, as the test asserts, so
+    that results stored in a wrong order are detected. The first two
+    q-points have degenerate bands.
 
     """
     assert ph_si.dynamical_matrix is not None
-    bz_grid = BZGrid(
-        [4, 4, 4],
-        lattice=ph_si.primitive.cell,
-        symmetry_dataset=ph_si.primitive_symmetry.dataset,
-    )
-    velocity = VelocityMatrix(
-        ph_si.dynamical_matrix,
-        q_length=q_length,
-        rotations_cartesian=bz_grid.rotations_cartesian,
-        reciprocal_operations=bz_grid.reciprocal_operations,
-    )
+    velocity = VelocityMatrix(ph_si.dynamical_matrix, q_length=q_length)
     q_points = [[0.1, 0.1, 0.1], [0.5, 0.25, 0.75], [0.1, 0.2, 0.3]]
+    freqs = [_get_reference_velocity_matrix(ph_si, q)[1] for q in q_points]
     velocity.run(q_points)
     assert velocity.velocity_matrices is not None
-    assert velocity.group_velocities is not None
     assert velocity.velocity_matrices.shape == (3, 3, 6, 6)
-    vm_at_once = velocity.velocity_matrices
-    products_at_once = np.einsum("qaij,qbij->qijab", vm_at_once, vm_at_once.conj())
-    gv_at_once = velocity.group_velocities
+    sums_at_once = [
+        _get_block_sums(vm, f)
+        for vm, f in zip(velocity.velocity_matrices, freqs, strict=True)
+    ]
     for i, j in ((0, 1), (0, 2), (1, 2)):
-        assert not np.allclose(products_at_once[i], products_at_once[j], atol=1)
+        assert sums_at_once[i].shape != sums_at_once[j].shape or not np.allclose(
+            sums_at_once[i], sums_at_once[j], atol=1
+        )
 
     for i, q_point in enumerate(q_points):
         velocity.run([q_point])
         assert velocity.velocity_matrices is not None
-        assert velocity.group_velocities is not None
-        vm = velocity.velocity_matrices[0]
-        products = np.einsum("aij,bij->ijab", vm, vm.conj())
-        np.testing.assert_allclose(products_at_once[i], products, rtol=0, atol=1e-6)
-        np.testing.assert_allclose(
-            gv_at_once[i], velocity.group_velocities[0], rtol=0, atol=1e-8
-        )
+        sums = _get_block_sums(velocity.velocity_matrices[0], freqs[i])
+        np.testing.assert_allclose(sums_at_once[i], sums, rtol=0, atol=1e-6)
