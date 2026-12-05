@@ -7,15 +7,16 @@ import numpy as np
 import pytest
 
 from phonopy import Phonopy
-from phonopy.phonon.group_velocity import GroupVelocity
+from phonopy.phonon.grid import BZGrid
+from phonopy.phonon.group_velocity import GroupVelocity, get_little_group_projector
 
 
 def test_gv_nacl(ph_nacl: Phonopy):
     """Test of GroupVelocity by NaCl (Gonze-Lee NAC).
 
     With the analytic Gonze-Lee derivative now available, this test
-    goes through ``_get_dD_analytical``.  The reference values were
-    originally captured against ``_get_dD_FD`` and agree with the
+    goes through the analytical derivatives.  The reference values were
+    originally captured against the finite differences and agree with the
     analytic path to within ``atol=1e-5``.
 
     """
@@ -49,7 +50,7 @@ def test_gv_nacl(ph_nacl: Phonopy):
 def test_gv_nacl_wang(ph_nacl_wang: Phonopy):
     """Test of GroupVelocity by NaCl with Wang's NAC method.
 
-    This test should pass _get_dD_analytical.
+    This test goes through the analytical derivatives.
 
     """
     gv_ref = [
@@ -84,7 +85,7 @@ def test_gv_nacl_wang(ph_nacl_wang: Phonopy):
 def test_gv_si(ph_si: Phonopy):
     """Test of GroupVelocity by Si.
 
-    This test should pass _get_dD_analytical.
+    This test goes through the analytical derivatives.
 
     """
     gv_ref = [
@@ -270,3 +271,48 @@ def test_phonopy_group_velocity_delta_q(ph_si: Phonopy):  # REMOVE-AT-V5
             rtol=0,
             atol=1e-8,
         )
+
+
+@pytest.mark.parametrize(
+    "q_point,kind",
+    [
+        ([0, 0, 0], "zero"),
+        ([1, 1, 1], "zero"),
+        ([0.1, 0.1, 0.1], "line"),
+        ([1.1, 0.1, -0.9], "line"),
+        ([0.1, 0.2, 0.3], "plane"),
+        ([0.1, 0.2, 0.35], "identity"),
+    ],
+)
+def test_get_little_group_projector(ph_si: Phonopy, q_point: list[float], kind: str):
+    """Test get_little_group_projector by Si.
+
+    The mean over the full point group of Si is zero.  On Gamma-L, the
+    little group is C3v about the line, and the projector is n n^T with n
+    the unit vector along q in Cartesian coordinates.  The q-point
+    [0.1, 0.2, 0.3] is (0.4, 0.2, 0) in Cartesian coordinates up to a factor,
+    on the mirror plane z = 0 of the Si cell of the test.  At a general
+    q-point, the little group is the identity only.  q-points that differ by
+    a reciprocal lattice vector give the same projector.
+
+    """
+    bz_grid = BZGrid(
+        [9, 9, 9],
+        lattice=ph_si.primitive.cell,
+        symmetry_dataset=ph_si.primitive_symmetry.dataset,
+    )
+    projector = get_little_group_projector(
+        q_point, bz_grid.reciprocal_operations, bz_grid.rotations_cartesian
+    )
+    if kind == "zero":
+        expected = np.zeros((3, 3))
+    elif kind == "line":
+        q_reduced = np.array(q_point) - np.rint(q_point)
+        q_cart = np.linalg.inv(ph_si.primitive.cell) @ q_reduced
+        n = q_cart / np.linalg.norm(q_cart)
+        expected = np.outer(n, n)
+    elif kind == "plane":
+        expected = np.diag([1.0, 1.0, 0.0])
+    else:
+        expected = np.eye(3)
+    np.testing.assert_allclose(projector, expected, atol=1e-12)

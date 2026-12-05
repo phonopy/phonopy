@@ -1483,6 +1483,62 @@ def _diagonalize_dynamical_matrices_np(
     return np.ascontiguousarray(eigenvalues.real, dtype="double"), None
 
 
+def get_phonons_at_qpoints(
+    dm: DynamicalMatrix | DynamicalMatrixWang | DynamicalMatrixGL,
+    qpoints: NDArray[np.double],
+    frequency_factor_to_THz: float,
+    nac_q_direction: NDArray[np.double] | None = None,
+    with_eigenvectors: bool = True,
+    lang: Literal["C", "Rust"] | None = None,
+) -> tuple[NDArray[np.double], NDArray[np.cdouble] | None]:
+    """Return phonon frequencies and eigenvectors at q-points.
+
+    Dynamical matrices at all q-points are built by
+    ``get_dynamical_matrices_at_qpoints`` and diagonalized at once by
+    ``diagonalize_dynamical_matrices``.  The eigenvalues are converted to
+    frequencies by sqrt(|eigenvalue|) * sign(eigenvalue) *
+    frequency_factor_to_THz.
+
+    Parameters
+    ----------
+    dm : DynamicalMatrix
+        DynamicalMatrix instance.
+    qpoints : ndarray
+        q-points in reduced coordinates.  shape=(n_qpoints, 3)
+    frequency_factor_to_THz : float
+        Factor that converts sqrt of eigenvalues to frequencies in THz.
+    nac_q_direction : ndarray, optional
+        See ``get_dynamical_matrices_at_qpoints``.
+    with_eigenvectors : bool, optional
+        Return eigenvectors in addition to frequencies.  Default is True.
+    lang : {"C", "Rust"}, optional
+        Backend of both building and diagonalizing.  When None (default),
+        ``dm.lang`` is used.
+
+    Returns
+    -------
+    frequencies : ndarray
+        Frequencies in THz.  Imaginary frequencies are given as negative
+        values.  shape=(n_qpoints, num_band), dtype='double'
+    eigenvectors : ndarray or None
+        Eigenvectors in columns.
+        shape=(n_qpoints, num_band, num_band), dtype='cdouble', order='C'
+        when ``with_eigenvectors`` is True; otherwise None.
+
+    """
+    _lang = lang if lang is not None else dm.lang
+    dynmats = get_dynamical_matrices_at_qpoints(
+        dm, qpoints, nac_q_direction=nac_q_direction, lang=_lang
+    )
+    eigenvalues, eigenvectors = diagonalize_dynamical_matrices(
+        dynmats, with_eigenvectors=with_eigenvectors, lang=_lang
+    )
+    frequencies = (
+        np.sqrt(np.abs(eigenvalues)) * np.sign(eigenvalues) * frequency_factor_to_THz
+    )
+    return frequencies, eigenvectors
+
+
 @dataclasses.dataclass
 class _DynmatQpointsArgs:
     qpoints: NDArray[np.double]
