@@ -11,11 +11,7 @@ from numpy.typing import NDArray
 
 from phonopy.harmonic.derivative_dynmat import DerivativeOfDynamicalMatrix
 from phonopy.harmonic.dynamical_matrix import DynamicalMatrix, get_phonons_at_qpoints
-from phonopy.phonon.degeneracy import (
-    delta_dynamical_matrix,
-    derivative_along_direction,
-    lift_degeneracy,
-)
+from phonopy.phonon.degeneracy import delta_dynamical_matrix, lift_degeneracy
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.symmetry import Symmetry
 from phonopy.utils import similarity_transformation
@@ -66,10 +62,12 @@ def get_dynamical_matrix_derivatives(
     dynamical_matrix: DynamicalMatrix,
     qpoints: NDArray[np.double],
     q_length: float | None = None,
-    derivative: DerivativeOfDynamicalMatrix | None = None,
-    lifting_direction: NDArray[np.double] | None = None,
-) -> tuple[NDArray[np.cdouble] | None, NDArray[np.cdouble]]:
+) -> NDArray[np.cdouble]:
     """Return derivatives of dynamical matrices at q-points.
+
+    The derivatives with respect to the Cartesian components of q are
+    returned.  The derivative along a Cartesian direction n is
+    ``np.einsum("a,qaij->qij", n, derivatives)``.
 
     The arrays of all q-points are allocated at once.  Call this before a
     loop over q-points that calls BLAS, so that kernels of phonors are not
@@ -83,59 +81,48 @@ def get_dynamical_matrix_derivatives(
         q-points in reduced coordinates.  shape=(num_qpoints, 3)
     q_length : float, optional
         When set, the derivatives are approximated by central finite
-        differences D(q + dq) - D(q - dq) with |dq| = q_length in Cartesian
-        coordinates.  Default is None, which selects the analytical
-        derivatives.
-    derivative : DerivativeOfDynamicalMatrix, optional
-        Used for the analytical derivatives.  When None, one is created.
-    lifting_direction : ndarray, optional
-        Cartesian unit vector.  When given, the derivatives along it are
-        also returned.  shape=(3,)
+        differences (D(q + dq) - D(q - dq)) / (2 q_length), where dq is
+        q_length along each Cartesian axis.  Default is None, which selects
+        the analytical derivatives.
 
     Returns
     -------
-    dD_lifting : ndarray or None
-        Derivatives along lifting_direction, or None when it is None.
-        shape=(num_qpoints, num_band, num_band), dtype='cdouble'
-    dD_cart : ndarray
-        Derivatives with respect to Cartesian components of q.
+    ndarray
         shape=(num_qpoints, 3, num_band, num_band), dtype='cdouble'
 
     """
-    if q_length is None:
-        if derivative is None:
-            derivative = DerivativeOfDynamicalMatrix(
-                dynamical_matrix, lang=dynamical_matrix.lang
-            )
-        dD_cart = derivative.run_at_qpoints(qpoints)
-        if lifting_direction is None:
-            return None, dD_cart
-        # derivative_along_direction takes the Cartesian axis first.
-        dD_lifting = derivative_along_direction(
-            dD_cart.transpose(1, 0, 2, 3), lifting_direction
-        )
-        return dD_lifting, dD_cart
+    if q_length is not None:
+        return _get_finite_differences(dynamical_matrix, qpoints, q_length)
+    derivative = DerivativeOfDynamicalMatrix(
+        dynamical_matrix, lang=dynamical_matrix.lang
+    )
+    return derivative.run_at_qpoints(qpoints)
 
-    def _get_dD_FD(
-        q: NDArray[np.double], direction: NDArray[np.double]
-    ) -> NDArray[np.cdouble]:
-        dq_cart = direction / np.linalg.norm(direction) * q_length
-        dq = dynamical_matrix.primitive.cell @ dq_cart
-        return delta_dynamical_matrix(q, dq, dynamical_matrix) / q_length / 2
 
-    dD_lifting_fd: NDArray[np.cdouble] | None = None
-    if lifting_direction is not None:
-        dD_lifting_fd = np.array(
-            [_get_dD_FD(q, lifting_direction) for q in qpoints],
-            dtype="cdouble",
-            order="C",
-        )
-    dD_cart = np.array(
-        [[_get_dD_FD(q, direction) for direction in np.eye(3)] for q in qpoints],
+def _get_finite_differences(
+    dynamical_matrix: DynamicalMatrix,
+    qpoints: NDArray[np.double],
+    q_length: float,
+) -> NDArray[np.cdouble]:
+    """Return central finite differences of dynamical matrices.
+
+    See ``get_dynamical_matrix_derivatives``.  The steps along the Cartesian
+    axes are converted to reduced coordinates by dq = L dq_cart, where the
+    rows of L are the basis vectors of the primitive cell.
+
+    """
+    dq_reduced = dynamical_matrix.primitive.cell @ (np.eye(3) * q_length)
+    return np.array(
+        [
+            [
+                delta_dynamical_matrix(q, dq, dynamical_matrix) / (2 * q_length)
+                for dq in dq_reduced.T
+            ]
+            for q in qpoints
+        ],
         dtype="cdouble",
         order="C",
     )
-    return dD_lifting_fd, dD_cart
 
 
 class GroupVelocity:
@@ -193,7 +180,6 @@ class GroupVelocity:
         self._reciprocal_lattice: NDArray[np.double] = np.linalg.inv(
             dynamical_matrix.primitive.cell
         )  # type: ignore
-        self._ddm: DerivativeOfDynamicalMatrix | None = None
         self.q_length = q_length
 
         self._symmetry = symmetry
@@ -260,14 +246,10 @@ class GroupVelocity:
 
         freqs, eigvecs = get_phonons_at_qpoints(self._dynmat, qpoints, self._factor)
         assert eigvecs is not None
-        dD_lifting, dD_cart = get_dynamical_matrix_derivatives(
-            self._dynmat,
-            qpoints,
-            q_length=self._q_length,
-            derivative=self._ddm,
-            lifting_direction=self._lifting_direction,
+        dD_cart = get_dynamical_matrix_derivatives(
+            self._dynmat, qpoints, q_length=self.q_length
         )
-        assert dD_lifting is not None
+        dD_lifting = np.einsum("a,qaij->qij", self._lifting_direction, dD_cart)
         gv = np.array(
             [
                 self._calculate_group_velocity_at_q(
@@ -285,25 +267,6 @@ class GroupVelocity:
         self._group_velocities = gv
 
     @property
-    def q_length(self) -> float | None:
-        """Setter and getter of q_length.
-
-        None selects the analytical derivative of the dynamical matrix.
-        ``DerivativeOfDynamicalMatrix`` is created when it is selected for
-        the first time and is kept for later use.
-
-        """
-        return self._q_length
-
-    @q_length.setter
-    def q_length(self, q_length: float | None) -> None:
-        self._q_length = q_length
-        if q_length is None and self._ddm is None:
-            self._ddm = DerivativeOfDynamicalMatrix(
-                self._dynmat, lang=self._dynmat.lang
-            )
-
-    @property
     def group_velocities(self) -> NDArray[np.double] | None:
         """Return group velocities."""
         return self._group_velocities
@@ -317,8 +280,9 @@ class GroupVelocity:
     ) -> NDArray[np.double]:
         """Return group velocities at a q-point.
 
-        dD_lifting and dD_cart are those of
-        ``get_dynamical_matrix_derivatives`` at this q-point.
+        dD_cart is that of ``get_dynamical_matrix_derivatives`` at this
+        q-point, and dD_lifting is the derivative along
+        self._lifting_direction.
 
         """
         gv = np.zeros((len(freqs), 3), dtype="double", order="C")

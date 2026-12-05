@@ -9,7 +9,6 @@ from collections.abc import Sequence
 import numpy as np
 from numpy.typing import NDArray
 
-from phonopy.harmonic.derivative_dynmat import DerivativeOfDynamicalMatrix
 from phonopy.harmonic.dynamical_matrix import DynamicalMatrix, get_phonons_at_qpoints
 from phonopy.phonon.degeneracy import lift_degeneracy
 from phonopy.phonon.group_velocity import (
@@ -33,6 +32,8 @@ class VelocityMatrix:
     Attributes
     ----------
     velocity_matrices : ndarray
+    q_length : float or None
+        See ``GroupVelocity``.
 
     """
 
@@ -65,7 +66,6 @@ class VelocityMatrix:
 
         """
         self._dynmat = dynamical_matrix
-        self._ddm: DerivativeOfDynamicalMatrix | None = None
         self.q_length = q_length
         if frequency_factor_to_THz is None:
             self._factor = get_physical_units().DefaultToTHz
@@ -180,48 +180,24 @@ class VelocityMatrix:
                     "Shapes of frequencies and eigenvectors do not match the "
                     "q-points and the number of bands."
                 )
-        dD_lifting, dD_cart = get_dynamical_matrix_derivatives(
-            self._dynmat,
-            _q_points,
-            q_length=self._q_length,
-            derivative=self._ddm,
-            lifting_direction=lifting_direction,
+        dD_cart = get_dynamical_matrix_derivatives(
+            self._dynmat, _q_points, q_length=self.q_length
         )
-        if dD_lifting is None:
-            vm = [
-                self._calculate_velocity_matrix_at_q(f, e, dD)
-                for f, e, dD in zip(freqs, eigvecs, dD_cart, strict=True)
-            ]
-        else:
-            # REMOVE-AT-V5: the deprecated lifting of degeneracy.
-            vm = [
-                self._calculate_velocity_matrix_at_q(
-                    f, lift_degeneracy(f, e, dD_l)[1], dD
-                )
-                for f, e, dD_l, dD in zip(
-                    freqs, eigvecs, dD_lifting, dD_cart, strict=True
-                )
-            ]
-        self._velocity_matrices = np.array(vm, dtype="cdouble", order="C")
-
-    @property
-    def q_length(self) -> float | None:
-        """Setter and getter of q_length.
-
-        None selects the analytical derivative of the dynamical matrix.
-        ``DerivativeOfDynamicalMatrix`` is created when it is selected for
-        the first time and is kept for later use.
-
-        """
-        return self._q_length
-
-    @q_length.setter
-    def q_length(self, q_length: float | None) -> None:
-        self._q_length = q_length
-        if q_length is None and self._ddm is None:
-            self._ddm = DerivativeOfDynamicalMatrix(
-                self._dynmat, lang=self._dynmat.lang
+        # REMOVE-AT-V5: the deprecated lifting of degeneracy.
+        if lifting_direction is not None:
+            dD_lifting = np.einsum("a,qaij->qij", lifting_direction, dD_cart)
+            eigvecs = np.array(
+                [
+                    lift_degeneracy(f, e, dD)[1]
+                    for f, e, dD in zip(freqs, eigvecs, dD_lifting, strict=True)
+                ]
             )
+
+        vm = [
+            self._calculate_velocity_matrix_at_q(f, e, dD)
+            for f, e, dD in zip(freqs, eigvecs, dD_cart, strict=True)
+        ]
+        self._velocity_matrices = np.array(vm, dtype="cdouble", order="C")
 
     @property
     def velocity_matrices(self) -> NDArray[np.cdouble] | None:
