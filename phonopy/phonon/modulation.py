@@ -11,11 +11,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from phonopy.harmonic.derivative_dynmat import DerivativeOfDynamicalMatrix
-from phonopy.harmonic.dynamical_matrix import (
-    DynamicalMatrix,
-    diagonalize_dynamical_matrices,
-    get_dynamical_matrices_at_qpoints,
-)
+from phonopy.harmonic.dynamical_matrix import DynamicalMatrix, get_phonons_at_qpoints
 from phonopy.interface.calculator import (
     StructureInfo,
     get_default_cell_filename,
@@ -159,7 +155,7 @@ class Modulation:
             dtype=np.cdouble,
             order="C",
         )
-        self._eigvals = np.zeros(len(self._phonon_modes), dtype="double")
+        self._frequencies = np.zeros(len(self._phonon_modes), dtype="double")
         self._eigvecs = np.zeros(
             (len(self._phonon_modes), len(self._primitive) * 3), dtype=np.cdouble
         )
@@ -172,20 +168,19 @@ class Modulation:
         qpoints = np.array(
             [ph_mode[0] for ph_mode in self._phonon_modes], dtype="double", order="C"
         )
-        dynmats = get_dynamical_matrices_at_qpoints(
-            self._dm, qpoints, nac_q_direction=self._nac_q_direction
+        freqs, eigvecs = get_phonons_at_qpoints(
+            self._dm, qpoints, self._factor, nac_q_direction=self._nac_q_direction
         )
-        eigvals, eigvecs = diagonalize_dynamical_matrices(dynmats)
         assert eigvecs is not None
         if self._lifting_direction is not None:
-            eigvecs = self._lift_degeneracy(qpoints, eigvals, eigvecs)
+            eigvecs = self._lift_degeneracy(qpoints, freqs, eigvecs)
 
         for i, ph_mode in enumerate(self._phonon_modes):
             q, band_index, amplitude, argument = ph_mode
             eigvec = eigvecs[i][:, band_index]
             self._u[i] = self._get_displacements(eigvec, q, amplitude, argument)
             self._eigvecs[i] = eigvec
-            self._eigvals[i] = eigvals[i, band_index]
+            self._frequencies[i] = freqs[i, band_index]
 
     @property
     def supercell(self) -> PhonopyAtoms:
@@ -216,7 +211,7 @@ class Modulation:
     @property
     def frequencies(self) -> NDArray[np.double]:
         """Return phonon frequencies of the selected phonon modes."""
-        return self._eigvals_to_frequencies(self._eigvals)
+        return self._frequencies
 
     @property
     def eigenvectors(self) -> NDArray[np.cdouble]:
@@ -313,7 +308,7 @@ class Modulation:
     def _lift_degeneracy(
         self,
         qpoints: NDArray[np.double],
-        eigvals: NDArray[np.double],
+        freqs: NDArray[np.double],
         eigvecs: NDArray[np.cdouble],
     ) -> NDArray[np.cdouble]:
         """Rotate degenerate eigenvectors by derivative of D along a direction.
@@ -322,8 +317,8 @@ class Modulation:
         ----------
         qpoints : ndarray
             ``shape=(num_qpoints, 3)``.
-        eigvals : ndarray
-            ``shape=(num_qpoints, num_band)``.
+        freqs : ndarray
+            Frequencies in THz, ``shape=(num_qpoints, num_band)``.
         eigvecs : ndarray
             Eigenvectors in columns, ``shape=(num_qpoints, num_band, num_band)``.
 
@@ -346,7 +341,6 @@ class Modulation:
                 derivative_along_direction(ddm_vals, direction) / norm
             )
 
-        freqs = self._eigvals_to_frequencies(eigvals)
         rot_eigvecs = np.empty_like(eigvecs)
         for i, ddm_along_direction in enumerate(ddms_along_direction):
             _, rot_eigvecs[i] = lift_degeneracy(
@@ -427,12 +421,6 @@ class Modulation:
 
         return phase_factor
 
-    def _eigvals_to_frequencies(
-        self, eigvals: NDArray[np.double]
-    ) -> NDArray[np.double]:
-        e = np.array(eigvals, dtype="double")
-        return np.sqrt(np.abs(e)) * np.sign(e) * self._factor
-
     def _get_yaml_lines(self) -> list[str]:
         from phonopy import __version__
 
@@ -469,9 +457,8 @@ class Modulation:
                     )
 
         lines.append("phonon:")
-        freqs = self._eigvals_to_frequencies(self._eigvals)
         for eigvec, freq, mode in zip(
-            self._eigvecs, freqs, self._phonon_modes, strict=True
+            self._eigvecs, self._frequencies, self._phonon_modes, strict=True
         ):
             lines.append("- q-position: [ %12.7f, %12.7f, %12.7f ]" % tuple(mode[0]))
             lines.append("  band: %d" % (mode[1] + 1))

@@ -11,11 +11,7 @@ import spglib
 from numpy.typing import NDArray
 from spglib import SpglibMagneticDataset
 
-from phonopy.harmonic.dynamical_matrix import (
-    DynamicalMatrix,
-    diagonalize_dynamical_matrices,
-    get_dynamical_matrices_at_qpoints,
-)
+from phonopy.harmonic.dynamical_matrix import DynamicalMatrix, get_phonons_at_qpoints
 from phonopy.phonon.character_table import CharTableEntry, RotationRep, character_table
 from phonopy.phonon.degeneracy import degenerate_sets as get_degenerate_sets
 from phonopy.phonon.symmetry_adapted_modes import SymmetryAdaptedModes
@@ -222,15 +218,14 @@ class IrReps:
         nac_q_direction: NDArray[np.double] | None,
         factor: float,
     ) -> tuple[NDArray[np.double], NDArray[np.cdouble]]:
-        dynmats = get_dynamical_matrices_at_qpoints(
+        freqs, eigvecs = get_phonons_at_qpoints(
             dynamical_matrix,
             self._qpoint.reshape(1, 3),
+            factor,
             nac_q_direction=nac_q_direction,
         )
-        eig_vals, eig_vecs = diagonalize_dynamical_matrices(dynmats)
-        assert eig_vecs is not None
-        freqs = np.sqrt(abs(eig_vals[0])) * np.sign(eig_vals[0]) * factor
-        return freqs, eig_vecs[0]
+        assert eigvecs is not None
+        return freqs[0], eigvecs[0]
 
     def _get_rotations_at_q(self) -> tuple[NDArray[np.int64], NDArray[np.double]]:
         """Return little group of q."""
