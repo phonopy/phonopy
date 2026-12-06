@@ -31,9 +31,13 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from phonopy.harmonic.dynamical_matrix import DynamicalMatrix
+from phonopy.harmonic.dynamical_matrix import (
+    DynamicalMatrix,
+    diagonalize_dynamical_matrices,
+)
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.atoms import PhonopyAtoms
+from phonopy.structure.cells import compute_permutation_for_rotation
 from phonopy.structure.symmetry import Symmetry
 from phonopy.utils import similarity_transformation
 
@@ -155,22 +159,24 @@ class LittleGroupOperation:
         Parameters
         ----------
         mat : ndarray
-            Matrix in the basis of atomic displacements.
-            shape=(num_atom * 3, num_atom * 3), dtype=cdouble
+            Matrix in the basis of atomic displacements, or a stack of them
+            along the leading axes.
+            shape=(..., num_atom * 3, num_atom * 3), dtype=cdouble
 
         Returns
         -------
         ndarray
-            Transformed matrix.
-            shape=(num_atom * 3, num_atom * 3), dtype=cdouble
+            Transformed matrix, or the stack of them.
+            shape=(..., num_atom * 3, num_atom * 3), dtype=cdouble
 
         """
         num_atom = len(self.permutation)
         r = self.rotation_cartesian
         m = mat.conj() if self.is_antiunitary else mat
+        batch = mat.shape[:-2]
         # M[j', k'] R^T for all blocks, then R (...) for each row atom j'
-        right = (m.reshape(-1, 3) @ r.T).reshape(num_atom, 3, -1)
-        rotated = (r @ right).reshape(num_atom, 3, num_atom, 3)
+        right = (m.reshape(-1, 3) @ r.T).reshape(*batch, num_atom, 3, -1)
+        rotated = (r @ right).reshape(*batch, num_atom, 3, num_atom, 3)
         rotated *= (
             self.phases[:, None, None, None] * self.phases.conj()[None, None, :, None]
         )
@@ -178,7 +184,13 @@ class LittleGroupOperation:
         inverse = np.empty_like(self.permutation)
         inverse[self.permutation] = np.arange(num_atom)
         cart = np.arange(3)
-        return rotated[np.ix_(inverse, cart, inverse, cart)].reshape(mat.shape)
+        return rotated[
+            ...,
+            inverse[:, None, None, None],
+            cart[None, :, None, None],
+            inverse[None, None, :, None],
+            cart[None, None, None, :],
+        ].reshape(mat.shape)
 
 
 def get_little_group_operations(
@@ -239,7 +251,9 @@ def get_little_group_operations(
             diff = q_dst - q
             if (np.abs(diff - np.rint(diff)) > QPOINT_TOLERANCE).any():
                 continue
-            permutation = _get_atom_permutation(r, t, positions, lattice, symprec)
+            permutation = compute_permutation_for_rotation(
+                positions, positions @ r.T + t, lattice.T, symprec, None
+            )
             phase = (q_dst - q) @ positions[permutation].T - q_dst @ t
             ops.append(
                 LittleGroupOperation(
@@ -252,48 +266,6 @@ def get_little_group_operations(
                 )
             )
     return ops
-
-
-def _get_atom_permutation(
-    rotation: NDArray[np.int64],
-    translation: NDArray[np.double],
-    positions: NDArray[np.double],
-    lattice: NDArray[np.double],
-    symprec: float,
-) -> NDArray[np.int64]:
-    """Return j = permutation[j'] with R x_j' + t = x_j + n, n integer.
-
-    Parameters
-    ----------
-    rotation : ndarray
-        shape=(3, 3), dtype=int64
-    translation : ndarray
-        shape=(3,), dtype=double
-    positions : ndarray
-        shape=(num_atom, 3), dtype=double
-    lattice : ndarray
-        Basis vectors in rows.
-        shape=(3, 3), dtype=double
-
-    Returns
-    -------
-    ndarray
-        shape=(num_atom,), dtype=int64
-
-    """
-    num_atom = len(positions)
-    permutation = np.zeros(num_atom, dtype="int64")
-    for i, p in enumerate(positions):
-        diff = rotation @ p + translation - positions
-        diff -= np.rint(diff)
-        dist = np.linalg.norm(diff @ lattice, axis=1)
-        j = int(np.argmin(dist))
-        if dist[j] > symprec:
-            raise RuntimeError("Atom mapping by symmetry operation failed.")
-        permutation[i] = j
-    if len(np.unique(permutation)) != num_atom:
-        raise RuntimeError("Atom mapping by symmetry operation is not one-to-one.")
-    return permutation
 
 
 def _get_symmetrized_lattice(
@@ -375,6 +347,40 @@ def _sqrtm(mat: NDArray[np.double], inv: bool = False) -> NDArray[np.double]:
     return (vecs * diag) @ vecs.T
 
 
+def _eigh(
+    mats: list[NDArray[np.cdouble]],
+) -> list[tuple[NDArray[np.double], NDArray[np.cdouble]]]:
+    """Return eigenvalues and eigenvectors of Hermitian matrices.
+
+    Matrices of the same size are diagonalized together by one call of
+    ``diagonalize_dynamical_matrices``, which uses the solver of phonors when
+    it is available.  As by numpy.linalg.eigh, the eigenvalues are in
+    ascending order and the eigenvectors are in columns.
+
+    Parameters
+    ----------
+    mats : list of ndarray
+        Hermitian matrices.  Each has shape=(n, n), dtype=cdouble, where n
+        may differ between the matrices.
+
+    Returns
+    -------
+    list of tuple (eigenvalues, eigenvectors)
+        In the order of ``mats``.
+
+    """
+    results: dict[int, tuple[NDArray[np.double], NDArray[np.cdouble]]] = {}
+    for size in sorted({len(mat) for mat in mats}):
+        indices = [i for i, mat in enumerate(mats) if len(mat) == size]
+        vals, vecs = diagonalize_dynamical_matrices(
+            np.array([mats[i] for i in indices], dtype="cdouble")
+        )
+        assert vecs is not None
+        for i, vals_i, vecs_i in zip(indices, vals, vecs, strict=True):
+            results[i] = (vals_i, vecs_i)
+    return [results[i] for i in range(len(mats))]
+
+
 def _get_symmetrized_positions(
     positions: NDArray[np.double],
     lattice: NDArray[np.double],
@@ -411,8 +417,10 @@ def _get_symmetrized_positions(
     """
     pos_sum = np.zeros_like(positions)
     for r, t in zip(rotations, translations, strict=True):
-        permutation = _get_atom_permutation(r, t, positions, lattice, symprec)
         images = positions @ r.T + t
+        permutation = compute_permutation_for_rotation(
+            positions, images, lattice.T, symprec, None
+        )
         images += np.rint(positions[permutation] - images)
         pos_sum[permutation] += images
     return pos_sum / len(rotations)
@@ -442,8 +450,8 @@ class SymmetryAdaptedModes:
        of d_mu equal values, and each run is one degenerate set.
     5. Within each type, the basis of every set is rotated so that the set
        transforms by the same matrices as the first set of the type.  These
-       matrices depend on X and on the basis eigh returns for the first set,
-       so they are not a standard form of the irrep.
+       matrices depend on X and on the basis the eigensolver returns for the
+       first set, so they are not a standard form of the irrep.
     6. The sets of all types are sorted by eigenvalue.
 
     The size of a degenerate set is the subspace dimension d_mu, so no
@@ -558,23 +566,29 @@ class SymmetryAdaptedModes:
 
         """
         # Steps 1 and 2
-        subspaces = self._get_irreducible_subspaces()
-        dm_sym = self._symmetrize(self._dynamical_matrix)
+        x, dm_sym = self._symmetrize(
+            np.array([self._get_random_hermitian_matrix(), self._dynamical_matrix])
+        )
+        subspaces = self._get_irreducible_subspaces(x)
 
         # Step 3
         irrep_types = self._group_by_characters(subspaces)
 
         # Step 4
+        bases = [
+            np.hstack([subspaces[k] for k in members]) for members, _ in irrep_types
+        ]
+        projected = [basis.conj().T @ dm_sym @ basis for basis in bases]
         eigvals: list[float] = []
         eigvecs: list[NDArray[np.cdouble]] = []
         chars: list[NDArray[np.cdouble]] = []
         # Indices in eigvecs of the sets of each type with two or more sets
         sets_of_types: list[list[int]] = []
-        for members, type_chars in irrep_types:
+        for (members, type_chars), basis, (vals, vecs_in_basis) in zip(
+            irrep_types, bases, _eigh(projected), strict=True
+        ):
             dim = subspaces[members[0]].shape[1]
-            basis = np.hstack([subspaces[k] for k in members])
-            vals, vecs = np.linalg.eigh(basis.conj().T @ dm_sym @ basis)
-            vecs = basis @ vecs
+            vecs = basis @ vecs_in_basis
             if len(members) > 1:
                 sets_of_types.append(
                     list(range(len(eigvecs), len(eigvecs) + len(members)))
@@ -705,20 +719,43 @@ class SymmetryAdaptedModes:
         Parameters
         ----------
         mat : ndarray
-            shape=(num_band, num_band), dtype=cdouble
+            Matrix, or a stack of them along the leading axes, each of which
+            is averaged.
+            shape=(..., num_band, num_band), dtype=cdouble
 
         """
         mat_sym = np.zeros_like(mat)
         for op in self._operations:
             mat_sym += op.transform_matrix(mat)
         mat_sym /= len(self._operations)
-        return (mat_sym + mat_sym.conj().T) / 2
+        return (mat_sym + mat_sym.conj().swapaxes(-1, -2)) / 2
 
-    def _get_irreducible_subspaces(self) -> list[NDArray[np.cdouble]]:
+    def _get_random_hermitian_matrix(self) -> NDArray[np.cdouble]:
+        """Return (Y + Y^dagger) / 2 for a complex Gaussian random matrix Y.
+
+        Y is drawn with RANDOM_SEED.
+
+        Returns
+        -------
+        ndarray
+            shape=(num_band, num_band), dtype=cdouble
+
+        """
+        n = len(self._dynamical_matrix)
+        rng = np.random.default_rng(RANDOM_SEED)
+        y = np.array(
+            rng.standard_normal((n, n)) + 1j * rng.standard_normal((n, n)),
+            dtype="cdouble",
+        )
+        return (y + y.conj().T) / 2
+
+    def _get_irreducible_subspaces(
+        self, x: NDArray[np.cdouble]
+    ) -> list[NDArray[np.cdouble]]:
         """Return orthonormal bases U_k of irreducible invariant subspaces.
 
-        X = <(Y + Y^dagger) / 2> with Y a complex Gaussian random matrix
-        drawn with RANDOM_SEED.  X commutes with every T(S), so for
+        X = <(Y + Y^dagger) / 2> is given, with Y the complex Gaussian random
+        matrix of _get_random_hermitian_matrix.  X commutes with every T(S), so for
         X u = lambda u also X (T u) = lambda (T u): each eigenspace of X is
         closed under the operations.  By Schur's lemma a commuting matrix is
         X = sum over irreps mu of X_mu (x) I_(d_mu), so for a generic X each
@@ -739,17 +776,17 @@ class SymmetryAdaptedModes:
 
         Each basis has shape=(num_band, dim), dtype=cdouble.
 
+        Parameters
+        ----------
+        x : ndarray
+            X.
+            shape=(num_band, num_band), dtype=cdouble
+
         """
-        n = len(self._dynamical_matrix)
-        rng = np.random.default_rng(RANDOM_SEED)
-        y = np.array(
-            rng.standard_normal((n, n)) + 1j * rng.standard_normal((n, n)),
-            dtype="cdouble",
-        )
-        x = self._symmetrize((y + y.conj().T) / 2)
-        # eigh returns the eigenvalues in ascending order, so degenerate ones
-        # are adjacent
-        vals, vecs = np.linalg.eigh(x)
+        n = len(x)
+        # The eigenvalues are in ascending order, so degenerate ones are
+        # adjacent
+        vals, vecs = _eigh([x])[0]
         tolerance = SUBSPACE_TOLERANCE * max(np.abs(vals).max(), 1.0)
         # A new subspace starts at column i when vals[i] is apart from vals[i - 1]
         starts = [i for i in range(1, n) if vals[i] - vals[i - 1] > tolerance]
