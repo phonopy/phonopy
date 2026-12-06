@@ -2,6 +2,14 @@
 
 # Change Log
 
+## Dec-06-2026: Version 4.14.0
+
+- Major refactoring of `VelocityMatrix`.
+- `perturbation` and `degeneracy_lifting_direction` of `VelocityMatrix.run`,
+  `rotations_cartesian` and `reciprocal_operations` of `VelocityMatrix`, and
+  `VelocityMatrix.group_velocities` are deprecated, and they will be removed
+  in v5. `VelocityMatrix` is no longer a subclass of `GroupVelocity`.
+
 ## Dec-01-2026: Version 4.13.0
 
 - `penalty` in {ref}`fc_calculator_options_tag` (`--fc-calc-opt`) for symfc.
