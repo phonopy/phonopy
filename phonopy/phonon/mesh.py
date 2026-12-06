@@ -15,7 +15,7 @@ from phonopy._lang import c_use_openmp
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     diagonalize_dynamical_matrices,
-    get_dynamical_matrices_at_qpoints,
+    get_phonons_at_qpoints,
 )
 from phonopy.phonon.grid import BZGrid, get_ir_grid_points, length2mesh
 from phonopy.phonon.group_velocity import GroupVelocity
@@ -695,65 +695,58 @@ class Mesh(MeshBase):
             w.write("\n".join(lines))
 
     def _set_phonon(self) -> None:
-        num_band = len(self._cell) * 3
-        num_qpoints = len(self._qpoints)
+        """Set frequencies and eigenvectors at the q-points.
 
-        # The batched DM build is used whenever a parallel kernel is
-        # available: the C path requires OpenMP (compile-time), but the
-        # Rust path is rayon-parallel without an extra runtime check.
-        use_batched_build = self._lang == "Rust" or c_use_openmp()
+        The dynamical matrices at all the q-points are built at once when a
+        parallel kernel is available: the Rust backend is always parallel, and
+        the C backend is parallel when it is built with OpenMP.  Otherwise
+        they are built one q-point at a time.
 
-        if use_batched_build:
-            dynmat = get_dynamical_matrices_at_qpoints(
+        """
+        if self._lang == "Rust" or c_use_openmp():
+            frequencies, eigenvectors = get_phonons_at_qpoints(
                 self._dynamical_matrix,
                 self._qpoints,
-                lang=self._lang,
-            )
-            eigenvalues, eigenvectors = diagonalize_dynamical_matrices(
-                dynmat,
+                self._factor,
                 with_eigenvectors=self._with_eigenvectors,
                 lang=self._lang,
             )
-            self._frequencies = np.ascontiguousarray(
-                np.sqrt(np.abs(eigenvalues)) * np.sign(eigenvalues) * self._factor,
-                dtype="double",
-            )
-            if self._with_eigenvectors:
-                self._eigenvectors = eigenvectors
-            return
-
-        self._frequencies = np.zeros((num_qpoints, num_band), dtype="double")
+        else:
+            frequencies, eigenvectors = self._get_phonons_qpoint_by_qpoint()
+        self._frequencies = frequencies
         if self._with_eigenvectors:
-            dtype = "c%d" % (np.dtype("double").itemsize * 2)
-            eigenvectors = np.zeros(
-                (
-                    num_qpoints,
-                    num_band,
-                    num_band,
-                ),
-                dtype=dtype,
-                order="C",
-            )
+            self._eigenvectors = eigenvectors
+
+    def _get_phonons_qpoint_by_qpoint(
+        self,
+    ) -> tuple[NDArray[np.double], NDArray[np.cdouble] | None]:
+        """Return frequencies and eigenvectors, building D at one q-point at a time.
+
+        Used for the C backend built without OpenMP.
+
+        """
+        num_band = len(self._cell) * 3
+        num_qpoints = len(self._qpoints)
+        frequencies = np.zeros((num_qpoints, num_band), dtype="double")
+        eigenvectors = (
+            np.zeros((num_qpoints, num_band, num_band), dtype="cdouble", order="C")
+            if self._with_eigenvectors
+            else None
+        )
 
         for i, q in enumerate(self._qpoints):
             self._dynamical_matrix.run(q)
             dm = self._dynamical_matrix.dynamical_matrix
-            if self._with_eigenvectors:
-                eigvals, eigenvectors[i] = np.linalg.eigh(dm)  # type: ignore
-                eigenvalues = eigvals.real
+            assert dm is not None
+            if eigenvectors is not None:
+                eigenvalues, eigenvectors[i] = np.linalg.eigh(dm)
             else:
-                eigenvalues = np.linalg.eigvalsh(dm).real  # type: ignore
-            self._frequencies[i] = (
-                np.array(
-                    np.sqrt(abs(eigenvalues)) * np.sign(eigenvalues),
-                    dtype="double",
-                    order="C",
-                )
-                * self._factor
+                eigenvalues = np.linalg.eigvalsh(dm)
+            frequencies[i] = (
+                np.sqrt(np.abs(eigenvalues)) * np.sign(eigenvalues) * self._factor
             )
 
-        if self._with_eigenvectors:
-            self._eigenvectors = eigenvectors
+        return frequencies, eigenvectors
 
     def _set_group_velocities(self, group_velocity: GroupVelocity) -> None:
         group_velocity.run(self._qpoints)
