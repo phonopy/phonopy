@@ -1058,29 +1058,39 @@ those of the acoustic modes, and the rotated basis still consists of
 eigenvectors. This section shows how the rotation is found.
 
 Let {math}`E_0` and {math}`E_c` be as in step 5. Multiplying the relations
-required of {math}`Q` in step 5 by {math}`Q` from the left gives
+required of {math}`Q` in step 5 by {math}`Q` from the left and by
+{math}`\rho_{E_0}^\dagger` from the right gives
 
 ```{math}
-\rho_{E_c}(\mathrm{S}_{\mathbf{q}})\,Q=Q\,\rho_{E_0}(\mathrm{S}_{\mathbf{q}}),
+\rho_{E_c}(\mathrm{S}_{\mathbf{q}})\,Q\,\rho_{E_0}(\mathrm{S}_{\mathbf{q}})^\dagger=Q,
 \qquad
-\rho_{E_c}(\mathrm{S}^\star\Theta)\,Q^*=Q\,\rho_{E_0}(\mathrm{S}^\star\Theta)
+\rho_{E_c}(\mathrm{S}^\star\Theta)\,Q^*\,\rho_{E_0}(\mathrm{S}^\star\Theta)^\dagger=Q
 ```
 
 for every {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}` and
-{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`.
-
-The matrix
+{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`. {math}`Q` is thus
+left unchanged by every element of {math}`\mathcal{G}_{\mathbf{q}}` and
+{math}`\mathcal{A}_{\mathbf{q}}` acting in this way, as
+{math}`\langle M\rangle` is left unchanged by the operations, and it is found
+in the same way, by an average over the group. For a {math}`d_\mu\times d_\mu`
+matrix {math}`R`,
 
 ```{math}
-J=\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
-\rho_{E_c}(\mathrm{S}_{\mathbf{q}})\,P^{(ab)}\,\rho_{E_0}(\mathrm{S}_{\mathbf{q}})^\dagger
+J(R)=\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
+\rho_{E_c}(\mathrm{S}_{\mathbf{q}})\,R\,\rho_{E_0}(\mathrm{S}_{\mathbf{q}})^\dagger
 +\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
-\rho_{E_c}(\mathrm{S}^\star\Theta)\,P^{(ab)}\,\rho_{E_0}(\mathrm{S}^\star\Theta)^\dagger
+\rho_{E_c}(\mathrm{S}^\star\Theta)\,R^*\,\rho_{E_0}(\mathrm{S}^\star\Theta)^\dagger
 ```
 
-is summed over both sets. {math}`P^{(ab)}` is the real
-{math}`d_\mu\times d_\mu` matrix whose element {math}`(a,b)` is one and whose
-other elements are zero. For {math}`d_\mu=2`,
+satisfies these relations for any {math}`R`, by the same rearrangement of the
+sums as for {math}`\langle M\rangle`. With the first sum only, Schur's lemma
+makes {math}`J(R)` a multiple of a unitary matrix. That this also holds with
+the second sum was checked for the structures in
+`test/phonon/test_symmetry_adapted_modes.py` and is not proven here.
+
+{math}`J(R)` can be zero, so {math}`R` is taken from a fixed set of matrices.
+Let {math}`P^{(ab)}` be the real {math}`d_\mu\times d_\mu` matrix whose element
+{math}`(a,b)` is one and whose other elements are zero. For {math}`d_\mu=2`,
 
 ```{math}
 P^{(00)}=\begin{pmatrix}1&0\\0&0\end{pmatrix},\quad
@@ -1089,16 +1099,24 @@ P^{(10)}=\begin{pmatrix}0&0\\1&0\end{pmatrix},\quad
 P^{(11)}=\begin{pmatrix}0&0\\0&1\end{pmatrix}.
 ```
 
-The same rearrangement of the sums as for {math}`\langle M\rangle` shows that
-{math}`J` satisfies the relation required of {math}`Q`, and so does {math}`J`
-with any real matrix in place of {math}`P^{(ab)}`. With the first sum only, Schur's lemma
-makes {math}`J` a multiple of a unitary matrix. That this also holds with the
-second sum was checked for the structures in
-`test/phonon/test_symmetry_adapted_modes.py` and is not proven here.
+Let {math}`J_{\mathcal{G}}^{(ab)}` and {math}`J_{\mathcal{A}}^{(ab)}` be the
+first and the second sum with {math}`R=P^{(ab)}`. Because of {math}`R^*`,
+{math}`J(R)` is linear in {math}`R` over the real numbers only, so {math}`R`
+runs over {math}`P^{(ab)}` and {math}`iP^{(ab)}`, for which
 
-Among the {math}`d_\mu^2` choices
-of {math}`(a,b)`, the one that gives {math}`J` of the largest norm is used.
-With the singular value decomposition {math}`J=W\Sigma Z^\dagger`, the set is
+```{math}
+J(P^{(ab)})=J_{\mathcal{G}}^{(ab)}+J_{\mathcal{A}}^{(ab)},
+\qquad
+J(iP^{(ab)})=i\bigl(J_{\mathcal{G}}^{(ab)}-J_{\mathcal{A}}^{(ab)}\bigr).
+```
+
+With {math}`P^{(ab)}` alone, {math}`J` is zero for every {math}`(a,b)` when
+{math}`Q` is {math}`i` times a real matrix. When {math}`\mathcal{A}_{\mathbf{q}}`
+is empty, {math}`J(R)` is linear over the complex numbers, and
+{math}`P^{(ab)}` alone is used. Among these {math}`2d_\mu^2` matrices
+({math}`d_\mu^2` when {math}`\mathcal{A}_{\mathbf{q}}` is empty), the one of
+the largest norm is used. With the singular value decomposition
+{math}`J=W\Sigma Z^\dagger`, the set is
 rotated to {math}`E_cWZ^\dagger`, that is, {math}`Q=WZ^\dagger`. After the
 rotation, the matrices {math}`\rho` of {math}`E_c` and {math}`E_0` are equal
 for every element of {math}`\mathcal{G}_{\mathbf{q}}` and

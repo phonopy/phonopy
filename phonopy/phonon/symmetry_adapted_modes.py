@@ -823,7 +823,9 @@ class SymmetryAdaptedModes:
             gammas = dict(zip(to_align, matrices, strict=True))
             for reference, *others in sets_of_types:
                 for i in others:
-                    eigvecs[i] = self._align(eigvecs[i], gammas[i], gammas[reference])
+                    eigvecs[i] = self._align(
+                        eigvecs[i], gammas[i], gammas[reference], self._num_unitary
+                    )
 
         # Step 6
         order = np.argsort(eigvals, kind="stable")
@@ -884,23 +886,32 @@ class SymmetryAdaptedModes:
                 gamma[i] = vecs[:, block].conj().T @ rotated[:, block]
         return gammas
 
+    @staticmethod
     def _align(
-        self,
         vecs: NDArray[np.cdouble],
         gammas_vecs: NDArray[np.cdouble],
         gammas_ref: NDArray[np.cdouble],
+        num_unitary: int,
     ) -> NDArray[np.cdouble]:
         """Rotate a degenerate set to transform like a reference set.
 
         With Gamma_E(g) = E^dagger T(g) E^(*) over all operations g (E^(*) is
         conj(E) for antiunitary g), the matrix
 
-            J = sum over g of Gamma_vecs(g) R Gamma_reference(g)^dagger
+            J(R) = J_unitary(R) + J_antiunitary(conj(R)),
+            J_unitary(R) = sum over unitary g of
+                           Gamma_vecs(g) R Gamma_reference(g)^dagger,
 
-        satisfies Gamma_vecs(g) J^(*) = J Gamma_reference(g), and by Schur's
-        lemma it is a multiple of a unitary matrix.  R runs over the matrix
-        units E_ab, and the J of largest norm is used.  With J = W S V^dagger,
-        vecs W V^dagger transforms by Gamma_reference.
+        with J_antiunitary the same sum over antiunitary g, satisfies
+        Gamma_vecs(g) J^(*) = J Gamma_reference(g) for any R, and by Schur's
+        lemma it is a multiple of a unitary matrix.  J(R) is linear in R over
+        the real numbers only, so R runs over the matrix units E_ab and
+        i E_ab, for which J is J_unitary(E_ab) + J_antiunitary(E_ab) and
+        i (J_unitary(E_ab) - J_antiunitary(E_ab)).  With E_ab alone, J is zero
+        for every R when the required rotation is i times a real matrix.
+        Without antiunitary operations, J is linear over the complex numbers,
+        and E_ab alone is used.  The J of largest norm is used.  With
+        J = W S V^dagger, vecs W V^dagger transforms by Gamma_reference.
 
         Parameters
         ----------
@@ -914,6 +925,8 @@ class SymmetryAdaptedModes:
             Gamma_reference(g) of the first set of the same type, from
             _get_representation_matrices.
             shape=(num_operations, dim, dim), dtype=cdouble
+        num_unitary : int
+            Number of unitary operations, which precede the antiunitary ones.
 
         Returns
         -------
@@ -921,13 +934,25 @@ class SymmetryAdaptedModes:
             shape=(num_band, dim), dtype=cdouble
 
         """
-        # With R = E_ab, J[a, b] = sum over g of outer(Gamma_vecs(g)[:, a],
-        # conj(Gamma_reference(g)[:, b]))
-        js = np.einsum("gia,gjb->abij", gammas_vecs, gammas_ref.conj())
+        # With R = E_ab, the sum over g is
+        # sum over g of outer(Gamma_vecs(g)[:, a], conj(Gamma_reference(g)[:, b]))
+        unitary = slice(None, num_unitary)
+        antiunitary = slice(num_unitary, None)
+        js_unitary = np.einsum(
+            "gia,gjb->abij", gammas_vecs[unitary], gammas_ref[unitary].conj()
+        )
+        js_antiunitary = np.einsum(
+            "gia,gjb->abij", gammas_vecs[antiunitary], gammas_ref[antiunitary].conj()
+        )
         dim = vecs.shape[1]
-        norms = np.linalg.norm(js.reshape(dim * dim, -1), axis=1)
-        a, b = divmod(int(np.argmax(norms)), dim)
-        w, _, vh = np.linalg.svd(js[a, b])
+        if num_unitary < len(gammas_vecs):
+            js = np.concatenate(
+                [js_unitary + js_antiunitary, 1j * (js_unitary - js_antiunitary)]
+            ).reshape(2 * dim * dim, dim, dim)
+        else:
+            js = js_unitary.reshape(dim * dim, dim, dim)
+        norms = np.linalg.norm(js.reshape(len(js), -1), axis=1)
+        w, _, vh = np.linalg.svd(js[int(np.argmax(norms))])
         return vecs @ (w @ vh)
 
     def _symmetrize(self, mat: NDArray[np.cdouble]) -> NDArray[np.cdouble]:
