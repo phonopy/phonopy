@@ -845,6 +845,17 @@ difference is removed by its symmetrization in {ref}`symmodes_decomposition`.
 diagonalizes the dynamical matrix inside each of them. The size of a degenerate
 set is the dimension of a subspace, so no frequency tolerance enters.
 
+The operations of {math}`\mathcal{G}_{\mathbf{q}}` are unitary and those of
+{math}`\mathcal{A}_{\mathbf{q}}` are antiunitary. Each formula below has a part
+for {math}`\mathcal{G}_{\mathbf{q}}` and a part for
+{math}`\mathcal{A}_{\mathbf{q}}`, and the part for
+{math}`\mathcal{A}_{\mathbf{q}}` drops out when {math}`\mathcal{A}_{\mathbf{q}}`
+is empty. The paragraphs that begin with "When {math}`\mathcal{A}_{\mathbf{q}}`
+is not empty" explain what the parts for {math}`\mathcal{A}_{\mathbf{q}}` add.
+On a first reading, they can be skipped, together with
+{ref}`symmodes_antiunitary`, {ref}`symmodes_corepresentations` and
+{ref}`symmodes_literature`.
+
 The group average of a {math}`3n_a\times3n_a` matrix {math}`M` is
 
 ```{math}
@@ -858,8 +869,7 @@ For a Hermitian {math}`M`, every term is Hermitian.
 Since {math}`|\mathcal{A}_{\mathbf{q}}|` is either {math}`|\mathcal{G}_{\mathbf{q}}|` or zero (see
 {ref}`symmodes_little_group_of_q`), the denominator
 {math}`|\mathcal{G}_{\mathbf{q}}|+|\mathcal{A}_{\mathbf{q}}|` is {math}`2|\mathcal{G}_{\mathbf{q}}|` or
-{math}`|\mathcal{G}_{\mathbf{q}}|`. When {math}`\mathcal{A}_{\mathbf{q}}` is empty, the second sum is
-absent and time reversal adds no condition.
+{math}`|\mathcal{G}_{\mathbf{q}}|`.
 
 {math}`\langle M\rangle` is the part of {math}`M` left unchanged by every
 element of {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`.
@@ -893,6 +903,24 @@ In the language of group theory, {math}`\langle M\rangle` is the projection of
 irreducible representations, it needs no character table, and it can include
 {math}`\mathcal{A}_{\mathbf{q}}`.
 
+The steps below find subspaces that are invariant and irreducible. A subspace
+is invariant when {math}`T(\mathrm{S}_{\mathbf{q}})` and
+{math}`T(\mathrm{S}^\star\Theta)\Theta` map it into itself, and irreducible
+when no smaller nonzero subspace is invariant. An invariant subspace of
+dimension {math}`d`, irreducible or not, with an orthonormal basis {math}`V`
+({math}`3n_a\times d`) carries a representation with the {math}`d\times d`
+matrices
+
+```{math}
+\Gamma_V(\mathrm{S}_{\mathbf{q}})=V^\dagger T(\mathrm{S}_{\mathbf{q}})V,
+\qquad
+\Gamma_V(\mathrm{S}^\star\Theta)=V^\dagger T(\mathrm{S}^\star\Theta)V^*,
+```
+
+so that
+{math}`T(\mathrm{S}_{\mathbf{q}})V=V\Gamma_V(\mathrm{S}_{\mathbf{q}})` and
+{math}`T(\mathrm{S}^\star\Theta)\Theta V=V\Gamma_V(\mathrm{S}^\star\Theta)`.
+
 ### Steps
 
 1. A complex matrix {math}`Y` with Gaussian random elements is drawn with a
@@ -903,43 +931,14 @@ irreducible representations, it needs no character table, and it can include
    tolerance are grouped, and each group of eigenvectors spans one subspace
    {math}`U_k` ({math}`3n_a\times d_k`). {math}`X` commutes with the operations,
    so each subspace is invariant under them. For a random {math}`Y`, each
-   subspace carries one irreducible representation of the little group, or one
-   pair of representations joined by time reversal
-   ({ref}`symmodes_why_irreducible`). A subspace with an orthonormal basis
-   {math}`E` ({math}`3n_a\times d`) carries a representation with the
-   {math}`d\times d` matrices {math}`\rho_E` when
-
-   ```{math}
-   T(\mathrm{S}_{\mathbf{q}})\,E=E\,\rho_E(\mathrm{S}_{\mathbf{q}}),
-   \qquad
-   T(\mathrm{S}^\star\Theta)\Theta E=E\,\rho_E(\mathrm{S}^\star\Theta)
-   ```
-
-   for every {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}` and
-   {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`.
+   subspace is irreducible ({ref}`symmodes_why_irreducible`).
 3. The character of subspace {math}`k` is computed for
    {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}`,
-   {math}`\chi_k(\mathrm{S}_{\mathbf{q}})=\operatorname{Tr}\rho_{U_k}(\mathrm{S}_{\mathbf{q}})=\operatorname{Tr}(U_k^\dagger T(\mathrm{S}_{\mathbf{q}})U_k)`.
+   {math}`\chi_k(\mathrm{S}_{\mathbf{q}})=\operatorname{Tr}\Gamma_{U_k}(\mathrm{S}_{\mathbf{q}})`.
    Subspaces with the same dimension and the same characters to a tolerance
-   carry the same representation and are collected into one type {math}`\mu`.
-   A type is a class of equivalent irreducible representations of
-   {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`
-   together, and is an irreducible representation of
-   {math}`\mathcal{G}_{\mathbf{q}}` when {math}`\mathcal{A}_{\mathbf{q}}` is
-   empty. The characters for {math}`\mathcal{G}_{\mathbf{q}}` are enough to tell the
-   types apart ({ref}`symmodes_corepresentations`). The type has {math}`m_\mu` subspaces of dimension {math}`d_\mu`. The
-   characters are those of the representative operations that spglib returns.
-   No character is computed for
-   {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`. Its matrix in
-   subspace {math}`k`,
-   {math}`\rho=U_k^\dagger T(\mathrm{S}^\star\Theta)U_k^*`, changes to
-   {math}`W^\dagger\rho W^*` under a change of basis
-   {math}`U_k\to U_kW`, because {math}`T(\mathrm{S}^\star\Theta)\Theta` is
-   antilinear. For {math}`d_k=1` and {math}`W=e^{i\phi}`, its trace is
-   multiplied by {math}`e^{-2i\phi}`, so the trace is not a property of the
-   subspace. Tables of irreducible representations give characters for
-   {math}`\mathcal{G}_{\mathbf{q}}` only, and these are enough to compare with
-   them.
+   are collected into one type {math}`\mu`, which has {math}`m_\mu` subspaces
+   of dimension {math}`d_\mu`. The characters are those of the representative
+   operations that spglib returns.
 4. For each type {math}`\mu`, the {math}`m_\mu` subspaces are joined into
    {math}`B_\mu=(U_{k_1},\ldots,U_{k_{m_\mu}})` ({math}`3n_a\times m_\mu d_\mu`).
    By Schur's lemma ({ref}`symmodes_why_irreducible`), {math}`D_{\mathrm{sym}}`
@@ -970,24 +969,15 @@ irreducible representations, it needs no character table, and it can include
    than once, those from {math}`X` are one random choice of the irreducible
    components. The eigenvectors of the dynamical matrix are mixtures of them,
    such as the acoustic and optical modes of NaCl at {math}`\Gamma`.
-5. The sets of one type are made to transform by the same matrices. For a set
-   {math}`E` ({math}`3n_a\times d_\mu`), the matrices {math}`\rho_E` of step 2
-   are the {math}`d_\mu\times d_\mu` matrices
-
-   ```{math}
-   \rho_E(\mathrm{S}_{\mathbf{q}})=E^\dagger\,T(\mathrm{S}_{\mathbf{q}})\,E,
-   \qquad
-   \rho_E(\mathrm{S}^\star\Theta)=E^\dagger\,T(\mathrm{S}^\star\Theta)\,E^*.
-   ```
-
+5. The sets of one type are made to transform by the same matrices.
    {math}`E_0` is kept, and each {math}`E_c` with {math}`c\ge1` is replaced by
    {math}`E_cQ`, where the unitary {math}`d_\mu\times d_\mu` matrix {math}`Q`
    satisfies
 
    ```{math}
-   Q^\dagger\rho_{E_c}(\mathrm{S}_{\mathbf{q}})\,Q=\rho_{E_0}(\mathrm{S}_{\mathbf{q}}),
+   Q^\dagger\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})\,Q=\Gamma_{E_0}(\mathrm{S}_{\mathbf{q}}),
    \qquad
-   Q^\dagger\rho_{E_c}(\mathrm{S}^\star\Theta)\,Q^*=\rho_{E_0}(\mathrm{S}^\star\Theta).
+   Q^\dagger\Gamma_{E_c}(\mathrm{S}^\star\Theta)\,Q^*=\Gamma_{E_0}(\mathrm{S}^\star\Theta).
    ```
 
    {math}`E_cQ` spans the same space as {math}`E_c`, so its columns are still
@@ -996,6 +986,29 @@ irreducible representations, it needs no character table, and it can include
 6. The sets of all types are sorted by eigenvalue, and the frequencies are
    {math}`\operatorname{sgn}(\omega^2)\sqrt{|\omega^2|}` times the unit
    conversion factor.
+
+Two irreducible subspaces {math}`V_1` and {math}`V_2` have the same type when a
+unitary matrix {math}`Q` gives
+{math}`Q^\dagger\Gamma_{V_1}(\mathrm{S}_{\mathbf{q}})Q=\Gamma_{V_2}(\mathrm{S}_{\mathbf{q}})`
+for all {math}`\mathrm{S}_{\mathbf{q}}`. Step 3 tells the types apart by the
+dimension and the characters, which is enough because equivalent
+representations have the same characters and inequivalent irreducible ones do
+not.
+
+When {math}`\mathcal{A}_{\mathbf{q}}` is not empty, the same type also requires
+{math}`Q^\dagger\Gamma_{V_1}(\mathrm{S}^\star\Theta)Q^*=\Gamma_{V_2}(\mathrm{S}^\star\Theta)`
+for all {math}`\mathrm{S}^\star\Theta`, and an irreducible subspace can carry
+two irreducible representations of {math}`\mathcal{G}_{\mathbf{q}}`
+({ref}`symmodes_corepresentations`). The dimension and the characters for
+{math}`\mathcal{G}_{\mathbf{q}}` are still enough to tell the types apart. No
+character is computed for
+{math}`\mathrm{S}^\star\Theta`. Its matrix
+{math}`\Gamma_{U_k}(\mathrm{S}^\star\Theta)` changes to
+{math}`W^\dagger\Gamma_{U_k}(\mathrm{S}^\star\Theta)W^*` under
+{math}`U_k\to U_kW`, so for {math}`d_k=1` and {math}`W=e^{i\phi}` its trace is
+multiplied by {math}`e^{-2i\phi}` and is not a property of the subspace.
+Tables of irreducible representations also give characters for
+{math}`\mathcal{G}_{\mathbf{q}}` only.
 
 When two sets of one type with {math}`d_\mu\ge2` have the same eigenvalue to
 round-off, the eigensolver in step 4 returns an arbitrary orthonormal basis of
@@ -1036,12 +1049,12 @@ degeneracies make its eigenvalues coincide, and numerical noise in the force
 constants splits eigenvalues that are equal by symmetry. The subspaces are
 therefore taken from {math}`X`.
 
-{math}`X` is also unchanged by
-{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`. Time reversal can
-then make two irreducible components of {math}`\mathcal{G}_{\mathbf{q}}` share
-one eigenspace, as in the second and third rows of the table in
-{ref}`symmodes_corepresentations`. That each eigenspace is then one row of that
-table is not proven here. It was checked for the structures in
+When {math}`\mathcal{A}_{\mathbf{q}}` is not empty, {math}`X` is also unchanged
+by {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, and two
+irreducible components of {math}`\mathcal{G}_{\mathbf{q}}` can share one
+eigenspace, as in the second and third rows of the table in
+{ref}`symmodes_corepresentations`. That each eigenspace is then irreducible, one
+row of that table, is not proven here. It was checked for the structures in
 `test/phonon/test_symmetry_adapted_modes.py`.
 
 (symmodes_aligning_sets)=
@@ -1051,20 +1064,20 @@ At {math}`\Gamma` of NaCl, the three acoustic modes and the three optical modes
 each form a degenerate set, and both sets carry {math}`T_{1u}`. Every
 orthonormal basis of a degenerate set consists of eigenvectors, and the
 eigensolver in step 4 returns one of them for each set. The matrices
-{math}`\rho_E` of step 2 are therefore different for the two sets, although the
-two representations are equivalent. Because they are equivalent, the basis of
+{math}`\Gamma_{E_0}` and {math}`\Gamma_{E_1}` of the two sets are therefore
+different, although the two representations are equivalent. Because they are equivalent, the basis of
 the optical modes can be rotated within its set so that its matrices become
 those of the acoustic modes, and the rotated basis still consists of
 eigenvectors. This section shows how the rotation is found.
 
 Let {math}`E_0` and {math}`E_c` be as in step 5. Multiplying the relations
 required of {math}`Q` in step 5 by {math}`Q` from the left and by
-{math}`\rho_{E_0}^\dagger` from the right gives
+{math}`\Gamma_{E_0}^\dagger` from the right gives
 
 ```{math}
-\rho_{E_c}(\mathrm{S}_{\mathbf{q}})\,Q\,\rho_{E_0}(\mathrm{S}_{\mathbf{q}})^\dagger=Q,
+\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})\,Q\,\Gamma_{E_0}(\mathrm{S}_{\mathbf{q}})^\dagger=Q,
 \qquad
-\rho_{E_c}(\mathrm{S}^\star\Theta)\,Q^*\,\rho_{E_0}(\mathrm{S}^\star\Theta)^\dagger=Q
+\Gamma_{E_c}(\mathrm{S}^\star\Theta)\,Q^*\,\Gamma_{E_0}(\mathrm{S}^\star\Theta)^\dagger=Q
 ```
 
 for every {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}` and
@@ -1077,9 +1090,9 @@ matrix {math}`R`,
 
 ```{math}
 J(R)=\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
-\rho_{E_c}(\mathrm{S}_{\mathbf{q}})\,R\,\rho_{E_0}(\mathrm{S}_{\mathbf{q}})^\dagger
+\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})\,R\,\Gamma_{E_0}(\mathrm{S}_{\mathbf{q}})^\dagger
 +\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
-\rho_{E_c}(\mathrm{S}^\star\Theta)\,R^*\,\rho_{E_0}(\mathrm{S}^\star\Theta)^\dagger
+\Gamma_{E_c}(\mathrm{S}^\star\Theta)\,R^*\,\Gamma_{E_0}(\mathrm{S}^\star\Theta)^\dagger
 ```
 
 satisfies these relations for any {math}`R`, by the same rearrangement of the
@@ -1118,31 +1131,31 @@ is empty, {math}`J(R)` is linear over the complex numbers, and
 the largest norm is used. With the singular value decomposition
 {math}`J=W\Sigma Z^\dagger`, the set is
 rotated to {math}`E_cWZ^\dagger`, that is, {math}`Q=WZ^\dagger`. After the
-rotation, the matrices {math}`\rho` of {math}`E_c` and {math}`E_0` are equal
+rotation, the matrices {math}`\Gamma_{E_c}` and {math}`\Gamma_{E_0}` are equal
 for every element of {math}`\mathcal{G}_{\mathbf{q}}` and
 {math}`\mathcal{A}_{\mathbf{q}}`.
 
 The second sum is included because the first sum alone leaves a phase
 undetermined. With the first sum only, {math}`Q` is fixed up to a complex
 factor {math}`\lambda`. A factor {math}`\lambda` leaves
-{math}`\rho_{E_cQ}(\mathrm{S}_{\mathbf{q}})` unchanged and multiplies
-{math}`\rho_{E_cQ}(\mathrm{S}^\star\Theta)` by {math}`\lambda^{*2}`, so the matrices
+{math}`\Gamma_{E_cQ}(\mathrm{S}_{\mathbf{q}})` unchanged and multiplies
+{math}`\Gamma_{E_cQ}(\mathrm{S}^\star\Theta)` by {math}`\lambda^{*2}`, so the matrices
 of {math}`\mathcal{A}_{\mathbf{q}}` can still differ by a phase between the two
 sets.
 
 The rotation changes only the basis within each set. The frequencies and the
 degenerate sets therefore stay the same, and so do the characters, because
-{math}`\operatorname{Tr}(Q^\dagger\rho_{E_c}(\mathrm{S}_{\mathbf{q}})Q)=\operatorname{Tr}\rho_{E_c}(\mathrm{S}_{\mathbf{q}})`.
+{math}`\operatorname{Tr}(Q^\dagger\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})Q)=\operatorname{Tr}\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})`.
 What changes are the representation matrices: after the rotation,
 `get_representation_matrices` returns the same matrices for all sets of one
 type.
 
-The common matrices {math}`\rho_{E_0}(\mathrm{S}_{\mathbf{q}})` are not a
+The common matrices {math}`\Gamma_{E_0}(\mathrm{S}_{\mathbf{q}})` are not a
 standard form of the irreducible representation. They depend on {math}`X` and
 on the basis that the eigensolver in step 4 returns for the first set, so they
 cannot be compared with the matrices in a table or with the matrices at another
 q-point. The only guarantee is that all sets of one type have the same matrices
-{math}`\rho_E`.
+{math}`\Gamma_{E_c}`.
 
 (symmodes_antiunitary)=
 ## Degeneracy from the antiunitary operations
