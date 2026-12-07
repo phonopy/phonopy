@@ -896,22 +896,18 @@ class SymmetryAdaptedModes:
         """Rotate a degenerate set to transform like a reference set.
 
         With Gamma_E(g) = E^dagger T(g) E^(*) over all operations g (E^(*) is
-        conj(E) for antiunitary g), the matrix
+        conj(E) for antiunitary g), the average
 
-            J(R) = J_unitary(R) + J_antiunitary(conj(R)),
-            J_unitary(R) = sum over unitary g of
-                           Gamma_vecs(g) R Gamma_reference(g)^dagger,
+            J = sum over unitary g of Gamma_vecs(g) R Gamma_reference(g)^dagger
+                + sum over antiunitary g of
+                  Gamma_vecs(g) conj(R) Gamma_reference(g)^dagger
 
-        with J_antiunitary the same sum over antiunitary g, satisfies
-        Gamma_vecs(g) J^(*) = J Gamma_reference(g) for any R, and by Schur's
-        lemma it is a multiple of a unitary matrix.  J(R) is linear in R over
-        the real numbers only, so R runs over the matrix units E_ab and
-        i E_ab, for which J is J_unitary(E_ab) + J_antiunitary(E_ab) and
-        i (J_unitary(E_ab) - J_antiunitary(E_ab)).  With E_ab alone, J is zero
-        for every R when the required rotation is i times a real matrix.
-        Without antiunitary operations, J is linear over the complex numbers,
-        and E_ab alone is used.  The J of largest norm is used.  With
-        J = W S V^dagger, vecs W V^dagger transforms by Gamma_reference.
+        of a matrix R satisfies Gamma_vecs(g) J^(*) = J Gamma_reference(g),
+        and by Schur's lemma it is a multiple of a unitary matrix.  R is a
+        complex Gaussian random matrix drawn with RANDOM_SEED, as Y of
+        _get_random_hermitian_matrix.  J is zero only for R in a set of
+        measure zero.  With J = W S V^dagger, vecs W V^dagger transforms by
+        Gamma_reference.
 
         Parameters
         ----------
@@ -934,25 +930,20 @@ class SymmetryAdaptedModes:
             shape=(num_band, dim), dtype=cdouble
 
         """
-        # With R = E_ab, the sum over g is
-        # sum over g of outer(Gamma_vecs(g)[:, a], conj(Gamma_reference(g)[:, b]))
+        dim = vecs.shape[1]
+        rng = np.random.default_rng(RANDOM_SEED)
+        r = rng.standard_normal((dim, dim)) + 1j * rng.standard_normal((dim, dim))
         unitary = slice(None, num_unitary)
         antiunitary = slice(num_unitary, None)
-        js_unitary = np.einsum(
-            "gia,gjb->abij", gammas_vecs[unitary], gammas_ref[unitary].conj()
+        j = np.einsum(
+            "gia,ab,gjb->ij", gammas_vecs[unitary], r, gammas_ref[unitary].conj()
+        ) + np.einsum(
+            "gia,ab,gjb->ij",
+            gammas_vecs[antiunitary],
+            r.conj(),
+            gammas_ref[antiunitary].conj(),
         )
-        js_antiunitary = np.einsum(
-            "gia,gjb->abij", gammas_vecs[antiunitary], gammas_ref[antiunitary].conj()
-        )
-        dim = vecs.shape[1]
-        if num_unitary < len(gammas_vecs):
-            js = np.concatenate(
-                [js_unitary + js_antiunitary, 1j * (js_unitary - js_antiunitary)]
-            ).reshape(2 * dim * dim, dim, dim)
-        else:
-            js = js_unitary.reshape(dim * dim, dim, dim)
-        norms = np.linalg.norm(js.reshape(len(js), -1), axis=1)
-        w, _, vh = np.linalg.svd(js[int(np.argmax(norms))])
+        w, _, vh = np.linalg.svd(j)
         return vecs @ (w @ vh)
 
     def _symmetrize(self, mat: NDArray[np.cdouble]) -> NDArray[np.cdouble]:
