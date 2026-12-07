@@ -16,6 +16,7 @@ from phonopy.phonon.symmetry_adapted_modes import (
     SymmetryAdaptedModes,
     _get_symmetrized_lattice,
     _get_symmetrized_positions,
+    get_degenerate_ids_by_symmetry,
     get_little_group_operations,
 )
 
@@ -232,3 +233,34 @@ def test_result_is_reproducible(case):
         np.testing.assert_array_equal(m1.frequencies, m2.frequencies)
         np.testing.assert_array_equal(m1.eigenvectors, m2.eigenvectors)
         assert m1.degenerate_sets == m2.degenerate_sets
+
+
+def test_degenerate_ids_by_symmetry(case):
+    """Test degenerate ids agree with the sets of SymmetryAdaptedModes.
+
+    The eigenvectors of SymmetryAdaptedModes are given, so that the band
+    indices of both refer to the same basis.  The general points on zone
+    faces include points whose unitary little group has only the identity
+    and whose antiunitary operation pairs all bands, e.g., (0.2, 0.3, 0.5)
+    of P222_1.
+
+    """
+    phonon, qpoints = case
+    qpoints = list(qpoints) + [
+        [0.2, 0.3, 0.5],
+        [0.5, 0.3, 0.37],
+        [0.2, 0.5, 0.37],
+        [0.2, 0.3, 0.37],
+    ]
+    modes_list = [_get_modes(phonon, q) for q in qpoints]
+    ids = get_degenerate_ids_by_symmetry(
+        phonon.dynamical_matrix,
+        qpoints,
+        phonon.primitive_symmetry,
+        eigenvectors=np.array([modes.eigenvectors for modes in modes_list]),
+    )
+    for q, modes, ids_at_q in zip(qpoints, modes_list, ids, strict=True):
+        expected = np.empty(len(ids_at_q), dtype="int64")
+        for band_set in modes.degenerate_sets:
+            expected[band_set] = band_set[0]
+        np.testing.assert_array_equal(ids_at_q, expected, err_msg=f"q={q}")
