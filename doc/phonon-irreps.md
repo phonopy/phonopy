@@ -518,8 +518,6 @@ any space-group operation. In crystallographic coordinates, the two
 conditions are
 {math}`(\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q\in\mathbb{Z}^3` and
 {math}`-(\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q\in\mathbb{Z}^3`.
-`get_little_group_operations` returns {math}`\mathcal{G}_{\mathbf{q}}` first
-and then {math}`\mathcal{A}_{\mathbf{q}}`.
 
 The elements of {math}`\mathcal{A}_{\mathbf{q}}` can make bands degenerate that
 are not degenerate under {math}`\mathcal{G}_{\mathbf{q}}` alone, such as the
@@ -709,8 +707,6 @@ and the phase of the element that sends atom {math}`j'` to atom
 \exp\bigl(2\pi i\,[(\tilde q'-\tilde q)\cdot x_j-\tilde q'\cdot t]\bigr).
 ```
 
-This is `LittleGroupOperation.phases[j']`.
-
 The same phase can be written without {math}`\tau`. Let
 {math}`\mathrm{S}\mathbf{r}_{j'0}=\mathbf{r}_{j0}+\mathbf{r}(l)`, where
 {math}`\mathbf{r}(l)` is the lattice point that takes the image back into the
@@ -743,17 +739,6 @@ For {math}`\mathrm{S}=\mathrm{S}_{\mathbf{q}}`,
 {math}`\mathrm{S}\mathbf{r}_{j'0}-\mathbf{r}_{j'0}` is
 the whole vector by which {math}`\mathrm{S}` moves atom {math}`j'`, including the
 lattice vector.
-
-`LittleGroupOperation` stores {math}`T` without building the dense matrix.
-
-| Field                | Content                                                         |
-| -------------------- | --------------------------------------------------------------- |
-| `permutation[j']`    | {math}`\sigma_{\mathrm{S}}(j')`                                    |
-| `phases[j']`         | Eq. {eq}`phirreps_phase`                                         |
-| `rotation_cartesian` | {math}`\mathrm{R}`                                              |
-| `rotation`           | {math}`\tilde R`                                                |
-| `translation`        | {math}`t`                                                       |
-| `is_antiunitary`     | `True` for {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`  |
 
 (phirreps_invariant_subspaces)=
 ## Invariant and irreducible subspaces

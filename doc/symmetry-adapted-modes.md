@@ -82,7 +82,7 @@ is one-dimensional. The reason for the difference is given in
 | `eigenvectors`                   | C-type eigenvectors; column {math}`i` is the eigenvector of band {math}`i` |
 | `degenerate_sets`                | Band indices of each irreducible subspace                               |
 | `characters`                     | Characters of the unitary operations for each irreducible subspace      |
-| `operations`                     | `LittleGroupOperation` of the little group, unitary ones first          |
+| `operations`                     | `LittleGroupOperation` of the little group, unitary ones first ({ref}`symmodes_little_group_operations`) |
 | `get_representation_matrices(i)` | Matrices of the unitary operations for irreducible subspace {math}`i`   |
 
 `SymmetryAdaptedModes` and `get_degenerate_ids_by_symmetry` take the option
@@ -170,6 +170,42 @@ The symbols below are defined in {ref}`phonon_irreps`.
   {eq}`phirreps_product_phase` of {ref}`phonon_irreps`). A product of two
   operations in the argument of {math}`T` or {math}`\Gamma` denotes
   {math}`\mathrm{S}_3`.
+
+(symmodes_little_group_operations)=
+## Operations of the little group in the module
+
+`get_little_group_operations` returns the operations of the little group of
+{math}`\mathbf{q}` as a list of `LittleGroupOperation`. The elements of
+{math}`\mathcal{G}_{\mathbf{q}}` come first, and the elements of
+{math}`\mathcal{A}_{\mathbf{q}}` follow. Within each part, the operations are in
+the order of `primitive_symmetry.symmetry_operations`. With
+`with_time_reversal=False`, the list has only the elements of
+{math}`\mathcal{G}_{\mathbf{q}}`. The attribute `operations` of
+`SymmetryAdaptedModes` is this list.
+
+Each `LittleGroupOperation` stores the matrix {math}`T(\mathrm{S}_{\mathbf{q}})`
+or {math}`T(\mathrm{S}^\star\Theta)` without building the dense
+{math}`3n_a\times3n_a` matrix. In each column of atom {math}`j'`, this matrix
+has one nonzero {math}`3\times3` block, in the row of atom
+{math}`\sigma_{\mathrm{S}}(j')`. The block is {math}`\mathrm{R}` multiplied by a
+phase factor (Eq. {eq}`phirreps_t_elements` of {ref}`phonon_irreps`). In the
+table, {math}`\mathrm{S}=\{\mathrm{R}|\tau\}` is {math}`\mathrm{S}_{\mathbf{q}}`
+for an element of {math}`\mathcal{G}_{\mathbf{q}}` and
+{math}`\mathrm{S}^\star` for an element {math}`\mathrm{S}^\star\Theta` of
+{math}`\mathcal{A}_{\mathbf{q}}`.
+
+| Field                | Content                                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `permutation[j']`    | {math}`\sigma_{\mathrm{S}}(j')`                                                                       |
+| `phases[j']`         | Phase factor of the block of atom {math}`j'`, Eq. {eq}`phirreps_phase` of {ref}`phonon_irreps`        |
+| `rotation_cartesian` | {math}`\mathrm{R}`                                                                                    |
+| `rotation`           | {math}`\tilde R`                                                                                      |
+| `translation`        | {math}`t`                                                                                             |
+| `is_antiunitary`     | `True` for {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`                                  |
+
+`permutation`, `phases` and `rotation_cartesian` are computed with the
+symmetrized lattice and positions of {ref}`symmodes_symmetrized_geometry`.
+`rotation` and `translation` are those that spglib returns.
 
 (symmodes_symmetrized_geometry)=
 ## Symmetrized geometry
