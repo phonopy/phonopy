@@ -1545,12 +1545,12 @@ frequency near a band crossing. In both cases the characters of the bands are
 wrong. The three acoustic modes at {math}`\Gamma` are a common example, because
 their frequencies are small numbers of either sign.
 
-With this tag, phonopy decomposes the eigenvector space by the representation
-of the little group of _q_, including time reversal, and the size of each
-degenerate set is the dimension of an irreducible representation. The fourth
-value of `IRREPS` is not used. Bands that are degenerate only together with time
-reversal, as on the Brillouin-zone boundary of some nonsymmorphic space groups,
-are found as one set. The equations are given in {ref}`symmetry_adapted_modes`.
+With this tag, phonopy decomposes the eigenvector space into irreducible
+subspaces of the little group of _q_, including time reversal, and takes the
+bands of each irreducible subspace as degenerate. The fourth value of `IRREPS`
+is not used. Bands that are degenerate only together with time reversal, as on
+the Brillouin-zone boundary of some nonsymmorphic space groups, are found in one
+irreducible subspace. The equations are given in {ref}`symmetry_adapted_modes`.
 
 This tag cannot be used together with `Q_DIRECTION` ({ref}`q_direction_tag`)
 at {math}`\Gamma`.
