@@ -9,7 +9,7 @@ contains atomic positions (C-type).  Eigenvectors are returned in the same
 convention.
 
 The equations and symbols used in the docstrings of this module are given
-in doc/symmetry-adapted-modes.md.  In short:
+in doc/symmetry-adapted-modes.md and doc/phonon-irreps.md.  In short:
 
 - x_j: position of atom j in crystallographic coordinates.
 - q: q-point in crystallographic coordinates (row vector).
@@ -57,7 +57,7 @@ class LittleGroupOperation:
 
         T[3j + a, 3j' + b] = R_cart[a, b] * phases[j'] * delta(j, permutation[j'])
 
-    with T(S) = V(G) Gamma^{C, eta q}(S) in doc/symmetry-adapted-modes.md.  It acts
+    with T(S) = V(G) Gamma^{C, eta q}(S) in doc/phonon-irreps.md.  It acts
     on a C-type eigenvector e at q as
 
         e -> T e        (unitary, eta = +1)
