@@ -3,33 +3,36 @@
 
 This page explains the method of `phonopy/phonon/symmetry_adapted_modes.py`. The
 class `SymmetryAdaptedModes` takes the dynamical matrix at one q-point and
-returns the phonon frequencies, the eigenvectors and the degenerate sets. The
-degenerate sets are decided by the symmetry of the q-point, including time
-reversal, and not by how close the frequencies are. The function
-`get_degenerate_ids_by_symmetry` of the same module gives only the degenerate
-sets, at many q-points such as the q-points of a mesh. It does this with less
+returns the phonon frequencies, the eigenvectors and the band indices of each
+irreducible subspace ({ref}`symmodes_decomposition`). The bands of one
+irreducible subspace have the same frequency. The irreducible subspaces are
+found from the symmetry of the q-point, including time reversal, and not from
+how close the frequencies are. The function `get_degenerate_ids_by_symmetry` of
+the same module gives only which bands belong to one irreducible subspace, at
+many q-points such as the q-points of a mesh. It does this with less
 computation than `SymmetryAdaptedModes` run at each q-point. It diagonalizes no
-matrix at a q-point where every band is a set of its own, and it diagonalizes
-the matrices of the other q-points together ({ref}`symmodes_many_qpoints`).
+matrix at a q-point where every irreducible subspace is one-dimensional, and it
+diagonalizes the matrices of the other q-points together ({ref}`symmodes_many_qpoints`).
 
 Only a small part of this page is implemented directly in the module: the
 matrices of the space-group operations, the average of a random matrix over the
 little group, and the test of {ref}`symmodes_antiunitary`. The rest of the page
-explains why these steps give the degenerate sets. This explanation rests on
-the group theory of lattice vibrations and of time reversal developed by C.
-Herring, A. A. Maradudin and S. H. Vosko, C. J. Bradley and A. P. Cracknell,
-and others. {ref}`symmodes_literature` summarizes how this page relates to
-their work.
+explains why these steps give the irreducible subspaces. This explanation rests
+on the group theory of lattice vibrations and of time reversal developed by C.
+Herring, A. A. Maradudin and S. H. Vosko, C. J. Bradley and A. P. Cracknell, and
+others. {ref}`symmodes_literature` summarizes how this page relates to their
+work.
 
 At {math}`\Gamma` of ZnO in `example/ZnO`, the exact frequencies of the three
 acoustic modes are zero, as in any crystal, because a uniform translation of the
 crystal does not change its energy. The three modes have the same frequency, but
 under the space-group operations and time reversal, which this page treats, they
-need not form one set. One of the three modes belongs to the representation
-{math}`A_1`, and the other two form a set of {math}`E_1`. `SymmetryAdaptedModes`
-gives these two sets. If the bands are instead grouped by how close their
-frequencies are, for example by putting bands whose frequencies differ by less
-than a tolerance in one set, the three modes are in one set.
+need not span one irreducible subspace. One of the three modes belongs to the
+representation {math}`A_1`, and the other two span an irreducible subspace of
+{math}`E_1`. `SymmetryAdaptedModes` gives these two irreducible subspaces. If
+the bands are instead grouped by how close their frequencies are, for example by
+putting bands whose frequencies differ by less than a tolerance in one group,
+the three modes are in one group.
 
 The module is used by the irreducible-representation calculation when the
 `IRREPS_SYMMETRY_ADAPTED` tag ({ref}`irreps_symmetry_adapted_tag`) is `.TRUE.`,
@@ -38,9 +41,9 @@ called with `symmetry_adapted=True`.
 
 ## Usage
 
-In `example/ZnO`, the following script prints the degenerate sets at one
-q-point with `SymmetryAdaptedModes` and the degenerate sets at two q-points with
-`get_degenerate_ids_by_symmetry`.
+In `example/ZnO`, the following script prints the band indices of each
+irreducible subspace at one q-point with `SymmetryAdaptedModes`, and the output
+of `get_degenerate_ids_by_symmetry` at two q-points.
 
 ```python
 import phonopy
@@ -69,9 +72,10 @@ The output is
 ```
 
 At (0.1, 0.2, 0.5), the 12 bands form six pairs. For each band,
-`get_degenerate_ids_by_symmetry` gives the smallest band index in the
-degenerate set of the band. At (0.1, 0.2, 0), every band is a set of its own.
-The reason for the difference is given in {ref}`symmodes_antiunitary`.
+`get_degenerate_ids_by_symmetry` gives the smallest index among the bands of the
+irreducible subspace of the band. At (0.1, 0.2, 0), every irreducible subspace
+is one-dimensional. The reason for the difference is given in
+{ref}`symmodes_antiunitary`.
 
 `SymmetryAdaptedModes` has these attributes and methods:
 
@@ -79,10 +83,10 @@ The reason for the difference is given in {ref}`symmodes_antiunitary`.
 | -------------------------------- | ----------------------------------------------------------------------- |
 | `frequencies`                    | Frequencies of the bands in ascending order                             |
 | `eigenvectors`                   | C-type eigenvectors; column {math}`i` is the eigenvector of band {math}`i` |
-| `degenerate_sets`                | Band indices of each degenerate set                                     |
-| `characters`                     | Characters of the unitary operations for each degenerate set            |
+| `degenerate_sets`                | Band indices of each irreducible subspace                               |
+| `characters`                     | Characters of the unitary operations for each irreducible subspace      |
 | `operations`                     | `LittleGroupOperation` of the little group, unitary ones first          |
-| `get_representation_matrices(i)` | Matrices of the unitary operations for degenerate set {math}`i`         |
+| `get_representation_matrices(i)` | Matrices of the unitary operations for irreducible subspace {math}`i`   |
 
 `SymmetryAdaptedModes` and `get_degenerate_ids_by_symmetry` take the option
 `with_time_reversal`, which is `True` by default. With `False`, the antiunitary
@@ -589,10 +593,13 @@ The elements of {math}`\mathcal{A}_{\mathbf{q}}` can make bands degenerate that
 are not degenerate under {math}`\mathcal{G}_{\mathbf{q}}` alone, such as the
 pairs of bands of ZnO at (0.1, 0.2, 0.5). For the case in which
 {math}`\mathcal{G}_{\mathbf{q}}` has only the identity,
-{ref}`symmodes_antiunitary` derives that the square of the element of
-{math}`\mathcal{A}_{\mathbf{q}}` decides whether it makes bands degenerate.
-With `with_time_reversal=False`, the module uses
-{math}`\mathcal{G}_{\mathbf{q}}` only.
+{ref}`symmodes_antiunitary` derives a condition from the square of the element
+of {math}`\mathcal{A}_{\mathbf{q}}`. This square multiplies every eigenvector at
+{math}`\mathbf{q}` by the same factor, {math}`+1` or {math}`-1`. When the factor
+is {math}`-1`, the bands form pairs of equal frequency. When the factor is
+{math}`+1`, every irreducible subspace is one-dimensional. With
+`with_time_reversal=False`, the module uses {math}`\mathcal{G}_{\mathbf{q}}`
+only.
 
 The rotations of the operations in {math}`\mathcal{G}_{\mathbf{q}}`,
 {math}`\{\mathrm{R}\mid\{\mathrm{R}|\tau\}\in\mathcal{G}_{\mathbf{q}}\}`, form a
@@ -622,7 +629,8 @@ to a lattice translation. Conversely, for any
 =\{\mathrm{S}^\star\mathrm{S}_{\mathbf{q}}\Theta\mid\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\},
 ```
 
-where each {math}`\mathrm{S}^\star\mathrm{S}_{\mathbf{q}}` stands for the representative
+where each {math}`\mathrm{S}^\star\mathrm{S}_{\mathbf{q}}` denotes
+{math}`\mathrm{S}_3` of Eq. {eq}`symmodes_product` below, the representative
 operation with the same rotation. When no such {math}`\mathrm{S}^\star` exists,
 {math}`\mathcal{A}_{\mathbf{q}}` is empty.
 
@@ -699,15 +707,47 @@ and
 {math}`D^{\mathrm{C}}(\mathbf{q})=T(\mathrm{S}^\star\Theta)D^{\mathrm{C}}(\mathbf{q})^*T(\mathrm{S}^\star\Theta)^\dagger`.
 
 The matrices {math}`T` of the representative operations form a group only up to
-phase factors. The product of two representative operations is a
-representative operation times a lattice translation, and the lattice
-translation contributes an overall phase. Therefore
-{math}`T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)`, where
-{math}`\mathrm{S}_3` is the representative operation with the rotation
-{math}`\mathrm{R}_1\mathrm{R}_2` and {math}`|c|=1`. At (0, 0, 1/2) of ZnO in
-`example/ZnO`, {math}`c` is {math}`+1` for some products and {math}`-1` for
-others. The phases cancel in the actions on a matrix in the table above, so
-they do not affect the group average of {ref}`symmodes_decomposition`.
+phase factors. For two representative operations
+{math}`\mathrm{S}_1=\{\mathrm{R}_1|\tau_1\}` and
+{math}`\mathrm{S}_2=\{\mathrm{R}_2|\tau_2\}`,
+
+```{math}
+:label: symmodes_product
+\mathrm{S}_1\mathrm{S}_2=\{\mathrm{R}_1\mathrm{R}_2|\mathrm{R}_1\tau_2+\tau_1\}
+=\{\mathrm{E}|\mathbf{t}\}\,\mathrm{S}_3,
+```
+
+where {math}`\mathrm{S}_3` is the representative operation with the rotation
+{math}`\mathrm{R}_1\mathrm{R}_2` and {math}`\mathbf{t}` is a lattice vector.
+Since {math}`\Theta` commutes with the spatial operations and
+{math}`\Theta^2` is the identity, the same holds when {math}`\mathrm{S}_1` or
+{math}`\mathrm{S}_2` is an element {math}`\mathrm{S}^\star\Theta` of
+{math}`\mathcal{A}_{\mathbf{q}}`, with {math}`\mathrm{R}` and {math}`\tau` of
+{math}`\mathrm{S}^\star`. Then {math}`\mathrm{S}_3` is in
+{math}`\mathcal{A}_{\mathbf{q}}` when exactly one of {math}`\mathrm{S}_1` and
+{math}`\mathrm{S}_2` is. The actions on an eigenvector in the table above
+compose as the operations do, and {math}`\{\mathrm{E}|\mathbf{t}\}`
+multiplies an eigenvector at {math}`\mathbf{q}` by
+{math}`e^{-i\mathbf{q}\cdot\mathbf{t}}`, by Eq. {eq}`symmodes_phase` below
+with {math}`\mathrm{R}=\mathrm{E}`. Therefore
+
+```{math}
+:label: symmodes_product_phase
+T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)
+\quad(\mathrm{S}_1\in\mathcal{G}_{\mathbf{q}}),
+\qquad
+T(\mathrm{S}_1)T(\mathrm{S}_2)^*=c\,T(\mathrm{S}_3)
+\quad(\mathrm{S}_1\in\mathcal{A}_{\mathbf{q}}),
+\qquad
+c=e^{-i\mathbf{q}\cdot\mathbf{t}}.
+```
+
+On this page, a product of two operations in the argument of {math}`T` or
+{math}`\Gamma` denotes {math}`\mathrm{S}_3`. Since {math}`\mathbf{t}` is a
+lattice vector, {math}`c` is {math}`\pm1` at a q-point whose crystallographic
+coordinates are 0 or 1/2, such as (0, 0, 1/2) of ZnO in `example/ZnO`. The
+phases cancel in the actions on a matrix in the table above, so they do not
+affect the group average of {ref}`symmodes_decomposition`.
 
 The two matrices of Eq. {eq}`symmodes_t` have the same form, and the rest of
 this section treats them together. For
@@ -760,6 +800,7 @@ Third, {math}`\mathrm{R}` is orthogonal, so
 Together,
 
 ```{math}
+:label: symmodes_t_elements
 T_{j\alpha,j'\beta}=\mathrm{R}_{\alpha\beta}\,
 \exp\bigl(-i\,\mathbf{q}\cdot(\mathrm{S}\mathbf{r}_{j'0}-\eta\,\mathbf{r}_{j'0})\bigr)\,
 \Delta(\mathbf{r}_{j0}-\mathrm{S}\mathbf{r}_{j'0}).
@@ -839,11 +880,12 @@ unchanged. The dynamical matrix is computed from the original structure, and the
 difference is removed by its symmetrization in {ref}`symmodes_decomposition`.
 
 (symmodes_decomposition)=
-## Decomposition into degenerate sets
+## Decomposition into irreducible subspaces
 
-`SymmetryAdaptedModes` finds the degenerate sets from the representation, then
-diagonalizes the dynamical matrix inside each of them. The size of a degenerate
-set is the dimension of a subspace, so no frequency tolerance enters.
+`SymmetryAdaptedModes` returns eigenvectors of the dynamical matrix that span
+irreducible subspaces of the representation, defined below. The bands of one
+irreducible subspace have the same frequency. Their number is the dimension of
+the subspace, so no frequency tolerance enters.
 
 The operations of {math}`\mathcal{G}_{\mathbf{q}}` are unitary and those of
 {math}`\mathcal{A}_{\mathbf{q}}` are antiunitary. Each formula below has a part
@@ -859,6 +901,7 @@ On a first reading, they can be skipped, together with
 The group average of a {math}`3n_a\times3n_a` matrix {math}`M` is
 
 ```{math}
+:label: symmodes_group_average
 \langle M\rangle=\frac{1}{|\mathcal{G}_{\mathbf{q}}|+|\mathcal{A}_{\mathbf{q}}|}
 \Bigl(\sum_{\mathrm{S}_{\mathbf{q}}\in \mathcal{G}_{\mathbf{q}}}T(\mathrm{S}_{\mathbf{q}})\,M\,T(\mathrm{S}_{\mathbf{q}})^\dagger
 +\sum_{\mathrm{S}^\star\Theta\in \mathcal{A}_{\mathbf{q}}}T(\mathrm{S}^\star\Theta)\,M^*\,T(\mathrm{S}^\star\Theta)^\dagger\Bigr).
@@ -885,8 +928,8 @@ T(\mathrm{S}'_{\mathbf{q}})\,\langle M\rangle\,T(\mathrm{S}'_{\mathbf{q}})^\dagg
 
 The first equality uses {math}`T(\mathrm{S}'_{\mathbf{q}})T(\mathrm{S}_{\mathbf{q}})=c\,T(\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}})`
 and {math}`T(\mathrm{S}'_{\mathbf{q}})T(\mathrm{S}^\star\Theta)=c\,T(\mathrm{S}'_{\mathbf{q}}\mathrm{S}^\star\Theta)`
-with {math}`|c|^2=1`, where {math}`\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}}` stands for the
-representative operation with the rotation {math}`\mathrm{R}'\mathrm{R}`. The
+with {math}`|c|^2=1`, where {math}`\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}}` denotes
+{math}`\mathrm{S}_3` of Eq. {eq}`symmodes_product`. The
 second equality holds because {math}`\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}}` runs over
 {math}`\mathcal{G}_{\mathbf{q}}` when {math}`\mathrm{S}_{\mathbf{q}}` does, and
 {math}`\mathrm{S}'_{\mathbf{q}}\mathrm{S}^\star\Theta` runs over {math}`\mathcal{A}_{\mathbf{q}}` when
@@ -906,123 +949,172 @@ irreducible representations, it needs no character table, and it can include
 The steps below find subspaces that are invariant and irreducible. A subspace
 is invariant when {math}`T(\mathrm{S}_{\mathbf{q}})` and
 {math}`T(\mathrm{S}^\star\Theta)\Theta` map it into itself, and irreducible
-when no smaller nonzero subspace is invariant. An invariant subspace of
-dimension {math}`d`, irreducible or not, with an orthonormal basis {math}`V`
-({math}`3n_a\times d`) carries a representation with the {math}`d\times d`
-matrices
+when no smaller nonzero subspace is invariant. When an irreducible subspace is
+spanned by eigenvectors of the dynamical matrix, the dynamical matrix is a
+multiple of the identity in it by Schur's lemma, and the bands of these
+eigenvectors have the same frequency. An invariant subspace of
+dimension {math}`d`, irreducible or not, spanned by the columns of an
+orthonormal basis {math}`U` ({math}`3n_a\times d`), carries a representation
+with the {math}`d\times d` matrices
 
 ```{math}
-\Gamma_V(\mathrm{S}_{\mathbf{q}})=V^\dagger T(\mathrm{S}_{\mathbf{q}})V,
+:label: symmodes_gamma_u
+\Gamma_U(\mathrm{S}_{\mathbf{q}})=U^\dagger T(\mathrm{S}_{\mathbf{q}})U,
 \qquad
-\Gamma_V(\mathrm{S}^\star\Theta)=V^\dagger T(\mathrm{S}^\star\Theta)V^*,
+\Gamma_U(\mathrm{S}^\star\Theta)=U^\dagger T(\mathrm{S}^\star\Theta)U^*,
 ```
 
 so that
-{math}`T(\mathrm{S}_{\mathbf{q}})V=V\Gamma_V(\mathrm{S}_{\mathbf{q}})` and
-{math}`T(\mathrm{S}^\star\Theta)\Theta V=V\Gamma_V(\mathrm{S}^\star\Theta)`.
+{math}`T(\mathrm{S}_{\mathbf{q}})U=U\Gamma_U(\mathrm{S}_{\mathbf{q}})` and
+{math}`T(\mathrm{S}^\star\Theta)\Theta U=U\Gamma_U(\mathrm{S}^\star\Theta)`.
 
 ### Steps
 
 1. A complex matrix {math}`Y` with Gaussian random elements is drawn with a
-   fixed seed, and {math}`X=\langle(Y+Y^\dagger)/2\rangle` is formed. The
-   dynamical matrix is averaged in the same way,
-   {math}`D_{\mathrm{sym}}=\langle D^{\mathrm{C}}(\mathbf{q})\rangle`.
+   fixed seed, and {math}`X=\langle(Y+Y^\dagger)/2\rangle` is formed with
+   Eq. {eq}`symmodes_group_average`. The dynamical matrix is averaged in the
+   same way, {math}`D_{\mathrm{sym}}=\langle D^{\mathrm{C}}(\mathbf{q})\rangle`.
 2. {math}`X` is diagonalized. Eigenvalues that differ by less than a relative
    tolerance are grouped, and each group of eigenvectors spans one subspace
-   {math}`U_k` ({math}`3n_a\times d_k`). {math}`X` commutes with the operations,
-   so each subspace is invariant under them. For a random {math}`Y`, each
-   subspace is irreducible ({ref}`symmodes_why_irreducible`).
+   {math}`U^X_k` ({math}`3n_a\times d_k`). {math}`X` commutes with the
+   operations, so each {math}`U^X_k` is invariant under them. For a random
+   {math}`Y`, each {math}`U^X_k` is irreducible
+   ({ref}`symmodes_commuting_matrices`).
 3. The character of subspace {math}`k` is computed for
    {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}`,
-   {math}`\chi_k(\mathrm{S}_{\mathbf{q}})=\operatorname{Tr}\Gamma_{U_k}(\mathrm{S}_{\mathbf{q}})`.
+   {math}`\chi_k(\mathrm{S}_{\mathbf{q}})=\operatorname{Tr}\Gamma_{U^X_k}(\mathrm{S}_{\mathbf{q}})`,
+   where {math}`\Gamma_{U^X_k}` is given by Eq. {eq}`symmodes_gamma_u`.
    Subspaces with the same dimension and the same characters to a tolerance
    are collected into one type {math}`\mu`, which has {math}`m_\mu` subspaces
    of dimension {math}`d_\mu`. The characters are those of the representative
    operations that spglib returns.
-4. For each type {math}`\mu`, the {math}`m_\mu` subspaces are joined into
-   {math}`B_\mu=(U_{k_1},\ldots,U_{k_{m_\mu}})` ({math}`3n_a\times m_\mu d_\mu`).
-   By Schur's lemma ({ref}`symmodes_why_irreducible`), {math}`D_{\mathrm{sym}}`
-   has no matrix elements between different types. With the unitary matrix
-   {math}`B=(B_{\mu_1},B_{\mu_2},\ldots)`, it is therefore block diagonal:
+4. {math}`D_{\mathrm{sym}}` is diagonalized type by type. When
+   {math}`m_\mu>1`, the eigenspaces {math}`U^X_k` of {math}`X` that have type
+   {math}`\mu` are in general not eigenspaces of {math}`D_{\mathrm{sym}}`.
+   Only the space that they span together is common to {math}`X` and
+   {math}`D_{\mathrm{sym}}` ({ref}`symmodes_commuting_matrices`). For each type
+   {math}`\mu`, the {math}`m_\mu` subspaces are therefore joined into
+   {math}`B_\mu=(U^X_{k_1},\ldots,U^X_{k_{m_\mu}})`
+   ({math}`3n_a\times m_\mu d_\mu`), and {math}`D_{\mathrm{sym}}` in this basis
+   is
 
    ```{math}
-   B^\dagger D_{\mathrm{sym}}B=\bigoplus_\mu B_\mu^\dagger D_{\mathrm{sym}}B_\mu.
+   D_\mu=B_\mu^\dagger D_{\mathrm{sym}}B_\mu\qquad(m_\mu d_\mu\times m_\mu d_\mu).
    ```
 
-   Each block is diagonalized:
+   With the unitary matrix {math}`B=(B_{\mu_1},B_{\mu_2},\ldots)`,
+   {math}`D_{\mathrm{sym}}` is block diagonal:
 
    ```{math}
-   B_\mu^\dagger D_{\mathrm{sym}}B_\mu\,Z=Z\Lambda,\qquad
-   \Lambda=\operatorname{diag}(\lambda_0I_{d_\mu},\ldots,\lambda_{m_\mu-1}I_{d_\mu}),\qquad
-   B_\mu Z=(E_0,\ldots,E_{m_\mu-1}),
+   B^\dagger D_{\mathrm{sym}}B=\bigoplus_\mu D_\mu.
    ```
 
-   where {math}`Z` is unitary and the eigenvalues are in ascending order.
-   Because the block is closed, the columns of {math}`B_\mu Z` are
-   eigenvectors of {math}`D_{\mathrm{sym}}`, and each {math}`E_c`
-   ({math}`3n_a\times d_\mu`) is one degenerate set with the eigenvalue
-   {math}`\lambda_c`. {math}`\Lambda` has this form by Schur's lemma. In the
-   computation, the {math}`d_\mu` values of a run differ slightly, and
-   {math}`\lambda_c` is their mean.
-
-   The subspaces of one type are joined because, when {math}`\mu` appears more
-   than once, those from {math}`X` are one random choice of the irreducible
-   components. The eigenvectors of the dynamical matrix are mixtures of them,
-   such as the acoustic and optical modes of NaCl at {math}`\Gamma`.
-5. The sets of one type are made to transform by the same matrices.
-   {math}`E_0` is kept, and each {math}`E_c` with {math}`c\ge1` is replaced by
-   {math}`E_cQ`, where the unitary {math}`d_\mu\times d_\mu` matrix {math}`Q`
-   satisfies
+   Each {math}`D_\mu` is diagonalized:
 
    ```{math}
-   Q^\dagger\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})\,Q=\Gamma_{E_0}(\mathrm{S}_{\mathbf{q}}),
+   Z_\mu^\dagger D_\mu Z_\mu=\Lambda_\mu,\qquad
+   \Lambda_\mu=\operatorname{diag}(\lambda_{\mu,1}I_{d_\mu},\ldots,\lambda_{\mu,m_\mu}I_{d_\mu}),
+   ```
+
+   where {math}`Z_\mu` is unitary and the eigenvalues are in ascending order.
+   Because {math}`B^\dagger D_{\mathrm{sym}}B` is block diagonal, the columns of
+   {math}`B_\mu Z_\mu` are eigenvectors of {math}`D_{\mathrm{sym}}`. They are
+   split into runs of {math}`d_\mu` columns,
+
+   ```{math}
+   B_\mu Z_\mu=(U^D_{\mu,1},\ldots,U^D_{\mu,m_\mu}),
+   ```
+
+   and the columns of each {math}`U^D_{\mu,n}` ({math}`3n_a\times d_\mu`) span
+   one irreducible subspace with the eigenvalue {math}`\lambda_{\mu,n}`.
+   {math}`\Lambda_\mu` has this form by Schur's lemma. In the computation, the {math}`d_\mu` values of a run
+   differ slightly, and {math}`\lambda_{\mu,n}` is their mean.
+5. The bases {math}`U^D_{\mu,n}` of one type are rotated so that they give the
+   same matrices.
+   `SymmetryAdaptedModes` runs this step, and `get_degenerate_ids_by_symmetry`
+   does not ({ref}`symmodes_many_qpoints`). {math}`U^D_{\mu,1}` is kept, and
+   each {math}`U^D_{\mu,n}` with {math}`n\ge2` is replaced by
+   {math}`U^D_{\mu,n}Q`, where the unitary {math}`d_\mu\times d_\mu` matrix
+   {math}`Q` satisfies
+
+   ```{math}
+   :label: symmodes_align_relations
+   Q^\dagger\Gamma_{U^D_{\mu,n}}(\mathrm{S}_{\mathbf{q}})\,Q=\Gamma_{U^D_{\mu,1}}(\mathrm{S}_{\mathbf{q}}),
    \qquad
-   Q^\dagger\Gamma_{E_c}(\mathrm{S}^\star\Theta)\,Q^*=\Gamma_{E_0}(\mathrm{S}^\star\Theta).
+   Q^\dagger\Gamma_{U^D_{\mu,n}}(\mathrm{S}^\star\Theta)\,Q^*=\Gamma_{U^D_{\mu,1}}(\mathrm{S}^\star\Theta),
    ```
 
-   {math}`E_cQ` spans the same space as {math}`E_c`, so its columns are still
-   eigenvectors with the same eigenvalue. {math}`Q` is found as in
-   {ref}`symmodes_aligning_sets`.
-6. The sets of all types are sorted by eigenvalue, and the frequencies are
+   with {math}`\Gamma_{U^D_{\mu,n}}` given by Eq. {eq}`symmodes_gamma_u`.
+   {math}`U^D_{\mu,n}Q` spans the same space as {math}`U^D_{\mu,n}`, so its
+   columns are still eigenvectors with the same eigenvalue. {math}`Q` is found
+   as in {ref}`symmodes_aligning_sets`.
+6. The irreducible subspaces of all types are sorted by eigenvalue, and the
+   frequencies are
    {math}`\operatorname{sgn}(\omega^2)\sqrt{|\omega^2|}` times the unit
    conversion factor.
 
-Two irreducible subspaces {math}`V_1` and {math}`V_2` have the same type when a
-unitary matrix {math}`Q` gives
-{math}`Q^\dagger\Gamma_{V_1}(\mathrm{S}_{\mathbf{q}})Q=\Gamma_{V_2}(\mathrm{S}_{\mathbf{q}})`
+The rotation of step 5 changes only the basis within each irreducible subspace.
+The frequencies and the irreducible subspaces therefore stay the same, and so do
+the characters, because
+{math}`\operatorname{Tr}(Q^\dagger\Gamma_{U^D_{\mu,n}}(\mathrm{S}_{\mathbf{q}})Q)=\operatorname{Tr}\Gamma_{U^D_{\mu,n}}(\mathrm{S}_{\mathbf{q}})`.
+The representation matrices change, and after the rotation
+`get_representation_matrices` returns the same matrices for all irreducible
+subspaces of one type. The common matrices
+{math}`\Gamma_{U^D_{\mu,1}}(\mathrm{S}_{\mathbf{q}})` are not a standard form of
+the irreducible representation. They depend on {math}`X` and on the basis
+{math}`U^D_{\mu,1}` that the eigensolver in step 4 returns, so they cannot be
+compared with the matrices in a table or with the matrices at another q-point.
+The only guarantee is that all bases {math}`U^D_{\mu,n}` of one type give the
+same matrices {math}`\Gamma_{U^D_{\mu,n}}`.
+
+Two irreducible subspaces, with orthonormal bases {math}`U_1` and {math}`U_2`,
+have the same type when a unitary matrix {math}`Q` gives
+{math}`Q^\dagger\Gamma_{U_1}(\mathrm{S}_{\mathbf{q}})Q=\Gamma_{U_2}(\mathrm{S}_{\mathbf{q}})`
 for all {math}`\mathrm{S}_{\mathbf{q}}`. Step 3 tells the types apart by the
 dimension and the characters, which is enough because equivalent
 representations have the same characters and inequivalent irreducible ones do
 not.
 
 When {math}`\mathcal{A}_{\mathbf{q}}` is not empty, the same type also requires
-{math}`Q^\dagger\Gamma_{V_1}(\mathrm{S}^\star\Theta)Q^*=\Gamma_{V_2}(\mathrm{S}^\star\Theta)`
+{math}`Q^\dagger\Gamma_{U_1}(\mathrm{S}^\star\Theta)Q^*=\Gamma_{U_2}(\mathrm{S}^\star\Theta)`
 for all {math}`\mathrm{S}^\star\Theta`, and an irreducible subspace can carry
 two irreducible representations of {math}`\mathcal{G}_{\mathbf{q}}`
 ({ref}`symmodes_corepresentations`). The dimension and the characters for
 {math}`\mathcal{G}_{\mathbf{q}}` are still enough to tell the types apart. No
 character is computed for
 {math}`\mathrm{S}^\star\Theta`. Its matrix
-{math}`\Gamma_{U_k}(\mathrm{S}^\star\Theta)` changes to
-{math}`W^\dagger\Gamma_{U_k}(\mathrm{S}^\star\Theta)W^*` under
-{math}`U_k\to U_kW`, so for {math}`d_k=1` and {math}`W=e^{i\phi}` its trace is
-multiplied by {math}`e^{-2i\phi}` and is not a property of the subspace.
+{math}`\Gamma_{U^X_k}(\mathrm{S}^\star\Theta)` changes to
+{math}`W^\dagger\Gamma_{U^X_k}(\mathrm{S}^\star\Theta)W^*` under
+{math}`U^X_k\to U^X_kW`, so for {math}`d_k=1` and {math}`W=e^{i\phi}` its
+trace is multiplied by {math}`e^{-2i\phi}` and is not a property of the
+subspace.
 Tables of irreducible representations also give characters for
 {math}`\mathcal{G}_{\mathbf{q}}` only.
 
-When two sets of one type with {math}`d_\mu\ge2` have the same eigenvalue to
-round-off, the eigensolver in step 4 returns an arbitrary orthonormal basis of
-the {math}`2d_\mu`-dimensional eigenspace. A run of {math}`d_\mu` of these
-vectors is then in general not an invariant subspace, and the module does not
-detect this case.
+When two irreducible subspaces of one type with {math}`d_\mu\ge2` have the same
+eigenvalue to round-off, the eigensolver in step 4 returns an arbitrary
+orthonormal basis of the {math}`2d_\mu`-dimensional eigenspace. A run of
+{math}`d_\mu` of these vectors is then in general not an invariant subspace, and
+the module does not detect this case.
 
-(symmodes_why_irreducible)=
-### Why the eigenspaces of X are irreducible
+(symmodes_commuting_matrices)=
+### Form of a matrix that commutes with the operations
 
-{math}`X` commutes with every operation, {math}`TXT^\dagger=X`. If
-{math}`X\mathbf{u}=\lambda\mathbf{u}`, then
-{math}`X(T\mathbf{u})=\lambda\,T\mathbf{u}`, so each eigenspace of {math}`X` is
-closed under the operations.
+{math}`X` and {math}`D_{\mathrm{sym}}` are group averages, so both commute
+with the operations of {math}`\mathcal{G}_{\mathbf{q}}`,
+{math}`T(\mathrm{S}_{\mathbf{q}})XT(\mathrm{S}_{\mathbf{q}})^\dagger=X`, and the
+same for {math}`D_{\mathrm{sym}}`. If {math}`X\mathbf{u}=\lambda\mathbf{u}`,
+then
+{math}`X(T(\mathrm{S}_{\mathbf{q}})\mathbf{u})=\lambda\,T(\mathrm{S}_{\mathbf{q}})\mathbf{u}`,
+so each eigenspace of {math}`X` is closed under the operations. The same holds
+for {math}`D_{\mathrm{sym}}`.
+
+When {math}`\mathcal{A}_{\mathbf{q}}` is not empty,
+{math}`T(\mathrm{S}^\star\Theta)X^*T(\mathrm{S}^\star\Theta)^\dagger=X`, and
+because {math}`\lambda` is real,
+{math}`X(T(\mathrm{S}^\star\Theta)\Theta\mathbf{u})=\lambda\,T(\mathrm{S}^\star\Theta)\Theta\mathbf{u}`.
+The eigenspaces are therefore closed under {math}`\mathcal{A}_{\mathbf{q}}` as
+well.
 
 By Schur's lemma, a Hermitian matrix that commutes with the operations of
 {math}`\mathcal{G}_{\mathbf{q}}` has, in a suitable basis, the form
@@ -1041,209 +1133,242 @@ and {math}`X_\xi` is a Hermitian {math}`m_\xi\times m_\xi` matrix, with
 components only when two eigenvalues coincide. At
 {math}`\Gamma` of NaCl, {math}`T_{1u}` appears twice, for the acoustic and the
 optical modes, and {math}`X_{T_{1u}}` is {math}`2\times2`. The group average
-makes {math}`X` a random matrix of this form, whose eigenvalues do not
-coincide, so each eigenspace of {math}`X` is one irreducible component.
+makes {math}`X` a random matrix of this form, with a scale set by {math}`Y`
+and not by the force constants. Eigenvalues of {math}`X` that belong to
+different components fall within the relative tolerance of step 2 only by
+chance. In the structures of `test/phonon/test_symmetry_adapted_modes.py`, the
+eigenvalues in one component differ by at most {math}`3\times10^{-15}` and
+those of different components by at least {math}`3\times10^{-5}`, relative to
+the largest eigenvalue, against the tolerance of {math}`10^{-8}`. Each
+eigenspace of {math}`X` is then one irreducible component, unless two
+eigenvalues fall within the tolerance by chance.
 
-The dynamical matrix has the same form, but it is not random. Accidental
-degeneracies make its eigenvalues coincide, and numerical noise in the force
-constants splits eigenvalues that are equal by symmetry. The subspaces are
-therefore taken from {math}`X`.
+{math}`D_{\mathrm{sym}}` has the same form in the same basis, with another
+{math}`m_\xi\times m_\xi` matrix in place of {math}`X_\xi`. The two matrices
+therefore share the space spanned by the components of one type, but in
+general not the components themselves. At {math}`\Gamma` of NaCl, the space of
+{math}`T_{1u}` is the whole six-dimensional space. The eigenvectors of
+{math}`X_{T_{1u}}` split it into two components at random, and the
+eigenvectors of {math}`D_{\mathrm{sym}}` split it into the acoustic and the
+optical modes. {math}`X` gives the space of each type and its number of
+components, and the split is found by diagonalizing
+{math}`D_{\mathrm{sym}}` in that space (step 4).
+
+{math}`D_{\mathrm{sym}}` is not used in place of {math}`X` because it is not
+random. Accidental degeneracies make its eigenvalues coincide, and an
+eigenspace of {math}`D_{\mathrm{sym}}` then contains more than one irreducible
+component.
+
+An eigenspace of {math}`D_{\mathrm{sym}}` is still closed. The subspace spanned
+by each {math}`U^D_{\mu,n}` of step 4 is the intersection of one eigenspace of
+{math}`D_{\mathrm{sym}}` with the space of type {math}`\mu`, and is closed
+because both are. When two irreducible subspaces of one type have the same
+eigenvalue, the subspace spanned by {math}`U^D_{\mu,n}` is only part of the
+intersection and is in general not closed, the case that the module does not
+detect.
 
 When {math}`\mathcal{A}_{\mathbf{q}}` is not empty, {math}`X` is also unchanged
-by {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, and two
-irreducible components of {math}`\mathcal{G}_{\mathbf{q}}` can share one
-eigenspace, as in the second and third rows of the table in
-{ref}`symmodes_corepresentations`. That each eigenspace is then irreducible, one
-row of that table, is not proven here. It was checked for the structures in
-`test/phonon/test_symmetry_adapted_modes.py`.
-
-(symmodes_aligning_sets)=
-### Aligning the sets of one type
-
-At {math}`\Gamma` of NaCl, the three acoustic modes and the three optical modes
-each form a degenerate set, and both sets carry {math}`T_{1u}`. Every
-orthonormal basis of a degenerate set consists of eigenvectors, and the
-eigensolver in step 4 returns one of them for each set. The matrices
-{math}`\Gamma_{E_0}` and {math}`\Gamma_{E_1}` of the two sets are therefore
-different, although the two representations are equivalent. Because they are equivalent, the basis of
-the optical modes can be rotated within its set so that its matrices become
-those of the acoustic modes, and the rotated basis still consists of
-eigenvectors. This section shows how the rotation is found.
-
-Let {math}`E_0` and {math}`E_c` be as in step 5. Multiplying the relations
-required of {math}`Q` in step 5 by {math}`Q` from the left and by
-{math}`\Gamma_{E_0}^\dagger` from the right gives
-
-```{math}
-\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})\,Q\,\Gamma_{E_0}(\mathrm{S}_{\mathbf{q}})^\dagger=Q,
-\qquad
-\Gamma_{E_c}(\mathrm{S}^\star\Theta)\,Q^*\,\Gamma_{E_0}(\mathrm{S}^\star\Theta)^\dagger=Q
-```
-
-for every {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}` and
-{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`. {math}`Q` is thus
-left unchanged by every element of {math}`\mathcal{G}_{\mathbf{q}}` and
-{math}`\mathcal{A}_{\mathbf{q}}` acting in this way, as
-{math}`\langle M\rangle` is left unchanged by the operations, and it is found
-in the same way, by an average over the group. For a {math}`d_\mu\times d_\mu`
-matrix {math}`R`,
-
-```{math}
-J(R)=\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
-\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})\,R\,\Gamma_{E_0}(\mathrm{S}_{\mathbf{q}})^\dagger
-+\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
-\Gamma_{E_c}(\mathrm{S}^\star\Theta)\,R^*\,\Gamma_{E_0}(\mathrm{S}^\star\Theta)^\dagger
-```
-
-satisfies these relations for any {math}`R`, by the same rearrangement of the
-sums as for {math}`\langle M\rangle`. With the first sum only, Schur's lemma
-makes {math}`J(R)` a multiple of a unitary matrix. That this also holds with
-the second sum was checked for the structures in
-`test/phonon/test_symmetry_adapted_modes.py` and is not proven here.
-
-{math}`J(R)` can be zero, so {math}`R` is taken from a fixed set of matrices.
-Let {math}`P^{(ab)}` be the real {math}`d_\mu\times d_\mu` matrix whose element
-{math}`(a,b)` is one and whose other elements are zero. For {math}`d_\mu=2`,
-
-```{math}
-P^{(00)}=\begin{pmatrix}1&0\\0&0\end{pmatrix},\quad
-P^{(01)}=\begin{pmatrix}0&1\\0&0\end{pmatrix},\quad
-P^{(10)}=\begin{pmatrix}0&0\\1&0\end{pmatrix},\quad
-P^{(11)}=\begin{pmatrix}0&0\\0&1\end{pmatrix}.
-```
-
-Let {math}`J_{\mathcal{G}}^{(ab)}` and {math}`J_{\mathcal{A}}^{(ab)}` be the
-first and the second sum with {math}`R=P^{(ab)}`. Because of {math}`R^*`,
-{math}`J(R)` is linear in {math}`R` over the real numbers only, so {math}`R`
-runs over {math}`P^{(ab)}` and {math}`iP^{(ab)}`, for which
-
-```{math}
-J(P^{(ab)})=J_{\mathcal{G}}^{(ab)}+J_{\mathcal{A}}^{(ab)},
-\qquad
-J(iP^{(ab)})=i\bigl(J_{\mathcal{G}}^{(ab)}-J_{\mathcal{A}}^{(ab)}\bigr).
-```
-
-With {math}`P^{(ab)}` alone, {math}`J` is zero for every {math}`(a,b)` when
-{math}`Q` is {math}`i` times a real matrix. When {math}`\mathcal{A}_{\mathbf{q}}`
-is empty, {math}`J(R)` is linear over the complex numbers, and
-{math}`P^{(ab)}` alone is used. Among these {math}`2d_\mu^2` matrices
-({math}`d_\mu^2` when {math}`\mathcal{A}_{\mathbf{q}}` is empty), the one of
-the largest norm is used. With the singular value decomposition
-{math}`J=W\Sigma Z^\dagger`, the set is
-rotated to {math}`E_cWZ^\dagger`, that is, {math}`Q=WZ^\dagger`. After the
-rotation, the matrices {math}`\Gamma_{E_c}` and {math}`\Gamma_{E_0}` are equal
-for every element of {math}`\mathcal{G}_{\mathbf{q}}` and
-{math}`\mathcal{A}_{\mathbf{q}}`.
-
-The second sum is included because the first sum alone leaves a phase
-undetermined. With the first sum only, {math}`Q` is fixed up to a complex
-factor {math}`\lambda`. A factor {math}`\lambda` leaves
-{math}`\Gamma_{E_cQ}(\mathrm{S}_{\mathbf{q}})` unchanged and multiplies
-{math}`\Gamma_{E_cQ}(\mathrm{S}^\star\Theta)` by {math}`\lambda^{*2}`, so the matrices
-of {math}`\mathcal{A}_{\mathbf{q}}` can still differ by a phase between the two
-sets.
-
-The rotation changes only the basis within each set. The frequencies and the
-degenerate sets therefore stay the same, and so do the characters, because
-{math}`\operatorname{Tr}(Q^\dagger\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})Q)=\operatorname{Tr}\Gamma_{E_c}(\mathrm{S}_{\mathbf{q}})`.
-What changes are the representation matrices: after the rotation,
-`get_representation_matrices` returns the same matrices for all sets of one
-type.
-
-The common matrices {math}`\Gamma_{E_0}(\mathrm{S}_{\mathbf{q}})` are not a
-standard form of the irreducible representation. They depend on {math}`X` and
-on the basis that the eigensolver in step 4 returns for the first set, so they
-cannot be compared with the matrices in a table or with the matrices at another
-q-point. The only guarantee is that all sets of one type have the same matrices
-{math}`\Gamma_{E_c}`.
+by {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`. This condition
+relates the matrices {math}`X_\xi`, so that two of their eigenvalues can be
+equal for every {math}`Y`, and two irreducible components of
+{math}`\mathcal{G}_{\mathbf{q}}` then share one eigenspace, as in cases (b) and
+(c) of {numref}`symmodes_corep_table`. Each eigenspace of {math}`X` is still
+irreducible under {math}`\mathcal{G}_{\mathbf{q}}` and
+{math}`\mathcal{A}_{\mathbf{q}}` together, except by chance. This is not proven
+here. For the structures in `test/phonon/test_symmetry_adapted_modes.py`,
+`test_sets_are_irreducible` checks that the subspaces spanned by the
+{math}`U^D_{\mu,n}` satisfy the last column of {numref}`symmodes_corep_table`,
+as irreducible subspaces do. Eq. {eq}`symmodes_irreducibility` in
+{ref}`symmodes_irreducibility_test` tests irreducibility itself.
 
 (symmodes_antiunitary)=
 ## Degeneracy from the antiunitary operations
 
-ZnO in `example/ZnO` has the space group P6_3mc. At
-{math}`\tilde q=(0.1,0.2,0.5)`, its 12 bands form six pairs, and the two bands
-of each pair have the same frequency. There, {math}`\mathcal{G}_{\mathbf{q}}`
-has only the identity, which does not require these pairs. The pairs come from
-the one element {math}`\mathrm{S}^\star\Theta` of {math}`\mathcal{A}_{\mathbf{q}}`,
-where {math}`\mathrm{S}^\star` is the screw rotation about the c axis with
-{math}`\tilde R=\operatorname{diag}(-1,-1,1)` and {math}`t=(0,0,\tfrac12)`. At
-{math}`\tilde q=(0.1,0.2,0)`, {math}`\mathcal{G}_{\mathbf{q}}` and
-{math}`\mathcal{A}_{\mathbf{q}}` are the same as at
-{math}`\tilde q=(0.1,0.2,0.5)`, and each of the 12
-bands is a set of its own. This section derives the condition that decides
-between the two cases when {math}`\mathcal{G}_{\mathbf{q}}` has only the
-identity.
+ZnO in `example/ZnO` has the space group P6_3mc and four atoms in the primitive
+cell, so it has 12 bands at each q-point. At {math}`\tilde q=(0.1,0.2,0.5)`, the
+12 bands form six pairs, and the two bands of each pair have the same
+frequency. At this q-point, {math}`\mathcal{G}_{\mathbf{q}}` has only the
+identity. The identity sends every eigenvector to itself, so it does not
+require any two bands to have the same frequency.
+{math}`\mathcal{A}_{\mathbf{q}}` has one element,
+{math}`\mathrm{S}^\star\Theta`. The operation
+{math}`\mathrm{S}^\star=\{\mathrm{R}|\tau\}` is the two-fold screw rotation
+about the c axis. In crystallographic coordinates, its rotation is
+{math}`\tilde R=\operatorname{diag}(-1,-1,1)` and its translation is
+{math}`t=(0,0,\tfrac12)`. This section shows that
+{math}`\mathrm{S}^\star\Theta` requires the two bands of each pair to have the
+same frequency.
 
-Let {math}`\mathcal{G}_{\mathbf{q}}` have only the identity and
-{math}`\mathcal{A}_{\mathbf{q}}=\{\mathrm{S}^\star\Theta\}`. The operation
-{math}`\mathrm{S}^\star=\{\mathrm{R}|\tau\}` has the rotation {math}`\tilde R` and
-the translation {math}`t` in crystallographic coordinates. Let
-{math}`T=T(\mathrm{S}^\star\Theta)`. By the table in
-{ref}`symmodes_representation_matrix`, {math}`\mathrm{S}^\star\Theta` sends an
-eigenvector {math}`\mathbf{e}` at {math}`\mathbf{q}` to
-{math}`T\Theta\mathbf{e}=T\mathbf{e}^*`. {math}`\Theta` keeps the frequency by
-Eq. {eq}`symmodes_theta_eigen`, and so does {math}`\mathrm{S}^\star`, so
-{math}`T\mathbf{e}^*` is an eigenvector at
-{math}`\mathbf{q}` with the same frequency as {math}`\mathbf{e}`. If
-{math}`T\mathbf{e}^*` is a multiple of {math}`\mathbf{e}`, the band of
-{math}`\mathbf{e}` can be a set of its own. If it is not, the two vectors are
-linearly independent, and the band of {math}`\mathbf{e}` has a second band with
-the same frequency.
+At {math}`\tilde q=(0.1,0.2,0)`, {math}`\mathcal{G}_{\mathbf{q}}` also has only
+the identity, and {math}`\mathcal{A}_{\mathbf{q}}` also has the one element
+{math}`\mathrm{S}^\star\Theta` with the same {math}`\mathrm{S}^\star`. At this
+q-point, {math}`\mathrm{S}^\star\Theta` does not require any two of the 12 bands
+to have the same frequency. This section derives a condition that tells whether
+{math}`\mathrm{S}^\star\Theta` requires the bands to form pairs of the same
+frequency, at a q-point where {math}`\mathcal{G}_{\mathbf{q}}` has only the
+identity and {math}`\mathcal{A}_{\mathbf{q}}` has one element. The condition
+uses only {math}`\tilde q` and the rotation and the translation of
+{math}`\mathrm{S}^\star`.
 
-Applying {math}`\mathrm{S}^\star\Theta` twice gives
+Let {math}`\mathcal{G}_{\mathbf{q}}` have only the identity, and let
+{math}`\mathcal{A}_{\mathbf{q}}=\{\mathrm{S}^\star\Theta\}`. As in
+{ref}`symmodes_notation`, {math}`\tilde R` and {math}`t` are the rotation and
+the translation of {math}`\mathrm{S}^\star=\{\mathrm{R}|\tau\}` in
+crystallographic coordinates. Let {math}`T=T(\mathrm{S}^\star\Theta)` be the
+matrix of Eq. {eq}`symmodes_t`, and let {math}`\mathbf{e}` be an eigenvector of
+{math}`D^{\mathrm{C}}(\mathbf{q})` with the eigenvalue {math}`\omega^2`. By the
+table of the actions on an eigenvector and on a matrix in
+{ref}`symmodes_representation_matrix`, {math}`\mathrm{S}^\star\Theta` sends
+{math}`\mathbf{e}` to the vector {math}`T\Theta\mathbf{e}=T\mathbf{e}^*`.
+
+The vector {math}`T\mathbf{e}^*` is an eigenvector of
+{math}`D^{\mathrm{C}}(\mathbf{q})` with the same eigenvalue {math}`\omega^2`.
+This follows from two facts. First, the dynamical matrix is unchanged by
+{math}`\mathrm{S}^\star\Theta`, that is,
+{math}`D^{\mathrm{C}}(\mathbf{q})=TD^{\mathrm{C}}(\mathbf{q})^*T^\dagger`
+({ref}`symmodes_representation_matrix`). Second, {math}`\omega^2` is real, so
+the complex conjugate of
+{math}`D^{\mathrm{C}}(\mathbf{q})\mathbf{e}=\omega^2\mathbf{e}` is
+{math}`D^{\mathrm{C}}(\mathbf{q})^*\mathbf{e}^*=\omega^2\mathbf{e}^*`. With
+{math}`T^\dagger T=I_{3n_a}`,
+
+```{math}
+D^{\mathrm{C}}(\mathbf{q})\,T\mathbf{e}^*
+=TD^{\mathrm{C}}(\mathbf{q})^*T^\dagger T\mathbf{e}^*
+=TD^{\mathrm{C}}(\mathbf{q})^*\mathbf{e}^*
+=\omega^2\,T\mathbf{e}^*.
+```
+
+Two cases are distinguished by whether {math}`T\mathbf{e}^*` is a multiple of
+{math}`\mathbf{e}`.
+
+- {math}`T\mathbf{e}^*=\zeta\,\mathbf{e}` with a complex number {math}`\zeta`.
+  Then {math}`\mathrm{S}^\star\Theta` sends a multiple {math}`a\,\mathbf{e}` of
+  {math}`\mathbf{e}` to {math}`T(a\,\mathbf{e})^*=a^*\zeta\,\mathbf{e}`, which
+  is again a multiple of {math}`\mathbf{e}`. The identity, the only element of
+  {math}`\mathcal{G}_{\mathbf{q}}`, also sends a multiple of {math}`\mathbf{e}`
+  to a multiple of {math}`\mathbf{e}`. The one-dimensional space spanned by
+  {math}`\mathbf{e}` is therefore an invariant subspace in the sense of
+  {ref}`symmodes_decomposition`. A space of one dimension has no smaller
+  nonzero subspace, so this invariant subspace is also irreducible.
+  {math}`\mathrm{S}^\star\Theta` therefore does not require another band to have
+  the frequency of {math}`\mathbf{e}`.
+- {math}`T\mathbf{e}^*` is not a multiple of {math}`\mathbf{e}`. Then
+  {math}`\mathbf{e}` and {math}`T\mathbf{e}^*` are two linearly independent
+  eigenvectors with the eigenvalue {math}`\omega^2`. At least two bands
+  therefore have the frequency of {math}`\mathbf{e}`.
+
+Applying {math}`\mathrm{S}^\star\Theta` twice to {math}`\mathbf{e}` gives
 
 ```{math}
 (T\Theta)(T\Theta)\,\mathbf{e}=T\bigl(T\mathbf{e}^*\bigr)^*=TT^*\mathbf{e}.
 ```
 
-{math}`(\mathrm{S}^\star\Theta)^2` therefore acts on the eigenvectors with the
-unitary matrix {math}`TT^*`. Suppose that {math}`T\mathbf{e}^*=c\,\mathbf{e}` with a
-complex number {math}`c`. Since {math}`T` is unitary, {math}`|c|=1`, and
+The operation {math}`(\mathrm{S}^\star\Theta)^2` therefore acts on an
+eigenvector at {math}`\mathbf{q}` as the matrix {math}`TT^*`. Suppose that
+{math}`T\mathbf{e}^*=\zeta\,\mathbf{e}` with a complex number {math}`\zeta`.
+The matrix {math}`T` is unitary, so the length of {math}`T\mathbf{e}^*` is the
+length of {math}`\mathbf{e}^*`, which is the length of {math}`\mathbf{e}`.
+Therefore {math}`|\zeta|=1`, and
 
 ```{math}
 :label: symmodes_tt_multiple
-TT^*\mathbf{e}=T\bigl(c\,\mathbf{e}\bigr)^*=c^*\,T\mathbf{e}^*=c^*c\,\mathbf{e}=\mathbf{e}.
+TT^*\mathbf{e}=T\bigl(\zeta\,\mathbf{e}\bigr)^*=\zeta^*\,T\mathbf{e}^*
+=\zeta^*\zeta\,\mathbf{e}=\mathbf{e}.
 ```
 
-If {math}`TT^*\mathbf{e}=-\mathbf{e}`, the vector {math}`T\mathbf{e}^*` is
-therefore not a multiple of {math}`\mathbf{e}`. The square {math}`TT^*`
-decides whether {math}`\mathrm{S}^\star\Theta` makes bands degenerate.
+Eq. {eq}`symmodes_tt_multiple` shows that every eigenvector {math}`\mathbf{e}`
+with {math}`T\mathbf{e}^*=\zeta\,\mathbf{e}` satisfies
+{math}`TT^*\mathbf{e}=\mathbf{e}`. Let an eigenvector {math}`\mathbf{e}`
+satisfy {math}`TT^*\mathbf{e}=-\mathbf{e}` instead. Since
+{math}`-\mathbf{e}\ne\mathbf{e}` for a nonzero {math}`\mathbf{e}`, this
+eigenvector does not satisfy {math}`T\mathbf{e}^*=\zeta\,\mathbf{e}` for any
+{math}`\zeta`. For this eigenvector, {math}`T\mathbf{e}^*` is therefore not a
+multiple of {math}`\mathbf{e}`, and at least two bands have the frequency of
+{math}`\mathbf{e}`. The condition {math}`TT^*\mathbf{e}=-\mathbf{e}`
+involves only the matrix {math}`TT^*`, and not {math}`T` itself. The rest of
+this section computes {math}`TT^*`.
 
-{math}`\Theta` commutes with {math}`\mathrm{S}^\star` and {math}`\Theta^2` is the
-identity, so {math}`(\mathrm{S}^\star\Theta)^2=(\mathrm{S}^\star)^2`.
-{math}`\mathrm{S}^\star` sends {math}`\mathbf{q}` to {math}`-\mathbf{q}` up to a
-reciprocal lattice vector, so {math}`(\mathrm{S}^\star)^2` sends {math}`\mathbf{q}`
-to {math}`\mathbf{q}` up to a reciprocal lattice vector.
-{math}`(\mathrm{S}^\star)^2` is therefore in {math}`\mathcal{G}_{\mathbf{q}}` up to a
-lattice translation. Since {math}`\mathcal{G}_{\mathbf{q}}` has only the
-identity, the rotation of {math}`(\mathrm{S}^\star)^2` is the identity,
-{math}`\tilde R^2=I_3`, and {math}`(\mathrm{S}^\star)^2` is the pure translation by
+{math}`\Theta` commutes with {math}`\mathrm{S}^\star`, and {math}`\Theta^2` is
+the identity. Therefore
+{math}`(\mathrm{S}^\star\Theta)^2=(\mathrm{S}^\star)^2\Theta^2=(\mathrm{S}^\star)^2`.
+By the condition for {math}`\mathcal{A}_{\mathbf{q}}` in Eq.
+{eq}`symmodes_little_group`, the rotation {math}`\mathrm{R}` of
+{math}`\mathrm{S}^\star` satisfies
+{math}`\mathrm{R}\mathbf{q}=-\mathbf{q}-\mathbf{G}_{\mathrm{S}^\star\Theta}`.
+Applying {math}`\mathrm{R}` to both sides gives
 
 ```{math}
-h=\tilde Rt+t
+\mathrm{R}^2\mathbf{q}
+=-\mathrm{R}\mathbf{q}-\mathrm{R}\mathbf{G}_{\mathrm{S}^\star\Theta}
+=\mathbf{q}+\mathbf{G}_{\mathrm{S}^\star\Theta}
+-\mathrm{R}\mathbf{G}_{\mathrm{S}^\star\Theta}.
 ```
 
-in crystallographic coordinates. In the primitive cell, a pure translation is a
-lattice vector, so {math}`h` is an integer vector. A pure translation sends
-each atom to the same atom in another cell, so
-{math}`\sigma_{\mathrm{S}^\star}(\sigma_{\mathrm{S}^\star}(k))=k` for every atom {math}`k`. In
-ZnO, {math}`h=(0,0,1)`.
-
-The elements of {math}`T` are given by the second form of the phase in
-{ref}`symmodes_representation_matrix`, written in crystallographic coordinates
-with {math}`\eta=-1` for {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`.
-The element that sends component {math}`\beta` of atom
-{math}`j'` to component {math}`\alpha` of atom {math}`\sigma_{\mathrm{S}^\star}(j')`
-is {math}`\mathrm{R}_{\alpha\beta}\varphi_{j'}`, with
+The rotation {math}`\mathrm{R}` sends a reciprocal lattice vector to a
+reciprocal lattice vector, so
+{math}`\mathbf{G}_{\mathrm{S}^\star\Theta}-\mathrm{R}\mathbf{G}_{\mathrm{S}^\star\Theta}`
+is a reciprocal lattice vector. The rotation {math}`\mathrm{R}^2` therefore
+satisfies the condition for {math}`\mathcal{G}_{\mathbf{q}}` in Eq.
+{eq}`symmodes_little_group`. Since {math}`\mathcal{G}_{\mathbf{q}}` has only the
+identity, the only rotation that satisfies this condition is the identity.
+Therefore {math}`\mathrm{R}^2=I_3`, and {math}`\tilde R^2=I_3` because
+{math}`\mathrm{R}=L\tilde RL^{-1}`. By the first equality of Eq.
+{eq}`symmodes_product`,
+{math}`(\mathrm{S}^\star)^2=\{\mathrm{R}^2|\mathrm{R}\tau+\tau\}=\{\mathrm{E}|\mathrm{R}\tau+\tau\}`.
+The operation {math}`(\mathrm{S}^\star)^2` is therefore the pure translation by
+{math}`\mathrm{R}\tau+\tau`. In crystallographic coordinates, this translation
+is
 
 ```{math}
+h=\tilde Rt+t.
+```
+
+{math}`(\mathrm{S}^\star)^2` is the product of two space-group operations, so
+it maps the crystal onto itself. The module works with the primitive cell. In
+a primitive cell, every pure translation that maps the crystal onto itself is a
+translation by a lattice vector. The components of {math}`h` are therefore
+integers. A translation by a lattice vector sends each atom to the same atom in
+another cell. The atom to which {math}`(\mathrm{S}^\star)^2` sends atom
+{math}`k` is {math}`\sigma_{\mathrm{S}^\star}(\sigma_{\mathrm{S}^\star}(k))`,
+so {math}`\sigma_{\mathrm{S}^\star}(\sigma_{\mathrm{S}^\star}(k))=k` for every
+atom {math}`k`. In ZnO, {math}`h=(0,0,1)`.
+
+The matrix elements of {math}`T` are given by Eq. {eq}`symmodes_t_elements` in
+{ref}`symmodes_representation_matrix`, with {math}`\mathrm{S}^\star` in place
+of {math}`\mathrm{S}` and with {math}`\eta=-1`, because
+{math}`\mathrm{S}^\star\Theta` is an element of
+{math}`\mathcal{A}_{\mathbf{q}}`. By the definition of
+{math}`\sigma_{\mathrm{S}^\star}` in {ref}`symmodes_notation`, the factor
+{math}`\Delta(\mathbf{r}_{j0}-\mathrm{S}^\star\mathbf{r}_{j'0})` is 1 only for
+{math}`j=\sigma_{\mathrm{S}^\star}(j')`. In crystallographic coordinates,
+{math}`\mathrm{S}^\star\mathbf{r}_{j'0}=L(\tilde Rx_{j'}+t)` and
+{math}`\mathbf{r}_{j'0}=Lx_{j'}`, and
+{math}`\mathbf{q}\cdot Lx=2\pi\,\tilde q\cdot x` for every {math}`x`. The
+nonzero matrix elements of {math}`T` are therefore
+
+```{math}
+T_{\sigma_{\mathrm{S}^\star}(j')\alpha,\,j'\beta}=\mathrm{R}_{\alpha\beta}\,\varphi_{j'},
+\qquad
 \varphi_{j'}=\exp\bigl(-2\pi i\,\tilde q\cdot(\tilde Rx_{j'}+t+x_{j'})\bigr).
 ```
 
-In the product {math}`TT^*`, the matrix {math}`T^*` sends atom {math}`k` to
-atom {math}`\sigma_{\mathrm{S}^\star}(k)`, and {math}`T` sends that atom to
-{math}`\sigma_{\mathrm{S}^\star}(\sigma_{\mathrm{S}^\star}(k))=k`. The product is therefore
-diagonal in the atoms. With {math}`\mathrm{R}^2=I_3`,
+The matrix element of {math}`TT^*` in row {math}`(j,\alpha)` and column
+{math}`(k,\gamma)` is
+
+```{math}
+(TT^*)_{j\alpha,k\gamma}=\sum_{i\beta}T_{j\alpha,i\beta}\,T^*_{i\beta,k\gamma}.
+```
+
+The factor {math}`T^*_{i\beta,k\gamma}` is nonzero only for
+{math}`i=\sigma_{\mathrm{S}^\star}(k)`, and its value for this {math}`i` is
+{math}`\mathrm{R}_{\beta\gamma}\varphi_k^*`, because {math}`\mathrm{R}` is real.
+The factor {math}`T_{j\alpha,\sigma_{\mathrm{S}^\star}(k)\beta}` is nonzero only
+for {math}`j=\sigma_{\mathrm{S}^\star}(\sigma_{\mathrm{S}^\star}(k))=k`, and
+its value for this {math}`j` is
+{math}`\mathrm{R}_{\alpha\beta}\varphi_{\sigma_{\mathrm{S}^\star}(k)}`.
+The matrix element of {math}`TT^*` is therefore zero for {math}`j\ne k`. With
+{math}`\mathrm{R}^2=I_3`,
 
 ```{math}
 (TT^*)_{j\alpha,k\gamma}
@@ -1252,11 +1377,22 @@ diagonal in the atoms. With {math}`\mathrm{R}^2=I_3`,
 =\delta_{\alpha\gamma}\,\varphi_{\sigma_{\mathrm{S}^\star}(k)}\,\varphi_k^*\,\delta_{jk}.
 ```
 
-To evaluate the product of the two phases,
-{math}`\tilde Rx_{\sigma_{\mathrm{S}^\star}(k)}+t` is written in terms of
-{math}`x_k`. Let {math}`\tilde Rx_k+t=x_{\sigma_{\mathrm{S}^\star}(k)}+n_k`, where the
-integer vector {math}`n_k` takes the image back into the unit cell. Applying
-{math}`\mathrm{S}^\star` once more gives
+The product {math}`\varphi_{\sigma_{\mathrm{S}^\star}(k)}\varphi_k^*` is evaluated
+with the positions of the images of atom {math}`k` and of atom
+{math}`\sigma_{\mathrm{S}^\star}(k)` under {math}`\mathrm{S}^\star`. The image
+of atom {math}`k` is at {math}`\tilde Rx_k+t`. This position and
+{math}`x_{\sigma_{\mathrm{S}^\star}(k)}` differ by a lattice vector. Let the
+integer vector {math}`n_k` be this lattice vector in crystallographic
+coordinates,
+
+```{math}
+\tilde Rx_k+t=x_{\sigma_{\mathrm{S}^\star}(k)}+n_k.
+```
+
+The image of atom {math}`\sigma_{\mathrm{S}^\star}(k)` is at
+{math}`\tilde Rx_{\sigma_{\mathrm{S}^\star}(k)}+t`. Substituting
+{math}`x_{\sigma_{\mathrm{S}^\star}(k)}=\tilde Rx_k+t-n_k` and using
+{math}`\tilde R^2=I_3` and {math}`h=\tilde Rt+t` gives
 
 ```{math}
 \tilde Rx_{\sigma_{\mathrm{S}^\star}(k)}+t
@@ -1264,7 +1400,8 @@ integer vector {math}`n_k` takes the image back into the unit cell. Applying
 =x_k+h-\tilde Rn_k.
 ```
 
-Inserting the two images in the phases gives
+Inserting the two positions in {math}`\varphi_{\sigma_{\mathrm{S}^\star}(k)}` and
+{math}`\varphi_k` gives
 
 ```{math}
 \begin{aligned}
@@ -1277,30 +1414,41 @@ Inserting the two images in the phases gives
 \end{aligned}
 ```
 
-Since {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, the condition for
-{math}`\mathcal{A}_{\mathbf{q}}` in Eq. {eq}`symmodes_little_group` gives
-{math}`-(\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q=\tilde G` with an integer
-vector {math}`\tilde G`. Since {math}`\tilde R^2=I_3`,
-{math}`\tilde R^{-1}=\tilde R`, and the condition is
-{math}`(\tilde R^{\mathsf{T}}+I_3)\tilde q=-\tilde G`. In the second factor,
+The second factor is 1 for every atom {math}`k`. To show this, the condition
+for {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}` in Eq.
+{eq}`symmodes_little_group` is used in crystallographic coordinates
+({ref}`symmodes_little_group_of_q`),
+{math}`-(\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q=\tilde G`. Here
+{math}`\tilde G` are the crystallographic coordinates of
+{math}`\mathbf{G}_{\mathrm{S}^\star\Theta}`, which are integers. Since
+{math}`\tilde R^2=I_3`, {math}`\tilde R^{-1}=\tilde R`, and the condition is
+{math}`(\tilde R^{\mathsf{T}}+I_3)\tilde q=-\tilde G`. The exponent of the
+second factor contains
 
 ```{math}
 \tilde q\cdot(\tilde R+I_3)\,n_k
 =\bigl[(\tilde R^{\mathsf{T}}+I_3)\tilde q\bigr]\cdot n_k
-=-\tilde G\cdot n_k,
+=-\tilde G\cdot n_k.
 ```
 
-and {math}`\tilde G\cdot n_k` is an integer, so the second factor is 1 for
-every atom. Therefore
+{math}`\tilde G\cdot n_k` is an integer, because both {math}`\tilde G` and
+{math}`n_k` have integer components. The second factor is therefore
+{math}`\exp(-2\pi i\,\tilde G\cdot n_k)=1`. The product
+{math}`\varphi_{\sigma_{\mathrm{S}^\star}(k)}\varphi_k^*` is then
+{math}`\exp(-2\pi i\,\tilde q\cdot h)` for every atom {math}`k`, and
 
 ```{math}
 :label: symmodes_tt_star
 TT^*=\exp\bigl(-2\pi i\,\tilde q\cdot h\bigr)\,I_{3n_a}.
 ```
 
-The factor in Eq. {eq}`symmodes_tt_star` is {math}`+1` or {math}`-1`. The
-vector {math}`h` satisfies {math}`\tilde Rh=\tilde R^2t+\tilde Rt=h`, and
-{math}`\tilde R^{\mathsf{T}}\tilde q=-\tilde q-\tilde G`, so
+The factor {math}`\exp(-2\pi i\,\tilde q\cdot h)` in Eq. {eq}`symmodes_tt_star`
+is {math}`+1` or {math}`-1`. Two relations show this. First, {math}`\tilde R`
+does not change {math}`h`, because
+{math}`\tilde Rh=\tilde R^2t+\tilde Rt=t+\tilde Rt=h`. Second, the condition
+{math}`(\tilde R^{\mathsf{T}}+I_3)\tilde q=-\tilde G` gives
+{math}`\tilde R^{\mathsf{T}}\tilde q=-\tilde q-\tilde G`. With these two
+relations,
 
 ```{math}
 \tilde q\cdot h=\tilde q\cdot\tilde Rh=(\tilde R^{\mathsf{T}}\tilde q)\cdot h
@@ -1309,32 +1457,51 @@ vector {math}`h` satisfies {math}`\tilde Rh=\tilde R^2t+\tilde Rt=h`, and
 2\,\tilde q\cdot h=-\tilde G\cdot h.
 ```
 
-{math}`\tilde G\cdot h` is an integer, so {math}`\tilde q\cdot h` is an integer or a
-half-integer. In ZnO, {math}`\tilde q\cdot h` is the third component of
-{math}`\tilde q`. It is 1/2 at {math}`\tilde q=(0.1,0.2,0.5)` and 0 at
-{math}`\tilde q=(0.1,0.2,0)`.
+The second equation follows from the first by adding {math}`\tilde q\cdot h`
+to both sides. {math}`\tilde G\cdot h` is an integer, because both
+{math}`\tilde G` and {math}`h` have integer components. By the second equation,
+{math}`2\,\tilde q\cdot h` is an integer, so {math}`\tilde q\cdot h` is an
+integer or a half-integer, that is, an integer plus 1/2. The factor
+{math}`\exp(-2\pi i\,\tilde q\cdot h)` is {math}`+1` when
+{math}`\tilde q\cdot h` is an integer and {math}`-1` when
+{math}`\tilde q\cdot h` is a half-integer. In ZnO, {math}`h=(0,0,1)`, so
+{math}`\tilde q\cdot h` is the third component of {math}`\tilde q`. It is 1/2
+at {math}`\tilde q=(0.1,0.2,0.5)` and 0 at {math}`\tilde q=(0.1,0.2,0)`.
 
-When {math}`\tilde q\cdot h` is a half-integer, {math}`TT^*=-I_{3n_a}`. By Eq.
-{eq}`symmodes_tt_multiple`, {math}`T\mathbf{e}^*` is not a multiple of
-{math}`\mathbf{e}` for any eigenvector {math}`\mathbf{e}`. The two vectors are
-moreover orthogonal. Since {math}`T` is unitary,
-{math}`T^*=-T^{-1}=-T^\dagger`. Taking the complex conjugate of this equation
-gives {math}`T=-T^{\mathsf{T}}`, so {math}`T` is antisymmetric. The scalar
-product of {math}`\mathbf{e}` and {math}`T\mathbf{e}^*` is
+When {math}`\tilde q\cdot h` is a half-integer, {math}`TT^*=-I_{3n_a}`, and
+every eigenvector {math}`\mathbf{e}` satisfies
+{math}`TT^*\mathbf{e}=-\mathbf{e}`. By Eq. {eq}`symmodes_tt_multiple`, an
+eigenvector with {math}`T\mathbf{e}^*=\zeta\,\mathbf{e}` would satisfy
+{math}`TT^*\mathbf{e}=\mathbf{e}`. Therefore {math}`T\mathbf{e}^*` is not a
+multiple of {math}`\mathbf{e}` for any eigenvector {math}`\mathbf{e}`, and at
+least two bands have the frequency of {math}`\mathbf{e}`.
+
+When {math}`\tilde q\cdot h` is a half-integer, {math}`\mathbf{e}` and
+{math}`T\mathbf{e}^*` are moreover orthogonal. The proof uses that {math}`T`
+is antisymmetric. {math}`TT^*=-I_{3n_a}` gives {math}`T^*=-T^{-1}`. Since {math}`T` is unitary,
+{math}`T^{-1}=T^\dagger`, so {math}`T^*=-T^\dagger`. Taking the complex
+conjugate of {math}`T^*=-T^\dagger` gives {math}`T=-T^{\mathsf{T}}`, that is,
+{math}`T_{ab}=-T_{ba}`, where {math}`a` and {math}`b` run over the
+{math}`3n_a` components. The scalar product of {math}`\mathbf{e}` and
+{math}`T\mathbf{e}^*` is
 
 ```{math}
 \mathbf{e}^\dagger T\mathbf{e}^*=\sum_{ab}e_a^*\,T_{ab}\,e_b^*=0.
 ```
 
-The sum is zero because {math}`T_{ab}=-T_{ba}`, so the terms with
-{math}`(a,b)` and {math}`(b,a)` cancel. The two eigenvectors
-{math}`\mathbf{e}` and {math}`T\mathbf{e}^*` are therefore orthogonal, and the
-band of {math}`\mathbf{e}` has a second band with the same frequency.
+The sum is zero because {math}`T_{ab}=-T_{ba}`. The term with
+{math}`(a,b)` and the term with {math}`(b,a)` cancel, and the terms with
+{math}`a=b` are zero. The two eigenvectors {math}`\mathbf{e}` and
+{math}`T\mathbf{e}^*` are therefore orthogonal, and both have the eigenvalue
+{math}`\omega^2`.
 
-The other eigenvectors with the same frequency form pairs in the same way. Let
-{math}`\mathbf{v}` be an eigenvector with the same frequency that is
-orthogonal to {math}`\mathbf{e}` and to {math}`T\mathbf{e}^*`. The vector
-{math}`T\mathbf{v}^*` is also orthogonal to these two vectors,
+The other eigenvectors with the eigenvalue {math}`\omega^2` also form
+orthogonal pairs. Let {math}`\mathbf{v}` be an eigenvector with the eigenvalue
+{math}`\omega^2` that is orthogonal to {math}`\mathbf{e}` and to
+{math}`T\mathbf{e}^*`. The vector {math}`T\mathbf{v}^*` is an eigenvector with
+the eigenvalue {math}`\omega^2`, by the argument given above for
+{math}`T\mathbf{e}^*`. The scalar products of {math}`T\mathbf{v}^*` with
+{math}`T\mathbf{e}^*` and with {math}`\mathbf{e}` are
 
 ```{math}
 (T\mathbf{e}^*)^\dagger\,T\mathbf{v}^*
@@ -1346,92 +1513,161 @@ orthogonal to {math}`\mathbf{e}` and to {math}`T\mathbf{e}^*`. The vector
 =-\bigl((T\mathbf{e}^*)^\dagger\mathbf{v}\bigr)^*=0.
 ```
 
-The second equation uses {math}`T=-T^{\mathsf{T}}`. The pair
-{math}`\mathbf{v}` and {math}`T\mathbf{v}^*` is therefore orthogonal to the
+The first equation uses {math}`T^\dagger T=I_{3n_a}` and
+{math}`\mathbf{e}^\dagger\mathbf{v}=0`. The second equation uses
+{math}`T=-T^{\mathsf{T}}` and {math}`(T\mathbf{e}^*)^\dagger\mathbf{v}=0`. The
+vector {math}`T\mathbf{v}^*` is therefore orthogonal to {math}`\mathbf{e}` and
+to {math}`T\mathbf{e}^*`. By {math}`\mathbf{e}^\dagger T\mathbf{e}^*=0` with
+{math}`\mathbf{v}` in place of {math}`\mathbf{e}`, the vectors
+{math}`\mathbf{v}` and {math}`T\mathbf{v}^*` are orthogonal to each other. The
+pair {math}`\mathbf{v}` and {math}`T\mathbf{v}^*` is therefore orthogonal to the
 pair {math}`\mathbf{e}` and {math}`T\mathbf{e}^*`. Repeating the argument with
-the eigenvectors orthogonal to both pairs divides all the eigenvectors of one
-frequency into orthogonal pairs. Every degenerate set therefore has an even
-number of bands. In ZnO at {math}`\tilde q=(0.1,0.2,0.5)`, the 12 bands form
-six sets of two bands.
+the eigenvectors that are orthogonal to both pairs divides the space of the
+eigenvectors with the eigenvalue {math}`\omega^2` into orthogonal pairs. The
+dimension of this space is therefore even.
 
-When {math}`\tilde q\cdot h` is an integer, {math}`TT^*=I_{3n_a}`, so
-{math}`TT^*\mathbf{e}=\mathbf{e}` for every eigenvector. This is what Eq.
-{eq}`symmodes_tt_multiple` requires of a band that is a set of its own, and
-{math}`\mathrm{S}^\star\Theta` does not force a second band with the same
-frequency. In ZnO at
-{math}`\tilde q=(0.1,0.2,0)`, each band is a set of its own. In a crystal with
-inversion, the inversion {math}`\{-I_3|t\}` is {math}`\mathrm{S}^\star` at every
-q-point where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity, and
-{math}`h=-t+t=0`. At every such q-point of a crystal with inversion, every band
-is therefore a set of its own.
+An irreducible subspace spanned by eigenvectors with the eigenvalue
+{math}`\omega^2` is invariant, so {math}`\mathrm{S}^\star\Theta` sends every
+vector of it to a vector of the same subspace. The argument of the previous
+paragraph, with {math}`\mathbf{e}` and {math}`\mathbf{v}` taken from this
+subspace, divides it into orthogonal pairs. Every such irreducible subspace
+therefore has an even dimension. In ZnO at {math}`\tilde q=(0.1,0.2,0.5)`, the
+12 bands form six pairs, and each pair spans a two-dimensional irreducible
+subspace.
+
+When {math}`\tilde q\cdot h` is an integer, {math}`TT^*=I_{3n_a}`, and every
+eigenvector {math}`\mathbf{e}` satisfies {math}`TT^*\mathbf{e}=\mathbf{e}`.
+The argument of the half-integer case used an eigenvector with
+{math}`TT^*\mathbf{e}=-\mathbf{e}`. No eigenvector satisfies
+{math}`TT^*\mathbf{e}=-\mathbf{e}` here, so that argument does not apply. Every
+space of the eigenvectors with one eigenvalue {math}`\omega^2` instead contains
+a vector {math}`\mathbf{p}` with {math}`T\mathbf{p}^*=\mathbf{p}`. For an
+eigenvector {math}`\mathbf{e}` with the eigenvalue {math}`\omega^2`, let
+{math}`\mathbf{p}=\mathbf{e}+T\mathbf{e}^*`. Then
+
+```{math}
+T\mathbf{p}^*=T\mathbf{e}^*+TT^*\mathbf{e}=T\mathbf{e}^*+\mathbf{e}=\mathbf{p}.
+```
+
+When {math}`\mathbf{e}+T\mathbf{e}^*=0`, let {math}`\mathbf{p}=i\,\mathbf{e}`
+instead. Then {math}`T\mathbf{p}^*=-i\,T\mathbf{e}^*=i\,\mathbf{e}=\mathbf{p}`.
+In both cases, {math}`\mathbf{p}` is a nonzero eigenvector with the eigenvalue
+{math}`\omega^2`, and {math}`T\mathbf{p}^*=\zeta\,\mathbf{p}` holds with
+{math}`\zeta=1`. By the case {math}`T\mathbf{e}^*=\zeta\,\mathbf{e}` above, with
+{math}`\mathbf{p}` in place of {math}`\mathbf{e}`, the space spanned by
+{math}`\mathbf{p}` is a one-dimensional irreducible subspace.
+
+Let {math}`\mathbf{v}` be an eigenvector with the eigenvalue {math}`\omega^2`
+that is orthogonal to {math}`\mathbf{p}`. The vector {math}`T\mathbf{v}^*` is again orthogonal to
+{math}`\mathbf{p}`, because
+
+```{math}
+\mathbf{p}^\dagger T\mathbf{v}^*
+=(T\mathbf{p}^*)^\dagger\,T\mathbf{v}^*
+=\mathbf{p}^{\mathsf{T}}\,T^\dagger T\,\mathbf{v}^*
+=(\mathbf{p}^\dagger\mathbf{v})^*=0.
+```
+
+Repeating the construction of {math}`\mathbf{p}` with the eigenvectors that are
+orthogonal to {math}`\mathbf{p}` divides the space of the eigenvectors with the
+eigenvalue {math}`\omega^2` into orthogonal one-dimensional irreducible
+subspaces. {math}`\mathrm{S}^\star\Theta` therefore does not require any two
+bands to have the same frequency, and every irreducible subspace is
+one-dimensional. This is the case of ZnO at {math}`\tilde q=(0.1,0.2,0)`.
+
+Let a crystal have inversion, and let {math}`\mathcal{G}_{\mathbf{q}}` have only
+the identity at a q-point of this crystal. The inversion has the rotation
+{math}`\tilde R=-I_3`, so
+{math}`-(\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q=\tilde q-\tilde q=0`, and
+the inversion satisfies the condition for {math}`\mathcal{A}_{\mathbf{q}}` at
+every q-point. At this q-point,
+{math}`|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|=1`
+({ref}`symmodes_little_group_of_q`). The inversion is therefore the operation
+{math}`\mathrm{S}^\star` of this q-point, and {math}`h=\tilde Rt+t=-t+t=0`. The
+number {math}`\tilde q\cdot h=0` is an integer. At every q-point of a crystal
+with inversion where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity,
+every irreducible subspace is therefore one-dimensional.
 
 `get_degenerate_ids_by_symmetry` uses this result. At a q-point where
-{math}`\mathcal{G}_{\mathbf{q}}` has only the identity, it takes every band as a set of
-its own when {math}`\mathcal{A}_{\mathbf{q}}` is empty or {math}`\tilde q\cdot h` is an
-integer, and it diagonalizes no matrix at that q-point. See
-{ref}`symmodes_many_qpoints`. `SymmetryAdaptedModes` does not use the result.
-It finds each pair as one eigenspace of {math}`X` with dimension two
-({ref}`symmodes_why_irreducible`).
+{math}`\mathcal{G}_{\mathbf{q}}` has only the identity, the function takes every
+irreducible subspace to be one-dimensional in two cases. In one case,
+{math}`\mathcal{A}_{\mathbf{q}}` is empty. The identity is then the only element
+of the little group. The identity sends every vector to itself, so every
+one-dimensional space spanned by an eigenvector is invariant, and every
+irreducible subspace is one-dimensional. In the other case,
+{math}`\mathcal{A}_{\mathbf{q}}` has one element and {math}`\tilde q\cdot h` is
+an integer. In both cases, the function diagonalizes no matrix at that q-point
+({ref}`symmodes_many_qpoints`). `SymmetryAdaptedModes` does not use this result.
+It finds each pair of bands of the half-integer case as one eigenspace of
+{math}`X` with dimension two ({ref}`symmodes_commuting_matrices`).
 
 When {math}`\mathcal{G}_{\mathbf{q}}` has more operations than the identity, the
-module does not analyze {math}`\mathcal{A}_{\mathbf{q}}` in this way.
-{math}`X` is averaged over {math}`\mathcal{A}_{\mathbf{q}}` as well, and the
-eigenspaces of {math}`X` give
-the degenerate sets ({ref}`symmodes_why_irreducible`).
+module does not compute {math}`TT^*`. In that case, {math}`X` is averaged over
+{math}`\mathcal{A}_{\mathbf{q}}` as well as over
+{math}`\mathcal{G}_{\mathbf{q}}` by Eq. {eq}`symmodes_group_average`, and the
+eigenspaces of {math}`X` give the irreducible subspaces
+({ref}`symmodes_commuting_matrices`).
 
 (symmodes_many_qpoints)=
-## Degenerate sets on many q-points
+## Irreducible subspaces on many q-points
 
-`get_degenerate_ids_by_symmetry` gives the degenerate sets of the bands at many
-q-points, such as the q-points of a mesh. For each band, it returns the
-smallest band index in the degenerate set of the band. This is the same form as
-the result of `get_degenerate_ids` in `phonopy.phonon.degeneracy`, which forms
-the sets from the frequencies.
+`get_degenerate_ids_by_symmetry` puts the bands at many q-points, such as the
+q-points of a mesh, into groups. A group is in general the bands of one
+irreducible subspace. The exception is given at the end of this section. For
+each band, the function returns the smallest band index in the group of the
+band. This is the same form as the result of `get_degenerate_ids` in
+`phonopy.phonon.degeneracy`, which forms the groups from the frequencies.
 
-On a mesh, {math}`\mathcal{G}_{\mathbf{q}}` has only the identity at many q-points.
-Where time reversal does not pair the bands at such a q-point, no matrix is
-diagonalized there. The function finds the little group of every q-point by
-Eq. {eq}`symmodes_little_group`, for all q-points at once. It then treats the
-q-points in two groups.
+On a mesh, {math}`\mathcal{G}_{\mathbf{q}}` has only the identity at many
+q-points. Where time reversal does not pair the bands at such a q-point, no
+matrix is diagonalized there. The function finds the little group of every
+q-point by Eq. {eq}`symmodes_little_group`, for all q-points at once. It then
+divides the q-points into two kinds.
 
-1. At a q-point where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity, and either
-   {math}`\mathcal{A}_{\mathbf{q}}` is empty or {math}`\tilde q\cdot h` is an integer, every
-   band is a set of its own ({ref}`symmodes_antiunitary`). The result there is
+1. At a q-point where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity, and
+   either {math}`\mathcal{A}_{\mathbf{q}}` is empty or {math}`\tilde q\cdot h`
+   is an integer, every irreducible subspace is one-dimensional
+   ({ref}`symmodes_antiunitary`). The result there is
    {math}`0,1,\ldots,3n_a-1` whatever eigenvectors are given.
 2. At the other q-points, steps 1 to 4 and step 6 of
    {ref}`symmodes_decomposition` are run, and the matrices of all these
    q-points are diagonalized together. Step 5 is not run. It rotates
-   eigenvectors only inside a set, so it does not change the sets.
+   eigenvectors only inside an irreducible subspace, so it does not change the
+   irreducible subspaces.
 
 The band indices in the result refer to the eigenvectors given by the parameter
 `eigenvectors`. Without them, the eigenvectors of
 {math}`D^{\mathrm{C}}(\mathbf{q})` from the eigensolver are used, with the bands
 in ascending order of frequency. These eigenvectors are in general not those of
-`SymmetryAdaptedModes`, so each band is assigned to the sets of
+`SymmetryAdaptedModes`, so each band is assigned to the irreducible subspaces of
 `SymmetryAdaptedModes` by weights. Let {math}`\mathbf{f}_i` be the eigenvectors
 of `SymmetryAdaptedModes` and {math}`\mathbf{e}_j` the given eigenvector of band
-{math}`j`, normalized to one. The weight of band {math}`j` in set {math}`k` is
+{math}`j`, normalized to one. The weight of band {math}`j` in irreducible
+subspace {math}`k` is
 
 ```{math}
 w_{kj}=\sum_{i\in k}\bigl|\mathbf{f}_i^\dagger\mathbf{e}_j\bigr|^2,
 ```
 
-and the weights of one band sum to one over the sets. Band {math}`j` is put in
-set {math}`k` when {math}`w_{kj}>0.01`, and it is always put in the set of its
-largest weight. Two bands put in one common set are in the same degenerate
-set. Bands connected through other bands are also in the same degenerate set.
-For example, when band 1 shares a set with band 2, and band 2 shares another
-set with band 3, the three bands are in one degenerate set.
+where {math}`i` runs over the eigenvectors {math}`\mathbf{f}_i` that span
+subspace {math}`k`, and the weights of one band sum to one over the irreducible
+subspaces. Band {math}`j` is put in irreducible subspace {math}`k` when
+{math}`w_{kj}>0.01`, and it is always put in the irreducible subspace of its
+largest weight. Two bands put in one common irreducible subspace are in the same
+group. Bands connected through other bands are also in the same group. For
+example, when band 1 shares an irreducible subspace with band 2, and band 2
+shares another with band 3, the three bands are in one group.
 
-A band has a weight in two sets when the given eigenvectors mix the two sets.
-This happens when the eigenvalues {math}`\omega^2` of the two sets agree to
-round-off. The eigensolver can then return any mixture of the eigenvectors of
-the two sets, and the result is coarser than the sets of `SymmetryAdaptedModes`.
-The three acoustic modes at {math}`\Gamma` of ZnO at the top of this page are an
-example, because their {math}`\omega^2` from the eigensolver are zero up to
-numerical noise. `SymmetryAdaptedModes` finds a set of one band and a set of two
-bands, and with the eigenvectors of the eigensolver the three bands form one
-set.
+A band has a weight in two irreducible subspaces when the given eigenvectors mix
+the two subspaces. This happens when the eigenvalues {math}`\omega^2` of the two
+subspaces agree to round-off. The eigensolver can then return any mixture of the
+eigenvectors of the two subspaces, and a group then contains the bands of more
+than one irreducible subspace of `SymmetryAdaptedModes`. The three acoustic
+modes at {math}`\Gamma` of ZnO at the top of this page are an example, because
+their {math}`\omega^2` from the eigensolver are zero up to numerical noise.
+`SymmetryAdaptedModes` finds a one-dimensional and a two-dimensional irreducible
+subspace, and with the eigenvectors of the eigensolver the three bands form one
+group.
 
 The eigenvectors must be those at exactly the given q-points. An eigenvector
 labelled {math}`\mathbf{q}+\mathbf{G}` differs from the one labelled
@@ -1480,53 +1716,496 @@ uses. They are treated in Chap. 7 of Bradley and Cracknell
 ({ref}`symmodes_literature`).
 
 Fix one {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, and let a
-subspace {math}`V` of dimension {math}`d` carry an irreducible representation
-{math}`D` of {math}`\mathcal{G}_{\mathbf{q}}`. For
+subspace with an orthonormal basis {math}`U` ({math}`3n_a\times d`) be closed
+under {math}`\mathcal{G}_{\mathbf{q}}` and carry an irreducible representation
+of {math}`\mathcal{G}_{\mathbf{q}}`. Its matrices
+{math}`\Gamma_U(\mathrm{S}_{\mathbf{q}})=U^\dagger T(\mathrm{S}_{\mathbf{q}})U`
+are those of Eq. {eq}`symmodes_gamma_u`, which needs only that the subspace is
+closed under {math}`\mathcal{G}_{\mathbf{q}}`. For
 {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}`, the product
 {math}`(\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star` is in
-{math}`\mathcal{G}_{\mathbf{q}}` up to a lattice translation. The image of
-{math}`V` by {math}`T(\mathrm{S}^\star\Theta)\Theta` therefore carries the
-representation
+{math}`\mathcal{G}_{\mathbf{q}}` up to a lattice translation. The columns of
+{math}`\bar U=T(\mathrm{S}^\star\Theta)\Theta U=T(\mathrm{S}^\star\Theta)U^*`
+are orthonormal, because {math}`T(\mathrm{S}^\star\Theta)` is unitary, and they
+therefore span a subspace closed under {math}`\mathcal{G}_{\mathbf{q}}` with the
+matrices
 
 ```{math}
-\bar D(\mathrm{S}_{\mathbf{q}})
-=D\bigl((\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\bigr)^*
+\Gamma_{\bar U}(\mathrm{S}_{\mathbf{q}})
+=\Gamma_U\bigl((\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\bigr)^*
 ```
 
 up to phase factors, where the complex conjugate comes from {math}`\Theta`.
-{math}`\bar D` is irreducible and has dimension {math}`d`. The smallest space
-that contains {math}`V` and is closed under {math}`\mathcal{G}_{\mathbf{q}}` and
-{math}`\mathcal{A}_{\mathbf{q}}` is one of three:
+{math}`\Gamma_{\bar U}` is irreducible and has dimension {math}`d`. By the
+definition of {math}`\bar U`, {math}`\mathrm{S}^\star\Theta` sends the columns
+of {math}`U` to the columns of {math}`\bar U`. Every element of
+{math}`\mathcal{A}_{\mathbf{q}}` is the product of an element of
+{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathrm{S}^\star\Theta`.
 
-| {math}`\bar D` | Space | Restriction to {math}`\mathcal{G}_{\mathbf{q}}` | {math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert` |
+{math}`\operatorname{span}U` is the subspace spanned by the columns of
+{math}`U`. The subspaces {math}`\operatorname{span}U` and
+{math}`\operatorname{span}\bar U` are both closed under
+{math}`\mathcal{G}_{\mathbf{q}}`, and so is their intersection. The intersection
+is a subspace of {math}`\operatorname{span}U`, and {math}`\Gamma_U` is
+irreducible. The intersection is therefore either {math}`\operatorname{span}U`
+itself or only the zero vector. In the first case,
+{math}`\operatorname{span}\bar U=\operatorname{span}U`, because both subspaces
+have dimension {math}`d`.
+
+When {math}`\operatorname{span}\bar U=\operatorname{span}U`, the columns of
+{math}`\bar U` are in {math}`\operatorname{span}U`, and {math}`\bar U=UW` with
+a {math}`d\times d` unitary matrix {math}`W`. By the definition of
+{math}`\bar U`, {math}`\mathrm{S}^\star\Theta` sends a vector
+{math}`U\boldsymbol{\alpha}` of {math}`\operatorname{span}U` to
+
+```{math}
+T(\mathrm{S}^\star\Theta)\,(U\boldsymbol{\alpha})^*=\bar U\boldsymbol{\alpha}^*
+=UW\boldsymbol{\alpha}^*,
+```
+
+which is again in {math}`\operatorname{span}U`. The subspace
+{math}`\operatorname{span}U` is therefore closed under
+{math}`\mathcal{A}_{\mathbf{q}}` as well. It is then the smallest subspace that
+contains the columns of {math}`U` and is closed under
+{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`. Since
+{math}`\bar U=UW`, {math}`\Gamma_{\bar U}=W^\dagger\Gamma_U W`, which is
+equivalent to {math}`\Gamma_U`.
+
+When the intersection is only the zero vector, the smallest such subspace is the
+direct sum {math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, which
+has dimension {math}`2d`. Let {math}`[\,U\ \ \bar U\,]` be the
+{math}`3n_a\times 2d` matrix whose columns are those of {math}`U` followed by
+those of {math}`\bar U`. Its columns are a basis of this direct sum. Both
+{math}`\operatorname{span}U` and {math}`\operatorname{span}\bar U` are closed
+under {math}`\mathcal{G}_{\mathbf{q}}`, so that
+
+```{math}
+T(\mathrm{S}_{\mathbf{q}})\,[\,U\ \ \bar U\,]=[\,U\ \ \bar U\,]
+\begin{pmatrix}\Gamma_U(\mathrm{S}_{\mathbf{q}}) & 0\\
+0 & \Gamma_{\bar U}(\mathrm{S}_{\mathbf{q}})\end{pmatrix}.
+```
+
+This is the restriction {math}`\Gamma_U\oplus\Gamma_{\bar U}` to
+{math}`\mathcal{G}_{\mathbf{q}}` in {numref}`symmodes_corep_table`.
+{math}`\mathrm{S}^\star\Theta` sends the columns of {math}`\bar U` into
+{math}`\operatorname{span}U`, because {math}`(\mathrm{S}^\star\Theta)^2` is in
+{math}`\mathcal{G}_{\mathbf{q}}` up to a lattice translation.
+{math}`\operatorname{span}U\oplus\operatorname{span}\bar U` is therefore closed
+under {math}`\mathcal{A}_{\mathbf{q}}`. In this case, {math}`\Gamma_{\bar U}`
+can be equivalent to {math}`\Gamma_U` or not.
+
+{numref}`symmodes_corep_table` lists the three cases, named (a), (b) and (c).
+
+~~~{table} Smallest invariant space that contains the columns of {math}`U`
+:name: symmodes_corep_table
+
+| Case | {math}`\operatorname{span}U\cap\operatorname{span}\bar U` | {math}`\Gamma_{\bar U}` | Smallest invariant space | Dimension | Restriction to {math}`\mathcal{G}_{\mathbf{q}}` | {math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert` |
+| --- | --- | --- | --- | --- | --- | --- |
+| (a) | {math}`\operatorname{span}U` | equivalent to {math}`\Gamma_U` | {math}`\operatorname{span}U` | {math}`d` | {math}`\Gamma_U` | 1 |
+| (b) | {math}`\{0\}` | equivalent to {math}`\Gamma_U` | {math}`\operatorname{span}U\oplus\operatorname{span}\bar U` | {math}`2d` | {math}`\Gamma_U\oplus\Gamma_U` | 4 |
+| (c) | {math}`\{0\}` | not equivalent to {math}`\Gamma_U` | {math}`\operatorname{span}U\oplus\operatorname{span}\bar U` | {math}`2d` | {math}`\Gamma_U\oplus\Gamma_{\bar U}` | 2 |
+~~~
+
+When {math}`\Gamma_{\bar U}` is equivalent to {math}`\Gamma_U`, the test of
+Herring tells case (a) from case (b). When {math}`\mathcal{G}_{\mathbf{q}}` has
+only the identity, the test is Eq. {eq}`symmodes_tt_star`. The values in the
+last column of {numref}`symmodes_corep_table` follow from the orthogonality of
+characters, and `test_sets_are_irreducible` checks them.
+
+The restriction to {math}`\mathcal{G}_{\mathbf{q}}` determines the case and
+{math}`\Gamma_U`. In case (a), the restriction is irreducible. In case (b), it
+is the sum of two equivalent irreducible representations. In case (c), it is the
+sum of two irreducible representations that are not equivalent. {math}`\Gamma_U`
+is one of the two, and {math}`\Gamma_{\bar U}` is the other. In case (c), the
+smallest such subspace that contains the columns of {math}`\bar U` is also
+{math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, so the case does
+not depend on which of the two is called {math}`\Gamma_U`. The characters for
+{math}`\mathcal{G}_{\mathbf{q}}` and the dimension therefore tell the types of
+step 3 apart.
+
+(symmodes_irreducibility_test)=
+### Test of irreducibility
+
+Every irreducible invariant subspace has a value of
+{math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert` in the last
+column of {numref}`symmodes_corep_table`, which is 1, 4 or 2. A reducible
+subspace can have one of these values too. An example, when
+{math}`\mathcal{A}_{\mathbf{q}}` is not empty, is the subspace spanned by two
+invariant subspaces that each are of case (a) in
+{numref}`symmodes_corep_table`. When the two are of different types, the
+subspace that they span has
+{math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert=2`, which is
+the value of case (c). When the two are of the same type, it has 4, which
+is the value of case (b). The last column of
+{numref}`symmodes_corep_table` therefore does not tell these reducible
+subspaces from irreducible ones.
+
+For an invariant subspace with an orthonormal basis {math}`V`
+({math}`3n_a\times d_V`), the number {math}`n_V` is defined by
+
+```{math}
+:label: symmodes_irreducibility
+n_V=\frac{1}{|\mathcal{G}_{\mathbf{q}}|+|\mathcal{A}_{\mathbf{q}}|}
+\Bigl(\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
+\bigl|\operatorname{tr}\Gamma_V(\mathrm{S}_{\mathbf{q}})\bigr|^2
++\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
+\operatorname{tr}\bigl(\Gamma_V(\mathrm{S}^\star\Theta)\,
+\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)\Bigr)
+```
+
+with {math}`\Gamma_V` of Eq. {eq}`symmodes_gamma_u`. The subspace is
+irreducible if and only if {math}`n_V=1`.
+
+{math}`n_V` is the dimension of the real vector space of the
+{math}`d_V\times d_V` Hermitian matrices {math}`M_V` that satisfy
+
+```{math}
+\Gamma_V(\mathrm{S}_{\mathbf{q}})\,M_V\,\Gamma_V(\mathrm{S}_{\mathbf{q}})^\dagger=M_V,
+\qquad
+\Gamma_V(\mathrm{S}^\star\Theta)\,M_V^*\,\Gamma_V(\mathrm{S}^\star\Theta)^\dagger=M_V
+```
+
+for all {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}` and
+{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`. These matrices
+{math}`M_V` are the matrices {math}`V^\dagger XV` that {math}`X` of step 1,
+formed with Eq. {eq}`symmodes_group_average`, gives for different {math}`Y`.
+The identity matrix satisfies the conditions, so {math}`n_V\ge1`. If the
+subspace is reducible, the projection onto a smaller invariant subspace inside
+it also satisfies the conditions and is not a multiple of the identity, so
+{math}`n_V\ge2`. If the subspace is irreducible, each eigenspace of an
+{math}`M_V` is invariant and is therefore the whole subspace, so {math}`M_V` is
+a multiple of the identity and {math}`n_V=1`.
+
+The trace in Eq. {eq}`symmodes_irreducibility` comes from a projection. The
+average of the two actions on {math}`M_V` in the equation above, over all
+{math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}` and
+{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, is a projection onto
+the space of the matrices {math}`M_V` that satisfy it. The average of
+Eq. {eq}`symmodes_group_average` is a projection in the same way, for
+{math}`3n_a\times3n_a` matrices. The trace of a projection is the dimension of
+the space that it projects onto. This trace is that of a linear map on the
+{math}`d_V\times d_V` Hermitian matrices, and it is not the trace of a
+{math}`d_V\times d_V` matrix. The map
+{math}`M_V\mapsto\Gamma_V(\mathrm{S}_{\mathbf{q}})M_V\Gamma_V(\mathrm{S}_{\mathbf{q}})^\dagger`
+has the trace
+{math}`\lvert\operatorname{tr}\Gamma_V(\mathrm{S}_{\mathbf{q}})\rvert^2`. The
+map
+{math}`M_V\mapsto\Gamma_V(\mathrm{S}^\star\Theta)M_V^*\Gamma_V(\mathrm{S}^\star\Theta)^\dagger`
+has the trace
+{math}`\operatorname{tr}\bigl(\Gamma_V(\mathrm{S}^\star\Theta)\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)`.
+The average of these traces is Eq. {eq}`symmodes_irreducibility`.
+
+When {math}`\mathcal{A}_{\mathbf{q}}` is not empty,
+{math}`|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|`. The two sums in
+Eq. {eq}`symmodes_irreducibility`, each divided by
+{math}`|\mathcal{G}_{\mathbf{q}}|`, are listed in
+{numref}`symmodes_irreducibility_table`.
+
+~~~{table} The two sums in Eq. {eq}`symmodes_irreducibility`, each divided by {math}`|\mathcal{G}_{\mathbf{q}}|`, when {math}`\mathcal{A}_{\mathbf{q}}` is not empty
+:name: symmodes_irreducibility_table
+
+| Subspace | First sum | Second sum | {math}`n_V` |
 | --- | --- | --- | --- |
-| equivalent to {math}`D` | {math}`V` | {math}`D` | 1 |
-| equivalent to {math}`D` | {math}`V\oplus T(\mathrm{S}^\star\Theta)\Theta V` | {math}`D\oplus D` | 4 |
-| not equivalent to {math}`D` | {math}`V\oplus T(\mathrm{S}^\star\Theta)\Theta V` | {math}`D\oplus\bar D` | 2 |
+| Case (a) of {numref}`symmodes_corep_table` | 1 | 1 | 1 |
+| Case (b) of {numref}`symmodes_corep_table` | 4 | −2 | 1 |
+| Case (c) of {numref}`symmodes_corep_table` | 2 | 0 | 1 |
+| Two of case (a), of different types | 2 | 2 | 2 |
+| Two of case (a), of the same type | 4 | 2 | 3 |
+~~~
 
-When {math}`\bar D` is equivalent to {math}`D`, the test of Herring decides
-between the first two rows. When {math}`\mathcal{G}_{\mathbf{q}}` has only the
-identity, the test is Eq. {eq}`symmodes_tt_star`. The last column follows from
-the orthogonality of characters, and `test_sets_are_irreducible` checks it.
+The first sum is
+{math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert` of the last
+column of {numref}`symmodes_corep_table`. For the two reducible subspaces it is
+equal to that of cases (c) and (b) of {numref}`symmodes_corep_table`,
+and the second sum differs. The second sum is the
+sum of Herring's test, taken over the whole subspace instead of over an
+irreducible representation of {math}`\mathcal{G}_{\mathbf{q}}`.
 
-The restriction to {math}`\mathcal{G}_{\mathbf{q}}` determines the row and
-{math}`D`. An irreducible restriction {math}`D` is the first row,
-{math}`D\oplus D` is the second, and {math}`D\oplus D'` with {math}`D'` not
-equivalent to {math}`D` is the third, with {math}`\bar D=D'`. In the third row,
-starting from {math}`\bar D` gives the same space, because
-{math}`(\mathrm{S}^\star\Theta)^2` is in {math}`\mathcal{G}_{\mathbf{q}}` up to
-a lattice translation. The characters for {math}`\mathcal{G}_{\mathbf{q}}` and
-the dimension therefore tell the types of step 3 apart.
+When {math}`\mathcal{A}_{\mathbf{q}}` is empty,
+Eq. {eq}`symmodes_irreducibility` has only the first sum, and {math}`n_V` is
+{math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert`. The module
+does not compute {math}`n_V`. `test_sets_are_irreducible` checks only the last
+column of {numref}`symmodes_corep_table`, so it would not detect the two
+reducible subspaces above.
+
+% (symmodes_irreducible_eigenspaces)=
+% ## Appendix: Irreducibility of the eigenspaces of X
+%
+% This appendix shows that each eigenspace of {math}`X` in step 2 of
+% {ref}`symmodes_decomposition` is irreducible under
+% {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}` together,
+% except by chance.
+%
+% Let {math}`\mathcal{H}` be the set of the matrices
+% {math}`\langle(Y+Y^\dagger)/2\rangle` for all complex {math}`3n_a\times3n_a`
+% matrices {math}`Y`. A matrix {math}`M` is in {math}`\mathcal{H}` if and only if
+% it is Hermitian and unchanged by the operations,
+% {math}`T(\mathrm{S}_{\mathbf{q}})MT(\mathrm{S}_{\mathbf{q}})^\dagger=M` and
+% {math}`T(\mathrm{S}^\star\Theta)M^*T(\mathrm{S}^\star\Theta)^\dagger=M`. The
+% matrices in {math}`\mathcal{H}` are such matrices, as shown for {math}`X` at the
+% beginning of {ref}`symmodes_commuting_matrices`. Conversely, for such an
+% {math}`M`, every term of Eq. {eq}`symmodes_group_average` is {math}`M`, so
+% {math}`Y=M` gives {math}`M`. For real {math}`a` and {math}`b`, {math}`aX_1+bX_2`
+% is Hermitian and unchanged by the operations when {math}`X_1` and {math}`X_2`
+% are, so {math}`\mathcal{H}` is a real vector space.
+%
+% Let {math}`N` be the largest number of distinct eigenvalues of a matrix in
+% {math}`\mathcal{H}`, and let {math}`X_0\in\mathcal{H}` have {math}`N` distinct
+% eigenvalues. Suppose that an eigenspace {math}`E` of {math}`X_0`, with the
+% eigenvalue {math}`\lambda`, is reducible, that is, it contains a nonzero
+% subspace {math}`E_1` smaller than {math}`E` that is closed under
+% {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`. Let
+% {math}`P=\sum_{i=1}^{m}\mathbf{v}_i\mathbf{v}_i^\dagger` be the orthogonal
+% projector onto {math}`E_1`, where {math}`\mathbf{v}_1,\ldots,\mathbf{v}_m` form
+% an orthonormal basis of {math}`E_1`. For every vector {math}`\mathbf{u}`,
+% {math}`P\mathbf{u}` is in {math}`E_1`, and {math}`\mathbf{u}-P\mathbf{u}` is
+% orthogonal to {math}`E_1`. {math}`P` is Hermitian.
+% {math}`T(\mathrm{S}_{\mathbf{q}})` and {math}`T(\mathrm{S}^\star\Theta)\Theta`
+% map {math}`E_1` onto itself and preserve orthonormality, so
+% {math}`T(\mathrm{S}_{\mathbf{q}})\mathbf{v}_i` and
+% {math}`T(\mathrm{S}^\star\Theta)\mathbf{v}_i^*` also form orthonormal bases of
+% {math}`E_1`. Since {math}`\sum_i\mathbf{w}_i\mathbf{w}_i^\dagger` is {math}`P`
+% for every orthonormal basis {math}`\mathbf{w}_i` of {math}`E_1`,
+%
+% ```{math}
+% T(\mathrm{S}_{\mathbf{q}})PT(\mathrm{S}_{\mathbf{q}})^\dagger
+% =\sum_i\bigl(T(\mathrm{S}_{\mathbf{q}})\mathbf{v}_i\bigr)\bigl(T(\mathrm{S}_{\mathbf{q}})\mathbf{v}_i\bigr)^\dagger=P,
+% \qquad
+% T(\mathrm{S}^\star\Theta)P^*T(\mathrm{S}^\star\Theta)^\dagger
+% =\sum_i\bigl(T(\mathrm{S}^\star\Theta)\mathbf{v}_i^*\bigr)\bigl(T(\mathrm{S}^\star\Theta)\mathbf{v}_i^*\bigr)^\dagger=P,
+% ```
+%
+% and {math}`P` is in {math}`\mathcal{H}`. Adding {math}`\varepsilon P` to
+% {math}`X_0` shifts the eigenvalue only on {math}`E_1` and splits {math}`E` into
+% two eigenspaces. Let {math}`\varepsilon` be real with
+% {math}`0<|\varepsilon|<\min_{\lambda'\neq\lambda}|\lambda'-\lambda|`, where
+% {math}`\lambda'` runs over the other eigenvalues of {math}`X_0`.
+% {math}`X_0+\varepsilon P` is in {math}`\mathcal{H}`. Let {math}`E_2` be the set
+% of the vectors of {math}`E` orthogonal to {math}`E_1`. Then
+% {math}`E=E_1\oplus E_2`, and {math}`E_2` is not zero because {math}`E_1` is
+% smaller than {math}`E`. With {math}`E_{\lambda'}` the eigenspace of {math}`X_0`
+% with an eigenvalue {math}`\lambda'\neq\lambda`,
+%
+% ```{math}
+% (X_0+\varepsilon P)\mathbf{u}=
+% \begin{cases}
+% (\lambda+\varepsilon)\mathbf{u}, & \mathbf{u}\in E_1,\\
+% \lambda\mathbf{u}, & \mathbf{u}\in E_2,\\
+% \lambda'\mathbf{u}, & \mathbf{u}\in E_{\lambda'},
+% \end{cases}
+% ```
+%
+% because {math}`P\mathbf{u}=\mathbf{u}` for {math}`\mathbf{u}\in E_1` and
+% {math}`P\mathbf{u}=0` for {math}`\mathbf{u}` in {math}`E_2` and
+% {math}`E_{\lambda'}`, which are orthogonal to {math}`E_1`.
+% {math}`X_0+\varepsilon P` thus keeps the {math}`N-1` eigenvalues
+% {math}`\lambda'` of {math}`X_0` other than {math}`\lambda`, keeps
+% {math}`\lambda` on {math}`E_2`, which is not zero, and has
+% {math}`\lambda+\varepsilon` on {math}`E_1`, which differs from {math}`\lambda`
+% and from every {math}`\lambda'` by the choice of {math}`\varepsilon`. It has
+% {math}`N+1` distinct eigenvalues, which is impossible by the definition of
+% {math}`N`. No eigenspace of {math}`X_0` is therefore reducible. {math}`X_0` is
+% any matrix in {math}`\mathcal{H}` with {math}`N` distinct eigenvalues, so every
+% such matrix has irreducible eigenspaces.
+%
+% {math}`X` has {math}`N` distinct eigenvalues, except by chance, and therefore
+% has irreducible eigenspaces. The matrices in {math}`\mathcal{H}` with fewer than
+% {math}`N` distinct eigenvalues form a subset of {math}`\mathcal{H}` of measure
+% zero, like a line in a plane. This follows from a general fact of real analysis.
+% That a matrix has fewer than {math}`N` distinct eigenvalues can be written as a
+% polynomial equation in the real and imaginary parts of its elements, which
+% {math}`X_0` does not satisfy, and the solutions of such an equation form a
+% subset of measure zero. {math}`X` is linear in the real and imaginary parts of
+% {math}`Y` and takes every value in {math}`\mathcal{H}`. These parts are
+% independent Gaussian random numbers in step 1, so {math}`X` falls into this
+% subset only by chance. In the computation, two eigenvalues can also fall within
+% the tolerance of step 2 by chance.
+
+(symmodes_aligning_sets)=
+## Appendix: Aligning the irreducible subspaces of one type
+
+At {math}`\Gamma` of NaCl, the three acoustic modes and the three optical modes
+each span an irreducible subspace, and both subspaces carry the type
+{math}`\mu=T_{1u}`. Every orthonormal basis of such a subspace consists of
+eigenvectors, so the basis is not unique, and the eigensolver in step 4 returns
+one of the bases for each subspace. Which basis it returns can depend on the
+eigensolver, the numerical library and the hardware. The matrices
+{math}`\Gamma_{U^D_{\mu,1}}` and {math}`\Gamma_{U^D_{\mu,2}}` (Eq.
+{eq}`symmodes_gamma_u`) of the two bases are therefore different, although the
+two matrix representations are equivalent.
+
+This appendix finds a unitary matrix {math}`Q` that rotates the basis
+{math}`U^D_{\mu,n}` with {math}`n\ge2` within its irreducible subspace, so that
+its matrices become those of the first basis {math}`U^D_{\mu,1}`. At
+{math}`\Gamma` of NaCl, the matrices of the optical modes become those of the
+acoustic modes. The rotated basis still consists of eigenvectors. One {math}`Q`
+has to align the matrices of all operations at once, and finding such a
+{math}`Q` is the problem that this appendix solves.
+
+The method is shown first for {math}`\mathcal{G}_{\mathbf{q}}` alone. Let
+{math}`Y_\mu` be a {math}`d_\mu\times d_\mu` complex Gaussian random matrix,
+drawn with a fixed seed as {math}`Y` in step 1, and let
+
+```{math}
+:label: symmodes_align_sum
+J_{\mu,n}=\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
+\Gamma_{U^D_{\mu,n}}(\mathrm{S}_{\mathbf{q}})\,Y_\mu\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}_{\mathbf{q}})^\dagger.
+```
+
+For {math}`\mathrm{S}'_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}`,
+
+```{math}
+:label: symmodes_align_invariance
+\Gamma_{U^D_{\mu,n}}(\mathrm{S}'_{\mathbf{q}})\,J_{\mu,n}\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}'_{\mathbf{q}})^\dagger
+=\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
+\Gamma_{U^D_{\mu,n}}(\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}})\,Y_\mu\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}})^\dagger
+=J_{\mu,n}.
+```
+
+The first equality uses
+{math}`\Gamma_U(\mathrm{S}'_{\mathbf{q}})\Gamma_U(\mathrm{S}_{\mathbf{q}})=c\,\Gamma_U(\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}})`,
+which follows from Eq. {eq}`symmodes_gamma_u` because
+{math}`T(\mathrm{S}_{\mathbf{q}})U` lies in the space spanned by {math}`U`. The
+phase factor {math}`c` of {math}`T` is the same for both bases and cancels. The
+second equality holds because
+{math}`\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}}` runs over
+{math}`\mathcal{G}_{\mathbf{q}}` when {math}`\mathrm{S}_{\mathbf{q}}` does.
+Products of operations are those of Eq. {eq}`symmodes_product`.
+
+To find {math}`Q`,
+{math}`\Gamma_{U^D_{\mu,n}}(\mathrm{S}'_{\mathbf{q}})=Q\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}'_{\mathbf{q}})\,Q^\dagger`
+from Eq. {eq}`symmodes_align_relations` is inserted into Eq.
+{eq}`symmodes_align_invariance`, which gives
+
+```{math}
+\Gamma_{U^D_{\mu,1}}(\mathrm{S}'_{\mathbf{q}})\,(Q^\dagger J_{\mu,n})\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}'_{\mathbf{q}})^\dagger=Q^\dagger J_{\mu,n},
+```
+
+so {math}`Q^\dagger J_{\mu,n}` commutes with every
+{math}`\Gamma_{U^D_{\mu,1}}(\mathrm{S}'_{\mathbf{q}})`. The representation is
+irreducible, and by Schur's lemma {math}`Q^\dagger J_{\mu,n}=aI` with a complex
+number {math}`a`, that is, {math}`J_{\mu,n}=aQ`. Taking the trace of
+{math}`Q^\dagger J_{\mu,n}=aI`, with
+{math}`Q^\dagger\Gamma_{U^D_{\mu,n}}(\mathrm{S}_{\mathbf{q}})=\Gamma_{U^D_{\mu,1}}(\mathrm{S}_{\mathbf{q}})\,Q^\dagger`
+from Eq. {eq}`symmodes_align_relations`, gives
+
+```{math}
+a=\frac{|\mathcal{G}_{\mathbf{q}}|}{d_\mu}\operatorname{Tr}(Q^\dagger Y_\mu).
+```
+
+{math}`a` is zero only when {math}`\operatorname{Tr}(Q^\dagger Y_\mu)=0`, and
+for a random {math}`Y_\mu` this happens only by chance. Since
+{math}`J_{\mu,n}^\dagger J_{\mu,n}=|a|^2I`, the singular value decomposition
+of {math}`J_{\mu,n}` is {math}`J_{\mu,n}=W(|a|I)Z^\dagger`, so that
+{math}`WZ^\dagger=(a/|a|)Q=e^{i\theta}Q` with a real {math}`\theta`. For
+{math}`\mathcal{G}_{\mathbf{q}}`, Eq. {eq}`symmodes_align_relations` fixes
+{math}`Q` only up to such a phase factor, and the module chooses the
+{math}`Q` with {math}`\theta=0`,
+
+```{math}
+Q=WZ^\dagger.
+```
+
+When {math}`\mathcal{A}_{\mathbf{q}}` is not empty, Eq.
+{eq}`symmodes_align_relations` for {math}`\mathrm{S}^\star\Theta` is rewritten
+as
+
+```{math}
+:label: symmodes_align_relation_antiunitary
+\Gamma_{U^D_{\mu,n}}(\mathrm{S}^\star\Theta)\,Q^*\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}^\star\Theta)^\dagger=Q.
+```
+
+For {math}`\mathcal{G}_{\mathbf{q}}`, both {math}`Q` and {math}`e^{i\theta}Q`
+satisfy Eq. {eq}`symmodes_align_relations`. In Eq.
+{eq}`symmodes_align_relation_antiunitary`, replacing {math}`Q` with
+{math}`e^{i\theta}Q` multiplies the left side by {math}`e^{-i\theta}` and the
+right side by {math}`e^{i\theta}`, so {math}`e^{i\theta}Q` satisfies it only
+when {math}`e^{2i\theta}=1`. {math}`WZ^\dagger` obtained from Eq.
+{eq}`symmodes_align_sum` is {math}`e^{i\theta}Q` with {math}`\theta` set by
+the random {math}`Y_\mu`, and in general does not satisfy Eq.
+{eq}`symmodes_align_relation_antiunitary`. {math}`J_{\mu,n}` is therefore
+given a second sum,
+
+```{math}
+J_{\mu,n}=\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
+\Gamma_{U^D_{\mu,n}}(\mathrm{S}_{\mathbf{q}})\,Y_\mu\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}_{\mathbf{q}})^\dagger
++\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
+\Gamma_{U^D_{\mu,n}}(\mathrm{S}^\star\Theta)\,Y_\mu^*\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}^\star\Theta)^\dagger.
+```
+
+For {math}`\mathrm{S}'_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}`, the
+rearrangement in Eq. {eq}`symmodes_align_invariance` applies to each of the two
+sums, and {math}`J_{\mu,n}` still satisfies Eq.
+{eq}`symmodes_align_invariance`. For
+{math}`\mathrm{S}^{\star\prime}\Theta\in\mathcal{A}_{\mathbf{q}}`,
+
+```{math}
+:label: symmodes_align_invariance_antiunitary
+\Gamma_{U^D_{\mu,n}}(\mathrm{S}^{\star\prime}\Theta)\,J_{\mu,n}^*\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}^{\star\prime}\Theta)^\dagger
+=\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
+\Gamma_{U^D_{\mu,n}}(\mathrm{S}^{\star\prime}\mathrm{S}_{\mathbf{q}}\Theta)\,Y_\mu^*\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}^{\star\prime}\mathrm{S}_{\mathbf{q}}\Theta)^\dagger
++\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
+\Gamma_{U^D_{\mu,n}}(\mathrm{S}^{\star\prime}\mathrm{S}^\star)\,Y_\mu\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}^{\star\prime}\mathrm{S}^\star)^\dagger
+=J_{\mu,n}.
+```
+
+The first equality uses
+{math}`\Gamma_U(\mathrm{S}^{\star\prime}\Theta)\Gamma_U(\mathrm{S}_{\mathbf{q}})^*=c\,\Gamma_U(\mathrm{S}^{\star\prime}\mathrm{S}_{\mathbf{q}}\Theta)`
+and
+{math}`\Gamma_U(\mathrm{S}^{\star\prime}\Theta)\Gamma_U(\mathrm{S}^\star\Theta)^*=c\,\Gamma_U(\mathrm{S}^{\star\prime}\mathrm{S}^\star)`,
+which follow from Eq. {eq}`symmodes_gamma_u` in the same way as for
+{math}`\mathcal{G}_{\mathbf{q}}`. In the second equality,
+{math}`\mathrm{S}^{\star\prime}\mathrm{S}_{\mathbf{q}}\Theta` runs over
+{math}`\mathcal{A}_{\mathbf{q}}` when {math}`\mathrm{S}_{\mathbf{q}}` runs over
+{math}`\mathcal{G}_{\mathbf{q}}`, and
+{math}`\mathrm{S}^{\star\prime}\mathrm{S}^\star` runs over
+{math}`\mathcal{G}_{\mathbf{q}}` when {math}`\mathrm{S}^\star\Theta` runs over
+{math}`\mathcal{A}_{\mathbf{q}}`, so the two sums are exchanged.
+
+Let {math}`M=Q^\dagger J_{\mu,n}`. Inserting
+{math}`\Gamma_{U^D_{\mu,n}}(\mathrm{S}'_{\mathbf{q}})=Q\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}'_{\mathbf{q}})\,Q^\dagger`
+and
+{math}`\Gamma_{U^D_{\mu,n}}(\mathrm{S}^{\star\prime}\Theta)=Q\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}^{\star\prime}\Theta)\,Q^{\mathsf{T}}`,
+from Eqs. {eq}`symmodes_align_relations` and
+{eq}`symmodes_align_relation_antiunitary`, into Eqs.
+{eq}`symmodes_align_invariance` and
+{eq}`symmodes_align_invariance_antiunitary` gives
+
+```{math}
+\Gamma_{U^D_{\mu,1}}(\mathrm{S}'_{\mathbf{q}})\,M\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}'_{\mathbf{q}})^\dagger=M,
+\qquad
+\Gamma_{U^D_{\mu,1}}(\mathrm{S}^{\star\prime}\Theta)\,M^*\,\Gamma_{U^D_{\mu,1}}(\mathrm{S}^{\star\prime}\Theta)^\dagger=M.
+```
+
+Matrices with these two properties are closed under products and under the
+Hermitian conjugate, so {math}`M^\dagger M` has them too. {math}`M^\dagger M` is
+Hermitian and its eigenvalues are real, so its eigenspaces are closed under
+{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`, as the
+eigenspaces of {math}`X` in {ref}`symmodes_commuting_matrices`. The subspace
+spanned by {math}`U^D_{\mu,1}` is irreducible under
+{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}` together
+({ref}`symmodes_commuting_matrices`), so {math}`M^\dagger M` has one eigenvalue
+{math}`r^2`, and {math}`V=M/r` is unitary. {math}`V` has the two properties
+above, so {math}`QV` satisfies Eqs. {eq}`symmodes_align_relations` and
+{eq}`symmodes_align_relation_antiunitary`, and {math}`J_{\mu,n}=r\,QV`. The
+singular value decomposition gives {math}`WZ^\dagger=QV`, and the module takes
+{math}`Q=WZ^\dagger` as before. {math}`r` is zero only when {math}`J_{\mu,n}=0`.
+{math}`J_{\mu,n}` is linear in the real and imaginary parts of {math}`Y_\mu`, so
+the {math}`Y_\mu` with {math}`J_{\mu,n}=0` form a linear subspace. This subspace
+is not the whole space, because, for example, {math}`Y_\mu=Q` gives
+{math}`J_{\mu,n}=(|\mathcal{G}_{\mathbf{q}}|+|\mathcal{A}_{\mathbf{q}}|)Q\neq0`.
+A random {math}`Y_\mu` therefore falls into it only by chance.
 
 (symmodes_literature)=
 ## Appendix: Relation to the literature
 
 When {math}`\mathcal{G}_{\mathbf{q}}` has more operations than the identity, an
 antiunitary operation, an element {math}`\mathrm{S}^\star\Theta` of
-{math}`\mathcal{A}_{\mathbf{q}}`, acts on the degenerate sets of
-{math}`\mathcal{G}_{\mathbf{q}}` in one of the three ways of the table in
-{ref}`symmodes_corepresentations`. C. Herring, Phys. Rev. **52**, 361 (1937) gave a test that decides among
-the three from the characters of the squares of the antiunitary operations.
+{math}`\mathcal{A}_{\mathbf{q}}`, acts on the subspaces that are irreducible
+under {math}`\mathcal{G}_{\mathbf{q}}` alone in one of the three ways of
+{numref}`symmodes_corep_table`. C. Herring, Phys. Rev. **52**, 361 (1937) gave a
+test that tells the three apart from the characters of the squares of the
+antiunitary operations.
 
 A. A. Maradudin and S. H. Vosko, Rev. Mod. Phys. **40**, 1 (1968) wrote the
 test for the dynamical matrix of a crystal, including the phase factors of
@@ -1555,8 +2234,8 @@ page as follows.
 | {math}`\tilde{\mathbf{e}}=T(\mathbf{k};\mathrm{A}_0)\mathbf{e}`, Eq. (5.8) | {math}`T\Theta\mathbf{e}=T\mathbf{e}^*` in {ref}`symmodes_antiunitary` |
 
 They divide the representations of {math}`G_{\mathbf{k}}` into three types.
-The first, second and third types are the rows of the table in
-{ref}`symmodes_corepresentations`, in this order.
+The first, second and third types are cases (a), (b) and (c) of
+{numref}`symmodes_corep_table`.
 Their test, Eq. (5.60), sums over {math}`G_{\mathbf{k}}`, and its alternative
 form, Eq. (5.61), sums over the antiunitary operations, which correspond to
 {math}`\mathcal{A}_{\mathbf{q}}`. The sum is
@@ -1599,12 +2278,12 @@ the factor of Eq. {eq}`symmodes_tt_star`. Besides the change between the D-type
 and C-type conventions, the operator {math}`T(\mathbf{q};\mathrm{A})` and the
 operator {math}`T(\mathrm{S}^\star\Theta)\Theta` of this page can differ by an
 overall phase {math}`\lambda`. The square does not depend on it, because
-{math}`\lambda` and its complex conjugate multiply to 1. With only
-the identity in {math}`G_{\mathbf{k}}`, the sum of Eq. (5.61) has one term, and
-it is this factor. The value {math}`+1` is the first type, and the band is a
-set of its own. The value {math}`-1` is the second type, and the bands form
-pairs. The third type does not occur, because the only representation of a
-group with only the identity is equivalent to its complex conjugate.
+{math}`\lambda` and its complex conjugate multiply to 1. With only the identity
+in {math}`G_{\mathbf{k}}`, the sum of Eq. (5.61) has one term, and it is this
+factor. The value {math}`+1` is the first type, and every irreducible subspace
+is one-dimensional. The value {math}`-1` is the second type, and the bands form
+pairs. The third type does not occur, because the only representation of a group
+with only the identity is equivalent to its complex conjugate.
 
 Maradudin and Vosko first build the group of all these matrices, with the
 multipliers of all products, and then derive the test for any
