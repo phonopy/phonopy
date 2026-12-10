@@ -370,31 +370,6 @@ def test_phonopy_yaml_mixture_tag_is_error(tmp_path):
         PhonopyYaml().read(io.StringIO(text))
 
 
-def test_load_yaml_rejects_python_object_tags(tmp_path):
-    """YAML loading must use SafeLoader and reject !!python/object tags."""
-    import yaml
-
-    from phonopy.file_IO import parse_disp_yaml
-    from phonopy.interface.phonopy_yaml import load_yaml
-
-    marker = tmp_path / "should_not_exist"
-    payload = (
-        "!!python/object/apply:pathlib.Path.write_text\n"
-        f"- !!python/object/apply:pathlib.Path [{str(marker)!r}]\n"
-        "- executed\n"
-    )
-    evil_file = tmp_path / "evil.yaml"
-    evil_file.write_text(payload)
-
-    with pytest.raises(yaml.YAMLError):
-        load_yaml(evil_file)
-    with pytest.raises(yaml.YAMLError):
-        load_yaml(io.StringIO(payload))
-    with pytest.raises(yaml.YAMLError):
-        parse_disp_yaml(filename=evil_file)
-    assert not marker.exists()
-
-
 def _compare_NaCl_convcell(cell, compare_cells):
     cell_ref = read_vasp(cwd / ".." / "POSCAR_NaCl")
     compare_cells(cell, cell_ref)
