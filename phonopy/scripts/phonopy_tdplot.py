@@ -28,9 +28,9 @@ except ImportError:
     sys.exit(1)
 
 try:
-    from yaml import CLoader as Loader
+    from yaml import CSafeLoader as Loader
 except ImportError:
-    from yaml import Loader
+    from yaml import SafeLoader as Loader
 
 
 def get_options():
