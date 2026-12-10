@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Setting tags &#8212; Phonopy v.4.13.0</title>
+    <title>Setting tags &#8212; Phonopy v.4.14.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=5d774e4d"></script>
+    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
     <link rel="prev" title="Output files" href="output-files.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.13" />
+  <meta name="docsearch:version" content="4.14" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -181,7 +181,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.13.0</p>
+    <p class="title logo__title">Phonopy v.4.14.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -259,6 +259,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Theory</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="phonon-irreps.html">Irreducible representations of phonons</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">About phonopy</span></p>
 <ul class="nav bd-sidenav">
@@ -1855,12 +1856,12 @@ two bands of different irreducible representations can have nearly the same
 frequency near a band crossing. In both cases the characters of the bands are
 wrong. The three acoustic modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> are a common example, because
 their frequencies are small numbers of either sign.</p>
-<p>With this tag, phonopy decomposes the eigenvector space by the representation
-of the little group of <em>q</em>, including time reversal, and the size of each
-degenerate set is the dimension of an irreducible representation. The fourth
-value of <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code> is not used. Bands that are degenerate only together with time
-reversal, as on the Brillouin-zone boundary of some nonsymmorphic space groups,
-are found as one set. The equations are given in <a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>.</p>
+<p>With this tag, phonopy decomposes the eigenvector space into irreducible
+subspaces of the little group of <em>q</em>, including time reversal, and takes the
+bands of each irreducible subspace as degenerate. The fourth value of <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code>
+is not used. Bands that are degenerate only together with time reversal, as on
+the Brillouin-zone boundary of some nonsymmorphic space groups, are found in one
+irreducible subspace. The equations are given in <a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>.</p>
 <p>This tag cannot be used together with <code class="docutils literal notranslate"><span class="pre">Q_DIRECTION</span></code> (<a class="reference internal" href="#q-direction-tag"><span class="std std-ref">Q_DIRECTION</span></a>)
 at <span class="math notranslate nohighlight">\(\Gamma\)</span>.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">IRREPS</span> <span class="o">=</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">0</span>

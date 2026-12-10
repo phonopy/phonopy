@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Change Log &#8212; Phonopy v.4.13.0</title>
+    <title>Change Log &#8212; Phonopy v.4.14.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=5d774e4d"></script>
+    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,7 +55,7 @@
     <link rel="prev" title="Development" href="development.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.13" />
+  <meta name="docsearch:version" content="4.14" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -180,7 +180,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.13.0</p>
+    <p class="title logo__title">Phonopy v.4.14.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -258,6 +258,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Theory</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="phonon-irreps.html">Irreducible representations of phonons</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">About phonopy</span></p>
 <ul class="current nav bd-sidenav">
@@ -419,6 +420,7 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-06-2026-version-4-14-0">Dec-06-2026: Version 4.14.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-01-2026-version-4-13-0">Dec-01-2026: Version 4.13.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-30-2026-version-4-12-0">Nov-30-2026: Version 4.12.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-21-2026-version-4-11-0">Nov-21-2026: Version 4.11.0</a></li>
@@ -665,6 +667,16 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="changelog">
 <span id="change-log"></span><h1>Change Log<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h1>
+<section id="dec-06-2026-version-4-14-0">
+<h2>Dec-06-2026: Version 4.14.0<a class="headerlink" href="#dec-06-2026-version-4-14-0" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Major refactoring of <code class="docutils literal notranslate"><span class="pre">VelocityMatrix</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">perturbation</span></code> and <code class="docutils literal notranslate"><span class="pre">degeneracy_lifting_direction</span></code> of <code class="docutils literal notranslate"><span class="pre">VelocityMatrix.run</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rotations_cartesian</span></code> and <code class="docutils literal notranslate"><span class="pre">reciprocal_operations</span></code> of <code class="docutils literal notranslate"><span class="pre">VelocityMatrix</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">VelocityMatrix.group_velocities</span></code> are deprecated, and they will be removed
+in v5. <code class="docutils literal notranslate"><span class="pre">VelocityMatrix</span></code> is no longer a subclass of <code class="docutils literal notranslate"><span class="pre">GroupVelocity</span></code>.</p></li>
+</ul>
+</section>
 <section id="dec-01-2026-version-4-13-0">
 <h2>Dec-01-2026: Version 4.13.0<a class="headerlink" href="#dec-01-2026-version-4-13-0" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -3069,6 +3081,7 @@ structure with atomic displacements.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-06-2026-version-4-14-0">Dec-06-2026: Version 4.14.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-01-2026-version-4-13-0">Dec-01-2026: Version 4.13.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-30-2026-version-4-12-0">Nov-30-2026: Version 4.12.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-21-2026-version-4-11-0">Nov-21-2026: Version 4.11.0</a></li>

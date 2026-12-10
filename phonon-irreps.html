@@ -1,0 +1,1995 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Irreducible representations of phonons &#8212; Phonopy v.4.14.0</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=8b0727dd"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'phonon-irreps';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="How to cite phonopy" href="citation.html" />
+    <link rel="prev" title="Formulations" href="formulation.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="4.14" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Phonopy v.4.14.0</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rust-backend.html">Rust backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow.html">Work flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Using phonopy</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="phonopy-init.html">phonopy-init command</a></li>
+<li class="toctree-l1"><a class="reference internal" href="phonopy.html">phonopy command</a></li>
+<li class="toctree-l1"><a class="reference internal" href="input-files.html">Input files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="output-files.html">Output files</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="setting-tags.html">Setting tags</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="animation.html">How to watch animation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="command-options.html">Command options</a></li>
+<li class="toctree-l1"><a class="reference internal" href="phonopy-yaml.html">phonopy-yaml format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">Crystal symmetry</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Calculator interfaces</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="interfaces.html">Interfaces to calculators</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="vasp.html">VASP &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wien2k.html">Wien2k &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qe.html">Quantum ESPRESSO (QE) &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="abinit.html">Abinit &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="siesta.html">Siesta &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="elk.html">Elk &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="crystal.html">CRYSTAL &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dftb%2B.html">DFTB+ &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="turbomole.html">TURBOMOLE &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cp2k.html">CP2K &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="aims.html">FHI-aims &amp; phonopy calculations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="castep.html">CASTEP &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Fleur.html">Fleur &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="abacus.html">ABACUS &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lammps.html">LAMMPS &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qlm.html">Questaal &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="octopus.html">Octopus &amp; phonopy calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vasp-dfpt.html">VASP-DFPT &amp; phonopy calculation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="auxiliary-tools.html">Auxiliary tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="external-tools.html">External tools</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topics</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="qha.html">Quasi harmonic approximation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="aniso-thermal-expansion.html">Anisotropic thermal expansion from free-energy minimization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electronic-thermal-properties.html">Electronic thermal properties</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gruneisen.html">Mode Grüneisen parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dynamic-structure-factor.html">Dynamic structure factor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="random-displacements.html">Random displacements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="polymlp-sscha.html">Temperature dependent force constants using pypolymlp and symfc</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry-adapted-modes.html">Symmetry-adapted phonon modes</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Python API</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="phonopy-module.html">Phonopy API for Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api-reference.html">API reference</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Theory</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="formulation.html">Formulations</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Irreducible representations of phonons</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">About phonopy</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="citation.html">How to cite phonopy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration-v4.html">Migrating from phonopy v3 to v4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration-v5.html">Migrating toward phonopy v5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Development</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Change Log</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/phonon-irreps.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Irreducible representations of phonons</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-notation">Notation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-phase-convention">Phase convention of the dynamical matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-space-group-operation">Action of a space-group operation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-time-reversal">Time reversal</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-little-group-of-q">Little group of q</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-representation-matrix">Representation matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-invariant-subspaces">Invariant and irreducible subspaces</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-antiunitary">Degeneracy from the antiunitary operations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-corepresentations">Representations with time reversal</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-irreducibility-test">Test of irreducibility</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-d-type">D-type dynamical matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-literature">Relation to the literature</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="phonon-irreps">
+<span id="irreducible-representations-of-phonons"></span><h1>Irreducible representations of phonons<a class="headerlink" href="#phonon-irreps" title="Link to this heading">#</a></h1>
+<p>At <span class="math notranslate nohighlight">\(\tilde q=(0.1,0.2,0.5)\)</span> of ZnO in <code class="docutils literal notranslate"><span class="pre">example/ZnO</span></code>, the 12 bands form
+six pairs, and the two bands of each pair have the same frequency. No rotation
+other than the identity sends this q-point to itself. The pairs come from time
+reversal combined with a two-fold screw rotation. At <span class="math notranslate nohighlight">\(\tilde q=(0.1,0.2,0)\)</span>,
+the same combination is a symmetry too, but it does not pair the bands.</p>
+<p><a class="reference internal" href="#fig-phirreps-zno-bands"><span class="std std-numref">Fig. 2</span></a> shows the bands of ZnO along
+K–<span class="math notranslate nohighlight">\(\Gamma\)</span>–A–L–H. On the line <span class="math notranslate nohighlight">\(\Gamma\)</span>–A, the bands in pairs span
+irreducible subspaces of the space-group operations alone. On the lines A–L and
+L–H, which lie in the plane <span class="math notranslate nohighlight">\(\tilde q_3=1/2\)</span> as (0.1, 0.2, 0.5) does,
+every band is in a pair, and every pair comes only with time reversal. The pairs
+are of case (b) of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a> on the line A–L and of case
+(c) on the line L–H. On the line K–<span class="math notranslate nohighlight">\(\Gamma\)</span>, in the plane
+<span class="math notranslate nohighlight">\(\tilde q_3=0\)</span>, no two bands form a pair.</p>
+<figure class="align-default" id="fig-phirreps-zno-bands">
+<img alt="_images/ZnO-band-groups.png" src="_images/ZnO-band-groups.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Phonon bands of ZnO in <code class="docutils literal notranslate"><span class="pre">example/ZnO</span></code>, drawn by the irreducible subspaces that
+<code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> gives. Cases (a), (b) and (c) are those of
+<a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>. The dots mark irreducible subspaces of two bands
+of case (a) at K and of four bands of case (c) at A. The frequencies at
+<span class="math notranslate nohighlight">\(\Gamma\)</span> are the limits <span class="math notranslate nohighlight">\(\mathbf{q}\to 0\)</span> along each line with the
+non-analytical term correction, not those at exactly <span class="math notranslate nohighlight">\(\Gamma\)</span>.</span><a class="headerlink" href="#fig-phirreps-zno-bands" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>This page derives how the space-group operations and time reversal act on the
+phonon eigenvectors at one q-point, and which bands they require to have the
+same frequency. It is the group theory on which <a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>
+rests. The page treats these topics in order.</p>
+<ul class="simple">
+<li><p>The phase convention of the dynamical matrix that phonopy uses.</p></li>
+<li><p>How a space-group operation and time reversal act on the eigenvectors.</p></li>
+<li><p>The little group of q, which includes time reversal.</p></li>
+<li><p>The matrices that represent the operations of the little group, as
+<code class="docutils literal notranslate"><span class="pre">phonopy/phonon/symmetry_adapted_modes.py</span></code> builds them.</p></li>
+<li><p>Invariant and irreducible subspaces of these matrices.</p></li>
+<li><p>Why time reversal pairs the bands at some q-points, such as the pairs of ZnO
+above.</p></li>
+</ul>
+<p>This explanation rests on the group theory of lattice vibrations and of time
+reversal developed by C. Herring, A. A. Maradudin and S. H. Vosko, C. J.
+Bradley and A. P. Cracknell, and others. <a class="reference internal" href="#phirreps-literature"><span class="std std-ref">Relation to the literature</span></a> summarizes
+how this page relates to their work.</p>
+<section id="phirreps-notation">
+<span id="notation"></span><h2>Notation<a class="headerlink" href="#phirreps-notation" title="Link to this heading">#</a></h2>
+<p>The symbols below are used throughout the page. Other symbols are defined where
+they first appear.</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(n_a\)</span> is the number of atoms in the primitive cell. The dynamical matrix
+is a <span class="math notranslate nohighlight">\(3n_a\times3n_a\)</span> matrix.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf{r}(jl)=\mathbf{r}(l)+\mathbf{r}_{j0}\)</span> is the position of atom
+<span class="math notranslate nohighlight">\(j\)</span> in unit cell <span class="math notranslate nohighlight">\(l\)</span>. <span class="math notranslate nohighlight">\(\mathbf{r}(l)\)</span> is the lattice point
+of cell <span class="math notranslate nohighlight">\(l\)</span>, with <span class="math notranslate nohighlight">\(\mathbf{r}(0)=0\)</span>, and <span class="math notranslate nohighlight">\(\mathbf{r}_{j0}\)</span>
+is the position of the atom relative to the lattice point.</p></li>
+<li><p><span class="math notranslate nohighlight">\(L=(\mathbf{a}_1\ \mathbf{a}_2\ \mathbf{a}_3)\)</span> is the matrix whose
+columns are the basis vectors. In phonopy, <code class="docutils literal notranslate"><span class="pre">primitive.cell</span></code> stores the basis
+vectors as rows, so <span class="math notranslate nohighlight">\(L\)</span> is <code class="docutils literal notranslate"><span class="pre">primitive.cell.T</span></code>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(x_j\)</span> is the position of atom <span class="math notranslate nohighlight">\(j\)</span> in crystallographic coordinates
+(a column vector), so that <span class="math notranslate nohighlight">\(\mathbf{r}_{j0}=Lx_j\)</span>. It is row
+<span class="math notranslate nohighlight">\(j\)</span> of <code class="docutils literal notranslate"><span class="pre">primitive.scaled_positions</span></code>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\tilde q\)</span> is the q-point in crystallographic coordinates of the
+reciprocal basis vectors (a column vector). It is the <code class="docutils literal notranslate"><span class="pre">qpoint</span></code> argument. The
+reciprocal basis vectors <span class="math notranslate nohighlight">\(\mathbf{b}_k\)</span> satisfy
+<span class="math notranslate nohighlight">\(\mathbf{a}_i\cdot\mathbf{b}_k=2\pi\delta_{ik}\)</span>, and
+<span class="math notranslate nohighlight">\(\mathbf{q}\cdot\mathbf{r}_{j0}=2\pi\,\tilde q\cdot x_j\)</span>, where the dot
+between two crystallographic vectors is the sum of the products of their
+components, <span class="math notranslate nohighlight">\(\tilde q\cdot x=\sum_i\tilde q_ix_i\)</span>. Eq.
+<a class="reference internal" href="formulation.html#equation-eq-rec-basis-vectors">(2)</a> of <a class="reference internal" href="formulation.html"><span class="doc">Formulations</span></a> defines the reciprocal basis
+vectors without the factor <span class="math notranslate nohighlight">\(2\pi\)</span>, and the phases on that page include
+the factor without showing it. Both conventions give the same phase
+<span class="math notranslate nohighlight">\(2\pi\,\tilde q\cdot x_j\)</span>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf{G}\)</span> is a reciprocal lattice vector. Its crystallographic
+coordinates <span class="math notranslate nohighlight">\(\tilde G\)</span> are integers.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathrm{S}=\{\mathrm{R}|\tau\}\)</span> is a space-group operation,
+<span class="math notranslate nohighlight">\(\mathbf{r}\mapsto\mathrm{R}\mathbf{r}+\tau\)</span>, with the rotation
+<span class="math notranslate nohighlight">\(\mathrm{R}\)</span> and the translation <span class="math notranslate nohighlight">\(\tau\)</span> in Cartesian coordinates.
+spglib returns the integer matrix <span class="math notranslate nohighlight">\(\tilde R\)</span> and the translation
+<span class="math notranslate nohighlight">\(t\)</span> in crystallographic coordinates. They are related by
+<span class="math notranslate nohighlight">\(\mathrm{R}=L\tilde RL^{-1}\)</span> and <span class="math notranslate nohighlight">\(\tau=Lt\)</span>.</p></li>
+<li><p>The crystallographic coordinates of the rotated q-point
+<span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}\)</span> are not <span class="math notranslate nohighlight">\(\tilde R\tilde q\)</span> but
+<span class="math notranslate nohighlight">\((\tilde R^{-1})^{\mathsf{T}}\tilde q\)</span>. The two differ because
+<span class="math notranslate nohighlight">\(\tilde R\)</span> is not orthogonal in general, as for the six-fold rotation of
+a hexagonal lattice such as that of ZnO. To derive
+<span class="math notranslate nohighlight">\((\tilde R^{-1})^{\mathsf{T}}\tilde q\)</span>, let <span class="math notranslate nohighlight">\(\tilde q'\)</span> be the
+coordinates of <span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}\)</span>. For <span class="math notranslate nohighlight">\(\mathbf{r}=Lx\)</span>, the
+coordinates of <span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{r}\)</span> are <span class="math notranslate nohighlight">\(\tilde Rx\)</span>.
+<span class="math notranslate nohighlight">\(\mathrm{R}\)</span> is orthogonal, so a rotation does not change a scalar
+product,
+<span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}\cdot\mathrm{R}\mathbf{r}=\mathbf{q}\cdot\mathbf{r}\)</span>.
+In crystallographic coordinates, the equality is
+<span class="math notranslate nohighlight">\(2\pi\,\tilde q'\cdot\tilde Rx=2\pi\,\tilde q\cdot x\)</span> for every
+<span class="math notranslate nohighlight">\(x\)</span>. The left-hand side is
+<span class="math notranslate nohighlight">\(2\pi\,(\tilde R^{\mathsf{T}}\tilde q')\cdot x\)</span>, so
+<span class="math notranslate nohighlight">\(\tilde R^{\mathsf{T}}\tilde q'=\tilde q\)</span>, and
+<span class="math notranslate nohighlight">\(\tilde q'=(\tilde R^{-1})^{\mathsf{T}}\tilde q\)</span>. The code stores
+q-points and positions as rows, so it computes
+<span class="math notranslate nohighlight">\((\tilde R^{-1})^{\mathsf{T}}\tilde q\)</span> as <code class="docutils literal notranslate"><span class="pre">qpoint</span> <span class="pre">&#64;</span> <span class="pre">inv(R)</span></code> and
+<span class="math notranslate nohighlight">\(\tilde Rx\)</span> as <code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">&#64;</span> <span class="pre">R.T</span></code>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(I_3\)</span> is the <span class="math notranslate nohighlight">\(3\times3\)</span> identity matrix and <span class="math notranslate nohighlight">\(I_{3n_a}\)</span> the
+<span class="math notranslate nohighlight">\(3n_a\times3n_a\)</span> identity matrix.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\Delta(\mathbf{v})\)</span> is 1 when the vector <span class="math notranslate nohighlight">\(\mathbf{v}\)</span> is a
+lattice vector and 0 otherwise.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\sigma_{\mathrm{S}}(j')=j\)</span> is the atom to which <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> sends
+atom <span class="math notranslate nohighlight">\(j'\)</span>, defined by
+<span class="math notranslate nohighlight">\(\Delta(\mathbf{r}_{j0}-\mathrm{S}\mathbf{r}_{j'0})=1\)</span>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\Theta\)</span> is the complex-conjugation operator,
+<span class="math notranslate nohighlight">\(\Theta\mathbf{e}=\mathbf{e}^*\)</span>. It is antilinear,
+<span class="math notranslate nohighlight">\(\Theta(c\,\mathbf{e})=c^*\,\Theta\mathbf{e}\)</span> for a complex number
+<span class="math notranslate nohighlight">\(c\)</span>, so it is not a matrix.</p></li>
+</ul>
+</section>
+<section id="phirreps-phase-convention">
+<span id="phase-convention-of-the-dynamical-matrix"></span><h2>Phase convention of the dynamical matrix<a class="headerlink" href="#phirreps-phase-convention" title="Link to this heading">#</a></h2>
+<p>phonopy builds the dynamical matrix with a phase that contains the atomic
+positions. This convention is called C-type:</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-dc">
+<span class="eqno">(1)<a class="headerlink" href="#equation-phirreps-dc" title="Link to this equation">#</a></span>\[D^{\mathrm{C}}_{\alpha\beta}(jj',\mathbf{q})=\frac{1}{\sqrt{m_jm_{j'}}}
+\sum_{l'}\Phi_{\alpha\beta}(j0,j'l')
+\exp\bigl(i\mathbf{q}\cdot[\mathbf{r}(j'l')-\mathbf{r}(j0)]\bigr),\]</div>
+<p>where <span class="math notranslate nohighlight">\(m_j\)</span> is the mass of atom <span class="math notranslate nohighlight">\(j\)</span> and
+<span class="math notranslate nohighlight">\(\Phi_{\alpha\beta}(j0,j'l')\)</span> is the force constant between the
+displacement along <span class="math notranslate nohighlight">\(\alpha\)</span> of atom <span class="math notranslate nohighlight">\(j\)</span> in cell 0 and the
+displacement along <span class="math notranslate nohighlight">\(\beta\)</span> of atom <span class="math notranslate nohighlight">\(j'\)</span> in cell <span class="math notranslate nohighlight">\(l'\)</span>. This is
+the dynamical matrix of Eq. <a class="reference internal" href="formulation.html#equation-eq-dynmat">(1)</a> in <a class="reference internal" href="formulation.html"><span class="doc">Formulations</span></a>, written with
+the superscript C.</p>
+<p>The eigenvectors <span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span> of band
+<span class="math notranslate nohighlight">\(\nu\)</span> satisfy
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})=\omega_\nu^2\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>,
+and the displacement of atom <span class="math notranslate nohighlight">\(j\)</span> in cell <span class="math notranslate nohighlight">\(l\)</span> in the mode is
+proportional to
+<span class="math notranslate nohighlight">\(m_j^{-1/2}\,e^{\mathrm{C}}_\alpha(j,\mathbf{q})\exp(i\mathbf{q}\cdot\mathbf{r}(jl))\)</span>.
+<code class="docutils literal notranslate"><span class="pre">symmetry_adapted_modes.py</span></code> takes phonopy’s <code class="docutils literal notranslate"><span class="pre">DynamicalMatrix</span></code> object, which
+builds the C-type matrix, and returns C-type eigenvectors. Another common
+convention, called D-type, is described in <a class="reference internal" href="#phirreps-d-type"><span class="std std-ref">D-type dynamical matrix</span></a>. The module
+does not use it.</p>
+<p>Replacing <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> by <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span> in the phase of
+Eq. <a class="reference internal" href="#equation-phirreps-dc">(1)</a> multiplies each element by a factor,</p>
+<div class="math notranslate nohighlight">
+\[D^{\mathrm{C}}(jj',\mathbf{q}+\mathbf{G})
+=e^{i\mathbf{G}\cdot(\mathbf{r}_{j'0}-\mathbf{r}_{j0})}\,
+D^{\mathrm{C}}(jj',\mathbf{q}),\]</div>
+<p>because <span class="math notranslate nohighlight">\(e^{i\mathbf{G}\cdot\mathbf{r}(l')}=1\)</span>. The C-type matrix is
+therefore not periodic in <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>. To write this relation as a
+matrix product, let <span class="math notranslate nohighlight">\(V(\mathbf{q})\)</span> be the <span class="math notranslate nohighlight">\(3n_a\times3n_a\)</span> diagonal
+matrix</p>
+<div class="math notranslate nohighlight">
+\[V(\mathbf{q})=\operatorname{diag}\bigl(
+e^{i\mathbf{q}\cdot\mathbf{r}_{10}},e^{i\mathbf{q}\cdot\mathbf{r}_{10}},e^{i\mathbf{q}\cdot\mathbf{r}_{10}},
+\ldots,
+e^{i\mathbf{q}\cdot\mathbf{r}_{n_a0}},e^{i\mathbf{q}\cdot\mathbf{r}_{n_a0}},e^{i\mathbf{q}\cdot\mathbf{r}_{n_a0}}
+\bigr),
+\qquad
+V_{j\alpha,j'\beta}(\mathbf{q})=e^{i\mathbf{q}\cdot\mathbf{r}_{j0}}\,\delta_{jj'}\delta_{\alpha\beta}.\]</div>
+<p>Each atom <span class="math notranslate nohighlight">\(j\)</span> has the same factor on its three Cartesian components.</p>
+<p>One displacement pattern can be labelled with <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> or with
+<span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span>. The two labels give the same displacements when
+<span class="math notranslate nohighlight">\(e_\alpha(j,\mathbf{q})\exp(i\mathbf{q}\cdot\mathbf{r}(jl)) =e_\alpha(j,\mathbf{q}+\mathbf{G})\exp(i[\mathbf{q}+\mathbf{G}]\cdot\mathbf{r}(jl))\)</span>
+for every atom and cell. With <span class="math notranslate nohighlight">\(e^{i\mathbf{G}\cdot\mathbf{r}(l)}=1\)</span>, this
+condition and the relation of the matrices above are</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-ec-shift">
+<span class="eqno">(2)<a class="headerlink" href="#equation-phirreps-ec-shift" title="Link to this equation">#</a></span>\[\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})
+=V(\mathbf{G})\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q}+\mathbf{G}),
+\qquad
+D^{\mathrm{C}}(\mathbf{q})
+=V(\mathbf{G})\,D^{\mathrm{C}}(\mathbf{q}+\mathbf{G})\,V^\dagger(\mathbf{G}).\]</div>
+<p>The factor <span class="math notranslate nohighlight">\(e^{i\mathbf{G}\cdot\mathbf{r}_{j0}}\)</span> differs from atom to atom,
+so it is not an overall phase.</p>
+</section>
+<section id="phirreps-space-group-operation">
+<span id="action-of-a-space-group-operation"></span><h2>Action of a space-group operation<a class="headerlink" href="#phirreps-space-group-operation" title="Link to this heading">#</a></h2>
+<p>A space-group operation <span class="math notranslate nohighlight">\(\mathrm{S}=\{\mathrm{R}|\tau\}\)</span> moves the atom at
+<span class="math notranslate nohighlight">\(\mathbf{r}\)</span> to <span class="math notranslate nohighlight">\(\mathrm{S}\mathbf{r}\)</span> and rotates its displacement
+by <span class="math notranslate nohighlight">\(\mathrm{R}\)</span>. It sends a displacement field <span class="math notranslate nohighlight">\(\mathbf{u}\)</span> to the
+field <span class="math notranslate nohighlight">\(\mathbf{u}'\)</span> with
+<span class="math notranslate nohighlight">\(\mathbf{u}'(\mathrm{S}\mathbf{r})=\mathrm{R}\,\mathbf{u}(\mathbf{r})\)</span>.
+Let <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> send atom <span class="math notranslate nohighlight">\(j'\)</span> in cell <span class="math notranslate nohighlight">\(l'\)</span> to atom
+<span class="math notranslate nohighlight">\(j=\sigma_{\mathrm{S}}(j')\)</span> in cell <span class="math notranslate nohighlight">\(l\)</span>, so that
+<span class="math notranslate nohighlight">\(\mathrm{S}\mathbf{r}(j'l')=\mathbf{r}(jl)\)</span>. The two atoms have the same
+mass. For the mode with
+<span class="math notranslate nohighlight">\(\mathbf{u}(j'l')=m_{j'}^{-1/2}\,\mathbf{e}(j')\exp(i\mathbf{q}\cdot\mathbf{r}(j'l'))\)</span>,
+where <span class="math notranslate nohighlight">\(\mathbf{e}(j')\)</span> is the three-component part of
+<span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}(\mathbf{q})\)</span> for atom <span class="math notranslate nohighlight">\(j'\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{u}'(jl)=m_j^{-1/2}\,\mathrm{R}\,\mathbf{e}(j')
+\exp\bigl(i\mathbf{q}\cdot\mathbf{r}(j'l')\bigr).\]</div>
+<p>The phase is rewritten with the position of the image. Since
+<span class="math notranslate nohighlight">\(\mathbf{r}(j'l')=\mathrm{R}^{-1}(\mathbf{r}(jl)-\tau)\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{R}\)</span> is orthogonal,</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{q}\cdot\mathbf{r}(j'l')
+=\mathbf{q}\cdot\mathrm{R}^{-1}\bigl(\mathbf{r}(jl)-\tau\bigr)
+=\mathrm{R}\mathbf{q}\cdot\mathbf{r}(jl)-\mathrm{R}\mathbf{q}\cdot\tau,\]</div>
+<p>so</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{u}'(jl)=m_j^{-1/2}\,
+\bigl[\exp(-i\,\mathrm{R}\mathbf{q}\cdot\tau)\,\mathrm{R}\,\mathbf{e}(j')\bigr]
+\exp\bigl(i\,\mathrm{R}\mathbf{q}\cdot\mathbf{r}(jl)\bigr).\]</div>
+<p>This is a mode with the wave vector <span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}\)</span>. Its C-type
+eigenvector has the part
+<span class="math notranslate nohighlight">\(\exp(-i\,\mathrm{R}\mathbf{q}\cdot\tau)\,\mathrm{R}\,\mathbf{e}(j')\)</span> on
+atom <span class="math notranslate nohighlight">\(j\)</span>, where <span class="math notranslate nohighlight">\(j'=\sigma_{\mathrm{S}}^{-1}(j)\)</span>. The parts for all
+atoms form a vector of <span class="math notranslate nohighlight">\(3n_a\)</span> components, and this vector is the product
+of the <span class="math notranslate nohighlight">\(3n_a\times3n_a\)</span> matrix</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-gamma">
+<span class="eqno">(3)<a class="headerlink" href="#equation-phirreps-gamma" title="Link to this equation">#</a></span>\[\Gamma^{\mathrm{C},\mathbf{q}}_{j\alpha,j'\beta}(\mathrm{S})
+=\mathrm{R}_{\alpha\beta}\exp(-i\,\mathrm{R}\mathbf{q}\cdot\tau)\,
+\Delta(\mathbf{r}_{j0}-\mathrm{S}\mathbf{r}_{j'0})\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}(\mathbf{q})\)</span>. For each atom <span class="math notranslate nohighlight">\(j\)</span>, the
+factor <span class="math notranslate nohighlight">\(\Delta\)</span> is 1 only for <span class="math notranslate nohighlight">\(j'=\sigma_{\mathrm{S}}^{-1}(j)\)</span>, so
+the product picks the three components of <span class="math notranslate nohighlight">\(\mathbf{e}(j')\)</span> and rotates
+them by <span class="math notranslate nohighlight">\(\mathrm{R}\)</span>. Written with this matrix, the displacement field
+made by <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[u'_\alpha(jl)=m_j^{-1/2}\sum_{j'\beta}
+\Gamma^{\mathrm{C},\mathbf{q}}_{j\alpha,j'\beta}(\mathrm{S})\,e_\beta(j')
+\exp\bigl(i\,\mathrm{R}\mathbf{q}\cdot\mathbf{r}(jl)\bigr).\]</div>
+<p>The operation <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> therefore sends the mode with the wave vector
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> and the C-type eigenvector
+<span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}(\mathbf{q})\)</span> to the mode with the wave vector
+<span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}\)</span> and the C-type eigenvector
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})\,\mathbf{e}^{\mathrm{C}}(\mathbf{q})\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(\mathrm{S}\)</span> sends every atom to the position of an atom of the same
+species, so the crystal after the operation cannot be distinguished from the
+crystal before it. A displacement field <span class="math notranslate nohighlight">\(\mathbf{u}\)</span> and the field
+<span class="math notranslate nohighlight">\(\mathbf{u}'\)</span> made from it by <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> therefore have the same
+potential energy. In the harmonic approximation, the potential energy of
+<span class="math notranslate nohighlight">\(\mathbf{u}\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[E[\mathbf{u}]=\frac{1}{2}\sum_{jl,kl''}\sum_{\alpha\beta}
+\Phi_{\alpha\beta}(jl,kl'')\,u_\alpha(jl)\,u_\beta(kl'').\]</div>
+<p>Let <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> send atom <span class="math notranslate nohighlight">\(j'\)</span> in cell <span class="math notranslate nohighlight">\(l_a\)</span> to atom
+<span class="math notranslate nohighlight">\(j\)</span> in cell <span class="math notranslate nohighlight">\(l\)</span>, and atom <span class="math notranslate nohighlight">\(k'\)</span> in cell <span class="math notranslate nohighlight">\(l_b\)</span> to atom
+<span class="math notranslate nohighlight">\(k\)</span> in cell <span class="math notranslate nohighlight">\(l''\)</span>. Then
+<span class="math notranslate nohighlight">\(\mathbf{u}'(jl)=\mathrm{R}\,\mathbf{u}(j'l_a)\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{u}'(kl'')=\mathrm{R}\,\mathbf{u}(k'l_b)\)</span>. Every pair of atoms is
+the image of exactly one pair, so the sum in <span class="math notranslate nohighlight">\(E[\mathbf{u}']\)</span> can be
+written as a sum over the pairs before the operation:</p>
+<div class="math notranslate nohighlight">
+\[E[\mathbf{u}']=\frac{1}{2}\sum_{j'l_a,k'l_b}\sum_{\gamma\delta}
+\Bigl[\sum_{\alpha\beta}\mathrm{R}_{\alpha\gamma}\mathrm{R}_{\beta\delta}\,
+\Phi_{\alpha\beta}(jl,kl'')\Bigr]\,u_\gamma(j'l_a)\,u_\delta(k'l_b).\]</div>
+<p><span class="math notranslate nohighlight">\(E[\mathbf{u}']=E[\mathbf{u}]\)</span> for every <span class="math notranslate nohighlight">\(\mathbf{u}\)</span>, so the
+bracket is equal to <span class="math notranslate nohighlight">\(\Phi_{\gamma\delta}(j'l_a,k'l_b)\)</span>. With the
+<span class="math notranslate nohighlight">\(3\times3\)</span> matrices <span class="math notranslate nohighlight">\(\Phi(jl,kl'')\)</span> and
+<span class="math notranslate nohighlight">\(\Phi(j'l_a,k'l_b)\)</span>, this is
+<span class="math notranslate nohighlight">\(\mathrm{R}^{\mathsf{T}}\,\Phi(jl,kl'')\,\mathrm{R}=\Phi(j'l_a,k'l_b)\)</span>.
+Since <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> is orthogonal,
+<span class="math notranslate nohighlight">\(\mathrm{R}^{\mathsf{T}}=\mathrm{R}^{-1}\)</span>, and</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-fc-rotation">
+<span class="eqno">(4)<a class="headerlink" href="#equation-phirreps-fc-rotation" title="Link to this equation">#</a></span>\[\Phi_{\alpha\beta}(jl,kl'')
+=\sum_{\gamma\delta}\mathrm{R}_{\alpha\gamma}\mathrm{R}_{\beta\delta}\,
+\Phi_{\gamma\delta}(j'l_a,k'l_b),
+\qquad
+\Phi(jl,kl'')=\mathrm{R}\,\Phi(j'l_a,k'l_b)\,\mathrm{R}^{\mathsf{T}}.\]</div>
+<p>The force constant between the images of two atoms is the force constant
+between the two atoms with both Cartesian indices rotated by
+<span class="math notranslate nohighlight">\(\mathrm{R}\)</span>.</p>
+<p>In <span class="math notranslate nohighlight">\(D^{\mathrm{C}}_{\alpha\beta}(jk,\mathrm{R}\mathbf{q})\)</span> of
+Eq. <a class="reference internal" href="#equation-phirreps-dc">(1)</a>, the force constants are <span class="math notranslate nohighlight">\(\Phi(j0,kl'')\)</span>. Apply
+Eq. <a class="reference internal" href="#equation-phirreps-fc-rotation">(4)</a> with <span class="math notranslate nohighlight">\(l=0\)</span>, where
+<span class="math notranslate nohighlight">\(j'=\sigma_{\mathrm{S}}^{-1}(j)\)</span> and
+<span class="math notranslate nohighlight">\(k'=\sigma_{\mathrm{S}}^{-1}(k)\)</span>, and <span class="math notranslate nohighlight">\(l_a\)</span> and <span class="math notranslate nohighlight">\(l_b\)</span> are
+the cells of the two atoms before the operation. The translation
+<span class="math notranslate nohighlight">\(\tau\)</span> cancels in the difference of the two positions, and the phase
+becomes</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{R}\mathbf{q}\cdot\bigl[\mathbf{r}(kl'')-\mathbf{r}(j0)\bigr]
+=\mathrm{R}\mathbf{q}\cdot\mathrm{R}\bigl[\mathbf{r}(k'l_b)-\mathbf{r}(j'l_a)\bigr]
+=\mathbf{q}\cdot\bigl[\mathbf{r}(k'l_b)-\mathbf{r}(j'l_a)\bigr],\]</div>
+<p>The sum over <span class="math notranslate nohighlight">\(l''\)</span> is a sum over <span class="math notranslate nohighlight">\(l_b\)</span>, and by the
+lattice periodicity of the force constants, <span class="math notranslate nohighlight">\(l_a\)</span> can be moved to cell 0.
+Therefore</p>
+<div class="math notranslate nohighlight">
+\[D^{\mathrm{C}}(jk,\mathrm{R}\mathbf{q})
+=\mathrm{R}\,D^{\mathrm{C}}(j'k',\mathbf{q})\,\mathrm{R}^{\mathsf{T}},
+\qquad
+D^{\mathrm{C}}(\mathrm{R}\mathbf{q})
+=\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})\,D^{\mathrm{C}}(\mathbf{q})\,
+\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})^\dagger.\]</div>
+<p>The overall phase <span class="math notranslate nohighlight">\(\exp(-i\,\mathrm{R}\mathbf{q}\cdot\tau)\)</span> cancels in the
+matrix relation, but it is part of the eigenvector.</p>
+<p>The vector
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>
+is an eigenvector of <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathrm{R}\mathbf{q})\)</span> with the same
+eigenvalue <span class="math notranslate nohighlight">\(\omega_\nu^2\)</span>. A diagonalization of
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathrm{R}\mathbf{q})\)</span> also returns eigenvectors with
+this eigenvalue, but they are not always equal to
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>,
+because the eigenvalue equation of <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathrm{R}\mathbf{q})\)</span>
+does not determine its eigenvectors uniquely.</p>
+<ul class="simple">
+<li><p>When no other band has the eigenvalue <span class="math notranslate nohighlight">\(\omega_\nu^2\)</span>, the eigenvector
+is determined up to a factor <span class="math notranslate nohighlight">\(e^{i\phi}\)</span> common to all its components.
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>
+is then <span class="math notranslate nohighlight">\(e^{i\phi}\)</span> times the eigenvector that the diagonalization
+returns.</p></li>
+<li><p>When <span class="math notranslate nohighlight">\(d\)</span> bands have the eigenvalue <span class="math notranslate nohighlight">\(\omega_\nu^2\)</span>, any
+orthonormal basis of the <span class="math notranslate nohighlight">\(d\)</span>-dimensional space of their eigenvectors
+can be returned.
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>
+is then a linear combination
+<span class="math notranslate nohighlight">\(\sum_{\nu'}\mathbf{e}^{\mathrm{C}}_{\nu'}(\mathrm{R}\mathbf{q})\,U_{\nu'\nu}\)</span>
+of the <span class="math notranslate nohighlight">\(d\)</span> returned eigenvectors, where <span class="math notranslate nohighlight">\(U\)</span> is a
+<span class="math notranslate nohighlight">\(d\times d\)</span> unitary matrix and <span class="math notranslate nohighlight">\(\nu'\)</span> runs over the <span class="math notranslate nohighlight">\(d\)</span>
+bands.</p></li>
+</ul>
+<p>In both cases,
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>
+is in the space of the eigenvectors with the eigenvalue <span class="math notranslate nohighlight">\(\omega_\nu^2\)</span>,
+and only the choice of the basis in that space differs.</p>
+</section>
+<section id="phirreps-time-reversal">
+<span id="time-reversal"></span><h2>Time reversal<a class="headerlink" href="#phirreps-time-reversal" title="Link to this heading">#</a></h2>
+<p>Taking the complex conjugate of Eq. <a class="reference internal" href="#equation-phirreps-dc">(1)</a> only reverses the sign of
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> in its phase, because the force constants
+<span class="math notranslate nohighlight">\(\Phi_{\alpha\beta}(j0,j'l')\)</span> and the masses are real:</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-dc-tr">
+<span class="eqno">(5)<a class="headerlink" href="#equation-phirreps-dc-tr" title="Link to this equation">#</a></span>\[D^{\mathrm{C}}(\mathbf{q})^*=D^{\mathrm{C}}(-\mathbf{q}).\]</div>
+<p>The complex-conjugation operator <span class="math notranslate nohighlight">\(\Theta\)</span> of <a class="reference internal" href="#phirreps-notation"><span class="std std-ref">Notation</span></a>
+acts on an eigenvector as</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-theta">
+<span class="eqno">(6)<a class="headerlink" href="#equation-phirreps-theta" title="Link to this equation">#</a></span>\[\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})=\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})^*.\]</div>
+<p>Take the complex conjugate of the eigenvalue equation
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})=\omega_\nu^2\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>.
+The left-hand side becomes
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(-\mathbf{q})\,\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>
+by Eq. <a class="reference internal" href="#equation-phirreps-dc-tr">(5)</a>, and the right-hand side becomes
+<span class="math notranslate nohighlight">\(\omega_\nu^2\,\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>
+because <span class="math notranslate nohighlight">\(\omega_\nu^2\)</span> is real:</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-theta-eigen">
+<span class="eqno">(7)<a class="headerlink" href="#equation-phirreps-theta-eigen" title="Link to this equation">#</a></span>\[D^{\mathrm{C}}(-\mathbf{q})\,\bigl[\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\bigr]
+=\omega_\nu^2\,\bigl[\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\bigr].\]</div>
+<p>This is the eigenvalue equation of <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(-\mathbf{q})\)</span>. The
+vector <span class="math notranslate nohighlight">\(\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span> is its
+eigenvector, and <span class="math notranslate nohighlight">\(\omega_\nu^2\)</span> is its eigenvalue. <span class="math notranslate nohighlight">\(\Theta\)</span>
+therefore sends an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an eigenvector at
+<span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> with the same frequency.</p>
+<p>The real displacement of atom <span class="math notranslate nohighlight">\(j\)</span> in cell <span class="math notranslate nohighlight">\(l\)</span> in mode <span class="math notranslate nohighlight">\(\nu\)</span>
+is proportional to</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{u}_\nu(jl,t)=m_j^{-1/2}\Bigl[
+\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})
+\exp\bigl(i[\mathbf{q}\cdot\mathbf{r}(jl)-\omega_\nu t]\bigr)
++\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})^*
+\exp\bigl(i[-\mathbf{q}\cdot\mathbf{r}(jl)+\omega_\nu t]\bigr)\Bigr],\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})\)</span> is the part of
+<span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span> for atom <span class="math notranslate nohighlight">\(j\)</span>. The second
+term is the complex conjugate of the first, so the displacement is real.
+Replacing <span class="math notranslate nohighlight">\(t\)</span> by <span class="math notranslate nohighlight">\(-t\)</span> runs this motion backward:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+\mathbf{u}_\nu(jl,-t)
+&amp;=m_j^{-1/2}\Bigl[
+\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})
+\exp\bigl(i[\mathbf{q}\cdot\mathbf{r}(jl)+\omega_\nu t]\bigr)
++\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})^*
+\exp\bigl(i[-\mathbf{q}\cdot\mathbf{r}(jl)-\omega_\nu t]\bigr)\Bigr]\\
+&amp;=m_j^{-1/2}\Bigl[
+\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})^*
+\exp\bigl(i[(-\mathbf{q})\cdot\mathbf{r}(jl)-\omega_\nu t]\bigr)
++\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})
+\exp\bigl(i[-(-\mathbf{q})\cdot\mathbf{r}(jl)+\omega_\nu t]\bigr)\Bigr].
+\end{aligned}\end{split}\]</div>
+<p>The second line has the same form as <span class="math notranslate nohighlight">\(\mathbf{u}_\nu(jl,t)\)</span>, with
+<span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> in place of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})^*\)</span> in place of
+<span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})\)</span>. By Eq. <a class="reference internal" href="#equation-phirreps-theta">(6)</a>,
+<span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}_\nu(j,\mathbf{q})^*\)</span> is the part of
+<span class="math notranslate nohighlight">\(\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span> for atom <span class="math notranslate nohighlight">\(j\)</span>. By
+Eq. <a class="reference internal" href="#equation-phirreps-theta-eigen">(7)</a>,
+<span class="math notranslate nohighlight">\(\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span> is an eigenvector of
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(-\mathbf{q})\)</span> with the eigenvalue <span class="math notranslate nohighlight">\(\omega_\nu^2\)</span>.
+The second line is therefore the displacement of a normal mode at
+<span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> with the frequency <span class="math notranslate nohighlight">\(\omega_\nu\)</span> and the eigenvector
+<span class="math notranslate nohighlight">\(\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>. Running the motion of
+mode <span class="math notranslate nohighlight">\(\nu\)</span> at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> backward in time gives the motion of
+this mode at <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span>. For this reason <span class="math notranslate nohighlight">\(\Theta\)</span> is called time
+reversal.</p>
+<p>Let <span class="math notranslate nohighlight">\(\mathbf{u}[\mathbf{q},\mathbf{e}](jl,t)\)</span> denote
+<span class="math notranslate nohighlight">\(\mathbf{u}_\nu(jl,t)\)</span> written with the wave vector <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>
+and the eigenvector <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>. The result of this section is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{u}\bigl[\mathbf{q},\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\bigr](jl,-t)
+=\mathbf{u}\bigl[-\mathbf{q},\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\bigr](jl,t).\]</div>
+</section>
+<section id="phirreps-little-group-of-q">
+<span id="little-group-of-q"></span><h2>Little group of q<a class="headerlink" href="#phirreps-little-group-of-q" title="Link to this heading">#</a></h2>
+<p>In the usual definition, the little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> is the set of
+space-group operations <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> with
+<span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}\)</span>. A crystal without magnetic
+order is also unchanged by the time reversal <span class="math notranslate nohighlight">\(\Theta\)</span> of
+<a class="reference internal" href="#phirreps-time-reversal"><span class="std std-ref">Time reversal</span></a>. Its symmetry group is the space group together
+with the products of its operations with <span class="math notranslate nohighlight">\(\Theta\)</span>, which is called a grey
+group. This page uses the little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> in the grey group.
+Besides the operations of the usual definition, it contains the products
+<span class="math notranslate nohighlight">\(\mathrm{S}\Theta\)</span> that send an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an
+eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>.</p>
+<p>For one rotation <span class="math notranslate nohighlight">\(\mathrm{R}\)</span>, the space group has the operations
+<span class="math notranslate nohighlight">\(\{\mathrm{R}|\tau+\mathbf{r}(l)\}\)</span> for every lattice point
+<span class="math notranslate nohighlight">\(\mathbf{r}(l)\)</span>, so it has infinitely many operations. They differ from
+<span class="math notranslate nohighlight">\(\{\mathrm{R}|\tau\}\)</span> by a lattice translation, which moves every atom to
+the same atom in another cell. A lattice translation by <span class="math notranslate nohighlight">\(\mathbf{r}(l)\)</span>
+multiplies a C-type eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> by the overall phase
+<span class="math notranslate nohighlight">\(\exp(-i\mathbf{q}\cdot\mathbf{r}(l))\)</span>. This is Eq. <a class="reference internal" href="#equation-phirreps-gamma">(3)</a>
+of <a class="reference internal" href="#phirreps-space-group-operation"><span class="std std-ref">Action of a space-group operation</span></a> with <span class="math notranslate nohighlight">\(\mathrm{R}=I_3\)</span> and
+<span class="math notranslate nohighlight">\(\tau=\mathbf{r}(l)\)</span>. The operations with one rotation therefore act on
+the eigenvectors in the same way up to an overall phase, and one of them is
+enough. The module uses the one operation for each rotation that spglib returns
+for the primitive cell. This page calls them the representative operations.</p>
+<p>A space-group operation <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}=\{\mathrm{R}|\tau\}\)</span> with
+<span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}\)</span> sends an eigenvector at
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span>.
+Multiplied by <span class="math notranslate nohighlight">\(V(\mathbf{G})\)</span>, it is an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>
+that gives the same displacements, by Eq. <a class="reference internal" href="#equation-phirreps-ec-shift">(2)</a>. By Eq.
+<a class="reference internal" href="#equation-phirreps-theta-eigen">(7)</a>, <span class="math notranslate nohighlight">\(\Theta\)</span> sends an eigenvector at
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an eigenvector at <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span>. <span class="math notranslate nohighlight">\(\Theta\)</span> alone
+therefore belongs to the little group only when
+<span class="math notranslate nohighlight">\(-\mathbf{q}=\mathbf{q}+\mathbf{G}\)</span>, as at <span class="math notranslate nohighlight">\(\Gamma\)</span>.</p>
+<p>At the other q-points, a space-group operation
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star=\{\mathrm{R}|\tau\}\)</span> with
+<span class="math notranslate nohighlight">\(\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}\)</span> is applied after
+<span class="math notranslate nohighlight">\(\Theta\)</span>. By <a class="reference internal" href="#phirreps-space-group-operation"><span class="std std-ref">Action of a space-group operation</span></a>,
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> sends the eigenvector at <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> to an
+eigenvector at <span class="math notranslate nohighlight">\(\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}\)</span>. The
+product <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> therefore sends an eigenvector at
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to
+an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span>. Multiplied by
+<span class="math notranslate nohighlight">\(V(\mathbf{G})\)</span>, it is an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>, by Eq.
+<a class="reference internal" href="#equation-phirreps-ec-shift">(2)</a>.</p>
+<p>With the representative operations, the little group used on this page
+consists of the two sets</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-little-group">
+<span class="eqno">(8)<a class="headerlink" href="#equation-phirreps-little-group" title="Link to this equation">#</a></span>\[\mathcal{G}_{\mathbf{q}}
+=\{\mathrm{S}_{\mathbf{q}}\mid\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}_{\mathrm{S}_{\mathbf{q}}}\},
+\qquad
+\mathcal{A}_{\mathbf{q}}
+=\{\mathrm{S}^\star\Theta\mid\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}_{\mathrm{S}^\star\Theta}\},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> is the rotation of <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> or
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>, and <span class="math notranslate nohighlight">\(\mathbf{G}_{\mathrm{S}_{\mathbf{q}}}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{G}_{\mathrm{S}^\star\Theta}\)</span> are reciprocal lattice vectors. On
+the rest of this page, <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> is an element of
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>, <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> is an element
+of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>, and <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> without a mark is
+any space-group operation. In crystallographic coordinates, the two
+conditions are
+<span class="math notranslate nohighlight">\((\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q\in\mathbb{Z}^3\)</span> and
+<span class="math notranslate nohighlight">\(-(\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q\in\mathbb{Z}^3\)</span>.</p>
+<p>The elements of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> can make bands degenerate that
+are not degenerate under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> alone, such as the
+pairs of bands of ZnO at (0.1, 0.2, 0.5). For the case in which
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity,
+<a class="reference internal" href="#phirreps-antiunitary"><span class="std std-ref">Degeneracy from the antiunitary operations</span></a> derives a condition from the square of the element
+of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. This square multiplies every eigenvector at
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> by the same factor, <span class="math notranslate nohighlight">\(+1\)</span> or <span class="math notranslate nohighlight">\(-1\)</span>. When the factor
+is <span class="math notranslate nohighlight">\(-1\)</span>, the bands form pairs of equal frequency. When the factor is
+<span class="math notranslate nohighlight">\(+1\)</span>, every irreducible subspace is one-dimensional. With
+<code class="docutils literal notranslate"><span class="pre">with_time_reversal=False</span></code>, the module uses <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>
+only.</p>
+<p>The rotations of the operations in <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>,
+<span class="math notranslate nohighlight">\(\{\mathrm{R}\mid\{\mathrm{R}|\tau\}\in\mathcal{G}_{\mathbf{q}}\}\)</span>, form a
+point group, the little co-group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>.
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has one operation per rotation, so
+<span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span> is the order of this point group. At most
+q-points, no rotation other than the identity sends <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to
+<span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span>, and
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity. (0.1, 0.2, 0) of ZnO in
+<code class="docutils literal notranslate"><span class="pre">example/ZnO</span></code> is an example.</p>
+<p><span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|\)</span> is either zero or
+<span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>. Fix one <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> in
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. For every
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span>, the product
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\mathrm{S}_{\mathbf{q}}\)</span> also sends <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to
+<span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> up to a reciprocal lattice vector, so
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\mathrm{S}_{\mathbf{q}}\Theta\)</span> is in <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> up
+to a lattice translation. Conversely, for any
+<span class="math notranslate nohighlight">\(\mathrm{S}^{\star\prime}\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>, the product
+<span class="math notranslate nohighlight">\((\mathrm{S}^\star)^{-1}\mathrm{S}^{\star\prime}\)</span> sends <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> up to a reciprocal lattice vector and is therefore in
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> up to a lattice translation. Therefore</p>
+<div class="math notranslate nohighlight">
+\[\mathcal{A}_{\mathbf{q}}
+=\{\mathrm{S}^\star\mathrm{S}_{\mathbf{q}}\Theta\mid\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\},\]</div>
+<p>where each <span class="math notranslate nohighlight">\(\mathrm{S}^\star\mathrm{S}_{\mathbf{q}}\)</span> denotes
+<span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span> of Eq. <a class="reference internal" href="#equation-phirreps-product">(10)</a> below, the representative
+operation with the same rotation. When no such <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> exists,
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is empty.</p>
+<ul class="simple">
+<li><p>In a crystal with inversion, the inversion is such an <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>
+at every q-point, and <span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|\)</span>.</p></li>
+<li><p>At a q-point with <span class="math notranslate nohighlight">\(-\mathbf{q}=\mathbf{q}+\mathbf{G}\)</span>, the identity is
+such an <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>, and
+<span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|\)</span>. These are the
+q-points at which every component of <span class="math notranslate nohighlight">\(\tilde q\)</span> is 0 or 1/2 up to an
+integer, such as <span class="math notranslate nohighlight">\(\Gamma\)</span>.</p></li>
+<li><p>In a crystal without inversion, at a q-point where <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> and
+<span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> are not equivalent, <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is empty.</p></li>
+</ul>
+<p>The table lists values from the structures in <code class="docutils literal notranslate"><span class="pre">test/phonon/test_symmetry_adapted_modes.py</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Space group</p></th>
+<th class="head"><p>q-point</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>P-43m</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Gamma\)</span></p></td>
+<td><p>24</p></td>
+<td><p>24</p></td>
+</tr>
+<tr class="row-odd"><td><p>P-43m</p></td>
+<td><p>(0.1, 0.1, 0.1)</p></td>
+<td><p>6</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-even"><td><p>Pa-3</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Gamma\)</span></p></td>
+<td><p>24</p></td>
+<td><p>24</p></td>
+</tr>
+<tr class="row-odd"><td><p>P-3m1</p></td>
+<td><p>(1/3, 1/3, 0)</p></td>
+<td><p>6</p></td>
+<td><p>6</p></td>
+</tr>
+<tr class="row-even"><td><p>P222_1</p></td>
+<td><p>(0.2, 0.3, 0.5)</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>P222_1</p></td>
+<td><p>(0.2, 0.3, 0.4)</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>P-43m has no inversion, and along (0.1, 0.1, 0.1) the directions
+<span class="math notranslate nohighlight">\([111]\)</span> and <span class="math notranslate nohighlight">\([\bar1\bar1\bar1]\)</span> are not equivalent under its point
+group. At (0.2, 0.3, 0.5) of P222_1, <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only
+the identity, and the one element of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> makes
+every band doubly degenerate. The reason is given in
+<a class="reference internal" href="#phirreps-antiunitary"><span class="std std-ref">Degeneracy from the antiunitary operations</span></a>.</p>
+</section>
+<section id="phirreps-representation-matrix">
+<span id="representation-matrix"></span><h2>Representation matrix<a class="headerlink" href="#phirreps-representation-matrix" title="Link to this heading">#</a></h2>
+<p>For <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span>, the matrix
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}})\)</span> of Eq. <a class="reference internal" href="#equation-phirreps-gamma">(3)</a>
+sends an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an eigenvector at
+<span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}_{\mathrm{S}_{\mathbf{q}}}\)</span>. For
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>, <span class="math notranslate nohighlight">\(\Theta\)</span> sends an
+eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an eigenvector at <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> by
+Eq. <a class="reference internal" href="#equation-phirreps-theta-eigen">(7)</a>, and
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star)\)</span> sends it to an eigenvector
+at <span class="math notranslate nohighlight">\(\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}_{\mathrm{S}^\star\Theta}\)</span>.
+Multiplied by <span class="math notranslate nohighlight">\(V(\mathbf{G}_{\mathrm{S}_{\mathbf{q}}})\)</span> or
+<span class="math notranslate nohighlight">\(V(\mathbf{G}_{\mathrm{S}^\star\Theta})\)</span>, the result is an eigenvector at
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span>, by Eq. <a class="reference internal" href="#equation-phirreps-ec-shift">(2)</a>. The representation
+matrices used in the module are therefore</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-t">
+<span class="eqno">(9)<a class="headerlink" href="#equation-phirreps-t" title="Link to this equation">#</a></span>\[T(\mathrm{S}_{\mathbf{q}})=V(\mathbf{G}_{\mathrm{S}_{\mathbf{q}}})\,\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}}),
+\qquad
+T(\mathrm{S}^\star\Theta)=V(\mathbf{G}_{\mathrm{S}^\star\Theta})\,
+\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star).\]</div>
+<p>Both are unitary matrices. <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> acts on an eigenvector at
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> as <span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})\)</span>, and <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> acts
+as the antiunitary operator <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta\)</span>. An
+operator <span class="math notranslate nohighlight">\(O\)</span> that acts on eigenvectors acts on a matrix <span class="math notranslate nohighlight">\(M\)</span> as
+<span class="math notranslate nohighlight">\(M\mapsto OMO^{-1}\)</span>. Since <span class="math notranslate nohighlight">\(\Theta^2\)</span> is the identity,
+<span class="math notranslate nohighlight">\(\Theta^{-1}=\Theta\)</span>, and <span class="math notranslate nohighlight">\(\Theta M\Theta^{-1}=\Theta M\Theta=M^*\)</span>,
+because <span class="math notranslate nohighlight">\(\Theta M\Theta\mathbf{v}=(M\mathbf{v}^*)^*=M^*\mathbf{v}\)</span>. The
+actions on an eigenvector and on a matrix are</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Element</p></th>
+<th class="head"><p>Eigenvector</p></th>
+<th class="head"><p>Matrix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{e}\mapsto T(\mathrm{S}_{\mathbf{q}})\mathbf{e}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(M\mapsto T(\mathrm{S}_{\mathbf{q}})MT(\mathrm{S}_{\mathbf{q}})^\dagger\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{e}\mapsto T(\mathrm{S}^\star\Theta)\Theta\mathbf{e}=T(\mathrm{S}^\star\Theta)\mathbf{e}^*\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(M\mapsto T(\mathrm{S}^\star\Theta)\Theta M\Theta^{-1}T(\mathrm{S}^\star\Theta)^\dagger=T(\mathrm{S}^\star\Theta)M^*T(\mathrm{S}^\star\Theta)^\dagger\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The dynamical matrix is unchanged by both:
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})=T(\mathrm{S}_{\mathbf{q}})D^{\mathrm{C}}(\mathbf{q})T(\mathrm{S}_{\mathbf{q}})^\dagger\)</span>
+and
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})=T(\mathrm{S}^\star\Theta)D^{\mathrm{C}}(\mathbf{q})^*T(\mathrm{S}^\star\Theta)^\dagger\)</span>.</p>
+<p>The matrices <span class="math notranslate nohighlight">\(T\)</span> of the representative operations form a group only up to
+phase factors. For two representative operations
+<span class="math notranslate nohighlight">\(\mathrm{S}_1=\{\mathrm{R}_1|\tau_1\}\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{S}_2=\{\mathrm{R}_2|\tau_2\}\)</span>,</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-product">
+<span class="eqno">(10)<a class="headerlink" href="#equation-phirreps-product" title="Link to this equation">#</a></span>\[\mathrm{S}_1\mathrm{S}_2=\{\mathrm{R}_1\mathrm{R}_2|\mathrm{R}_1\tau_2+\tau_1\}
+=\{\mathrm{E}|\mathbf{t}\}\,\mathrm{S}_3,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span> is the representative operation with the rotation
+<span class="math notranslate nohighlight">\(\mathrm{R}_1\mathrm{R}_2\)</span> and <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> is a lattice vector.
+Since <span class="math notranslate nohighlight">\(\Theta\)</span> commutes with the spatial operations and
+<span class="math notranslate nohighlight">\(\Theta^2\)</span> is the identity, the same holds when <span class="math notranslate nohighlight">\(\mathrm{S}_1\)</span> or
+<span class="math notranslate nohighlight">\(\mathrm{S}_2\)</span> is an element <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> of
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>, with <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> and <span class="math notranslate nohighlight">\(\tau\)</span> of
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>. Then <span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span> is in
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> when exactly one of <span class="math notranslate nohighlight">\(\mathrm{S}_1\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{S}_2\)</span> is. The actions on an eigenvector in the table above
+compose as the operations do, and <span class="math notranslate nohighlight">\(\{\mathrm{E}|\mathbf{t}\}\)</span>
+multiplies an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> by
+<span class="math notranslate nohighlight">\(e^{-i\mathbf{q}\cdot\mathbf{t}}\)</span>, by Eq. <a class="reference internal" href="#equation-phirreps-phase">(12)</a> below
+with <span class="math notranslate nohighlight">\(\mathrm{R}=\mathrm{E}\)</span>. Therefore</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-product-phase">
+<span class="eqno">(11)<a class="headerlink" href="#equation-phirreps-product-phase" title="Link to this equation">#</a></span>\[T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)
+\quad(\mathrm{S}_1\in\mathcal{G}_{\mathbf{q}}),
+\qquad
+T(\mathrm{S}_1)T(\mathrm{S}_2)^*=c\,T(\mathrm{S}_3)
+\quad(\mathrm{S}_1\in\mathcal{A}_{\mathbf{q}}),
+\qquad
+c=e^{-i\mathbf{q}\cdot\mathbf{t}}.\]</div>
+<p>On this page, a product of two operations in the argument of <span class="math notranslate nohighlight">\(T\)</span> or
+<span class="math notranslate nohighlight">\(\Gamma\)</span> denotes <span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span>. Since <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> is a
+lattice vector, <span class="math notranslate nohighlight">\(c\)</span> is <span class="math notranslate nohighlight">\(\pm1\)</span> at a q-point whose crystallographic
+coordinates are 0 or 1/2, such as (0, 0, 1/2) of ZnO in <code class="docutils literal notranslate"><span class="pre">example/ZnO</span></code>. The
+phases cancel in the actions on a matrix in the table above, so they do not
+affect the group average that <a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a> uses
+(<a class="reference internal" href="symmetry-adapted-modes.html#symmodes-decomposition"><span class="std std-ref">Decomposition into irreducible subspaces</span></a>).</p>
+<p>The two matrices of Eq. <a class="reference internal" href="#equation-phirreps-t">(9)</a> have the same form, and the rest of
+this section treats them together. For
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span>, let
+<span class="math notranslate nohighlight">\(\eta=+1\)</span> and let <span class="math notranslate nohighlight">\(\mathrm{S}\)</span>, <span class="math notranslate nohighlight">\(T\)</span> and <span class="math notranslate nohighlight">\(\mathbf{G}\)</span>
+stand for <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span>, <span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})\)</span>
+and <span class="math notranslate nohighlight">\(\mathbf{G}_{\mathrm{S}_{\mathbf{q}}}\)</span>. For
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>, let <span class="math notranslate nohighlight">\(\eta=-1\)</span>
+and let them stand for <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>,
+<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\)</span> and <span class="math notranslate nohighlight">\(\mathbf{G}_{\mathrm{S}^\star\Theta}\)</span>.
+The matrix elements of <span class="math notranslate nohighlight">\(T\)</span> are</p>
+<div class="math notranslate nohighlight">
+\[T_{j\alpha,j'\beta}=\mathrm{R}_{\alpha\beta}\,
+\exp\bigl(i\,[\mathbf{G}\cdot\mathbf{r}_{j0}-\mathbf{q}'\cdot\tau]\bigr)\,
+\Delta(\mathbf{r}_{j0}-\mathrm{S}\mathbf{r}_{j'0}),
+\qquad \mathbf{q}'=\mathrm{R}(\eta\mathbf{q})=\mathbf{q}+\mathbf{G}.\]</div>
+<p>In crystallographic coordinates, <span class="math notranslate nohighlight">\(\tilde q'=\eta\,(\tilde R^{-1})^{\mathsf{T}}\tilde q\)</span>,
+and the phase of the element that sends atom <span class="math notranslate nohighlight">\(j'\)</span> to atom
+<span class="math notranslate nohighlight">\(j=\sigma_{\mathrm{S}}(j')\)</span> is</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-phase">
+<span class="eqno">(12)<a class="headerlink" href="#equation-phirreps-phase" title="Link to this equation">#</a></span>\[\exp\bigl(2\pi i\,[(\tilde q'-\tilde q)\cdot x_j-\tilde q'\cdot t]\bigr).\]</div>
+<p>The same phase can be written without <span class="math notranslate nohighlight">\(\tau\)</span>. Let
+<span class="math notranslate nohighlight">\(\mathrm{S}\mathbf{r}_{j'0}=\mathbf{r}_{j0}+\mathbf{r}(l)\)</span>, where
+<span class="math notranslate nohighlight">\(\mathbf{r}(l)\)</span> is the lattice point that takes the image back into the
+unit cell. Three steps rewrite the exponent. First,
+<span class="math notranslate nohighlight">\(\mathbf{r}_{j0}=\mathrm{R}\mathbf{r}_{j'0}+\tau-\mathbf{r}(l)\)</span>, and
+<span class="math notranslate nohighlight">\(\mathbf{G}\cdot\mathbf{r}(l)\)</span> is a multiple of <span class="math notranslate nohighlight">\(2\pi\)</span>, so</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{G}\cdot\mathbf{r}_{j0}-\mathbf{q}'\cdot\tau
+\equiv\mathbf{G}\cdot\mathrm{R}\mathbf{r}_{j'0}
++\mathbf{G}\cdot\tau-\mathbf{q}'\cdot\tau
+\pmod{2\pi}.\]</div>
+<p>Second, <span class="math notranslate nohighlight">\(\mathbf{G}=\mathbf{q}'-\mathbf{q}\)</span>, so the right-hand
+side is
+<span class="math notranslate nohighlight">\(\mathbf{q}'\cdot\mathrm{R}\mathbf{r}_{j'0}-\mathbf{q}\cdot\mathrm{R}\mathbf{r}_{j'0}-\mathbf{q}\cdot\tau\)</span>.
+Third, <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> is orthogonal, so
+<span class="math notranslate nohighlight">\(\mathbf{q}'\cdot\mathrm{R}\mathbf{r}_{j'0}=\mathrm{R}(\eta\mathbf{q})\cdot\mathrm{R}\mathbf{r}_{j'0}=\eta\,\mathbf{q}\cdot\mathbf{r}_{j'0}\)</span>.
+Together,</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-t-elements">
+<span class="eqno">(13)<a class="headerlink" href="#equation-phirreps-t-elements" title="Link to this equation">#</a></span>\[T_{j\alpha,j'\beta}=\mathrm{R}_{\alpha\beta}\,
+\exp\bigl(-i\,\mathbf{q}\cdot(\mathrm{S}\mathbf{r}_{j'0}-\eta\,\mathbf{r}_{j'0})\bigr)\,
+\Delta(\mathbf{r}_{j0}-\mathrm{S}\mathbf{r}_{j'0}).\]</div>
+<p>For <span class="math notranslate nohighlight">\(\mathrm{S}=\mathrm{S}_{\mathbf{q}}\)</span>,
+<span class="math notranslate nohighlight">\(\mathrm{S}\mathbf{r}_{j'0}-\mathbf{r}_{j'0}\)</span> is
+the whole vector by which <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> moves atom <span class="math notranslate nohighlight">\(j'\)</span>, including the
+lattice vector.</p>
+</section>
+<section id="phirreps-invariant-subspaces">
+<span id="invariant-and-irreducible-subspaces"></span><h2>Invariant and irreducible subspaces<a class="headerlink" href="#phirreps-invariant-subspaces" title="Link to this heading">#</a></h2>
+<p>The eigenvectors of <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span> are vectors with
+<span class="math notranslate nohighlight">\(3n_a\)</span> complex components. A subspace of the space of these vectors is
+invariant when <span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})\)</span> and
+<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta\)</span> map it into itself for every
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>. An invariant
+subspace is irreducible when no smaller nonzero subspace of it is invariant.
+When an irreducible subspace is
+spanned by eigenvectors of the dynamical matrix, the dynamical matrix is a
+multiple of the identity in it by Schur’s lemma, and the bands of these
+eigenvectors have the same frequency. An invariant subspace of
+dimension <span class="math notranslate nohighlight">\(d\)</span>, irreducible or not, spanned by the columns of an
+orthonormal basis <span class="math notranslate nohighlight">\(U\)</span> (<span class="math notranslate nohighlight">\(3n_a\times d\)</span>), carries a representation
+with the <span class="math notranslate nohighlight">\(d\times d\)</span> matrices</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-gamma-u">
+<span class="eqno">(14)<a class="headerlink" href="#equation-phirreps-gamma-u" title="Link to this equation">#</a></span>\[\Gamma_U(\mathrm{S}_{\mathbf{q}})=U^\dagger T(\mathrm{S}_{\mathbf{q}})U,
+\qquad
+\Gamma_U(\mathrm{S}^\star\Theta)=U^\dagger T(\mathrm{S}^\star\Theta)U^*,\]</div>
+<p>so that
+<span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})U=U\Gamma_U(\mathrm{S}_{\mathbf{q}})\)</span> and
+<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta U=U\Gamma_U(\mathrm{S}^\star\Theta)\)</span>.</p>
+</section>
+<section id="phirreps-antiunitary">
+<span id="degeneracy-from-the-antiunitary-operations"></span><h2>Degeneracy from the antiunitary operations<a class="headerlink" href="#phirreps-antiunitary" title="Link to this heading">#</a></h2>
+<p>ZnO in <code class="docutils literal notranslate"><span class="pre">example/ZnO</span></code> has the space group P6_3mc and four atoms in the primitive
+cell, so it has 12 bands at each q-point. At <span class="math notranslate nohighlight">\(\tilde q=(0.1,0.2,0.5)\)</span>, the
+12 bands form six pairs, and the two bands of each pair have the same
+frequency. At this q-point, <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the
+identity. The identity sends every eigenvector to itself, so it does not
+require any two bands to have the same frequency.
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> has one element,
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>. The operation
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star=\{\mathrm{R}|\tau\}\)</span> is the two-fold screw rotation
+about the c axis. In crystallographic coordinates, its rotation is
+<span class="math notranslate nohighlight">\(\tilde R=\operatorname{diag}(-1,-1,1)\)</span> and its translation is
+<span class="math notranslate nohighlight">\(t=(0,0,\tfrac12)\)</span>. This section shows that
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> requires the two bands of each pair to have the
+same frequency.</p>
+<p>At <span class="math notranslate nohighlight">\(\tilde q=(0.1,0.2,0)\)</span>, <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> also has only
+the identity, and <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> also has the one element
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> with the same <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>. At this
+q-point, <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> does not require any two of the 12 bands
+to have the same frequency. This section derives a condition that tells whether
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> requires the bands to form pairs of the same
+frequency, at a q-point where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the
+identity and <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> has one element. The condition
+uses only <span class="math notranslate nohighlight">\(\tilde q\)</span> and the rotation and the translation of
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>.</p>
+<p>Let <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> have only the identity, and let
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}=\{\mathrm{S}^\star\Theta\}\)</span>. As in
+<a class="reference internal" href="#phirreps-notation"><span class="std std-ref">Notation</span></a>, <span class="math notranslate nohighlight">\(\tilde R\)</span> and <span class="math notranslate nohighlight">\(t\)</span> are the rotation and
+the translation of <span class="math notranslate nohighlight">\(\mathrm{S}^\star=\{\mathrm{R}|\tau\}\)</span> in
+crystallographic coordinates. Let <span class="math notranslate nohighlight">\(T=T(\mathrm{S}^\star\Theta)\)</span> be the
+matrix of Eq. <a class="reference internal" href="#equation-phirreps-t">(9)</a>, and let <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> be an eigenvector of
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span> with the eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span>. By the
+table of the actions on an eigenvector and on a matrix in
+<a class="reference internal" href="#phirreps-representation-matrix"><span class="std std-ref">Representation matrix</span></a>, <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> sends
+<span class="math notranslate nohighlight">\(\mathbf{e}\)</span> to the vector <span class="math notranslate nohighlight">\(T\Theta\mathbf{e}=T\mathbf{e}^*\)</span>.</p>
+<p>The vector <span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> is an eigenvector of
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span> with the same eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span>.
+This follows from two facts. First, the dynamical matrix is unchanged by
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>, that is,
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})=TD^{\mathrm{C}}(\mathbf{q})^*T^\dagger\)</span>
+(<a class="reference internal" href="#phirreps-representation-matrix"><span class="std std-ref">Representation matrix</span></a>). Second, <span class="math notranslate nohighlight">\(\omega^2\)</span> is real, so
+the complex conjugate of
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\mathbf{e}=\omega^2\mathbf{e}\)</span> is
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})^*\mathbf{e}^*=\omega^2\mathbf{e}^*\)</span>. With
+<span class="math notranslate nohighlight">\(T^\dagger T=I_{3n_a}\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[D^{\mathrm{C}}(\mathbf{q})\,T\mathbf{e}^*
+=TD^{\mathrm{C}}(\mathbf{q})^*T^\dagger T\mathbf{e}^*
+=TD^{\mathrm{C}}(\mathbf{q})^*\mathbf{e}^*
+=\omega^2\,T\mathbf{e}^*.\]</div>
+<p>Two cases are distinguished by whether <span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> is a multiple of
+<span class="math notranslate nohighlight">\(\mathbf{e}\)</span>.</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(T\mathbf{e}^*=\zeta\,\mathbf{e}\)</span> with a complex number <span class="math notranslate nohighlight">\(\zeta\)</span>.
+Then <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> sends a multiple <span class="math notranslate nohighlight">\(a\,\mathbf{e}\)</span> of
+<span class="math notranslate nohighlight">\(\mathbf{e}\)</span> to <span class="math notranslate nohighlight">\(T(a\,\mathbf{e})^*=a^*\zeta\,\mathbf{e}\)</span>, which
+is again a multiple of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>. The identity, the only element of
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>, also sends a multiple of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>
+to a multiple of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>. The one-dimensional space spanned by
+<span class="math notranslate nohighlight">\(\mathbf{e}\)</span> is therefore an invariant subspace in the sense of
+<a class="reference internal" href="#phirreps-invariant-subspaces"><span class="std std-ref">Invariant and irreducible subspaces</span></a>. A space of one dimension has no smaller
+nonzero subspace, so this invariant subspace is also irreducible.
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> therefore does not require another band to have
+the frequency of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> is not a multiple of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>. Then
+<span class="math notranslate nohighlight">\(\mathbf{e}\)</span> and <span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> are two linearly independent
+eigenvectors with the eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span>. At least two bands
+therefore have the frequency of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>.</p></li>
+</ul>
+<p>Applying <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> twice to <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> gives</p>
+<div class="math notranslate nohighlight">
+\[(T\Theta)(T\Theta)\,\mathbf{e}=T\bigl(T\mathbf{e}^*\bigr)^*=TT^*\mathbf{e}.\]</div>
+<p>The operation <span class="math notranslate nohighlight">\((\mathrm{S}^\star\Theta)^2\)</span> therefore acts on an
+eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> as the matrix <span class="math notranslate nohighlight">\(TT^*\)</span>. Suppose that
+<span class="math notranslate nohighlight">\(T\mathbf{e}^*=\zeta\,\mathbf{e}\)</span> with a complex number <span class="math notranslate nohighlight">\(\zeta\)</span>.
+The matrix <span class="math notranslate nohighlight">\(T\)</span> is unitary, so the length of <span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> is the
+length of <span class="math notranslate nohighlight">\(\mathbf{e}^*\)</span>, which is the length of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>.
+Therefore <span class="math notranslate nohighlight">\(|\zeta|=1\)</span>, and</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-tt-multiple">
+<span class="eqno">(15)<a class="headerlink" href="#equation-phirreps-tt-multiple" title="Link to this equation">#</a></span>\[TT^*\mathbf{e}=T\bigl(\zeta\,\mathbf{e}\bigr)^*=\zeta^*\,T\mathbf{e}^*
+=\zeta^*\zeta\,\mathbf{e}=\mathbf{e}.\]</div>
+<p>Eq. <a class="reference internal" href="#equation-phirreps-tt-multiple">(15)</a> shows that every eigenvector <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>
+with <span class="math notranslate nohighlight">\(T\mathbf{e}^*=\zeta\,\mathbf{e}\)</span> satisfies
+<span class="math notranslate nohighlight">\(TT^*\mathbf{e}=\mathbf{e}\)</span>. Let an eigenvector <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>
+satisfy <span class="math notranslate nohighlight">\(TT^*\mathbf{e}=-\mathbf{e}\)</span> instead. Since
+<span class="math notranslate nohighlight">\(-\mathbf{e}\ne\mathbf{e}\)</span> for a nonzero <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>, this
+eigenvector does not satisfy <span class="math notranslate nohighlight">\(T\mathbf{e}^*=\zeta\,\mathbf{e}\)</span> for any
+<span class="math notranslate nohighlight">\(\zeta\)</span>. For this eigenvector, <span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> is therefore not a
+multiple of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>, and at least two bands have the frequency of
+<span class="math notranslate nohighlight">\(\mathbf{e}\)</span>. The condition <span class="math notranslate nohighlight">\(TT^*\mathbf{e}=-\mathbf{e}\)</span>
+involves only the matrix <span class="math notranslate nohighlight">\(TT^*\)</span>, and not <span class="math notranslate nohighlight">\(T\)</span> itself. The rest of
+this section computes <span class="math notranslate nohighlight">\(TT^*\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(\Theta\)</span> commutes with <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>, and <span class="math notranslate nohighlight">\(\Theta^2\)</span> is
+the identity. Therefore
+<span class="math notranslate nohighlight">\((\mathrm{S}^\star\Theta)^2=(\mathrm{S}^\star)^2\Theta^2=(\mathrm{S}^\star)^2\)</span>.
+By the condition for <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> in Eq.
+<a class="reference internal" href="#equation-phirreps-little-group">(8)</a>, the rotation <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> of
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> satisfies
+<span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}=-\mathbf{q}-\mathbf{G}_{\mathrm{S}^\star\Theta}\)</span>.
+Applying <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> to both sides gives</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{R}^2\mathbf{q}
+=-\mathrm{R}\mathbf{q}-\mathrm{R}\mathbf{G}_{\mathrm{S}^\star\Theta}
+=\mathbf{q}+\mathbf{G}_{\mathrm{S}^\star\Theta}
+-\mathrm{R}\mathbf{G}_{\mathrm{S}^\star\Theta}.\]</div>
+<p>The rotation <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> sends a reciprocal lattice vector to a
+reciprocal lattice vector, so
+<span class="math notranslate nohighlight">\(\mathbf{G}_{\mathrm{S}^\star\Theta}-\mathrm{R}\mathbf{G}_{\mathrm{S}^\star\Theta}\)</span>
+is a reciprocal lattice vector. The rotation <span class="math notranslate nohighlight">\(\mathrm{R}^2\)</span> therefore
+satisfies the condition for <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> in Eq.
+<a class="reference internal" href="#equation-phirreps-little-group">(8)</a>. Since <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the
+identity, the only rotation that satisfies this condition is the identity.
+Therefore <span class="math notranslate nohighlight">\(\mathrm{R}^2=I_3\)</span>, and <span class="math notranslate nohighlight">\(\tilde R^2=I_3\)</span> because
+<span class="math notranslate nohighlight">\(\mathrm{R}=L\tilde RL^{-1}\)</span>. By the first equality of Eq.
+<a class="reference internal" href="#equation-phirreps-product">(10)</a>,
+<span class="math notranslate nohighlight">\((\mathrm{S}^\star)^2=\{\mathrm{R}^2|\mathrm{R}\tau+\tau\}=\{\mathrm{E}|\mathrm{R}\tau+\tau\}\)</span>.
+The operation <span class="math notranslate nohighlight">\((\mathrm{S}^\star)^2\)</span> is therefore the pure translation by
+<span class="math notranslate nohighlight">\(\mathrm{R}\tau+\tau\)</span>. In crystallographic coordinates, this translation
+is</p>
+<div class="math notranslate nohighlight">
+\[h=\tilde Rt+t.\]</div>
+<p><span class="math notranslate nohighlight">\((\mathrm{S}^\star)^2\)</span> is the product of two space-group operations, so
+it maps the crystal onto itself. The module works with the primitive cell. In
+a primitive cell, every pure translation that maps the crystal onto itself is a
+translation by a lattice vector. The components of <span class="math notranslate nohighlight">\(h\)</span> are therefore
+integers. A translation by a lattice vector sends each atom to the same atom in
+another cell. The atom to which <span class="math notranslate nohighlight">\((\mathrm{S}^\star)^2\)</span> sends atom
+<span class="math notranslate nohighlight">\(k\)</span> is <span class="math notranslate nohighlight">\(\sigma_{\mathrm{S}^\star}(\sigma_{\mathrm{S}^\star}(k))\)</span>,
+so <span class="math notranslate nohighlight">\(\sigma_{\mathrm{S}^\star}(\sigma_{\mathrm{S}^\star}(k))=k\)</span> for every
+atom <span class="math notranslate nohighlight">\(k\)</span>. In ZnO, <span class="math notranslate nohighlight">\(h=(0,0,1)\)</span>.</p>
+<p>The matrix elements of <span class="math notranslate nohighlight">\(T\)</span> are given by Eq. <a class="reference internal" href="#equation-phirreps-t-elements">(13)</a> in
+<a class="reference internal" href="#phirreps-representation-matrix"><span class="std std-ref">Representation matrix</span></a>, with <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> in place
+of <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> and with <span class="math notranslate nohighlight">\(\eta=-1\)</span>, because
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> is an element of
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. By the definition of
+<span class="math notranslate nohighlight">\(\sigma_{\mathrm{S}^\star}\)</span> in <a class="reference internal" href="#phirreps-notation"><span class="std std-ref">Notation</span></a>, the factor
+<span class="math notranslate nohighlight">\(\Delta(\mathbf{r}_{j0}-\mathrm{S}^\star\mathbf{r}_{j'0})\)</span> is 1 only for
+<span class="math notranslate nohighlight">\(j=\sigma_{\mathrm{S}^\star}(j')\)</span>. In crystallographic coordinates,
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\mathbf{r}_{j'0}=L(\tilde Rx_{j'}+t)\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{r}_{j'0}=Lx_{j'}\)</span>, and
+<span class="math notranslate nohighlight">\(\mathbf{q}\cdot Lx=2\pi\,\tilde q\cdot x\)</span> for every <span class="math notranslate nohighlight">\(x\)</span>. The
+nonzero matrix elements of <span class="math notranslate nohighlight">\(T\)</span> are therefore</p>
+<div class="math notranslate nohighlight">
+\[T_{\sigma_{\mathrm{S}^\star}(j')\alpha,\,j'\beta}=\mathrm{R}_{\alpha\beta}\,\varphi_{j'},
+\qquad
+\varphi_{j'}=\exp\bigl(-2\pi i\,\tilde q\cdot(\tilde Rx_{j'}+t+x_{j'})\bigr).\]</div>
+<p>The matrix element of <span class="math notranslate nohighlight">\(TT^*\)</span> in row <span class="math notranslate nohighlight">\((j,\alpha)\)</span> and column
+<span class="math notranslate nohighlight">\((k,\gamma)\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[(TT^*)_{j\alpha,k\gamma}=\sum_{i\beta}T_{j\alpha,i\beta}\,T^*_{i\beta,k\gamma}.\]</div>
+<p>The factor <span class="math notranslate nohighlight">\(T^*_{i\beta,k\gamma}\)</span> is nonzero only for
+<span class="math notranslate nohighlight">\(i=\sigma_{\mathrm{S}^\star}(k)\)</span>, and its value for this <span class="math notranslate nohighlight">\(i\)</span> is
+<span class="math notranslate nohighlight">\(\mathrm{R}_{\beta\gamma}\varphi_k^*\)</span>, because <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> is real.
+The factor <span class="math notranslate nohighlight">\(T_{j\alpha,\sigma_{\mathrm{S}^\star}(k)\beta}\)</span> is nonzero only
+for <span class="math notranslate nohighlight">\(j=\sigma_{\mathrm{S}^\star}(\sigma_{\mathrm{S}^\star}(k))=k\)</span>, and
+its value for this <span class="math notranslate nohighlight">\(j\)</span> is
+<span class="math notranslate nohighlight">\(\mathrm{R}_{\alpha\beta}\varphi_{\sigma_{\mathrm{S}^\star}(k)}\)</span>.
+The matrix element of <span class="math notranslate nohighlight">\(TT^*\)</span> is therefore zero for <span class="math notranslate nohighlight">\(j\ne k\)</span>. With
+<span class="math notranslate nohighlight">\(\mathrm{R}^2=I_3\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[(TT^*)_{j\alpha,k\gamma}
+=\sum_\beta\mathrm{R}_{\alpha\beta}\mathrm{R}_{\beta\gamma}\,
+\varphi_{\sigma_{\mathrm{S}^\star}(k)}\,\varphi_k^*\,\delta_{jk}
+=\delta_{\alpha\gamma}\,\varphi_{\sigma_{\mathrm{S}^\star}(k)}\,\varphi_k^*\,\delta_{jk}.\]</div>
+<p>The product <span class="math notranslate nohighlight">\(\varphi_{\sigma_{\mathrm{S}^\star}(k)}\varphi_k^*\)</span> is evaluated
+with the positions of the images of atom <span class="math notranslate nohighlight">\(k\)</span> and of atom
+<span class="math notranslate nohighlight">\(\sigma_{\mathrm{S}^\star}(k)\)</span> under <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>. The image
+of atom <span class="math notranslate nohighlight">\(k\)</span> is at <span class="math notranslate nohighlight">\(\tilde Rx_k+t\)</span>. This position and
+<span class="math notranslate nohighlight">\(x_{\sigma_{\mathrm{S}^\star}(k)}\)</span> differ by a lattice vector. Let the
+integer vector <span class="math notranslate nohighlight">\(n_k\)</span> be this lattice vector in crystallographic
+coordinates,</p>
+<div class="math notranslate nohighlight">
+\[\tilde Rx_k+t=x_{\sigma_{\mathrm{S}^\star}(k)}+n_k.\]</div>
+<p>The image of atom <span class="math notranslate nohighlight">\(\sigma_{\mathrm{S}^\star}(k)\)</span> is at
+<span class="math notranslate nohighlight">\(\tilde Rx_{\sigma_{\mathrm{S}^\star}(k)}+t\)</span>. Substituting
+<span class="math notranslate nohighlight">\(x_{\sigma_{\mathrm{S}^\star}(k)}=\tilde Rx_k+t-n_k\)</span> and using
+<span class="math notranslate nohighlight">\(\tilde R^2=I_3\)</span> and <span class="math notranslate nohighlight">\(h=\tilde Rt+t\)</span> gives</p>
+<div class="math notranslate nohighlight">
+\[\tilde Rx_{\sigma_{\mathrm{S}^\star}(k)}+t
+=\tilde R\bigl(\tilde Rx_k+t-n_k\bigr)+t
+=x_k+h-\tilde Rn_k.\]</div>
+<p>Inserting the two positions in <span class="math notranslate nohighlight">\(\varphi_{\sigma_{\mathrm{S}^\star}(k)}\)</span> and
+<span class="math notranslate nohighlight">\(\varphi_k\)</span> gives</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+\varphi_{\sigma_{\mathrm{S}^\star}(k)}\,\varphi_k^*
+&amp;=\exp\Bigl(-2\pi i\,\tilde q\cdot\bigl[
+\bigl(x_k+h-\tilde Rn_k+x_{\sigma_{\mathrm{S}^\star}(k)}\bigr)
+-\bigl(x_{\sigma_{\mathrm{S}^\star}(k)}+n_k+x_k\bigr)\bigr]\Bigr)\\
+&amp;=\exp\bigl(-2\pi i\,\tilde q\cdot h\bigr)\,
+\exp\bigl(2\pi i\,\tilde q\cdot(\tilde R+I_3)\,n_k\bigr).
+\end{aligned}\end{split}\]</div>
+<p>The second factor is 1 for every atom <span class="math notranslate nohighlight">\(k\)</span>. To show this, the condition
+for <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span> in Eq.
+<a class="reference internal" href="#equation-phirreps-little-group">(8)</a> is used in crystallographic coordinates
+(<a class="reference internal" href="#phirreps-little-group-of-q"><span class="std std-ref">Little group of q</span></a>),
+<span class="math notranslate nohighlight">\(-(\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q=\tilde G\)</span>. Here
+<span class="math notranslate nohighlight">\(\tilde G\)</span> are the crystallographic coordinates of
+<span class="math notranslate nohighlight">\(\mathbf{G}_{\mathrm{S}^\star\Theta}\)</span>, which are integers. Since
+<span class="math notranslate nohighlight">\(\tilde R^2=I_3\)</span>, <span class="math notranslate nohighlight">\(\tilde R^{-1}=\tilde R\)</span>, and the condition is
+<span class="math notranslate nohighlight">\((\tilde R^{\mathsf{T}}+I_3)\tilde q=-\tilde G\)</span>. The exponent of the
+second factor contains</p>
+<div class="math notranslate nohighlight">
+\[\tilde q\cdot(\tilde R+I_3)\,n_k
+=\bigl[(\tilde R^{\mathsf{T}}+I_3)\tilde q\bigr]\cdot n_k
+=-\tilde G\cdot n_k.\]</div>
+<p><span class="math notranslate nohighlight">\(\tilde G\cdot n_k\)</span> is an integer, because both <span class="math notranslate nohighlight">\(\tilde G\)</span> and
+<span class="math notranslate nohighlight">\(n_k\)</span> have integer components. The second factor is therefore
+<span class="math notranslate nohighlight">\(\exp(-2\pi i\,\tilde G\cdot n_k)=1\)</span>. The product
+<span class="math notranslate nohighlight">\(\varphi_{\sigma_{\mathrm{S}^\star}(k)}\varphi_k^*\)</span> is then
+<span class="math notranslate nohighlight">\(\exp(-2\pi i\,\tilde q\cdot h)\)</span> for every atom <span class="math notranslate nohighlight">\(k\)</span>, and</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-tt-star">
+<span class="eqno">(16)<a class="headerlink" href="#equation-phirreps-tt-star" title="Link to this equation">#</a></span>\[TT^*=\exp\bigl(-2\pi i\,\tilde q\cdot h\bigr)\,I_{3n_a}.\]</div>
+<p>The factor <span class="math notranslate nohighlight">\(\exp(-2\pi i\,\tilde q\cdot h)\)</span> in Eq. <a class="reference internal" href="#equation-phirreps-tt-star">(16)</a>
+is <span class="math notranslate nohighlight">\(+1\)</span> or <span class="math notranslate nohighlight">\(-1\)</span>. Two relations show this. First, <span class="math notranslate nohighlight">\(\tilde R\)</span>
+does not change <span class="math notranslate nohighlight">\(h\)</span>, because
+<span class="math notranslate nohighlight">\(\tilde Rh=\tilde R^2t+\tilde Rt=t+\tilde Rt=h\)</span>. Second, the condition
+<span class="math notranslate nohighlight">\((\tilde R^{\mathsf{T}}+I_3)\tilde q=-\tilde G\)</span> gives
+<span class="math notranslate nohighlight">\(\tilde R^{\mathsf{T}}\tilde q=-\tilde q-\tilde G\)</span>. With these two
+relations,</p>
+<div class="math notranslate nohighlight">
+\[\tilde q\cdot h=\tilde q\cdot\tilde Rh=(\tilde R^{\mathsf{T}}\tilde q)\cdot h
+=(-\tilde q-\tilde G)\cdot h,
+\qquad
+2\,\tilde q\cdot h=-\tilde G\cdot h.\]</div>
+<p>The second equation follows from the first by adding <span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span>
+to both sides. <span class="math notranslate nohighlight">\(\tilde G\cdot h\)</span> is an integer, because both
+<span class="math notranslate nohighlight">\(\tilde G\)</span> and <span class="math notranslate nohighlight">\(h\)</span> have integer components. By the second equation,
+<span class="math notranslate nohighlight">\(2\,\tilde q\cdot h\)</span> is an integer, so <span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span> is an
+integer or a half-integer, that is, an integer plus 1/2. The factor
+<span class="math notranslate nohighlight">\(\exp(-2\pi i\,\tilde q\cdot h)\)</span> is <span class="math notranslate nohighlight">\(+1\)</span> when
+<span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span> is an integer and <span class="math notranslate nohighlight">\(-1\)</span> when
+<span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span> is a half-integer. In ZnO, <span class="math notranslate nohighlight">\(h=(0,0,1)\)</span>, so
+<span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span> is the third component of <span class="math notranslate nohighlight">\(\tilde q\)</span>. It is 1/2
+at <span class="math notranslate nohighlight">\(\tilde q=(0.1,0.2,0.5)\)</span> and 0 at <span class="math notranslate nohighlight">\(\tilde q=(0.1,0.2,0)\)</span>.</p>
+<p>When <span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span> is a half-integer, <span class="math notranslate nohighlight">\(TT^*=-I_{3n_a}\)</span>, and
+every eigenvector <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> satisfies
+<span class="math notranslate nohighlight">\(TT^*\mathbf{e}=-\mathbf{e}\)</span>. By Eq. <a class="reference internal" href="#equation-phirreps-tt-multiple">(15)</a>, an
+eigenvector with <span class="math notranslate nohighlight">\(T\mathbf{e}^*=\zeta\,\mathbf{e}\)</span> would satisfy
+<span class="math notranslate nohighlight">\(TT^*\mathbf{e}=\mathbf{e}\)</span>. Therefore <span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> is not a
+multiple of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> for any eigenvector <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>, and at
+least two bands have the frequency of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>.</p>
+<p>When <span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span> is a half-integer, <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> and
+<span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> are moreover orthogonal. The proof uses that <span class="math notranslate nohighlight">\(T\)</span>
+is antisymmetric. <span class="math notranslate nohighlight">\(TT^*=-I_{3n_a}\)</span> gives <span class="math notranslate nohighlight">\(T^*=-T^{-1}\)</span>. Since <span class="math notranslate nohighlight">\(T\)</span> is unitary,
+<span class="math notranslate nohighlight">\(T^{-1}=T^\dagger\)</span>, so <span class="math notranslate nohighlight">\(T^*=-T^\dagger\)</span>. Taking the complex
+conjugate of <span class="math notranslate nohighlight">\(T^*=-T^\dagger\)</span> gives <span class="math notranslate nohighlight">\(T=-T^{\mathsf{T}}\)</span>, that is,
+<span class="math notranslate nohighlight">\(T_{ab}=-T_{ba}\)</span>, where <span class="math notranslate nohighlight">\(a\)</span> and <span class="math notranslate nohighlight">\(b\)</span> run over the
+<span class="math notranslate nohighlight">\(3n_a\)</span> components. The scalar product of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> and
+<span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{e}^\dagger T\mathbf{e}^*=\sum_{ab}e_a^*\,T_{ab}\,e_b^*=0.\]</div>
+<p>The sum is zero because <span class="math notranslate nohighlight">\(T_{ab}=-T_{ba}\)</span>. The term with
+<span class="math notranslate nohighlight">\((a,b)\)</span> and the term with <span class="math notranslate nohighlight">\((b,a)\)</span> cancel, and the terms with
+<span class="math notranslate nohighlight">\(a=b\)</span> are zero. The two eigenvectors <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> and
+<span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> are therefore orthogonal, and both have the eigenvalue
+<span class="math notranslate nohighlight">\(\omega^2\)</span>.</p>
+<p>The other eigenvectors with the eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span> also form
+orthogonal pairs. Let <span class="math notranslate nohighlight">\(\mathbf{v}\)</span> be an eigenvector with the eigenvalue
+<span class="math notranslate nohighlight">\(\omega^2\)</span> that is orthogonal to <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> and to
+<span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span>. The vector <span class="math notranslate nohighlight">\(T\mathbf{v}^*\)</span> is an eigenvector with
+the eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span>, by the argument given above for
+<span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span>. The scalar products of <span class="math notranslate nohighlight">\(T\mathbf{v}^*\)</span> with
+<span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span> and with <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> are</p>
+<div class="math notranslate nohighlight">
+\[(T\mathbf{e}^*)^\dagger\,T\mathbf{v}^*
+=\mathbf{e}^{\mathsf{T}}\,T^\dagger T\,\mathbf{v}^*
+=(\mathbf{e}^\dagger\mathbf{v})^*=0,
+\qquad
+\mathbf{e}^\dagger T\mathbf{v}^*
+=-\mathbf{v}^\dagger T\mathbf{e}^*
+=-\bigl((T\mathbf{e}^*)^\dagger\mathbf{v}\bigr)^*=0.\]</div>
+<p>The first equation uses <span class="math notranslate nohighlight">\(T^\dagger T=I_{3n_a}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{e}^\dagger\mathbf{v}=0\)</span>. The second equation uses
+<span class="math notranslate nohighlight">\(T=-T^{\mathsf{T}}\)</span> and <span class="math notranslate nohighlight">\((T\mathbf{e}^*)^\dagger\mathbf{v}=0\)</span>. The
+vector <span class="math notranslate nohighlight">\(T\mathbf{v}^*\)</span> is therefore orthogonal to <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> and
+to <span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span>. By <span class="math notranslate nohighlight">\(\mathbf{e}^\dagger T\mathbf{e}^*=0\)</span> with
+<span class="math notranslate nohighlight">\(\mathbf{v}\)</span> in place of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>, the vectors
+<span class="math notranslate nohighlight">\(\mathbf{v}\)</span> and <span class="math notranslate nohighlight">\(T\mathbf{v}^*\)</span> are orthogonal to each other. The
+pair <span class="math notranslate nohighlight">\(\mathbf{v}\)</span> and <span class="math notranslate nohighlight">\(T\mathbf{v}^*\)</span> is therefore orthogonal to the
+pair <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> and <span class="math notranslate nohighlight">\(T\mathbf{e}^*\)</span>. Repeating the argument with
+the eigenvectors that are orthogonal to both pairs divides the space of the
+eigenvectors with the eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span> into orthogonal pairs. The
+dimension of this space is therefore even.</p>
+<p>An irreducible subspace spanned by eigenvectors with the eigenvalue
+<span class="math notranslate nohighlight">\(\omega^2\)</span> is invariant, so <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> sends every
+vector of it to a vector of the same subspace. The argument of the previous
+paragraph, with <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{v}\)</span> taken from this
+subspace, divides it into orthogonal pairs. Every such irreducible subspace
+therefore has an even dimension. In ZnO at <span class="math notranslate nohighlight">\(\tilde q=(0.1,0.2,0.5)\)</span>, the
+12 bands form six pairs, and each pair spans a two-dimensional irreducible
+subspace.</p>
+<p>When <span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span> is an integer, <span class="math notranslate nohighlight">\(TT^*=I_{3n_a}\)</span>, and every
+eigenvector <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> satisfies <span class="math notranslate nohighlight">\(TT^*\mathbf{e}=\mathbf{e}\)</span>.
+The argument of the half-integer case used an eigenvector with
+<span class="math notranslate nohighlight">\(TT^*\mathbf{e}=-\mathbf{e}\)</span>. No eigenvector satisfies
+<span class="math notranslate nohighlight">\(TT^*\mathbf{e}=-\mathbf{e}\)</span> here, so that argument does not apply. Every
+space of the eigenvectors with one eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span> instead contains
+a vector <span class="math notranslate nohighlight">\(\mathbf{p}\)</span> with <span class="math notranslate nohighlight">\(T\mathbf{p}^*=\mathbf{p}\)</span>. For an
+eigenvector <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> with the eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span>, let
+<span class="math notranslate nohighlight">\(\mathbf{p}=\mathbf{e}+T\mathbf{e}^*\)</span>. Then</p>
+<div class="math notranslate nohighlight">
+\[T\mathbf{p}^*=T\mathbf{e}^*+TT^*\mathbf{e}=T\mathbf{e}^*+\mathbf{e}=\mathbf{p}.\]</div>
+<p>When <span class="math notranslate nohighlight">\(\mathbf{e}+T\mathbf{e}^*=0\)</span>, let <span class="math notranslate nohighlight">\(\mathbf{p}=i\,\mathbf{e}\)</span>
+instead. Then <span class="math notranslate nohighlight">\(T\mathbf{p}^*=-i\,T\mathbf{e}^*=i\,\mathbf{e}=\mathbf{p}\)</span>.
+In both cases, <span class="math notranslate nohighlight">\(\mathbf{p}\)</span> is a nonzero eigenvector with the eigenvalue
+<span class="math notranslate nohighlight">\(\omega^2\)</span>, and <span class="math notranslate nohighlight">\(T\mathbf{p}^*=\zeta\,\mathbf{p}\)</span> holds with
+<span class="math notranslate nohighlight">\(\zeta=1\)</span>. By the case <span class="math notranslate nohighlight">\(T\mathbf{e}^*=\zeta\,\mathbf{e}\)</span> above, with
+<span class="math notranslate nohighlight">\(\mathbf{p}\)</span> in place of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>, the space spanned by
+<span class="math notranslate nohighlight">\(\mathbf{p}\)</span> is a one-dimensional irreducible subspace.</p>
+<p>Let <span class="math notranslate nohighlight">\(\mathbf{v}\)</span> be an eigenvector with the eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span>
+that is orthogonal to <span class="math notranslate nohighlight">\(\mathbf{p}\)</span>. The vector <span class="math notranslate nohighlight">\(T\mathbf{v}^*\)</span> is again orthogonal to
+<span class="math notranslate nohighlight">\(\mathbf{p}\)</span>, because</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{p}^\dagger T\mathbf{v}^*
+=(T\mathbf{p}^*)^\dagger\,T\mathbf{v}^*
+=\mathbf{p}^{\mathsf{T}}\,T^\dagger T\,\mathbf{v}^*
+=(\mathbf{p}^\dagger\mathbf{v})^*=0.\]</div>
+<p>Repeating the construction of <span class="math notranslate nohighlight">\(\mathbf{p}\)</span> with the eigenvectors that are
+orthogonal to <span class="math notranslate nohighlight">\(\mathbf{p}\)</span> divides the space of the eigenvectors with the
+eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span> into orthogonal one-dimensional irreducible
+subspaces. <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> therefore does not require any two
+bands to have the same frequency, and every irreducible subspace is
+one-dimensional. This is the case of ZnO at <span class="math notranslate nohighlight">\(\tilde q=(0.1,0.2,0)\)</span>.</p>
+<p>Let a crystal have inversion, and let <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> have only
+the identity at a q-point of this crystal. The inversion has the rotation
+<span class="math notranslate nohighlight">\(\tilde R=-I_3\)</span>, so
+<span class="math notranslate nohighlight">\(-(\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q=\tilde q-\tilde q=0\)</span>, and
+the inversion satisfies the condition for <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> at
+every q-point. At this q-point,
+<span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|=1\)</span>
+(<a class="reference internal" href="#phirreps-little-group-of-q"><span class="std std-ref">Little group of q</span></a>). The inversion is therefore the operation
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> of this q-point, and <span class="math notranslate nohighlight">\(h=\tilde Rt+t=-t+t=0\)</span>. The
+number <span class="math notranslate nohighlight">\(\tilde q\cdot h=0\)</span> is an integer. At every q-point of a crystal
+with inversion where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity,
+every irreducible subspace is therefore one-dimensional.</p>
+</section>
+<section id="phirreps-corepresentations">
+<span id="representations-with-time-reversal"></span><h2>Representations with time reversal<a class="headerlink" href="#phirreps-corepresentations" title="Link to this heading">#</a></h2>
+<p>This section states, without proof, the facts about the representations with
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. They are treated in Chap. 7 of Bradley and
+Cracknell (<a class="reference internal" href="#phirreps-literature"><span class="std std-ref">Relation to the literature</span></a>). <a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a> uses them
+in step 3 of <a class="reference internal" href="symmetry-adapted-modes.html#symmodes-decomposition"><span class="std std-ref">Decomposition into irreducible subspaces</span></a>, where irreducible subspaces are
+told apart by their dimensions and their characters for
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>. These facts assume that
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not empty. When it is empty, time reversal
+adds no degeneracy at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>, and the irreducible subspaces are
+those of <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> alone.</p>
+<p>Fix one <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>, and let a
+subspace with an orthonormal basis <span class="math notranslate nohighlight">\(U\)</span> (<span class="math notranslate nohighlight">\(3n_a\times d\)</span>) be closed
+under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and carry an irreducible representation
+of <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>. Its matrices
+<span class="math notranslate nohighlight">\(\Gamma_U(\mathrm{S}_{\mathbf{q}})=U^\dagger T(\mathrm{S}_{\mathbf{q}})U\)</span>
+are those of Eq. <a class="reference internal" href="#equation-phirreps-gamma-u">(14)</a>, which needs only that the subspace is
+closed under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>. For
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span>, the product
+<span class="math notranslate nohighlight">\((\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\)</span> is in
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> up to a lattice translation. The columns of
+<span class="math notranslate nohighlight">\(\bar U=T(\mathrm{S}^\star\Theta)\Theta U=T(\mathrm{S}^\star\Theta)U^*\)</span>
+are orthonormal, because <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\)</span> is unitary, and they
+therefore span a subspace closed under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> with the
+matrices</p>
+<div class="math notranslate nohighlight">
+\[\Gamma_{\bar U}(\mathrm{S}_{\mathbf{q}})
+=\Gamma_U\bigl((\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\bigr)^*\]</div>
+<p>up to phase factors, where the complex conjugate comes from <span class="math notranslate nohighlight">\(\Theta\)</span>.
+<span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span> is irreducible and has dimension <span class="math notranslate nohighlight">\(d\)</span>. By the
+definition of <span class="math notranslate nohighlight">\(\bar U\)</span>, <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> sends the columns
+of <span class="math notranslate nohighlight">\(U\)</span> to the columns of <span class="math notranslate nohighlight">\(\bar U\)</span>. Every element of
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is the product of an element of
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> is the subspace spanned by the columns of
+<span class="math notranslate nohighlight">\(U\)</span>. The subspaces <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> and
+<span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> are both closed under
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>, and so is their intersection. The intersection
+is a subspace of <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>, and <span class="math notranslate nohighlight">\(\Gamma_U\)</span> is
+irreducible. The intersection is therefore either <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>
+itself or only the zero vector. In the first case,
+<span class="math notranslate nohighlight">\(\operatorname{span}\bar U=\operatorname{span}U\)</span>, because both subspaces
+have dimension <span class="math notranslate nohighlight">\(d\)</span>.</p>
+<p>When <span class="math notranslate nohighlight">\(\operatorname{span}\bar U=\operatorname{span}U\)</span>, the columns of
+<span class="math notranslate nohighlight">\(\bar U\)</span> are in <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>, and <span class="math notranslate nohighlight">\(\bar U=UW\)</span> with
+a <span class="math notranslate nohighlight">\(d\times d\)</span> unitary matrix <span class="math notranslate nohighlight">\(W\)</span>. By the definition of
+<span class="math notranslate nohighlight">\(\bar U\)</span>, <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> sends a vector
+<span class="math notranslate nohighlight">\(U\boldsymbol{\alpha}\)</span> of <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> to</p>
+<div class="math notranslate nohighlight">
+\[T(\mathrm{S}^\star\Theta)\,(U\boldsymbol{\alpha})^*=\bar U\boldsymbol{\alpha}^*
+=UW\boldsymbol{\alpha}^*,\]</div>
+<p>which is again in <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>. The subspace
+<span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> is therefore closed under
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> as well. It is then the smallest subspace that
+contains the columns of <span class="math notranslate nohighlight">\(U\)</span> and is closed under
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. Since
+<span class="math notranslate nohighlight">\(\bar U=UW\)</span>, <span class="math notranslate nohighlight">\(\Gamma_{\bar U}=W^\dagger\Gamma_U W\)</span>, which is
+equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</span>.</p>
+<p>When the intersection is only the zero vector, the smallest such subspace is the
+direct sum <span class="math notranslate nohighlight">\(\operatorname{span}U\oplus\operatorname{span}\bar U\)</span>, which
+has dimension <span class="math notranslate nohighlight">\(2d\)</span>. Let <span class="math notranslate nohighlight">\([\,U\ \ \bar U\,]\)</span> be the
+<span class="math notranslate nohighlight">\(3n_a\times 2d\)</span> matrix whose columns are those of <span class="math notranslate nohighlight">\(U\)</span> followed by
+those of <span class="math notranslate nohighlight">\(\bar U\)</span>. Its columns are a basis of this direct sum. Both
+<span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> and <span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> are closed
+under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>, so that</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}T(\mathrm{S}_{\mathbf{q}})\,[\,U\ \ \bar U\,]=[\,U\ \ \bar U\,]
+\begin{pmatrix}\Gamma_U(\mathrm{S}_{\mathbf{q}}) &amp; 0\\
+0 &amp; \Gamma_{\bar U}(\mathrm{S}_{\mathbf{q}})\end{pmatrix}.\end{split}\]</div>
+<p>This is the restriction <span class="math notranslate nohighlight">\(\Gamma_U\oplus\Gamma_{\bar U}\)</span> to
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> in <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>.
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> sends the columns of <span class="math notranslate nohighlight">\(\bar U\)</span> into
+<span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>, because <span class="math notranslate nohighlight">\((\mathrm{S}^\star\Theta)^2\)</span> is in
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> up to a lattice translation.
+<span class="math notranslate nohighlight">\(\operatorname{span}U\oplus\operatorname{span}\bar U\)</span> is therefore closed
+under <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. In this case, <span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span>
+can be equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</span> or not.</p>
+<p><a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a> lists the three cases, named (a), (b) and (c).</p>
+<div class="pst-scrollable-table-container"><table class="table" id="phirreps-corep-table">
+<caption><span class="caption-number">Table 1 </span><span class="caption-text">Smallest invariant space that contains the columns of <span class="math notranslate nohighlight">\(U\)</span></span><a class="headerlink" href="#phirreps-corep-table" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Case</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\operatorname{span}U\cap\operatorname{span}\bar U\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span></p></th>
+<th class="head"><p>Smallest invariant space</p></th>
+<th class="head"><p>Dimension</p></th>
+<th class="head"><p>Restriction to <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>(a)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\operatorname{span}U\)</span></p></td>
+<td><p>equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\operatorname{span}U\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(d\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\Gamma_U\)</span></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>(b)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\{0\}\)</span></p></td>
+<td><p>equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\operatorname{span}U\oplus\operatorname{span}\bar U\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2d\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\Gamma_U\oplus\Gamma_U\)</span></p></td>
+<td><p>4</p></td>
+</tr>
+<tr class="row-even"><td><p>(c)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\{0\}\)</span></p></td>
+<td><p>not equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\operatorname{span}U\oplus\operatorname{span}\bar U\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2d\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\Gamma_U\oplus\Gamma_{\bar U}\)</span></p></td>
+<td><p>2</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>When <span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span> is equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</span>, the test of
+Herring tells case (a) from case (b). When <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has
+only the identity, the test is Eq. <a class="reference internal" href="#equation-phirreps-tt-star">(16)</a>. The values in the
+last column of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a> follow from the orthogonality of
+characters, and <code class="docutils literal notranslate"><span class="pre">test_sets_are_irreducible</span></code> checks them.</p>
+<p>The restriction to <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> determines the case and
+<span class="math notranslate nohighlight">\(\Gamma_U\)</span>. In case (a), the restriction is irreducible. In case (b), it
+is the sum of two equivalent irreducible representations. In case (c), it is the
+sum of two irreducible representations that are not equivalent. <span class="math notranslate nohighlight">\(\Gamma_U\)</span>
+is one of the two, and <span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span> is the other. In case (c), the
+smallest such subspace that contains the columns of <span class="math notranslate nohighlight">\(\bar U\)</span> is also
+<span class="math notranslate nohighlight">\(\operatorname{span}U\oplus\operatorname{span}\bar U\)</span>, so the case does
+not depend on which of the two is called <span class="math notranslate nohighlight">\(\Gamma_U\)</span>. Two irreducible
+subspaces with the same dimension and the same characters for
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> therefore have the same case and equivalent
+<span class="math notranslate nohighlight">\(\Gamma_U\)</span>.</p>
+<section id="phirreps-irreducibility-test">
+<span id="test-of-irreducibility"></span><h3>Test of irreducibility<a class="headerlink" href="#phirreps-irreducibility-test" title="Link to this heading">#</a></h3>
+<p>Every irreducible invariant subspace has a value of
+<span class="math notranslate nohighlight">\(\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert\)</span> in the last
+column of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>, which is 1, 4 or 2. A reducible
+subspace can have one of these values too. An example, when
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not empty, is the subspace spanned by two
+invariant subspaces that each are of case (a) in
+<a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>. When the two are of different types, the
+subspace that they span has
+<span class="math notranslate nohighlight">\(\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert=2\)</span>, which is
+the value of case (c). When the two are of the same type, it has 4, which
+is the value of case (b). The last column of
+<a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a> therefore does not tell these reducible
+subspaces from irreducible ones.</p>
+<p>For an invariant subspace with an orthonormal basis <span class="math notranslate nohighlight">\(V\)</span>
+(<span class="math notranslate nohighlight">\(3n_a\times d_V\)</span>), the number <span class="math notranslate nohighlight">\(n_V\)</span> is defined by</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-irreducibility">
+<span class="eqno">(17)<a class="headerlink" href="#equation-phirreps-irreducibility" title="Link to this equation">#</a></span>\[n_V=\frac{1}{|\mathcal{G}_{\mathbf{q}}|+|\mathcal{A}_{\mathbf{q}}|}
+\Bigl(\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
+\bigl|\operatorname{tr}\Gamma_V(\mathrm{S}_{\mathbf{q}})\bigr|^2
++\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
+\operatorname{tr}\bigl(\Gamma_V(\mathrm{S}^\star\Theta)\,
+\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)\Bigr)\]</div>
+<p>with <span class="math notranslate nohighlight">\(\Gamma_V\)</span> of Eq. <a class="reference internal" href="#equation-phirreps-gamma-u">(14)</a>. The subspace is
+irreducible if and only if <span class="math notranslate nohighlight">\(n_V=1\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(n_V\)</span> is the dimension of the real vector space of the
+<span class="math notranslate nohighlight">\(d_V\times d_V\)</span> Hermitian matrices <span class="math notranslate nohighlight">\(M_V\)</span> that satisfy</p>
+<div class="math notranslate nohighlight">
+\[\Gamma_V(\mathrm{S}_{\mathbf{q}})\,M_V\,\Gamma_V(\mathrm{S}_{\mathbf{q}})^\dagger=M_V,
+\qquad
+\Gamma_V(\mathrm{S}^\star\Theta)\,M_V^*\,\Gamma_V(\mathrm{S}^\star\Theta)^\dagger=M_V\]</div>
+<p>for all <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>. The identity matrix satisfies the conditions, so <span class="math notranslate nohighlight">\(n_V\ge1\)</span>. If the
+subspace is reducible, the projection onto a smaller invariant subspace inside
+it also satisfies the conditions and is not a multiple of the identity, so
+<span class="math notranslate nohighlight">\(n_V\ge2\)</span>. If the subspace is irreducible, each eigenspace of an
+<span class="math notranslate nohighlight">\(M_V\)</span> is invariant and is therefore the whole subspace, so <span class="math notranslate nohighlight">\(M_V\)</span> is
+a multiple of the identity and <span class="math notranslate nohighlight">\(n_V=1\)</span>.</p>
+<p>The trace in Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(17)</a> comes from a projection. The
+average of the two actions on <span class="math notranslate nohighlight">\(M_V\)</span> in the equation above, over all
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>, is a projection onto
+the space of the matrices <span class="math notranslate nohighlight">\(M_V\)</span> that satisfy it. The trace of a projection is the dimension of
+the space that it projects onto. This trace is that of a linear map on the
+<span class="math notranslate nohighlight">\(d_V\times d_V\)</span> Hermitian matrices, and it is not the trace of a
+<span class="math notranslate nohighlight">\(d_V\times d_V\)</span> matrix. The map
+<span class="math notranslate nohighlight">\(M_V\mapsto\Gamma_V(\mathrm{S}_{\mathbf{q}})M_V\Gamma_V(\mathrm{S}_{\mathbf{q}})^\dagger\)</span>
+has the trace
+<span class="math notranslate nohighlight">\(\lvert\operatorname{tr}\Gamma_V(\mathrm{S}_{\mathbf{q}})\rvert^2\)</span>. The
+map
+<span class="math notranslate nohighlight">\(M_V\mapsto\Gamma_V(\mathrm{S}^\star\Theta)M_V^*\Gamma_V(\mathrm{S}^\star\Theta)^\dagger\)</span>
+has the trace
+<span class="math notranslate nohighlight">\(\operatorname{tr}\bigl(\Gamma_V(\mathrm{S}^\star\Theta)\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)\)</span>.
+The average of these traces is Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(17)</a>.</p>
+<p>When <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not empty,
+<span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|\)</span>. The two sums in
+Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(17)</a>, each divided by
+<span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>, are listed in
+<a class="reference internal" href="#phirreps-irreducibility-table"><span class="std std-numref">Table 2</span></a>.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="phirreps-irreducibility-table">
+<caption><span class="caption-number">Table 2 </span><span class="caption-text">The two sums in Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(17)</a>, each divided by <span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>, when <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not empty</span><a class="headerlink" href="#phirreps-irreducibility-table" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Subspace</p></th>
+<th class="head"><p>First sum</p></th>
+<th class="head"><p>Second sum</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(n_V\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Case (a) of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a></p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>Case (b) of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a></p></td>
+<td><p>4</p></td>
+<td><p>−2</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-even"><td><p>Case (c) of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a></p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>Two of case (a), of different types</p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p>Two of case (a), of the same type</p></td>
+<td><p>4</p></td>
+<td><p>2</p></td>
+<td><p>3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The first sum is
+<span class="math notranslate nohighlight">\(\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert\)</span> of the last
+column of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>. For the two reducible subspaces it is
+equal to that of cases (c) and (b) of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>,
+and the second sum differs. The second sum is the
+sum of Herring’s test, taken over the whole subspace instead of over an
+irreducible representation of <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>.</p>
+<p>When <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is empty,
+Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(17)</a> has only the first sum, and <span class="math notranslate nohighlight">\(n_V\)</span> is
+<span class="math notranslate nohighlight">\(\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert\)</span>. The module
+does not compute <span class="math notranslate nohighlight">\(n_V\)</span>. <code class="docutils literal notranslate"><span class="pre">test_sets_are_irreducible</span></code> checks only the last
+column of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>, so it would not detect the two
+reducible subspaces above.</p>
+</section>
+</section>
+<section id="phirreps-d-type">
+<span id="d-type-dynamical-matrix"></span><h2>D-type dynamical matrix<a class="headerlink" href="#phirreps-d-type" title="Link to this heading">#</a></h2>
+<p>Besides the C-type convention of <a class="reference internal" href="#phirreps-phase-convention"><span class="std std-ref">Phase convention of the dynamical matrix</span></a>, another
+common convention puts only the lattice vectors in the phase. It is called
+D-type:</p>
+<div class="math notranslate nohighlight">
+\[D^{\mathrm{D}}_{\alpha\beta}(jj',\mathbf{q})=\frac{1}{\sqrt{m_jm_{j'}}}
+\sum_{l'}\Phi_{\alpha\beta}(j0,j'l')
+\exp\bigl(i\mathbf{q}\cdot[\mathbf{r}(l')-\mathbf{r}(0)]\bigr).\]</div>
+<p>phonopy uses it internally in <code class="docutils literal notranslate"><span class="pre">RandomDisplacements</span></code>. With <span class="math notranslate nohighlight">\(V(\mathbf{q})\)</span>
+of <a class="reference internal" href="#phirreps-phase-convention"><span class="std std-ref">Phase convention of the dynamical matrix</span></a>, the two types are related by</p>
+<div class="math notranslate nohighlight">
+\[D^{\mathrm{C}}(\mathbf{q})=V^\dagger(\mathbf{q})\,D^{\mathrm{D}}(\mathbf{q})\,V(\mathbf{q}),
+\qquad
+\mathbf{e}^{\mathrm{D}}_\nu(\mathbf{q})=V(\mathbf{q})\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q}).\]</div>
+<p>The D-type matrix is periodic in <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>,
+<span class="math notranslate nohighlight">\(D^{\mathrm{D}}(\mathbf{q}+\mathbf{G})=D^{\mathrm{D}}(\mathbf{q})\)</span>, because
+<span class="math notranslate nohighlight">\(e^{i\mathbf{G}\cdot\mathbf{r}(l')}=1\)</span>. Inserting the relation above on
+both sides, with <span class="math notranslate nohighlight">\(V(\mathbf{q}+\mathbf{G})=V(\mathbf{q})V(\mathbf{G})\)</span>,
+gives Eq. <a class="reference internal" href="#equation-phirreps-ec-shift">(2)</a> again.</p>
+<p>A D-type matrix is in general not left unchanged by the matrices <span class="math notranslate nohighlight">\(T\)</span> of
+<a class="reference internal" href="#phirreps-representation-matrix"><span class="std std-ref">Representation matrix</span></a> at a q-point other than <span class="math notranslate nohighlight">\(\Gamma\)</span>.
+<code class="docutils literal notranslate"><span class="pre">symmetry_adapted_modes.py</span></code> gives wrong results with a D-type matrix.</p>
+</section>
+<section id="phirreps-literature">
+<span id="relation-to-the-literature"></span><h2>Relation to the literature<a class="headerlink" href="#phirreps-literature" title="Link to this heading">#</a></h2>
+<p>When <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has more operations than the identity, an
+antiunitary operation, an element <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> of
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>, acts on the subspaces that are irreducible
+under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> alone in one of the three ways of
+<a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>. C. Herring, Phys. Rev. <strong>52</strong>, 361 (1937) gave a
+test that tells the three apart from the characters of the squares of the
+antiunitary operations.</p>
+<p>A. A. Maradudin and S. H. Vosko, Rev. Mod. Phys. <strong>40</strong>, 1 (1968) wrote the
+test for the dynamical matrix of a crystal, including the phase factors of
+nonsymmorphic space groups. Their dynamical matrix, Eq. (2.15), has only the
+lattice vectors in the phase, as the D-type matrix of <a class="reference internal" href="#phirreps-d-type"><span class="std std-ref">D-type dynamical matrix</span></a>
+does. Their matrix
+<span class="math notranslate nohighlight">\(\Gamma(\mathbf{k};\{\mathrm{S}|\mathbf{v}(\mathrm{S})+\mathbf{x}(m)\})\)</span>
+of Eq. (2.37), which corresponds to
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})\)</span> of Eq. <a class="reference internal" href="#equation-phirreps-gamma">(3)</a>,
+therefore differs in the phase factor, which contains the positions of the
+atoms. The multipliers and the squares of the elements of
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> used below
+do not depend on this difference. Their symbols correspond to those of this
+page as follows.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Maradudin and Vosko</p></th>
+<th class="head"><p>This page</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{k}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{q}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(K_0\)</span>, Eq. (3.33)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Theta\)</span>, Eq. <a class="reference internal" href="#equation-phirreps-theta">(6)</a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(K_0D(\mathbf{k})K_0=D(-\mathbf{k})\)</span>, Eqs. (3.34), (3.35)</p></td>
+<td><p>Eq. <a class="reference internal" href="#equation-phirreps-dc-tr">(5)</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(G_{\mathbf{k}}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(G_{\mathbf{k};-\mathbf{k}}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> together with <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(T(\mathbf{k};\mathrm{R})\)</span>, Eq. (3.17)</p></td>
+<td><p><span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})\)</span>, <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(T(\mathbf{k};\mathrm{A})\)</span>, Eq. (3.40)</p></td>
+<td><p><span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta\)</span>, <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>multiplier <span class="math notranslate nohighlight">\(\phi\)</span>, Eqs. (3.45)–(3.47)</p></td>
+<td><p><span class="math notranslate nohighlight">\(c\)</span> in <span class="math notranslate nohighlight">\(T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\tilde{\mathbf{e}}=T(\mathbf{k};\mathrm{A}_0)\mathbf{e}\)</span>, Eq. (5.8)</p></td>
+<td><p><span class="math notranslate nohighlight">\(T\Theta\mathbf{e}=T\mathbf{e}^*\)</span> in <a class="reference internal" href="#phirreps-antiunitary"><span class="std std-ref">Degeneracy from the antiunitary operations</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>They divide the representations of <span class="math notranslate nohighlight">\(G_{\mathbf{k}}\)</span> into three types.
+The first, second and third types are cases (a), (b) and (c) of
+<a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>.
+Their test, Eq. (5.60), sums over <span class="math notranslate nohighlight">\(G_{\mathbf{k}}\)</span>, and its alternative
+form, Eq. (5.61), sums over the antiunitary operations, which correspond to
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. The sum is
+<span class="math notranslate nohighlight">\(|G_{\mathbf{k}}|\)</span>, <span class="math notranslate nohighlight">\(-|G_{\mathbf{k}}|\)</span> or 0 for the first, second
+or third type.</p>
+<p>When <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity, their test reduces to Eq.
+<a class="reference internal" href="#equation-phirreps-tt-star">(16)</a>. <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> has one element
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>, with <span class="math notranslate nohighlight">\(\mathrm{S}^\star=\{\mathrm{R}|\tau\}\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{R}^2=I_3\)</span>.
+Write <span class="math notranslate nohighlight">\(\mathbf{k}\)</span> as <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{A}\)</span> for the rotation of this operation. The square
+<span class="math notranslate nohighlight">\(\mathrm{A}^2\)</span> is the identity, and its matrix is <span class="math notranslate nohighlight">\(I_{3n_a}\)</span>. By
+their Eqs. (3.45) and (3.47), the operation applied twice is</p>
+<div class="math notranslate nohighlight">
+\[T(\mathbf{q};\mathrm{A})^2
+=\phi(\mathbf{q};\mathrm{A},\mathrm{A})\,I_{3n_a},
+\qquad
+\phi(\mathbf{q};\mathrm{A},\mathrm{A})
+=\exp\bigl(-i[\mathbf{q}+\mathrm{R}^{-1}\mathbf{q}]\cdot\tau\bigr).\]</div>
+<p>With <span class="math notranslate nohighlight">\(\mathrm{R}^{-1}=\mathrm{R}\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}=-\mathbf{q}+\mathbf{G}\)</span>, the vector
+<span class="math notranslate nohighlight">\(\mathbf{q}+\mathrm{R}^{-1}\mathbf{q}\)</span> is <span class="math notranslate nohighlight">\(\mathbf{G}\)</span>. In
+crystallographic coordinates, its coordinates are
+<span class="math notranslate nohighlight">\((\tilde R^{\mathsf{T}}+I_3)\tilde q=-\tilde G\)</span>, as in
+<a class="reference internal" href="#phirreps-antiunitary"><span class="std std-ref">Degeneracy from the antiunitary operations</span></a>, so
+<span class="math notranslate nohighlight">\(\mathbf{G}\cdot\tau=-2\pi\,\tilde G\cdot t\)</span>. On the other hand,
+<span class="math notranslate nohighlight">\(\tilde q\cdot h=\tilde q\cdot(\tilde Rt+t)=\bigl[(\tilde R^{\mathsf{T}}+I_3)\tilde q\bigr]\cdot t=-\tilde G\cdot t\)</span>.
+Therefore</p>
+<div class="math notranslate nohighlight">
+\[\phi(\mathbf{q};\mathrm{A},\mathrm{A})=\exp\bigl(2\pi i\,\tilde G\cdot t\bigr)
+=\exp\bigl(-2\pi i\,\tilde q\cdot h\bigr),\]</div>
+<p>the factor of Eq. <a class="reference internal" href="#equation-phirreps-tt-star">(16)</a>. Besides the change between the D-type
+and C-type conventions, the operator <span class="math notranslate nohighlight">\(T(\mathbf{q};\mathrm{A})\)</span> and the
+operator <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta\)</span> of this page can differ by an
+overall phase <span class="math notranslate nohighlight">\(\lambda\)</span>. The square does not depend on it, because
+<span class="math notranslate nohighlight">\(\lambda\)</span> and its complex conjugate multiply to 1. With only the identity
+in <span class="math notranslate nohighlight">\(G_{\mathbf{k}}\)</span>, the sum of Eq. (5.61) has one term, and it is this
+factor. The value <span class="math notranslate nohighlight">\(+1\)</span> is the first type, and every irreducible subspace
+is one-dimensional. The value <span class="math notranslate nohighlight">\(-1\)</span> is the second type, and the bands form
+pairs. The third type does not occur, because the only representation of a group
+with only the identity is equivalent to its complex conjugate.</p>
+<p>Maradudin and Vosko first build the group of all these matrices, with the
+multipliers of all products, and then derive the test for any
+<span class="math notranslate nohighlight">\(G_{\mathbf{k}}\)</span>. This page derives only the case in which
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity.
+<a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a> treats the other cases without the test, with the
+eigenspaces of a random matrix averaged over the little group. Their Sec. 5 starts from the question of
+<a class="reference internal" href="#phirreps-antiunitary"><span class="std std-ref">Degeneracy from the antiunitary operations</span></a>, whether <span class="math notranslate nohighlight">\(\tilde{\mathbf{e}}\)</span> is linearly
+independent of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>.</p>
+<p>Representations of groups with antiunitary operations are called
+corepresentations. They are treated in Chap. 7 of C. J. Bradley and A. P.
+Cracknell, <em>The Mathematical Theory of Symmetry in Solids</em> (Oxford, 1972).</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="formulation.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Formulations</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="citation.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">How to cite phonopy</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-notation">Notation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-phase-convention">Phase convention of the dynamical matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-space-group-operation">Action of a space-group operation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-time-reversal">Time reversal</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-little-group-of-q">Little group of q</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-representation-matrix">Representation matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-invariant-subspaces">Invariant and irreducible subspaces</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-antiunitary">Degeneracy from the antiunitary operations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-corepresentations">Representations with time reversal</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-irreducibility-test">Test of irreducibility</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-d-type">D-type dynamical matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-literature">Relation to the literature</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Author name not set
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2009, Atsushi Togo.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

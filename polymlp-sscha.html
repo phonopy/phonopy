@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Temperature dependent force constants using pypolymlp and symfc &#8212; Phonopy v.4.13.0</title>
+    <title>Temperature dependent force constants using pypolymlp and symfc &#8212; Phonopy v.4.14.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=5d774e4d"></script>
+    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -414,7 +414,7 @@ window.runMermaid = runMermaid;</script>
     <link rel="prev" title="Random displacements" href="random-displacements.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.13" />
+  <meta name="docsearch:version" content="4.14" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -539,7 +539,7 @@ window.runMermaid = runMermaid;</script>
   
   
   
-    <p class="title logo__title">Phonopy v.4.13.0</p>
+    <p class="title logo__title">Phonopy v.4.14.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -617,6 +617,7 @@ window.runMermaid = runMermaid;</script>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Theory</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="phonon-irreps.html">Irreducible representations of phonons</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">About phonopy</span></p>
 <ul class="nav bd-sidenav">
@@ -1058,7 +1059,7 @@ tends to be poor outside the range it was trained on. Script 1 draws at 0, 100,
 <code class="docutils literal notranslate"><span class="pre">phonopy_params.yaml</span></code>, draws <code class="docutils literal notranslate"><span class="pre">SNAPSHOTS</span></code> supercells at each temperature, and
 writes them in the layout <code class="docutils literal notranslate"><span class="pre">phonopy-collect</span></code> reads back.</p>
 <div class="literal-block-wrapper docutils container" id="id1">
-<div class="code-block-caption"><span class="caption-text">Script 1 – the thermal training displacements</span><a class="headerlink" href="#id1" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 13 </span><span class="caption-text">Script 1 – the thermal training displacements</span><a class="headerlink" href="#id1" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Draw the training supercells from the thermal distribution."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -1129,7 +1130,7 @@ temperatures and the tail the hottest, so the MLP would be fitted to one part
 of the range and tested on another. Interleaved, any head and any tail hold the
 temperatures in equal parts.</p>
 <div class="literal-block-wrapper docutils container" id="id2">
-<div class="code-block-caption"><span class="caption-text">Script 2 – one training set from the temperatures</span><a class="headerlink" href="#id2" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 14 </span><span class="caption-text">Script 2 – one training set from the temperatures</span><a class="headerlink" href="#id2" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Merge the sets of the temperatures into one training set."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -1570,7 +1571,7 @@ that they are measured from, the lattice-vector lengths of the cell, and the
 force constants of the refit made after the last iteration.
 <code class="docutils literal notranslate"><span class="pre">--all-force-constants</span></code> adds the force constants of every iteration.</p>
 <div class="literal-block-wrapper docutils container" id="id3">
-<div class="code-block-caption"><span class="caption-text">Script 3 – the listing and the average of a run</span><a class="headerlink" href="#id3" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 15 </span><span class="caption-text">Script 3 – the listing and the average of a run</span><a class="headerlink" href="#id3" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""List the iterations of a run and average those after its transient."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.sscha.trace</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_sscha_trace_hdf5</span>
@@ -1605,7 +1606,7 @@ read against another cell.</p>
 <p>Writing them as <code class="docutils literal notranslate"><span class="pre">force_constants.hdf5</span></code> gives the SSCHA phonons of the
 temperature the run was made at:</p>
 <div class="literal-block-wrapper docutils container" id="id4">
-<div class="code-block-caption"><span class="caption-text">Script 4 – the force constants of a run as force_constants.hdf5</span><a class="headerlink" href="#id4" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 16 </span><span class="caption-text">Script 4 – the force constants of a run as force_constants.hdf5</span><a class="headerlink" href="#id4" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Write the force constants of a run for phonopy to read."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.file_IO</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_force_constants_to_hdf5</span>
@@ -1781,7 +1782,7 @@ and run each size in its own directory. <code class="docutils literal notranslat
 merged list, so holding it fixed while <code class="docutils literal notranslate"><span class="pre">ntrain</span></code> grows tests every size on the
 same structures:</p>
 <div class="literal-block-wrapper docutils container" id="id5">
-<div class="code-block-caption"><span class="caption-text">Script 5 – the free energy against the size of the training set</span><a class="headerlink" href="#id5" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 17 </span><span class="caption-text">Script 5 – the free energy against the size of the training set</span><a class="headerlink" href="#id5" title="Link to this code">#</a></div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 <span class="c1"># Convergence against the training-set size:  ./script5.sh</span>
 <span class="nb">set</span><span class="w"> </span>-e
@@ -1903,7 +1904,7 @@ temperature <em>k</em> at the offsets <code class="docutils literal notranslate"
 displacements at those offsets against the set they came from tells whether the
 interleaving is the one <code class="docutils literal notranslate"><span class="pre">ntrain</span></code> and <code class="docutils literal notranslate"><span class="pre">ntest</span></code> are cut on.</p>
 <div class="literal-block-wrapper docutils container" id="id6">
-<div class="code-block-caption"><span class="caption-text">Script 6 – checking the training sets</span><a class="headerlink" href="#id6" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 18 </span><span class="caption-text">Script 6 – checking the training sets</span><a class="headerlink" href="#id6" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Check the training sets against the distribution they were drawn from."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>

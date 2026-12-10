@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Anisotropic thermal expansion from free-energy minimization &#8212; Phonopy v.4.13.0</title>
+    <title>Anisotropic thermal expansion from free-energy minimization &#8212; Phonopy v.4.14.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=5d774e4d"></script>
+    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -414,7 +414,7 @@ window.runMermaid = runMermaid;</script>
     <link rel="prev" title="Quasi harmonic approximation" href="qha.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.13" />
+  <meta name="docsearch:version" content="4.14" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -539,7 +539,7 @@ window.runMermaid = runMermaid;</script>
   
   
   
-    <p class="title logo__title">Phonopy v.4.13.0</p>
+    <p class="title logo__title">Phonopy v.4.14.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -617,6 +617,7 @@ window.runMermaid = runMermaid;</script>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Theory</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="phonon-irreps.html">Irreducible representations of phonons</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">About phonopy</span></p>
 <ul class="nav bd-sidenav">
@@ -1077,7 +1078,7 @@ were generated, and records its shape for the main-diagonal volume path.</p></li
 run it. It writes the POSCARs only; the rest of the VASP input – <code class="docutils literal notranslate"><span class="pre">INCAR</span></code>,
 <code class="docutils literal notranslate"><span class="pre">POTCAR</span></code>, <code class="docutils literal notranslate"><span class="pre">KPOINTS</span></code> – has to be distributed separately.</p>
 <div class="literal-block-wrapper docutils container" id="id1">
-<div class="code-block-caption"><span class="caption-text">Script 1 – the static-grid input POSCARs, from the strained cells above</span><a class="headerlink" href="#id1" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 1 </span><span class="caption-text">Script 1 – the static-grid input POSCARs, from the strained cells above</span><a class="headerlink" href="#id1" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.interface.calculator</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_crystal_structure</span><span class="p">,</span> <span class="n">write_crystal_structure</span>
@@ -1128,7 +1129,7 @@ displacement distance in Angstrom, 0.03 here against phonopy’s own default of
 from each phonon grid point separately, and never compares the grid points with
 one another or with step 0.</p>
 <div class="literal-block-wrapper docutils container" id="id2">
-<div class="code-block-caption"><span class="caption-text">Script 2 – the phonon grid, from the relaxed static-grid cells</span><a class="headerlink" href="#id2" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 2 </span><span class="caption-text">Script 2 – the phonon grid, from the relaxed static-grid cells</span><a class="headerlink" href="#id2" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">phonopy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.interface.calculator</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_crystal_structure</span><span class="p">,</span> <span class="n">write_crystal_structure</span>
@@ -1197,7 +1198,7 @@ from directories. Give it one <code class="docutils literal notranslate"><span c
 point’s cell and its displacements and forces, and the static internal energy
 of each point:</p>
 <div class="literal-block-wrapper docutils container" id="id3">
-<div class="code-block-caption"><span class="caption-text">Building the dataset through the API</span><a class="headerlink" href="#id3" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 3 </span><span class="caption-text">Building the dataset through the API</span><a class="headerlink" href="#id3" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.qha.anisotropic_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">build_aniso_qha_dataset</span><span class="p">,</span>
     <span class="n">write_aniso_qha_dataset</span><span class="p">,</span>
@@ -1412,7 +1413,7 @@ derivative of the free-energy surface and the error varies across the lattice
 grid.</p>
 <p>The same analysis, driven from the API:</p>
 <div class="literal-block-wrapper docutils container" id="id4">
-<div class="code-block-caption"><span class="caption-text">Script 3 – the analysis through <code class="docutils literal notranslate"><span class="pre">run_anisotropic_qha</span></code></span><a class="headerlink" href="#id4" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 4 </span><span class="caption-text">Script 3 – the analysis through <code class="docutils literal notranslate"><span class="pre">run_anisotropic_qha</span></code></span><a class="headerlink" href="#id4" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_anisotropic_qha</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.qha</span><span class="w"> </span><span class="kn">import</span> <span class="n">anisotropic_output</span><span class="p">,</span> <span class="n">anisotropic_plot</span>
@@ -1537,7 +1538,7 @@ and lets the grid points be spread over processes or jobs. Pass it as
 <code class="docutils literal notranslate"><span class="pre">electronic_free_energies</span></code>, the counterpart of <code class="docutils literal notranslate"><span class="pre">phonon_free_energies</span></code> for the
 electronic term.</p>
 <div class="literal-block-wrapper docutils container" id="id5">
-<div class="code-block-caption"><span class="caption-text">Script 4 – <span class="math notranslate nohighlight">\(F_\mathrm{el}\)</span> computed apart from the analysis</span><a class="headerlink" href="#id5" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 5 </span><span class="caption-text">Script 4 – <span class="math notranslate nohighlight">\(F_\mathrm{el}\)</span> computed apart from the analysis</span><a class="headerlink" href="#id5" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_anisotropic_qha</span>
@@ -1733,7 +1734,7 @@ temperature, into a single training set, and train that grid point’s MLP
 on it.</p></li>
 </ol>
 <div class="literal-block-wrapper docutils container" id="id6">
-<div class="code-block-caption"><span class="caption-text">Script 5 – the thermal training displacements</span><a class="headerlink" href="#id6" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 6 </span><span class="caption-text">Script 5 – the thermal training displacements</span><a class="headerlink" href="#id6" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -1804,7 +1805,7 @@ alternate through the merged list instead of following one another in blocks.</p
 <p><a class="reference internal" href="polymlp-sscha.html#polymlp-sscha-merging"><span class="std std-ref">Merging the temperatures</span></a> gives the reason, which
 is how <code class="docutils literal notranslate"><span class="pre">ntrain</span></code> and <code class="docutils literal notranslate"><span class="pre">ntest</span></code> cut the merged list:</p>
 <div class="literal-block-wrapper docutils container" id="id7">
-<div class="code-block-caption"><span class="caption-text">Script 6 – one training set per grid point, from its temperatures</span><a class="headerlink" href="#id7" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 7 </span><span class="caption-text">Script 6 – one training set per grid point, from its temperatures</span><a class="headerlink" href="#id7" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -1960,7 +1961,7 @@ report.</p>
 sampled to its own file. Script 7 is one grid point at every temperature, which
 is the unit a job usually gets:</p>
 <div class="literal-block-wrapper docutils container" id="id8">
-<div class="code-block-caption"><span class="caption-text">Script 7 – the SSCHA runs of one grid point</span><a class="headerlink" href="#id8" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 8 </span><span class="caption-text">Script 7 – the SSCHA runs of one grid point</span><a class="headerlink" href="#id8" title="Link to this code">#</a></div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 <span class="c1"># One grid point at every temperature:  ./script7.sh 13</span>
 <span class="nb">set</span><span class="w"> </span>-e
@@ -2201,7 +2202,7 @@ temperatures the run did not visit. <code class="docutils literal notranslate"><
 <code class="docutils literal notranslate"><span class="pre">axial_thermal_expansions_at</span></code>, <code class="docutils literal notranslate"><span class="pre">thermal_expansion_at</span></code> and
 <code class="docutils literal notranslate"><span class="pre">equilibrium_volumes_at</span></code> take one temperature or an array of them:</p>
 <div class="literal-block-wrapper docutils container" id="id9">
-<div class="code-block-caption"><span class="caption-text">Evaluating the smoothed lattice between the temperatures of the run</span><a class="headerlink" href="#id9" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 9 </span><span class="caption-text">Evaluating the smoothed lattice between the temperatures of the run</span><a class="headerlink" href="#id9" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">lattice_parameters_at</span><span class="p">([</span><span class="mf">293.15</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">alpha</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">axial_thermal_expansions_at</span><span class="p">([</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">])</span>
 </pre></div>
@@ -2289,7 +2290,7 @@ dataset of step 3 for the lattice lengths it places the runs by, and nothing
 else of it. <code class="docutils literal notranslate"><span class="pre">--transient</span></code> says how many iterations at the start of each run to
 leave out of the averages.</p>
 <div class="literal-block-wrapper docutils container" id="id10">
-<div class="code-block-caption"><span class="caption-text">Script 8 – the runs gathered into the free energies of the analysis</span><a class="headerlink" href="#id10" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 10 </span><span class="caption-text">Script 8 – the runs gathered into the free energies of the analysis</span><a class="headerlink" href="#id10" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
 
@@ -2413,7 +2414,7 @@ merged sets it read, and names the grid points that have no <code class="docutil
 <section id="the-script">
 <h3>The script<a class="headerlink" href="#the-script" title="Link to this heading">#</a></h3>
 <div class="literal-block-wrapper docutils container" id="id11">
-<div class="code-block-caption"><span class="caption-text">Script 9 – checking the training displacements</span><a class="headerlink" href="#id11" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 11 </span><span class="caption-text">Script 9 – checking the training displacements</span><a class="headerlink" href="#id11" title="Link to this code">#</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2562,7 +2563,7 @@ jobs of 41 runs. One job per (grid point, temperature) is 1,025 jobs of one
 run, which suits a queue with a short time limit. The job is then a template
 with the grid point and the temperature left as placeholders:</p>
 <div class="literal-block-wrapper docutils container" id="id12">
-<div class="code-block-caption"><span class="caption-text">Script 10 – one job per grid point and temperature</span><a class="headerlink" href="#id12" title="Link to this code">#</a></div>
+<div class="code-block-caption"><span class="caption-number">Listing 12 </span><span class="caption-text">Script 10 – one job per grid point and temperature</span><a class="headerlink" href="#id12" title="Link to this code">#</a></div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 <span class="c1">#SBATCH --job-name=sscha-GRID-TEMP</span>
 <span class="c1">#SBATCH --output=sscha-gGRID-tTEMPK.log</span>
