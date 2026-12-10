@@ -123,6 +123,7 @@ api-reference
 :hidden:
 :caption: Theory
 formulation
+phonon-irreps
 ```
 
 ```{toctree}
