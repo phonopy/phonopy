@@ -16,6 +16,7 @@ from phonopy.phonon.symmetry_adapted_modes import (
     SymmetryAdaptedModes,
     _get_symmetrized_lattice,
     _get_symmetrized_positions,
+    get_degenerate_ids_by_symmetry,
     get_little_group_operations,
 )
 
@@ -223,6 +224,54 @@ def test_sets_of_same_type_are_aligned(case):
         assert num_compared > 0
 
 
+@pytest.mark.parametrize("dim", [1, 2])
+@pytest.mark.parametrize("phase", [0.0, 1.0, np.pi / 2])
+def test_align_finds_rotation_of_any_phase(dim, phase):
+    """Test _align on sets related by a known rotation Q.
+
+    The unitary operations g form D3 (order 6) with its trivial (dim=1) or
+    real two-dimensional (dim=2) irreducible representation Gamma_0(g).  The
+    antiunitary operations are g Theta with S* the identity, so that
+    Gamma_0(g Theta) = Gamma_0(g).  The other set has
+    Gamma_c(g) = Q Gamma_0(g) Q^dagger and
+    Gamma_c(g Theta) = Q Gamma_0(g Theta) Q^T with Q = exp(i phase) O for a
+    real orthogonal O.  With phase = pi/2, Q is purely imaginary, and J is
+    zero for every real R.
+
+    """
+    c, s = np.cos(2 * np.pi / 3), np.sin(2 * np.pi / 3)
+    if dim == 1:
+        rot, mirror, ortho = np.eye(1), np.eye(1), np.eye(1)
+    else:
+        rot = np.array([[c, -s], [s, c]])
+        mirror = np.diag([1.0, -1.0])
+        ortho = np.array([[np.cos(0.7), -np.sin(0.7)], [np.sin(0.7), np.cos(0.7)]])
+    unitary = [
+        np.linalg.matrix_power(rot, k) @ np.linalg.matrix_power(mirror, m)
+        for k in range(3)
+        for m in range(2)
+    ]
+    gammas_ref = np.array(unitary + unitary, dtype="cdouble")
+    rotation = np.exp(1j * phase) * ortho
+    gammas_vecs = np.array(
+        [rotation @ g @ rotation.conj().T for g in unitary]
+        + [rotation @ g @ rotation.T for g in unitary],
+        dtype="cdouble",
+    )
+    num_unitary = len(unitary)
+    q = SymmetryAdaptedModes._align(
+        np.eye(dim, dtype="cdouble"), gammas_vecs, gammas_ref, num_unitary
+    )
+    np.testing.assert_allclose(q.conj().T @ q, np.eye(dim), atol=1e-12)
+    for i, (gamma_vecs, gamma_ref) in enumerate(
+        zip(gammas_vecs, gammas_ref, strict=True)
+    ):
+        q_op = q if i < num_unitary else q.conj()
+        np.testing.assert_allclose(
+            gamma_vecs @ q_op, q @ gamma_ref, atol=1e-12, err_msg=f"operation {i}"
+        )
+
+
 def test_result_is_reproducible(case):
     """Test two runs give identical results."""
     phonon, qpoints = case
@@ -232,3 +281,34 @@ def test_result_is_reproducible(case):
         np.testing.assert_array_equal(m1.frequencies, m2.frequencies)
         np.testing.assert_array_equal(m1.eigenvectors, m2.eigenvectors)
         assert m1.degenerate_sets == m2.degenerate_sets
+
+
+def test_degenerate_ids_by_symmetry(case):
+    """Test degenerate ids agree with the sets of SymmetryAdaptedModes.
+
+    The eigenvectors of SymmetryAdaptedModes are given, so that the band
+    indices of both refer to the same basis.  The general points on zone
+    faces include points whose unitary little group has only the identity
+    and whose antiunitary operation pairs all bands, e.g., (0.2, 0.3, 0.5)
+    of P222_1.
+
+    """
+    phonon, qpoints = case
+    qpoints = list(qpoints) + [
+        [0.2, 0.3, 0.5],
+        [0.5, 0.3, 0.37],
+        [0.2, 0.5, 0.37],
+        [0.2, 0.3, 0.37],
+    ]
+    modes_list = [_get_modes(phonon, q) for q in qpoints]
+    ids = get_degenerate_ids_by_symmetry(
+        phonon.dynamical_matrix,
+        qpoints,
+        phonon.primitive_symmetry,
+        eigenvectors=np.array([modes.eigenvectors for modes in modes_list]),
+    )
+    for q, modes, ids_at_q in zip(qpoints, modes_list, ids, strict=True):
+        expected = np.empty(len(ids_at_q), dtype="int64")
+        for band_set in modes.degenerate_sets:
+            expected[band_set] = band_set[0]
+        np.testing.assert_array_equal(ids_at_q, expected, err_msg=f"q={q}")

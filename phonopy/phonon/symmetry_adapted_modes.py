@@ -9,7 +9,7 @@ contains atomic positions (C-type).  Eigenvectors are returned in the same
 convention.
 
 The equations and symbols used in the docstrings of this module are given
-in doc/symmetry-adapted-modes.md.  In short:
+in doc/symmetry-adapted-modes.md and doc/phonon-irreps.md.  In short:
 
 - x_j: position of atom j in crystallographic coordinates.
 - q: q-point in crystallographic coordinates (row vector).
@@ -31,9 +31,14 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from phonopy.harmonic.dynamical_matrix import DynamicalMatrix
+from phonopy.harmonic.dynamical_matrix import (
+    DynamicalMatrix,
+    diagonalize_dynamical_matrices,
+    get_dynamical_matrices_at_qpoints,
+)
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.atoms import PhonopyAtoms
+from phonopy.structure.cells import compute_permutation_for_rotation
 from phonopy.structure.symmetry import Symmetry
 from phonopy.utils import similarity_transformation
 
@@ -41,6 +46,7 @@ QPOINT_TOLERANCE = 1e-5
 SUBSPACE_TOLERANCE = 1e-8
 CHARACTER_TOLERANCE = 1e-5
 RANDOM_SEED = 42
+OVERLAP_TOLERANCE = 1e-2
 
 
 @dataclass(frozen=True)
@@ -51,7 +57,7 @@ class LittleGroupOperation:
 
         T[3j + a, 3j' + b] = R_cart[a, b] * phases[j'] * delta(j, permutation[j'])
 
-    with T(S) = V(G) Gamma^{C, eta q}(S) in doc/symmetry-adapted-modes.md.  It acts
+    with T(S) = V(G) Gamma^{C, eta q}(S) in doc/phonon-irreps.md.  It acts
     on a C-type eigenvector e at q as
 
         e -> T e        (unitary, eta = +1)
@@ -155,22 +161,24 @@ class LittleGroupOperation:
         Parameters
         ----------
         mat : ndarray
-            Matrix in the basis of atomic displacements.
-            shape=(num_atom * 3, num_atom * 3), dtype=cdouble
+            Matrix in the basis of atomic displacements, or a stack of them
+            along the leading axes.
+            shape=(..., num_atom * 3, num_atom * 3), dtype=cdouble
 
         Returns
         -------
         ndarray
-            Transformed matrix.
-            shape=(num_atom * 3, num_atom * 3), dtype=cdouble
+            Transformed matrix, or the stack of them.
+            shape=(..., num_atom * 3, num_atom * 3), dtype=cdouble
 
         """
         num_atom = len(self.permutation)
         r = self.rotation_cartesian
         m = mat.conj() if self.is_antiunitary else mat
+        batch = mat.shape[:-2]
         # M[j', k'] R^T for all blocks, then R (...) for each row atom j'
-        right = (m.reshape(-1, 3) @ r.T).reshape(num_atom, 3, -1)
-        rotated = (r @ right).reshape(num_atom, 3, num_atom, 3)
+        right = (m.reshape(-1, 3) @ r.T).reshape(*batch, num_atom, 3, -1)
+        rotated = (r @ right).reshape(*batch, num_atom, 3, num_atom, 3)
         rotated *= (
             self.phases[:, None, None, None] * self.phases.conj()[None, None, :, None]
         )
@@ -178,7 +186,13 @@ class LittleGroupOperation:
         inverse = np.empty_like(self.permutation)
         inverse[self.permutation] = np.arange(num_atom)
         cart = np.arange(3)
-        return rotated[np.ix_(inverse, cart, inverse, cart)].reshape(mat.shape)
+        return rotated[
+            ...,
+            inverse[:, None, None, None],
+            cart[None, :, None, None],
+            inverse[None, None, :, None],
+            cart[None, None, None, :],
+        ].reshape(mat.shape)
 
 
 def get_little_group_operations(
@@ -222,78 +236,197 @@ def get_little_group_operations(
 
     """
     q = np.array(qpoint, dtype="double")
+    data = _get_space_group_data(primitive, primitive_symmetry)
+    is_unitary, is_antiunitary = _get_little_group_masks(
+        q[None], data, with_time_reversal
+    )
+    return _get_little_group_operations(q, data, is_unitary[0], is_antiunitary[0])
+
+
+@dataclass(frozen=True)
+class _SpaceGroupData:
+    """Data of the space-group operations that do not depend on q.
+
+    Attributes
+    ----------
+    rotations : ndarray
+        Rotation matrices R in crystallographic coordinates.
+        shape=(num_ops, 3, 3), dtype=int64
+    translations : ndarray
+        shape=(num_ops, 3), dtype=double
+    inverse_rotations : ndarray
+        R^-1.
+        shape=(num_ops, 3, 3), dtype=double
+    rotations_cartesian : ndarray
+        R_cart of LittleGroupOperation for each operation.
+        shape=(num_ops, 3, 3), dtype=double
+    permutations : ndarray
+        permutation of LittleGroupOperation for each operation.
+        shape=(num_ops, num_atom), dtype=int64
+    positions : ndarray
+        Positions symmetrized by _get_symmetrized_positions.
+        shape=(num_atom, 3), dtype=double
+
+    """
+
+    rotations: NDArray[np.int64]
+    translations: NDArray[np.double]
+    inverse_rotations: NDArray[np.double]
+    rotations_cartesian: NDArray[np.double]
+    permutations: NDArray[np.int64]
+    positions: NDArray[np.double]
+
+
+def _get_space_group_data(
+    primitive: PhonopyAtoms, primitive_symmetry: Symmetry
+) -> _SpaceGroupData:
+    """Return the data of the space-group operations that do not depend on q.
+
+    The lattice and the positions are symmetrized over the space group, so
+    that the T(S) close as a group to round-off.
+
+    """
     symprec = primitive_symmetry.tolerance
-    rotations = primitive_symmetry.symmetry_operations["rotations"]
-    translations = primitive_symmetry.symmetry_operations["translations"]
+    rotations = np.array(
+        primitive_symmetry.symmetry_operations["rotations"], dtype="int64"
+    )
+    translations = np.array(
+        primitive_symmetry.symmetry_operations["translations"], dtype="double"
+    )
     lattice = _get_symmetrized_lattice(primitive.cell, rotations)
     positions = _get_symmetrized_positions(
         primitive.scaled_positions, lattice, rotations, translations, symprec
     )
-    ops = []
-    sources = [(q, False)]
-    if with_time_reversal:
-        sources.append((-q, True))
-    for q_src, is_antiunitary in sources:
-        for r, t in zip(rotations, translations, strict=True):
-            q_dst = q_src @ np.linalg.inv(r)
-            diff = q_dst - q
-            if (np.abs(diff - np.rint(diff)) > QPOINT_TOLERANCE).any():
-                continue
-            permutation = _get_atom_permutation(r, t, positions, lattice, symprec)
-            phase = (q_dst - q) @ positions[permutation].T - q_dst @ t
-            ops.append(
-                LittleGroupOperation(
-                    rotation=np.array(r, dtype="int64"),
-                    translation=np.array(t, dtype="double"),
-                    rotation_cartesian=similarity_transformation(lattice.T, r),
-                    permutation=permutation,
-                    phases=np.exp(2j * np.pi * phase),
-                    is_antiunitary=is_antiunitary,
-                )
+    permutations = np.array(
+        [
+            compute_permutation_for_rotation(
+                positions, positions @ r.T + t, lattice.T, symprec, None
             )
-    return ops
+            for r, t in zip(rotations, translations, strict=True)
+        ],
+        dtype="int64",
+    )
+    return _SpaceGroupData(
+        rotations=rotations,
+        translations=translations,
+        inverse_rotations=np.linalg.inv(rotations),
+        rotations_cartesian=np.array(
+            [similarity_transformation(lattice.T, r) for r in rotations],
+            dtype="double",
+        ),
+        permutations=permutations,
+        positions=positions,
+    )
 
 
-def _get_atom_permutation(
-    rotation: NDArray[np.int64],
-    translation: NDArray[np.double],
-    positions: NDArray[np.double],
-    lattice: NDArray[np.double],
-    symprec: float,
-) -> NDArray[np.int64]:
-    """Return j = permutation[j'] with R x_j' + t = x_j + n, n integer.
+def _get_little_group_masks(
+    qpoints: NDArray[np.double], data: _SpaceGroupData, with_time_reversal: bool
+) -> tuple[NDArray[np.bool_], NDArray[np.bool_]]:
+    """Return which operations belong to the little group of each q-point.
+
+    S belongs to it when q R^-1 - q is an integer vector, and S Theta when
+    -q R^-1 - q is.
+
+    Returns
+    -------
+    is_unitary : ndarray
+        is_unitary[i, s] is True when S_s belongs to the little group of
+        qpoints[i].
+        shape=(num_qpoints, num_ops), dtype=bool
+    is_antiunitary : ndarray
+        The same for S_s Theta.  All False without time reversal.
+        shape=(num_qpoints, num_ops), dtype=bool
+
+    """
+    num_ops = len(data.inverse_rotations)
+    # q_dst[i, s] = qpoints[i] R_s^-1 by one matrix product
+    q_dst = (
+        qpoints @ data.inverse_rotations.transpose(1, 0, 2).reshape(3, num_ops * 3)
+    ).reshape(-1, num_ops, 3)
+    diff = q_dst - qpoints[:, None, :]
+    is_unitary = (np.abs(diff - np.rint(diff)) <= QPOINT_TOLERANCE).all(axis=2)
+    if with_time_reversal:
+        diff = -q_dst - qpoints[:, None, :]
+        is_antiunitary = (np.abs(diff - np.rint(diff)) <= QPOINT_TOLERANCE).all(axis=2)
+    else:
+        is_antiunitary = np.zeros_like(is_unitary)
+    return is_unitary, is_antiunitary
+
+
+def _has_trivial_little_group(
+    qpoints: NDArray[np.double],
+    data: _SpaceGroupData,
+    is_unitary: NDArray[np.bool_],
+    is_antiunitary: NDArray[np.bool_],
+) -> NDArray[np.bool_]:
+    """Return whether symmetry makes every band a set of its own at each q.
+
+    This holds when the unitary little group has only the identity and
+    either there is no antiunitary operation, or the antiunitary operation
+    {R|t} Theta, whose square is the lattice translation n = R t + t, has
+    an integer q . n.  When q . n is a half integer, every band is paired
+    with another.
 
     Parameters
     ----------
-    rotation : ndarray
-        shape=(3, 3), dtype=int64
-    translation : ndarray
-        shape=(3,), dtype=double
-    positions : ndarray
-        shape=(num_atom, 3), dtype=double
-    lattice : ndarray
-        Basis vectors in rows.
-        shape=(3, 3), dtype=double
+    qpoints : ndarray
+        shape=(num_qpoints, 3), dtype=double
+    is_unitary, is_antiunitary : ndarray
+        Masks from _get_little_group_masks.
+        shape=(num_qpoints, num_ops), dtype=bool
 
     Returns
     -------
     ndarray
-        shape=(num_atom,), dtype=int64
+        shape=(num_qpoints,), dtype=bool
 
     """
-    num_atom = len(positions)
-    permutation = np.zeros(num_atom, dtype="int64")
-    for i, p in enumerate(positions):
-        diff = rotation @ p + translation - positions
-        diff -= np.rint(diff)
-        dist = np.linalg.norm(diff @ lattice, axis=1)
-        j = int(np.argmin(dist))
-        if dist[j] > symprec:
-            raise RuntimeError("Atom mapping by symmetry operation failed.")
-        permutation[i] = j
-    if len(np.unique(permutation)) != num_atom:
-        raise RuntimeError("Atom mapping by symmetry operation is not one-to-one.")
-    return permutation
+    trivial = is_unitary.sum(axis=1) == 1
+    with_antiunitary = np.flatnonzero(trivial & is_antiunitary.any(axis=1))
+    ops = np.argmax(is_antiunitary[with_antiunitary], axis=1)
+    translations = data.translations[ops]
+    lattice_vectors = np.rint(
+        np.einsum("sij,sj->si", data.rotations[ops], translations) + translations
+    )
+    q_dot_n = np.einsum("ij,ij->i", qpoints[with_antiunitary], lattice_vectors)
+    trivial[with_antiunitary] = np.abs(q_dot_n - np.rint(q_dot_n)) < 0.25
+    return trivial
+
+
+def _get_little_group_operations(
+    qpoint: NDArray[np.double],
+    data: _SpaceGroupData,
+    is_unitary: NDArray[np.bool_],
+    is_antiunitary: NDArray[np.bool_],
+) -> list[LittleGroupOperation]:
+    """Return the operations of get_little_group_operations from their masks.
+
+    is_unitary and is_antiunitary are the rows of _get_little_group_masks
+    for qpoint.
+
+    """
+    ops = []
+    for sign, members, antiunitary in (
+        (1, is_unitary, False),
+        (-1, is_antiunitary, True),
+    ):
+        for s in np.flatnonzero(members):
+            q_dst = sign * (qpoint @ data.inverse_rotations[s])
+            permutation = data.permutations[s]
+            phase = (q_dst - qpoint) @ data.positions[
+                permutation
+            ].T - q_dst @ data.translations[s]
+            ops.append(
+                LittleGroupOperation(
+                    rotation=data.rotations[s],
+                    translation=data.translations[s],
+                    rotation_cartesian=data.rotations_cartesian[s],
+                    permutation=permutation,
+                    phases=np.exp(2j * np.pi * phase),
+                    is_antiunitary=antiunitary,
+                )
+            )
+    return ops
 
 
 def _get_symmetrized_lattice(
@@ -375,6 +508,40 @@ def _sqrtm(mat: NDArray[np.double], inv: bool = False) -> NDArray[np.double]:
     return (vecs * diag) @ vecs.T
 
 
+def _eigh(
+    mats: list[NDArray[np.cdouble]],
+) -> list[tuple[NDArray[np.double], NDArray[np.cdouble]]]:
+    """Return eigenvalues and eigenvectors of Hermitian matrices.
+
+    Matrices of the same size are diagonalized together by one call of
+    ``diagonalize_dynamical_matrices``, which uses the solver of phonors when
+    it is available.  As by numpy.linalg.eigh, the eigenvalues are in
+    ascending order and the eigenvectors are in columns.
+
+    Parameters
+    ----------
+    mats : list of ndarray
+        Hermitian matrices.  Each has shape=(n, n), dtype=cdouble, where n
+        may differ between the matrices.
+
+    Returns
+    -------
+    list of tuple (eigenvalues, eigenvectors)
+        In the order of ``mats``.
+
+    """
+    results: dict[int, tuple[NDArray[np.double], NDArray[np.cdouble]]] = {}
+    for size in sorted({len(mat) for mat in mats}):
+        indices = [i for i, mat in enumerate(mats) if len(mat) == size]
+        vals, vecs = diagonalize_dynamical_matrices(
+            np.array([mats[i] for i in indices], dtype="cdouble")
+        )
+        assert vecs is not None
+        for i, vals_i, vecs_i in zip(indices, vals, vecs, strict=True):
+            results[i] = (vals_i, vecs_i)
+    return [results[i] for i in range(len(mats))]
+
+
 def _get_symmetrized_positions(
     positions: NDArray[np.double],
     lattice: NDArray[np.double],
@@ -411,8 +578,10 @@ def _get_symmetrized_positions(
     """
     pos_sum = np.zeros_like(positions)
     for r, t in zip(rotations, translations, strict=True):
-        permutation = _get_atom_permutation(r, t, positions, lattice, symprec)
         images = positions @ r.T + t
+        permutation = compute_permutation_for_rotation(
+            positions, images, lattice.T, symprec, None
+        )
         images += np.rint(positions[permutation] - images)
         pos_sum[permutation] += images
     return pos_sum / len(rotations)
@@ -442,8 +611,8 @@ class SymmetryAdaptedModes:
        of d_mu equal values, and each run is one degenerate set.
     5. Within each type, the basis of every set is rotated so that the set
        transforms by the same matrices as the first set of the type.  These
-       matrices depend on X and on the basis eigh returns for the first set,
-       so they are not a standard form of the irrep.
+       matrices depend on X and on the basis the eigensolver returns for the
+       first set, so they are not a standard form of the irrep.
     6. The sets of all types are sorted by eigenvalue.
 
     The size of a degenerate set is the subspace dimension d_mu, so no
@@ -475,27 +644,53 @@ class SymmetryAdaptedModes:
         factor: float | None = None,
     ):
         """Init method."""
-        self._qpoint = np.array(qpoint, dtype="double")
-        self._primitive = dynamical_matrix.primitive
+        q = np.array(qpoint, dtype="double")
+        operations = get_little_group_operations(
+            q, dynamical_matrix.primitive, primitive_symmetry, with_time_reversal
+        )
+        dynamical_matrix.run(q)
+        dm = dynamical_matrix.dynamical_matrix
+        assert dm is not None
+        self._set_input(q, operations, dm, factor)
+        _run_modes([self], align=True)
+
+    @classmethod
+    def _from_dynamical_matrix_at_q(
+        cls,
+        qpoint: NDArray[np.double],
+        operations: list[LittleGroupOperation],
+        dynamical_matrix_at_q: NDArray[np.cdouble],
+        factor: float | None,
+    ) -> SymmetryAdaptedModes:
+        """Return an instance whose modes are computed later by _run_modes."""
+        modes = cls.__new__(cls)
+        modes._set_input(qpoint, operations, dynamical_matrix_at_q, factor)
+        return modes
+
+    def _set_input(
+        self,
+        qpoint: NDArray[np.double],
+        operations: list[LittleGroupOperation],
+        dynamical_matrix_at_q: NDArray[np.cdouble],
+        factor: float | None,
+    ) -> None:
+        self._qpoint = qpoint
         if factor is None:
             self._factor = get_physical_units().DefaultToTHz
         else:
             self._factor = factor
-        self._operations = get_little_group_operations(
-            self._qpoint, self._primitive, primitive_symmetry, with_time_reversal
-        )
+        self._operations = operations
         self._num_unitary = sum(not op.is_antiunitary for op in self._operations)
-
-        dynamical_matrix.run(self._qpoint)
-        dm = dynamical_matrix.dynamical_matrix
-        assert dm is not None
-        self._dynamical_matrix = np.array(dm, dtype="cdouble")
+        self._dynamical_matrix = np.array(dynamical_matrix_at_q, dtype="cdouble")
 
         self._frequencies: NDArray[np.double]
         self._eigenvectors: NDArray[np.cdouble]
         self._degenerate_sets: list[list[int]]
         self._characters: NDArray[np.cdouble]
-        self._run()
+        # Set by _get_projected_matrices for _set_modes
+        self._irrep_types: list[tuple[list[int], NDArray[np.cdouble]]] = []
+        self._type_dims: list[int] = []
+        self._bases: list[NDArray[np.cdouble]] = []
 
     @property
     def qpoint(self) -> NDArray[np.double]:
@@ -549,32 +744,68 @@ class SymmetryAdaptedModes:
             dtype="cdouble",
         )
 
-    def _run(self) -> None:
-        """Run steps 1-6 of the class docstring.
+    def _symmetrize_random_and_dynamical_matrices(
+        self, random_matrix: NDArray[np.cdouble]
+    ) -> tuple[NDArray[np.cdouble], NDArray[np.cdouble]]:
+        """Return X and D_sym of step 1 of the class docstring.
 
-        Within a type mu, the eigenvalues of B_mu^dagger D_sym B_mu are taken
-        in consecutive chunks of d_mu.  The eigenvalue of a set is the mean
-        of its chunk, and frequencies are sgn(w2) sqrt(|w2|) * factor.
+        random_matrix is (Y + Y^dagger) / 2 of _get_random_hermitian_matrix.
 
         """
-        # Steps 1 and 2
-        subspaces = self._get_irreducible_subspaces()
-        dm_sym = self._symmetrize(self._dynamical_matrix)
+        x, dm_sym = self._symmetrize(np.array([random_matrix, self._dynamical_matrix]))
+        return x, dm_sym
 
-        # Step 3
-        irrep_types = self._group_by_characters(subspaces)
+    def _get_projected_matrices(
+        self,
+        x_vals: NDArray[np.double],
+        x_vecs: NDArray[np.cdouble],
+        dm_sym: NDArray[np.cdouble],
+    ) -> list[NDArray[np.cdouble]]:
+        """Run steps 2 and 3 and return B_mu^dagger D_sym B_mu of step 4.
 
-        # Step 4
+        x_vals and x_vecs are the eigenvalues and eigenvectors of X.  The
+        types and the bases B_mu are kept for _set_modes.
+
+        Returns
+        -------
+        list of ndarray
+            One matrix for each type mu.
+
+        """
+        subspaces = self._get_irreducible_subspaces(x_vals, x_vecs)
+        self._irrep_types = self._group_by_characters(subspaces)
+        self._type_dims = [
+            subspaces[members[0]].shape[1] for members, _ in self._irrep_types
+        ]
+        self._bases = [
+            np.hstack([subspaces[k] for k in members])
+            for members, _ in self._irrep_types
+        ]
+        return [basis.conj().T @ dm_sym @ basis for basis in self._bases]
+
+    def _set_modes(
+        self,
+        eigenpairs: list[tuple[NDArray[np.double], NDArray[np.cdouble]]],
+        align: bool,
+    ) -> None:
+        """Run the rest of step 4 and steps 5 and 6 of the class docstring.
+
+        eigenpairs are the eigenvalues and eigenvectors of the matrices of
+        _get_projected_matrices.  Within a type mu, the eigenvalues of
+        B_mu^dagger D_sym B_mu are taken in consecutive chunks of d_mu.  The
+        eigenvalue of a set is the mean of its chunk, and frequencies are
+        sgn(w2) sqrt(|w2|) * factor.  Step 5 is run only with align=True.
+
+        """
         eigvals: list[float] = []
         eigvecs: list[NDArray[np.cdouble]] = []
         chars: list[NDArray[np.cdouble]] = []
         # Indices in eigvecs of the sets of each type with two or more sets
         sets_of_types: list[list[int]] = []
-        for members, type_chars in irrep_types:
-            dim = subspaces[members[0]].shape[1]
-            basis = np.hstack([subspaces[k] for k in members])
-            vals, vecs = np.linalg.eigh(basis.conj().T @ dm_sym @ basis)
-            vecs = basis @ vecs
+        for (members, type_chars), dim, basis, (vals, vecs_in_basis) in zip(
+            self._irrep_types, self._type_dims, self._bases, eigenpairs, strict=True
+        ):
+            vecs = basis @ vecs_in_basis
             if len(members) > 1:
                 sets_of_types.append(
                     list(range(len(eigvecs), len(eigvecs) + len(members)))
@@ -586,12 +817,15 @@ class SymmetryAdaptedModes:
                 chars.append(type_chars)
 
         # Step 5
-        to_align = [i for indices in sets_of_types for i in indices]
-        matrices = self._get_representation_matrices([eigvecs[i] for i in to_align])
-        gammas = dict(zip(to_align, matrices, strict=True))
-        for reference, *others in sets_of_types:
-            for i in others:
-                eigvecs[i] = self._align(eigvecs[i], gammas[i], gammas[reference])
+        if align:
+            to_align = [i for indices in sets_of_types for i in indices]
+            matrices = self._get_representation_matrices([eigvecs[i] for i in to_align])
+            gammas = dict(zip(to_align, matrices, strict=True))
+            for reference, *others in sets_of_types:
+                for i in others:
+                    eigvecs[i] = self._align(
+                        eigvecs[i], gammas[i], gammas[reference], self._num_unitary
+                    )
 
         # Step 6
         order = np.argsort(eigvals, kind="stable")
@@ -609,6 +843,9 @@ class SymmetryAdaptedModes:
         self._frequencies = (
             np.sqrt(np.abs(vals_band_arr)) * np.sign(vals_band_arr) * self._factor
         )
+        self._irrep_types = []
+        self._type_dims = []
+        self._bases = []
 
     def _get_representation_matrices(
         self, sets: list[NDArray[np.cdouble]]
@@ -649,23 +886,28 @@ class SymmetryAdaptedModes:
                 gamma[i] = vecs[:, block].conj().T @ rotated[:, block]
         return gammas
 
+    @staticmethod
     def _align(
-        self,
         vecs: NDArray[np.cdouble],
         gammas_vecs: NDArray[np.cdouble],
         gammas_ref: NDArray[np.cdouble],
+        num_unitary: int,
     ) -> NDArray[np.cdouble]:
         """Rotate a degenerate set to transform like a reference set.
 
         With Gamma_E(g) = E^dagger T(g) E^(*) over all operations g (E^(*) is
-        conj(E) for antiunitary g), the matrix
+        conj(E) for antiunitary g), the average
 
-            J = sum over g of Gamma_vecs(g) R Gamma_reference(g)^dagger
+            J = sum over unitary g of Gamma_vecs(g) R Gamma_reference(g)^dagger
+                + sum over antiunitary g of
+                  Gamma_vecs(g) conj(R) Gamma_reference(g)^dagger
 
-        satisfies Gamma_vecs(g) J^(*) = J Gamma_reference(g), and by Schur's
-        lemma it is a multiple of a unitary matrix.  R runs over the matrix
-        units E_ab, and the J of largest norm is used.  With J = W S V^dagger,
-        vecs W V^dagger transforms by Gamma_reference.
+        of a matrix R satisfies Gamma_vecs(g) J^(*) = J Gamma_reference(g),
+        and by Schur's lemma it is a multiple of a unitary matrix.  R is a
+        complex Gaussian random matrix drawn with RANDOM_SEED, as Y of
+        _get_random_hermitian_matrix.  J is zero only for R in a set of
+        measure zero.  With J = W S V^dagger, vecs W V^dagger transforms by
+        Gamma_reference.
 
         Parameters
         ----------
@@ -679,6 +921,8 @@ class SymmetryAdaptedModes:
             Gamma_reference(g) of the first set of the same type, from
             _get_representation_matrices.
             shape=(num_operations, dim, dim), dtype=cdouble
+        num_unitary : int
+            Number of unitary operations, which precede the antiunitary ones.
 
         Returns
         -------
@@ -686,13 +930,20 @@ class SymmetryAdaptedModes:
             shape=(num_band, dim), dtype=cdouble
 
         """
-        # With R = E_ab, J[a, b] = sum over g of outer(Gamma_vecs(g)[:, a],
-        # conj(Gamma_reference(g)[:, b]))
-        js = np.einsum("gia,gjb->abij", gammas_vecs, gammas_ref.conj())
         dim = vecs.shape[1]
-        norms = np.linalg.norm(js.reshape(dim * dim, -1), axis=1)
-        a, b = divmod(int(np.argmax(norms)), dim)
-        w, _, vh = np.linalg.svd(js[a, b])
+        rng = np.random.default_rng(RANDOM_SEED)
+        r = rng.standard_normal((dim, dim)) + 1j * rng.standard_normal((dim, dim))
+        unitary = slice(None, num_unitary)
+        antiunitary = slice(num_unitary, None)
+        j = np.einsum(
+            "gia,ab,gjb->ij", gammas_vecs[unitary], r, gammas_ref[unitary].conj()
+        ) + np.einsum(
+            "gia,ab,gjb->ij",
+            gammas_vecs[antiunitary],
+            r.conj(),
+            gammas_ref[antiunitary].conj(),
+        )
+        w, _, vh = np.linalg.svd(j)
         return vecs @ (w @ vh)
 
     def _symmetrize(self, mat: NDArray[np.cdouble]) -> NDArray[np.cdouble]:
@@ -705,20 +956,25 @@ class SymmetryAdaptedModes:
         Parameters
         ----------
         mat : ndarray
-            shape=(num_band, num_band), dtype=cdouble
+            Matrix, or a stack of them along the leading axes, each of which
+            is averaged.
+            shape=(..., num_band, num_band), dtype=cdouble
 
         """
         mat_sym = np.zeros_like(mat)
         for op in self._operations:
             mat_sym += op.transform_matrix(mat)
         mat_sym /= len(self._operations)
-        return (mat_sym + mat_sym.conj().T) / 2
+        return (mat_sym + mat_sym.conj().swapaxes(-1, -2)) / 2
 
-    def _get_irreducible_subspaces(self) -> list[NDArray[np.cdouble]]:
+    def _get_irreducible_subspaces(
+        self, x_vals: NDArray[np.double], x_vecs: NDArray[np.cdouble]
+    ) -> list[NDArray[np.cdouble]]:
         """Return orthonormal bases U_k of irreducible invariant subspaces.
 
-        X = <(Y + Y^dagger) / 2> with Y a complex Gaussian random matrix
-        drawn with RANDOM_SEED.  X commutes with every T(S), so for
+        X = <(Y + Y^dagger) / 2>, with Y the complex Gaussian random matrix of
+        _get_random_hermitian_matrix, is diagonalized by the caller.  X
+        commutes with every T(S), so for
         X u = lambda u also X (T u) = lambda (T u): each eigenspace of X is
         closed under the operations.  By Schur's lemma a commuting matrix is
         X = sum over irreps mu of X_mu (x) I_(d_mu), so for a generic X each
@@ -739,17 +995,19 @@ class SymmetryAdaptedModes:
 
         Each basis has shape=(num_band, dim), dtype=cdouble.
 
+        Parameters
+        ----------
+        x_vals : ndarray
+            Eigenvalues of X in ascending order, so that degenerate ones are
+            adjacent.
+            shape=(num_band,), dtype=double
+        x_vecs : ndarray
+            Eigenvectors of X in columns.
+            shape=(num_band, num_band), dtype=cdouble
+
         """
-        n = len(self._dynamical_matrix)
-        rng = np.random.default_rng(RANDOM_SEED)
-        y = np.array(
-            rng.standard_normal((n, n)) + 1j * rng.standard_normal((n, n)),
-            dtype="cdouble",
-        )
-        x = self._symmetrize((y + y.conj().T) / 2)
-        # eigh returns the eigenvalues in ascending order, so degenerate ones
-        # are adjacent
-        vals, vecs = np.linalg.eigh(x)
+        n = len(x_vals)
+        vals, vecs = x_vals, x_vecs
         tolerance = SUBSPACE_TOLERANCE * max(np.abs(vals).max(), 1.0)
         # A new subspace starts at column i when vals[i] is apart from vals[i - 1]
         starts = [i for i in range(1, n) if vals[i] - vals[i - 1] > tolerance]
@@ -823,3 +1081,209 @@ class SymmetryAdaptedModes:
             else:  # no existing type matches
                 irrep_types.append(([k], chars))
         return irrep_types
+
+
+def _get_random_hermitian_matrix(num_band: int) -> NDArray[np.cdouble]:
+    """Return (Y + Y^dagger) / 2 for a complex Gaussian random matrix Y.
+
+    Y is drawn with RANDOM_SEED.
+
+    Returns
+    -------
+    ndarray
+        shape=(num_band, num_band), dtype=cdouble
+
+    """
+    rng = np.random.default_rng(RANDOM_SEED)
+    y = np.array(
+        rng.standard_normal((num_band, num_band))
+        + 1j * rng.standard_normal((num_band, num_band)),
+        dtype="cdouble",
+    )
+    return (y + y.conj().T) / 2
+
+
+def _run_modes(modes_list: list[SymmetryAdaptedModes], align: bool) -> None:
+    """Compute the modes of SymmetryAdaptedModes instances together.
+
+    The steps of the class docstring are run for all the instances stage by
+    stage.  The matrices of all the instances are diagonalized by a few calls
+    of the solver of phonors, and BLAS is called only between these calls,
+    not in a loop that also calls the solver.
+
+    Parameters
+    ----------
+    modes_list : list of SymmetryAdaptedModes
+        Instances from SymmetryAdaptedModes._from_dynamical_matrix_at_q, or
+        one being initialized.  They have the same number of bands, and the
+        list is not empty.
+    align : bool
+        Run step 5.
+
+    """
+    random_matrix = _get_random_hermitian_matrix(len(modes_list[0]._dynamical_matrix))
+    symmetrized = [
+        modes._symmetrize_random_and_dynamical_matrices(random_matrix)
+        for modes in modes_list
+    ]
+    x_eigenpairs = _eigh([x for x, _ in symmetrized])
+    projected = [
+        modes._get_projected_matrices(x_vals, x_vecs, dm_sym)
+        for modes, (x_vals, x_vecs), (_, dm_sym) in zip(
+            modes_list, x_eigenpairs, symmetrized, strict=True
+        )
+    ]
+    eigenpairs = _eigh([mat for mats in projected for mat in mats])
+    start = 0
+    for modes, mats in zip(modes_list, projected, strict=True):
+        modes._set_modes(eigenpairs[start : start + len(mats)], align)
+        start += len(mats)
+
+
+def get_degenerate_ids_by_symmetry(
+    dynamical_matrix: DynamicalMatrix,
+    qpoints: Sequence[Sequence[float]] | NDArray[np.double],
+    primitive_symmetry: Symmetry,
+    eigenvectors: NDArray[np.cdouble] | None = None,
+    with_time_reversal: bool = True,
+) -> NDArray[np.int64]:
+    """Return degenerate sets of bands found from symmetry.
+
+    The degenerate sets of SymmetryAdaptedModes are given for the bands of
+    ``eigenvectors``, in the form of get_degenerate_ids in
+    phonopy.phonon.degeneracy.
+
+    At the q-points found by _has_trivial_little_group, every band is a set
+    of its own.  At the other q-points, steps 1-4 and 6 of
+    SymmetryAdaptedModes are run for all of them together, and each band is
+    assigned to the sets by _get_degenerate_ids_of_eigenvectors.
+
+    Parameters
+    ----------
+    dynamical_matrix : DynamicalMatrix
+        Dynamical matrix.
+    qpoints : array_like
+        q-points in reduced coordinates of the reciprocal basis vectors.
+        shape=(num_qpoints, 3)
+    primitive_symmetry : Symmetry
+        Symmetry of the primitive cell.
+    eigenvectors : ndarray, optional
+        Eigenvectors in columns of the dynamical matrices at exactly these
+        q-points, in the convention of phonopy.  An eigenvector at q + G
+        differs from that at q by a phase on each atom, so it is not
+        accepted for q.  The band indices refer to the columns.  Without
+        them, the eigenvectors of the eigensolver are used, whose bands are
+        in ascending order of frequency.
+        shape=(num_qpoints, num_band, num_band), dtype=cdouble
+    with_time_reversal : bool, optional
+        Include antiunitary operations.  Default is True.
+
+    Returns
+    -------
+    ndarray
+        Smallest band index in the degenerate set of each band.
+        shape=(num_qpoints, num_band), dtype=int64
+
+    """
+    _qpoints = np.array(qpoints, dtype="double").reshape(-1, 3)
+    num_band = len(dynamical_matrix.primitive) * 3
+    if eigenvectors is not None and np.shape(eigenvectors) != (
+        len(_qpoints),
+        num_band,
+        num_band,
+    ):
+        raise ValueError(
+            "Shape of eigenvectors does not match the q-points and the number of bands."
+        )
+    data = _get_space_group_data(dynamical_matrix.primitive, primitive_symmetry)
+    is_unitary, is_antiunitary = _get_little_group_masks(
+        _qpoints, data, with_time_reversal
+    )
+    nontrivial = np.flatnonzero(
+        ~_has_trivial_little_group(_qpoints, data, is_unitary, is_antiunitary)
+    )
+
+    degenerate_ids = np.tile(np.arange(num_band, dtype="int64"), (len(_qpoints), 1))
+    if len(nontrivial) > 0:
+        dms = get_dynamical_matrices_at_qpoints(dynamical_matrix, _qpoints[nontrivial])
+        if eigenvectors is None:
+            _, eigvecs = diagonalize_dynamical_matrices(dms)
+            assert eigvecs is not None
+        else:
+            eigvecs = np.asarray(eigenvectors, dtype="cdouble")[nontrivial]
+        modes_list = [
+            SymmetryAdaptedModes._from_dynamical_matrix_at_q(
+                _qpoints[i],
+                _get_little_group_operations(
+                    _qpoints[i], data, is_unitary[i], is_antiunitary[i]
+                ),
+                dm,
+                None,
+            )
+            for i, dm in zip(nontrivial, dms, strict=True)
+        ]
+        _run_modes(modes_list, align=False)
+        for i, modes, eigvecs_at_q in zip(nontrivial, modes_list, eigvecs, strict=True):
+            degenerate_ids[i] = _get_degenerate_ids_of_eigenvectors(
+                modes.eigenvectors, modes.degenerate_sets, eigvecs_at_q
+            )
+    return degenerate_ids
+
+
+def _get_degenerate_ids_of_eigenvectors(
+    modes_eigenvectors: NDArray[np.cdouble],
+    degenerate_sets: list[list[int]],
+    eigenvectors: NDArray[np.cdouble],
+) -> NDArray[np.int64]:
+    """Return degenerate ids of given eigenvectors from sets of another basis.
+
+    With the eigenvectors E of SymmetryAdaptedModes and the given ones e_j,
+    the weight of band j in set k is
+
+        w[k, j] = sum over i in set k of |E[:, i]^dagger e_j|^2,
+
+    and the weights of a band sum to one.  Band j belongs to set k when
+    w[k, j] > OVERLAP_TOLERANCE, and to the set of its largest weight.  Bands
+    that belong to a common set are put in one degenerate set, also through
+    other bands, so that sets mixed in the given eigenvectors, as by an
+    eigensolver for sets whose frequencies agree to round-off, become one
+    set.
+
+    Parameters
+    ----------
+    modes_eigenvectors : ndarray
+        E.
+        shape=(num_band, num_band), dtype=cdouble
+    degenerate_sets : list of list of int
+        Columns of E of each set.
+    eigenvectors : ndarray
+        e_j in columns.
+        shape=(num_band, num_band), dtype=cdouble
+
+    Returns
+    -------
+    ndarray
+        Smallest band index in the degenerate set of each band.
+        shape=(num_band,), dtype=int64
+
+    """
+    num_band = eigenvectors.shape[1]
+    overlaps = np.abs(modes_eigenvectors.conj().T @ eigenvectors) ** 2
+    weights = np.array([overlaps[band_set].sum(axis=0) for band_set in degenerate_sets])
+    belongs = weights > OVERLAP_TOLERANCE
+    belongs[np.argmax(weights, axis=0), np.arange(num_band)] = True
+
+    # Union-find whose root is the smallest band index of each component
+    parent = list(range(num_band))
+
+    def find(j: int) -> int:
+        while parent[j] != j:
+            parent[j] = parent[parent[j]]
+            j = parent[j]
+        return j
+
+    for members in belongs:
+        roots = sorted({find(int(j)) for j in np.flatnonzero(members)})
+        for root in roots[1:]:
+            parent[root] = roots[0]
+    return np.array([find(j) for j in range(num_band)], dtype="int64")
