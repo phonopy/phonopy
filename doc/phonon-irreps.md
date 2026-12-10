@@ -7,6 +7,26 @@ other than the identity sends this q-point to itself. The pairs come from time
 reversal combined with a two-fold screw rotation. At {math}`\tilde q=(0.1,0.2,0)`,
 the same combination is a symmetry too, but it does not pair the bands.
 
+{numref}`fig_phirreps_zno_bands` shows the bands of ZnO along
+K–{math}`\Gamma`–A–L–H. On the line {math}`\Gamma`–A, the bands in pairs span
+irreducible subspaces of the space-group operations alone. On the lines A–L and
+L–H, which lie in the plane {math}`\tilde q_3=1/2` as (0.1, 0.2, 0.5) does,
+every band is in a pair, and every pair comes only with time reversal. The pairs
+are of case (b) of {numref}`phirreps_corep_table` on the line A–L and of case
+(c) on the line L–H. On the line K–{math}`\Gamma`, in the plane
+{math}`\tilde q_3=0`, no two bands form a pair.
+
+```{figure} ZnO-band-groups.png
+:name: fig_phirreps_zno_bands
+
+Phonon bands of ZnO in `example/ZnO`, drawn by the irreducible subspaces that
+`SymmetryAdaptedModes` gives. Cases (a), (b) and (c) are those of
+{numref}`phirreps_corep_table`. The dots mark irreducible subspaces of two bands
+of case (a) at K and of four bands of case (c) at A. The frequencies at
+{math}`\Gamma` are the limits {math}`\mathbf{q}\to 0` along each line with the
+non-analytical term correction, not those at exactly {math}`\Gamma`.
+```
+
 This page derives how the space-group operations and time reversal act on the
 phonon eigenvectors at one q-point, and which bands they require to have the
 same frequency. It is the group theory on which {ref}`symmetry_adapted_modes`
@@ -1184,7 +1204,10 @@ This section states, without proof, the facts about the representations with
 Cracknell ({ref}`phirreps_literature`). {ref}`symmetry_adapted_modes` uses them
 in step 3 of {ref}`symmodes_decomposition`, where irreducible subspaces are
 told apart by their dimensions and their characters for
-{math}`\mathcal{G}_{\mathbf{q}}`.
+{math}`\mathcal{G}_{\mathbf{q}}`. These facts assume that
+{math}`\mathcal{A}_{\mathbf{q}}` is not empty. When it is empty, time reversal
+adds no degeneracy at {math}`\mathbf{q}`, and the irreducible subspaces are
+those of {math}`\mathcal{G}_{\mathbf{q}}` alone.
 
 Fix one {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, and let a
 subspace with an orthonormal basis {math}`U` ({math}`3n_a\times d`) be closed
