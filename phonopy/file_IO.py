@@ -18,9 +18,9 @@ import yaml  # type: ignore[import-untyped]
 from numpy.typing import NDArray
 
 try:
-    from yaml import CLoader as Loader  # type: ignore[import-untyped]
+    from yaml import CSafeLoader as Loader  # type: ignore[import-untyped]
 except ImportError:
-    from yaml import Loader  # type: ignore[import-untyped]
+    from yaml import SafeLoader as Loader  # type: ignore[import-untyped]
 
 from phonopy.cui.settings import fracval
 from phonopy.exception import BORNFileParseError
