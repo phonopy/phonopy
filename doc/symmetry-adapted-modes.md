@@ -332,11 +332,14 @@ representations, it needs no character table, and it can include
 {math}`\mathcal{A}_{\mathbf{q}}`.
 
 The steps below find subspaces that are invariant and irreducible, in the sense
-of {ref}`phirreps_invariant` in {ref}`phonon_irreps`. A subspace is
+of the subsection on
+{ref}`subspaces invariant under the unitary and antiunitary operations <phirreps_invariant>`
+in {ref}`phonon_irreps`. A subspace is
 invariant when {math}`T(\mathrm{S}_{\mathbf{q}})` and
 {math}`T(\mathrm{S}^\star\Theta)\Theta` map it into itself, and irreducible
-when no smaller nonzero subspace is invariant. That section shows that the bands
-whose eigenvectors span an irreducible subspace have the same frequency. For an orthonormal basis
+when no smaller nonzero subspace is invariant. The subsection on
+{ref}`phirreps_three_cases` in {ref}`phonon_irreps` shows that the bands whose
+eigenvectors span an irreducible subspace have the same frequency. For an orthonormal basis
 {math}`U` ({math}`3n_a\times d`) of an invariant subspace, irreducible or not,
 the {math}`d\times d` matrices {math}`\Gamma_U` are defined by
 {math}`T(\mathrm{S}_{\mathbf{q}})U=U\Gamma_U(\mathrm{S}_{\mathbf{q}})` and

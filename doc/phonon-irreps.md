@@ -1,20 +1,28 @@
 (phonon_irreps)=
 # Irreducible representations of phonons
 
-This page derives how the space-group operations and time reversal act on the
-phonon eigenvectors at one q-point, and which bands they require to have the
-same frequency. {ref}`symmetry_adapted_modes` is based on this group theory.
+Some phonon bands at a q-point have the same frequency because the symmetry of
+the crystal requires it. A comparison of the calculated frequencies does not
+tell these bands from bands whose frequencies are equal or close by accident.
+This page derives, from the space-group operations and time reversal, which
+bands at one q-point must have the same frequency.
+{ref}`symmetry_adapted_modes` is based on this derivation, and it finds these
+bands without a frequency tolerance.
+
 The page treats these topics in order.
 
+- Which phonon bands of ZnO are degenerate, shown as an example before the
+  derivation.
 - The phase convention of the dynamical matrix that phonopy uses.
 - How a space-group operation and time reversal act on the eigenvectors.
 - The representative operations, one space-group operation for each rotation.
 - The little group of q, which includes time reversal.
-- The matrices that represent the operations of the little group, as
-  `phonopy/phonon/symmetry_adapted_modes.py` builds them.
-- Subspaces closed under the operations of the little group.
-- Why time reversal pairs the bands at some q-points, such as those of ZnO at
-  (1/4, 0, 1/2).
+- The matrices that represent the operations of the little group.
+- Subspaces closed under the unitary operations of the little group.
+- Representations with time reversal, which fall into three cases, and
+  Herring's test, which tells the cases apart.
+- Another phase convention of the dynamical matrix, called D-type, which
+  {ref}`symmetry_adapted_modes` does not use.
 
 This explanation is based on the group theory of lattice vibrations and of time
 reversal developed by C. Herring, A. A. Maradudin and S. H. Vosko, C. J.
@@ -797,7 +805,7 @@ This section considers only the unitary operations, the elements of
 spanned by eigenvectors at {math}`\mathbf{q}`, the condition that the subspace
 is closed under {math}`\mathcal{G}_{\mathbf{q}}`, and the condition that it is
 irreducible. The antiunitary operations of {math}`\mathcal{A}_{\mathbf{q}}` are
-set aside here and are added in the next two sections.
+set aside here and are added in the next section.
 
 ### Result of {math}`\mathrm{S}_{\mathbf{q}}` as a linear combination of eigenvectors
 
@@ -829,6 +837,7 @@ The {math}`3n_a` eigenvectors at {math}`\mathbf{q}` are orthonormal, so the
 result is always a linear combination of them. It can, however, be a linear
 combination of only {math}`d<3n_a` of them.
 
+(phirreps_span)=
 ### Subspace spanned by eigenvectors
 
 Orthonormal eigenvectors {math}`\mathbf{e}_1,\ldots,\mathbf{e}_d` of
@@ -857,7 +866,7 @@ The vectors {math}`\mathbf{e}_1,\ldots,\mathbf{e}_d` are therefore called an
 orthonormal basis of {math}`\operatorname{span}U`. The matrix {math}`U` is also
 called an orthonormal basis of {math}`\operatorname{span}U`.
 
-### Closed (invariant) subspaces and their representation
+### Closed subspaces and their representation
 
 Suppose that, for every
 {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}` and every
@@ -940,29 +949,51 @@ this case.
 (phirreps_corepresentations)=
 ## Representations with time reversal
 
-This section states, without proof, the facts about the representations with
-{math}`\mathcal{A}_{\mathbf{q}}`. They are treated in Chap. 7 of Bradley and
-Cracknell ({ref}`phirreps_literature`). {ref}`symmetry_adapted_modes` uses them
-in step 3 of {ref}`symmodes_decomposition`, where irreducible subspaces are
-told apart by their dimensions and their characters for
-{math}`\mathcal{G}_{\mathbf{q}}`. These facts assume that
-{math}`\mathcal{A}_{\mathbf{q}}` is not empty. When it is empty, time reversal
-adds no degeneracy at {math}`\mathbf{q}`, and the irreducible subspaces are
-those of {math}`\mathcal{G}_{\mathbf{q}}` alone.
+In ZnO at {math}`\tilde q=(1/4,0,1/2)`, a calculation with only the operations
+of {math}`\mathcal{G}_{\mathbf{q}}` gives 12 one-dimensional irreducible
+subspaces, but the 12 bands form six pairs, as the triangle on the line A–L in
+{numref}`fig_phirreps_zno_bands` shows. This section explains how time reversal
+gives this degeneracy. The section assumes that {math}`\mathcal{A}_{\mathbf{q}}`
+is not empty. Let {math}`U` be an orthonormal basis of an irreducible subspace
+{math}`\operatorname{span}U` of {math}`\mathcal{G}_{\mathbf{q}}`
+({ref}`phirreps_span`). An operation
+{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}` sends {math}`U` to
+
+```{math}
+:label: phirreps_u_bar
+\bar U=T(\mathrm{S}^\star\Theta)\Theta U=T(\mathrm{S}^\star\Theta)U^*,
+```
+
+and {math}`\operatorname{span}\bar U` is also an irreducible subspace of
+{math}`\mathcal{G}_{\mathbf{q}}`. When
+{math}`\operatorname{span}U\cap\operatorname{span}\bar U=\{0\}`, the bands of
+{math}`\operatorname{span}U` and of {math}`\operatorname{span}\bar U` are
+degenerate.
 
 (phirreps_invariant)=
-### Invariant subspaces
+### Subspaces invariant under {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`
 
-Suppose that {math}`\operatorname{span}U` is closed under
-{math}`\mathcal{G}_{\mathbf{q}}` and that, in addition,
-{math}`T(\mathrm{S}^\star\Theta)\Theta` sends each column of {math}`U` to a
-linear combination of the columns, for every
-{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`. Then
-{math}`\operatorname{span}U` is said to be invariant. An invariant subspace is
-irreducible when no smaller nonzero subspace of it is invariant. For an
-orthonormal basis {math}`U` of an invariant subspace,
-{math}`T(\mathrm{S}^\star\Theta)\Theta U=U\Gamma_U(\mathrm{S}^\star\Theta)`
-defines the {math}`d\times d` matrix
+The subspaces of the section on
+{ref}`subspaces closed under the unitary operations <phirreps_invariant_subspaces>`
+are closed under {math}`\mathcal{G}_{\mathbf{q}}` only. This subsection adds
+the operations of {math}`\mathcal{A}_{\mathbf{q}}`, and it shows that the bands
+of {math}`\operatorname{span}U` and of {math}`\operatorname{span}\bar U` have
+the same frequency.
+
+Let {math}`\operatorname{span}U` be closed under
+{math}`\mathcal{G}_{\mathbf{q}}`. Suppose that, for every
+{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`,
+
+```{math}
+T(\mathrm{S}^\star\Theta)\Theta U=U\,\Gamma_U(\mathrm{S}^\star\Theta)
+```
+
+with a {math}`d\times d` matrix {math}`\Gamma_U(\mathrm{S}^\star\Theta)`. Then
+{math}`\operatorname{span}U` is said to be invariant under
+{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`. An
+invariant subspace is irreducible when no smaller nonzero subspace of it is
+invariant. Multiplying by
+{math}`U^\dagger` from the left gives
 
 ```{math}
 :label: phirreps_gamma_u_anti
@@ -984,29 +1015,25 @@ D^{\mathrm{C}}(\mathbf{q})\,T(\mathrm{S}^\star\Theta)\mathbf{e}^*
 =\omega^2\,T(\mathrm{S}^\star\Theta)\mathbf{e}^*.
 ```
 
-The argument of the section on
-{ref}`subspaces closed under the unitary operations <phirreps_invariant_subspaces>`,
-with
-{math}`T(\mathrm{S}^\star\Theta)\Theta` added to the operations, shows that the
-bands whose eigenvectors span an irreducible invariant subspace have the same
-frequency.
+The columns of {math}`U` have one eigenvalue {math}`\omega^2` (the section on
+{ref}`subspaces closed under the unitary operations <phirreps_invariant_subspaces>`).
+By the equation above, the columns of {math}`\bar U` in Eq.
+{eq}`phirreps_u_bar` have the same eigenvalue {math}`\omega^2`. The bands of
+{math}`\operatorname{span}U` and of {math}`\operatorname{span}\bar U` therefore
+have the same frequency.
 
-### Three cases
+(phirreps_three_cases)=
+### Three kinds of irreducible invariant subspaces
 
-Fix one {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, and let a
-subspace with an orthonormal basis {math}`U` ({math}`3n_a\times d`) be closed
-under {math}`\mathcal{G}_{\mathbf{q}}` and carry an irreducible representation
-of {math}`\mathcal{G}_{\mathbf{q}}`. Its matrices
-{math}`\Gamma_U(\mathrm{S}_{\mathbf{q}})=U^\dagger T(\mathrm{S}_{\mathbf{q}})U`
-are those of Eq. {eq}`phirreps_gamma_u`, which needs only that the subspace is
-closed under {math}`\mathcal{G}_{\mathbf{q}}`. For
+Fix one {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, and let
+{math}`U` ({math}`3n_a\times d`) and {math}`\bar U` be those of Eq.
+{eq}`phirreps_u_bar`. For
 {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}`, the product
 {math}`(\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star` is in
 {math}`\mathcal{G}_{\mathbf{q}}` up to a lattice translation. The columns of
-{math}`\bar U=T(\mathrm{S}^\star\Theta)\Theta U=T(\mathrm{S}^\star\Theta)U^*`
-are orthonormal, because {math}`T(\mathrm{S}^\star\Theta)` is unitary, and they
-therefore span a subspace closed under {math}`\mathcal{G}_{\mathbf{q}}` with the
-matrices
+{math}`\bar U` are orthonormal, because {math}`T(\mathrm{S}^\star\Theta)` is
+unitary, and they span a subspace closed under {math}`\mathcal{G}_{\mathbf{q}}`
+with the matrices
 
 ```{math}
 \Gamma_{\bar U}(\mathrm{S}_{\mathbf{q}})
@@ -1014,20 +1041,20 @@ matrices
 ```
 
 up to phase factors, where the complex conjugate comes from {math}`\Theta`.
-{math}`\Gamma_{\bar U}` is irreducible and has dimension {math}`d`. By the
-definition of {math}`\bar U`, {math}`\mathrm{S}^\star\Theta` sends the columns
-of {math}`U` to the columns of {math}`\bar U`. Every element of
+{math}`\Gamma_{\bar U}` is irreducible and has dimension {math}`d`. Every
+element of
 {math}`\mathcal{A}_{\mathbf{q}}` is the product of an element of
 {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathrm{S}^\star\Theta`.
 
-The subspaces {math}`\operatorname{span}U` and
-{math}`\operatorname{span}\bar U` are both closed under
-{math}`\mathcal{G}_{\mathbf{q}}`, and so is their intersection. The intersection
+{math}`\operatorname{span}U` and {math}`\operatorname{span}\bar U` are closed
+under {math}`\mathcal{G}_{\mathbf{q}}`, and so is
+{math}`\operatorname{span}U\cap\operatorname{span}\bar U`. The intersection
 is a subspace of {math}`\operatorname{span}U`, and {math}`\Gamma_U` is
 irreducible. The intersection is therefore either {math}`\operatorname{span}U`
 itself or only the zero vector. In the first case,
-{math}`\operatorname{span}\bar U=\operatorname{span}U`, because both subspaces
-have dimension {math}`d`.
+{math}`\operatorname{span}\bar U=\operatorname{span}U`, because
+{math}`\operatorname{span}\bar U` has the same dimension {math}`d` as
+{math}`\operatorname{span}U`.
 
 When {math}`\operatorname{span}\bar U=\operatorname{span}U`, the columns of
 {math}`\bar U` are in {math}`\operatorname{span}U`, and {math}`\bar U=UW` with
@@ -1042,17 +1069,18 @@ T(\mathrm{S}^\star\Theta)\,(U\boldsymbol{\alpha})^*=\bar U\boldsymbol{\alpha}^*
 
 which is again in {math}`\operatorname{span}U`. The subspace
 {math}`\operatorname{span}U` is therefore closed under
-{math}`\mathcal{A}_{\mathbf{q}}` as well. It is then the smallest subspace that
+{math}`\mathcal{A}_{\mathbf{q}}` as well. {math}`\operatorname{span}U` is then
+the smallest subspace that
 contains the columns of {math}`U` and is closed under
 {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`. Since
 {math}`\bar U=UW`, {math}`\Gamma_{\bar U}=W^\dagger\Gamma_U W`, which is
 equivalent to {math}`\Gamma_U`.
 
-When the intersection is only the zero vector, the smallest such subspace is the
-direct sum {math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, which
+When the intersection is only the zero vector, the smallest invariant subspace
+that contains the columns of {math}`U` is the direct sum {math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, which
 has dimension {math}`2d`. Let {math}`[\,U\ \ \bar U\,]` be the
 {math}`3n_a\times 2d` matrix whose columns are those of {math}`U` followed by
-those of {math}`\bar U`. Its columns are a basis of this direct sum. Both
+those of {math}`\bar U`. Its columns are a basis of this direct sum.
 {math}`\operatorname{span}U` and {math}`\operatorname{span}\bar U` are closed
 under {math}`\mathcal{G}_{\mathbf{q}}`, so that
 
@@ -1073,7 +1101,7 @@ can be equivalent to {math}`\Gamma_U` or not.
 
 {numref}`phirreps_corep_table` lists the three cases, named (a), (b) and (c).
 
-~~~{table} Smallest invariant space that contains the columns of {math}`U`
+~~~{table} Smallest subspace invariant under {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}` that contains the columns of {math}`U`
 :name: phirreps_corep_table
 
 | Case | {math}`\operatorname{span}U\cap\operatorname{span}\bar U` | {math}`\Gamma_{\bar U}` | Smallest invariant space | Dimension | Restriction to {math}`\mathcal{G}_{\mathbf{q}}` | {math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert` |
@@ -1091,37 +1119,53 @@ The restriction to {math}`\mathcal{G}_{\mathbf{q}}` determines the case and
 is the sum of two equivalent irreducible representations. In case (c), it is the
 sum of two irreducible representations that are not equivalent. {math}`\Gamma_U`
 is one of the two, and {math}`\Gamma_{\bar U}` is the other. In case (c), the
-smallest such subspace that contains the columns of {math}`\bar U` is also
+smallest invariant subspace that contains the columns of {math}`\bar U` is also
 {math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, so the case does
 not depend on which of the two is called {math}`\Gamma_U`. Two irreducible
 subspaces with the same dimension and the same characters for
 {math}`\mathcal{G}_{\mathbf{q}}` therefore have the same case and equivalent
-{math}`\Gamma_U`.
+{math}`\Gamma_U`. {ref}`symmetry_adapted_modes` uses this fact in step 3 of
+{ref}`symmodes_decomposition`, where irreducible subspaces are told apart by
+their dimensions and their characters for {math}`\mathcal{G}_{\mathbf{q}}`.
+
+An irreducible invariant subspace contains an irreducible subspace
+{math}`\operatorname{span}U` of {math}`\mathcal{G}_{\mathbf{q}}`. The smallest
+invariant subspace that contains the columns of {math}`U` is inside the
+irreducible invariant subspace, and it is therefore equal to the irreducible
+invariant subspace. By {numref}`phirreps_corep_table`, the irreducible
+invariant subspace is {math}`\operatorname{span}U` or
+{math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, and its bands have
+the same frequency.
 
 (phirreps_herring_test)=
 ### Herring's test
 
 The cases of {numref}`phirreps_corep_table` are defined by comparing
 {math}`\operatorname{span}U` with {math}`\operatorname{span}\bar U`. C. Herring
-gave a test that tells the three cases apart from {math}`U` alone. Applying an
-operation {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}` twice to an
-eigenvector gives
+gave a test that tells the three cases apart without {math}`\bar U`. This page
+states the test without proof. Chap. 7 of Bradley and Cracknell
+({ref}`phirreps_literature`) treats it. An operation
+{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}` applied twice acts on
+an eigenvector as
 
 ```{math}
 T(\mathrm{S}^\star\Theta)\Theta\,T(\mathrm{S}^\star\Theta)\Theta
 =T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*.
 ```
 
-By Eq. {eq}`phirreps_product_phase_anti`, this is {math}`c\,T(\mathrm{S}_3)`,
+By Eq. {eq}`phirreps_product_phase_anti`,
+{math}`T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*=c\,T(\mathrm{S}_3)`,
 where {math}`\mathrm{S}_3` is the representative operation with the rotation
-{math}`\mathrm{R}^2`. It is therefore the matrix of an operation of
-{math}`\mathcal{G}_{\mathbf{q}}` up to the phase factor {math}`c`, and it maps
-{math}`\operatorname{span}U` into itself. Its trace on
+{math}`\mathrm{R}^2`. {math}`\mathrm{S}_3` is in
+{math}`\mathcal{G}_{\mathbf{q}}`, so
+{math}`T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*` maps
+{math}`\operatorname{span}U` into itself, and its trace on
 {math}`\operatorname{span}U` is
 
 ```{math}
 \chi_U\bigl((\mathrm{S}^\star\Theta)^2\bigr)
-=\operatorname{tr}\bigl(U^\dagger\,T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*\,U\bigr).
+=\operatorname{tr}\bigl(U^\dagger\,T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*\,U\bigr)
+=c\,\operatorname{tr}\Gamma_U(\mathrm{S}_3).
 ```
 
 Herring's test is
@@ -1214,7 +1258,8 @@ therefore {math}`\mathrm{S}^\star`, and {math}`h=-t+t=0`. The factor is
 (phirreps_irreducibility_test)=
 ### Test of irreducibility
 
-Every irreducible invariant subspace has a value of
+Every irreducible subspace invariant under {math}`\mathcal{G}_{\mathbf{q}}` and
+{math}`\mathcal{A}_{\mathbf{q}}` has a value of
 {math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert` in the last
 column of {numref}`phirreps_corep_table`, which is 1, 4 or 2. A reducible
 subspace can have one of these values too. An example, when
