@@ -457,7 +457,7 @@ many q-points such as the q-points of a mesh. It does this with less
 computation than <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> run at each q-point. It diagonalizes no
 matrix at a q-point where every irreducible subspace is one-dimensional, and it
 diagonalizes the matrices of the other q-points together (<a class="reference internal" href="#symmodes-many-qpoints"><span class="std std-ref">Irreducible subspaces on many q-points</span></a>).</p>
-<p>The group theory on which the method rests is given in <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>.
+<p>The method is based on the group theory given in <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>.
 That page derives how the space-group operations and time reversal act on the
 eigenvectors, defines the little group of q and the matrices that represent its
 operations, and shows why time reversal pairs the bands at some q-points. This
@@ -594,10 +594,10 @@ the factor <span class="math notranslate nohighlight">\(\exp(2\pi i\,\tilde G\cd
 atom <span class="math notranslate nohighlight">\(j\)</span>. The C-type eigenvectors of one mode labelled
 <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span> are related by
 <span class="math notranslate nohighlight">\(\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})=V(\mathbf{G})\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q}+\mathbf{G})\)</span>
-(Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-ec-shift">(2)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>).</p></li>
+(Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-ec-shift">(3)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>).</p></li>
 <li><p><span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> are the
 two parts of the little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>
-(<a class="reference internal" href="phonon-irreps.html#phirreps-little-group-of-q"><span class="std std-ref">Little group of q</span></a>). <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has one
+(<a class="reference internal" href="phonon-irreps.html#phirreps-little-group-of-q"><span class="std std-ref">Unitary and antiunitary operations of the little group</span></a>). <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has one
 space-group operation <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> for each rotation
 <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> with <span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}\)</span>.
 <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> has the product
@@ -607,21 +607,22 @@ space-group operation <span class="math notranslate nohighlight">\(\mathrm{S}_{\
 <span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|\)</span> is either zero or
 <span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>.</p></li>
 <li><p><span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})\)</span> and <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\)</span> are
-the unitary <span class="math notranslate nohighlight">\(3n_a\times3n_a\)</span> matrices of Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-t">(9)</a> of
-<a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>. <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> acts on an eigenvector
+the unitary <span class="math notranslate nohighlight">\(3n_a\times3n_a\)</span> matrices of Eqs. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-t">(13)</a> and
+<a class="reference internal" href="phonon-irreps.html#equation-phirreps-t-anti">(14)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>. <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> acts on an eigenvector
 at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> as <span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})\)</span>, and
 <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> acts as <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta\)</span>
-(<a class="reference internal" href="phonon-irreps.html#phirreps-representation-matrix"><span class="std std-ref">Representation matrix</span></a>).</p></li>
+(<a class="reference internal" href="phonon-irreps.html#phirreps-representation-matrix"><span class="std std-ref">Representation matrices of the little group</span></a>).</p></li>
 <li><p><span class="math notranslate nohighlight">\(c\)</span> is the phase factor in the products of these matrices,
-<span class="math notranslate nohighlight">\(T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)\)</span> for
-<span class="math notranslate nohighlight">\(\mathrm{S}_1\in\mathcal{G}_{\mathbf{q}}\)</span> and
-<span class="math notranslate nohighlight">\(T(\mathrm{S}_1)T(\mathrm{S}_2)^*=c\,T(\mathrm{S}_3)\)</span> for
-<span class="math notranslate nohighlight">\(\mathrm{S}_1\in\mathcal{A}_{\mathbf{q}}\)</span>, where <span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span>
-is the operation of the little group with the rotation
-<span class="math notranslate nohighlight">\(\mathrm{R}_1\mathrm{R}_2\)</span> and <span class="math notranslate nohighlight">\(|c|=1\)</span> (Eq.
-<a class="reference internal" href="phonon-irreps.html#equation-phirreps-product-phase">(11)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>). A product of two
-operations in the argument of <span class="math notranslate nohighlight">\(T\)</span> or <span class="math notranslate nohighlight">\(\Gamma\)</span> denotes
-<span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span>.</p></li>
+<span class="math notranslate nohighlight">\(T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)\)</span>,
+<span class="math notranslate nohighlight">\(T(\mathrm{S}_1)T(\mathrm{S}_2\Theta)=c\,T(\mathrm{S}_3\Theta)\)</span>,
+<span class="math notranslate nohighlight">\(T(\mathrm{S}_1\Theta)T(\mathrm{S}_2)^*=c\,T(\mathrm{S}_3\Theta)\)</span> and
+<span class="math notranslate nohighlight">\(T(\mathrm{S}_1\Theta)T(\mathrm{S}_2\Theta)^*=c\,T(\mathrm{S}_3)\)</span>,
+where <span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span> is the representative operation with the rotation
+<span class="math notranslate nohighlight">\(\mathrm{R}_1\mathrm{R}_2\)</span> and <span class="math notranslate nohighlight">\(|c|=1\)</span> (Eqs.
+<a class="reference internal" href="phonon-irreps.html#equation-phirreps-product-phase">(18)</a> and <a class="reference internal" href="phonon-irreps.html#equation-phirreps-product-phase-anti">(19)</a> of
+<a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>). A product of two elements of the little group in the
+argument of <span class="math notranslate nohighlight">\(T\)</span> or <span class="math notranslate nohighlight">\(\Gamma\)</span> denotes the element of the little
+group that it equals up to a lattice translation.</p></li>
 </ul>
 </section>
 <section id="symmodes-little-group-operations">
@@ -639,7 +640,7 @@ or <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\)</spa
 <span class="math notranslate nohighlight">\(3n_a\times3n_a\)</span> matrix. In each column of atom <span class="math notranslate nohighlight">\(j'\)</span>, this matrix
 has one nonzero <span class="math notranslate nohighlight">\(3\times3\)</span> block, in the row of atom
 <span class="math notranslate nohighlight">\(\sigma_{\mathrm{S}}(j')\)</span>. The block is <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> multiplied by a
-phase factor (Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-t-elements">(13)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>). In the
+phase factor (Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-t-elements">(21)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>). In the
 table, <span class="math notranslate nohighlight">\(\mathrm{S}=\{\mathrm{R}|\tau\}\)</span> is <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span>
 for an element of <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and
 <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> for an element <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> of
@@ -655,7 +656,7 @@ for an element of <span class="math notranslate nohighlight">\(\mathcal{G}_{\mat
 <td><p><span class="math notranslate nohighlight">\(\sigma_{\mathrm{S}}(j')\)</span></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">phases[j']</span></code></p></td>
-<td><p>Phase factor of the block of atom <span class="math notranslate nohighlight">\(j'\)</span>, Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-phase">(12)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a></p></td>
+<td><p>Phase factor of the block of atom <span class="math notranslate nohighlight">\(j'\)</span>, Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-phase">(20)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rotation_cartesian</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(\mathrm{R}\)</span></p></td>
@@ -679,7 +680,7 @@ symmetrized lattice and positions of <a class="reference internal" href="#symmod
 <section id="symmodes-symmetrized-geometry">
 <span id="symmetrized-geometry"></span><h2>Symmetrized geometry<a class="headerlink" href="#symmodes-symmetrized-geometry" title="Link to this heading">#</a></h2>
 <p>The relation <span class="math notranslate nohighlight">\(T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)\)</span> (Eq.
-<a class="reference internal" href="phonon-irreps.html#equation-phirreps-product-phase">(11)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>) and the orthogonality of
+<a class="reference internal" href="phonon-irreps.html#equation-phirreps-product-phase">(18)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>) and the orthogonality of
 <span class="math notranslate nohighlight">\(\mathrm{R}\)</span> hold only for a lattice and positions with
 exact symmetry. An input file gives them with a finite number of digits, for
 example one third as eight digits, and the error can exceed the tolerance used
@@ -754,8 +755,8 @@ For <span class="math notranslate nohighlight">\(\mathrm{S}'_{\mathbf{q}}\in\mat
 =\langle M\rangle.\]</div>
 <p>The first equality uses <span class="math notranslate nohighlight">\(T(\mathrm{S}'_{\mathbf{q}})T(\mathrm{S}_{\mathbf{q}})=c\,T(\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}})\)</span>
 and <span class="math notranslate nohighlight">\(T(\mathrm{S}'_{\mathbf{q}})T(\mathrm{S}^\star\Theta)=c\,T(\mathrm{S}'_{\mathbf{q}}\mathrm{S}^\star\Theta)\)</span>
-with <span class="math notranslate nohighlight">\(|c|^2=1\)</span>, where <span class="math notranslate nohighlight">\(\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}}\)</span> denotes
-<span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span> (<a class="reference internal" href="#symmodes-notation"><span class="std std-ref">Notation</span></a>). The
+with <span class="math notranslate nohighlight">\(|c|^2=1\)</span>, where a product of two elements in the argument of
+<span class="math notranslate nohighlight">\(T\)</span> denotes an element of the little group (<a class="reference internal" href="#symmodes-notation"><span class="std std-ref">Notation</span></a>). The
 second equality holds because <span class="math notranslate nohighlight">\(\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}}\)</span> runs over
 <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> when <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> does, and
 <span class="math notranslate nohighlight">\(\mathrm{S}'_{\mathbf{q}}\mathrm{S}^\star\Theta\)</span> runs over <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> when
@@ -766,28 +767,28 @@ the two sums gives
 <p>In the language of group theory, <span class="math notranslate nohighlight">\(\langle M\rangle\)</span> is the projection of
 <span class="math notranslate nohighlight">\(M\)</span> onto the totally symmetric representation, in the space of
 <span class="math notranslate nohighlight">\(3n_a\times3n_a\)</span> matrices on which <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and
-<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> act as in the table of
-<a class="reference internal" href="phonon-irreps.html#phirreps-representation-matrix"><span class="std std-ref">Representation matrix</span></a> in <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>. Unlike the projections onto other
-irreducible representations, it needs no character table, and it can include
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> act as in Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-t-action">(15)</a> of
+<a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>. Unlike the projections onto other irreducible
+representations, it needs no character table, and it can include
 <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>.</p>
 <p>The steps below find subspaces that are invariant and irreducible, in the sense
-of <a class="reference internal" href="phonon-irreps.html#phirreps-invariant-subspaces"><span class="std std-ref">Invariant and irreducible subspaces</span></a> in <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>. A subspace is
+of the subsection on
+<a class="reference internal" href="phonon-irreps.html#phirreps-invariant"><span class="std std-ref">subspaces invariant under the unitary and antiunitary operations</span></a>
+in <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>. A subspace is
 invariant when <span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})\)</span> and
 <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta\)</span> map it into itself, and irreducible
-when no smaller nonzero subspace is invariant. When an irreducible subspace is
-spanned by eigenvectors of the dynamical matrix, the dynamical matrix is a
-multiple of the identity in it by Schur’s lemma, and the bands of these
-eigenvectors have the same frequency. An invariant subspace of
-dimension <span class="math notranslate nohighlight">\(d\)</span>, irreducible or not, spanned by the columns of an
-orthonormal basis <span class="math notranslate nohighlight">\(U\)</span> (<span class="math notranslate nohighlight">\(3n_a\times d\)</span>), carries a representation
-with the <span class="math notranslate nohighlight">\(d\times d\)</span> matrices</p>
+when no smaller nonzero subspace is invariant. The subsection on
+<a class="reference internal" href="phonon-irreps.html#phirreps-three-cases"><span class="std std-ref">Three kinds of irreducible invariant subspaces</span></a> in <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a> shows that the bands whose
+eigenvectors span an irreducible subspace have the same frequency. For an orthonormal basis
+<span class="math notranslate nohighlight">\(U\)</span> (<span class="math notranslate nohighlight">\(3n_a\times d\)</span>) of an invariant subspace, irreducible or not,
+the <span class="math notranslate nohighlight">\(d\times d\)</span> matrices <span class="math notranslate nohighlight">\(\Gamma_U\)</span> are defined by
+<span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})U=U\Gamma_U(\mathrm{S}_{\mathbf{q}})\)</span> and
+<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta U=U\Gamma_U(\mathrm{S}^\star\Theta)\)</span>,
+and are</p>
 <div class="math notranslate nohighlight" id="equation-symmodes-gamma-u">
 <span class="eqno">(2)<a class="headerlink" href="#equation-symmodes-gamma-u" title="Link to this equation">#</a></span>\[\Gamma_U(\mathrm{S}_{\mathbf{q}})=U^\dagger T(\mathrm{S}_{\mathbf{q}})U,
 \qquad
-\Gamma_U(\mathrm{S}^\star\Theta)=U^\dagger T(\mathrm{S}^\star\Theta)U^*,\]</div>
-<p>so that
-<span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})U=U\Gamma_U(\mathrm{S}_{\mathbf{q}})\)</span> and
-<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta U=U\Gamma_U(\mathrm{S}^\star\Theta)\)</span>.</p>
+\Gamma_U(\mathrm{S}^\star\Theta)=U^\dagger T(\mathrm{S}^\star\Theta)U^*.\]</div>
 <section id="steps">
 <h3>Steps<a class="headerlink" href="#steps" title="Link to this heading">#</a></h3>
 <ol class="arabic">
@@ -973,7 +974,7 @@ irreducible under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mat
 here. For the structures in <code class="docutils literal notranslate"><span class="pre">test/phonon/test_symmetry_adapted_modes.py</span></code>,
 <code class="docutils literal notranslate"><span class="pre">test_sets_are_irreducible</span></code> checks that the subspaces spanned by the
 <span class="math notranslate nohighlight">\(U^D_{\mu,n}\)</span> satisfy the last column of <a class="reference internal" href="phonon-irreps.html#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>,
-as irreducible subspaces do. Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-irreducibility">(17)</a> of
+as irreducible subspaces do. Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-irreducibility">(27)</a> of
 <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a> tests irreducibility itself
 (<a class="reference internal" href="phonon-irreps.html#phirreps-irreducibility-test"><span class="std std-ref">Test of irreducibility</span></a>). For an invariant subspace with an
 orthonormal basis <span class="math notranslate nohighlight">\(V\)</span>, the number <span class="math notranslate nohighlight">\(n_V\)</span> of that equation is the
@@ -998,7 +999,7 @@ the little group. The identity sends every vector to itself, so every
 one-dimensional space spanned by an eigenvector is invariant, and every
 irreducible subspace is one-dimensional.</p>
 <p>When <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> has one element
-<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>, <a class="reference internal" href="phonon-irreps.html#phirreps-antiunitary"><span class="std std-ref">Degeneracy from the antiunitary operations</span></a> in
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>, <a class="reference internal" href="phonon-irreps.html#phirreps-antiunitary"><span class="std std-ref">Squares that are lattice translations</span></a> in
 <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a> shows that the irreducible subspaces depend only on
 <span class="math notranslate nohighlight">\(\tilde q\)</span> and on the rotation <span class="math notranslate nohighlight">\(\tilde R\)</span> and the translation
 <span class="math notranslate nohighlight">\(t\)</span> of <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> in crystallographic coordinates. Let</p>
@@ -1026,14 +1027,14 @@ does not. <code class="docutils literal notranslate"><span class="pre">SymmetryA
 case as one eigenspace of <span class="math notranslate nohighlight">\(X\)</span> with dimension two
 (<a class="reference internal" href="#symmodes-commuting-matrices"><span class="std std-ref">Form of a matrix that commutes with the operations</span></a>). When <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has
 more operations than the identity, the module does not use the test of
-<a class="reference internal" href="phonon-irreps.html#phirreps-antiunitary"><span class="std std-ref">Degeneracy from the antiunitary operations</span></a>. <span class="math notranslate nohighlight">\(X\)</span> is then averaged over
+<a class="reference internal" href="phonon-irreps.html#phirreps-antiunitary"><span class="std std-ref">Squares that are lattice translations</span></a>. <span class="math notranslate nohighlight">\(X\)</span> is then averaged over
 <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> as well as over <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>
 by Eq. <a class="reference internal" href="#equation-symmodes-group-average">(1)</a>, and the eigenspaces of <span class="math notranslate nohighlight">\(X\)</span> give the
 irreducible subspaces (<a class="reference internal" href="#symmodes-commuting-matrices"><span class="std std-ref">Form of a matrix that commutes with the operations</span></a>).</p>
 <p>At a q-point where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity and
 time reversal does not pair the bands, <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code>
 diagonalizes no matrix. The function finds the
-little group of every q-point by Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-little-group">(8)</a> of
+little group of every q-point by Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-little-group">(12)</a> of
 <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>, for all q-points at once. It then divides the q-points
 into two kinds.</p>
 <ol class="arabic simple">

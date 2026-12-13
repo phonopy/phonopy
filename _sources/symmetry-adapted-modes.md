@@ -14,7 +14,7 @@ computation than `SymmetryAdaptedModes` run at each q-point. It diagonalizes no
 matrix at a q-point where every irreducible subspace is one-dimensional, and it
 diagonalizes the matrices of the other q-points together ({ref}`symmodes_many_qpoints`).
 
-The group theory on which the method rests is given in {ref}`phonon_irreps`.
+The method is based on the group theory given in {ref}`phonon_irreps`.
 That page derives how the space-group operations and time reversal act on the
 eigenvectors, defines the little group of q and the matrices that represent its
 operations, and shows why time reversal pairs the bands at some q-points. This
@@ -155,21 +155,22 @@ The symbols below are defined in {ref}`phonon_irreps`.
   {math}`|\mathcal{A}_{\mathbf{q}}|` is either zero or
   {math}`|\mathcal{G}_{\mathbf{q}}|`.
 - {math}`T(\mathrm{S}_{\mathbf{q}})` and {math}`T(\mathrm{S}^\star\Theta)` are
-  the unitary {math}`3n_a\times3n_a` matrices of Eq. {eq}`phirreps_t` of
-  {ref}`phonon_irreps`. {math}`\mathrm{S}_{\mathbf{q}}` acts on an eigenvector
+  the unitary {math}`3n_a\times3n_a` matrices of Eqs. {eq}`phirreps_t` and
+  {eq}`phirreps_t_anti` of {ref}`phonon_irreps`. {math}`\mathrm{S}_{\mathbf{q}}` acts on an eigenvector
   at {math}`\mathbf{q}` as {math}`T(\mathrm{S}_{\mathbf{q}})`, and
   {math}`\mathrm{S}^\star\Theta` acts as {math}`T(\mathrm{S}^\star\Theta)\Theta`
   ({ref}`phirreps_representation_matrix`).
 - {math}`c` is the phase factor in the products of these matrices,
-  {math}`T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)` for
-  {math}`\mathrm{S}_1\in\mathcal{G}_{\mathbf{q}}` and
-  {math}`T(\mathrm{S}_1)T(\mathrm{S}_2)^*=c\,T(\mathrm{S}_3)` for
-  {math}`\mathrm{S}_1\in\mathcal{A}_{\mathbf{q}}`, where {math}`\mathrm{S}_3`
-  is the operation of the little group with the rotation
-  {math}`\mathrm{R}_1\mathrm{R}_2` and {math}`|c|=1` (Eq.
-  {eq}`phirreps_product_phase` of {ref}`phonon_irreps`). A product of two
-  operations in the argument of {math}`T` or {math}`\Gamma` denotes
-  {math}`\mathrm{S}_3`.
+  {math}`T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)`,
+  {math}`T(\mathrm{S}_1)T(\mathrm{S}_2\Theta)=c\,T(\mathrm{S}_3\Theta)`,
+  {math}`T(\mathrm{S}_1\Theta)T(\mathrm{S}_2)^*=c\,T(\mathrm{S}_3\Theta)` and
+  {math}`T(\mathrm{S}_1\Theta)T(\mathrm{S}_2\Theta)^*=c\,T(\mathrm{S}_3)`,
+  where {math}`\mathrm{S}_3` is the representative operation with the rotation
+  {math}`\mathrm{R}_1\mathrm{R}_2` and {math}`|c|=1` (Eqs.
+  {eq}`phirreps_product_phase` and {eq}`phirreps_product_phase_anti` of
+  {ref}`phonon_irreps`). A product of two elements of the little group in the
+  argument of {math}`T` or {math}`\Gamma` denotes the element of the little
+  group that it equals up to a lattice translation.
 
 (symmodes_little_group_operations)=
 ## Operations of the little group in the module
@@ -312,8 +313,8 @@ T(\mathrm{S}'_{\mathbf{q}})\,\langle M\rangle\,T(\mathrm{S}'_{\mathbf{q}})^\dagg
 
 The first equality uses {math}`T(\mathrm{S}'_{\mathbf{q}})T(\mathrm{S}_{\mathbf{q}})=c\,T(\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}})`
 and {math}`T(\mathrm{S}'_{\mathbf{q}})T(\mathrm{S}^\star\Theta)=c\,T(\mathrm{S}'_{\mathbf{q}}\mathrm{S}^\star\Theta)`
-with {math}`|c|^2=1`, where {math}`\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}}` denotes
-{math}`\mathrm{S}_3` ({ref}`symmodes_notation`). The
+with {math}`|c|^2=1`, where a product of two elements in the argument of
+{math}`T` denotes an element of the little group ({ref}`symmodes_notation`). The
 second equality holds because {math}`\mathrm{S}'_{\mathbf{q}}\mathrm{S}_{\mathbf{q}}` runs over
 {math}`\mathcal{G}_{\mathbf{q}}` when {math}`\mathrm{S}_{\mathbf{q}}` does, and
 {math}`\mathrm{S}'_{\mathbf{q}}\mathrm{S}^\star\Theta` runs over {math}`\mathcal{A}_{\mathbf{q}}` when
@@ -325,33 +326,32 @@ the two sums gives
 In the language of group theory, {math}`\langle M\rangle` is the projection of
 {math}`M` onto the totally symmetric representation, in the space of
 {math}`3n_a\times3n_a` matrices on which {math}`\mathcal{G}_{\mathbf{q}}` and
-{math}`\mathcal{A}_{\mathbf{q}}` act as in the table of
-{ref}`phirreps_representation_matrix` in {ref}`phonon_irreps`. Unlike the projections onto other
-irreducible representations, it needs no character table, and it can include
+{math}`\mathcal{A}_{\mathbf{q}}` act as in Eq. {eq}`phirreps_t_action` of
+{ref}`phonon_irreps`. Unlike the projections onto other irreducible
+representations, it needs no character table, and it can include
 {math}`\mathcal{A}_{\mathbf{q}}`.
 
 The steps below find subspaces that are invariant and irreducible, in the sense
-of {ref}`phirreps_invariant_subspaces` in {ref}`phonon_irreps`. A subspace is
+of the subsection on
+{ref}`subspaces invariant under the unitary and antiunitary operations <phirreps_invariant>`
+in {ref}`phonon_irreps`. A subspace is
 invariant when {math}`T(\mathrm{S}_{\mathbf{q}})` and
 {math}`T(\mathrm{S}^\star\Theta)\Theta` map it into itself, and irreducible
-when no smaller nonzero subspace is invariant. When an irreducible subspace is
-spanned by eigenvectors of the dynamical matrix, the dynamical matrix is a
-multiple of the identity in it by Schur's lemma, and the bands of these
-eigenvectors have the same frequency. An invariant subspace of
-dimension {math}`d`, irreducible or not, spanned by the columns of an
-orthonormal basis {math}`U` ({math}`3n_a\times d`), carries a representation
-with the {math}`d\times d` matrices
+when no smaller nonzero subspace is invariant. The subsection on
+{ref}`phirreps_three_cases` in {ref}`phonon_irreps` shows that the bands whose
+eigenvectors span an irreducible subspace have the same frequency. For an orthonormal basis
+{math}`U` ({math}`3n_a\times d`) of an invariant subspace, irreducible or not,
+the {math}`d\times d` matrices {math}`\Gamma_U` are defined by
+{math}`T(\mathrm{S}_{\mathbf{q}})U=U\Gamma_U(\mathrm{S}_{\mathbf{q}})` and
+{math}`T(\mathrm{S}^\star\Theta)\Theta U=U\Gamma_U(\mathrm{S}^\star\Theta)`,
+and are
 
 ```{math}
 :label: symmodes_gamma_u
 \Gamma_U(\mathrm{S}_{\mathbf{q}})=U^\dagger T(\mathrm{S}_{\mathbf{q}})U,
 \qquad
-\Gamma_U(\mathrm{S}^\star\Theta)=U^\dagger T(\mathrm{S}^\star\Theta)U^*,
+\Gamma_U(\mathrm{S}^\star\Theta)=U^\dagger T(\mathrm{S}^\star\Theta)U^*.
 ```
-
-so that
-{math}`T(\mathrm{S}_{\mathbf{q}})U=U\Gamma_U(\mathrm{S}_{\mathbf{q}})` and
-{math}`T(\mathrm{S}^\star\Theta)\Theta U=U\Gamma_U(\mathrm{S}^\star\Theta)`.
 
 ### Steps
 
