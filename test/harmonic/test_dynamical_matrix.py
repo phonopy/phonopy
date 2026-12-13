@@ -13,6 +13,7 @@ from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     DynamicalMatrixGL,
     DynamicalMatrixNAC,
+    _get_G_list,
     diagonalize_dynamical_matrices,
     get_dynamical_matrices_at_qpoints,
     get_dynamical_matrix,
@@ -1247,3 +1248,38 @@ def test_get_phonons_at_qpoints(ph_nacl: Phonopy):
     )
     assert none is None
     np.testing.assert_allclose(freqs_only, freqs, atol=1e-8)
+
+
+@pytest.mark.parametrize(
+    "lattice",
+    [
+        np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype="double") * 2.5,
+        np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], dtype="double") * 2.5,
+    ],
+    ids=["fcc", "bcc"],
+)
+def test_get_G_list(lattice: NDArray[np.double]):
+    """Test that _get_G_list returns every G in the sphere.
+
+    The primitive basis vectors of fcc and bcc are not orthogonal, and with
+    G_cutoff for 3000 points, the box chosen from the shortest reciprocal
+    lattice vectors missed G inside the sphere.  The skewed basis gives the
+    same lattice.  The G vectors are compared by their integer coordinates in
+    the basis of lattice, sorted.
+
+    """
+    G_cutoff = (3 * 3000 / (4 * np.pi) / np.linalg.det(lattice)) ** (1.0 / 3)
+    box_radius = 30
+    npts = 2 * box_radius + 1
+    indices = np.array(list(np.ndindex((npts, npts, npts)))) - box_radius
+    G_vecs = indices @ np.linalg.inv(lattice).T
+    indices_ref = indices[(G_vecs**2).sum(axis=1) < G_cutoff**2]
+    indices_ref = indices_ref[np.lexsort(indices_ref.T)]
+
+    skewed_lattice = lattice.copy()
+    skewed_lattice[2] += 3 * lattice[0] + 2 * lattice[1]
+    for test_lattice in (lattice, skewed_lattice):
+        G_list = _get_G_list(test_lattice, G_cutoff)
+        G_indices = np.rint(G_list @ lattice.T).astype("int64")
+        G_indices = G_indices[np.lexsort(G_indices.T)]
+        np.testing.assert_array_equal(G_indices, indices_ref)

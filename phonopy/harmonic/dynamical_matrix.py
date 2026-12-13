@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import dataclasses
-import itertools
 import warnings
 from collections.abc import Sequence
 from typing import Literal, TypedDict
@@ -16,7 +15,11 @@ from phonopy._lang import have_phonors, log_dispatch, resolve_lang
 from phonopy.harmonic.dynmat_to_fc import DynmatToForceConstants
 from phonopy.structure.atoms import PhonopyAtoms
 from phonopy.structure.brillouin_zone import BrillouinZone
-from phonopy.structure.cells import Primitive, sparse_to_dense_svecs
+from phonopy.structure.cells import (
+    Primitive,
+    get_reduced_bases,
+    sparse_to_dense_svecs,
+)
 
 
 class _NacParamsBase(TypedDict):
@@ -656,7 +659,7 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
             self._G_cutoff = (
                 3 * self._num_G_points / (4 * np.pi) / self._pcell.volume
             ) ** (1.0 / 3)
-        self._G_list = self._get_G_list(self._G_cutoff)
+        self._G_list = _get_G_list(self._pcell.cell, self._G_cutoff)
         if "Lambda" in nac_params:
             self._Lambda = nac_params["Lambda"]
         else:
@@ -876,54 +879,6 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
         inv_eps = np.linalg.inv(self._dielectric)
         sqrt_det_eps = np.sqrt(np.linalg.det(self._dielectric))
         return -4.0 / 3 / np.sqrt(np.pi) * inv_eps / sqrt_det_eps * self._Lambda**3
-
-    def _get_G_list(self, G_cutoff: float, g_rad: int = 100) -> NDArray[np.double]:
-        """Return list of G vectors at which the values are summed.
-
-        Note
-        ----
-        g_rad must be greater than 0 for broadcasting.
-
-        """
-        _g_rad = self._get_minimum_g_rad(G_cutoff, g_rad)
-        G_vec_list = self._get_G_vec_list(_g_rad)
-        G_norm2 = ((G_vec_list) ** 2).sum(axis=1)
-        return np.array(G_vec_list[G_norm2 < G_cutoff**2], dtype="double", order="C")
-
-    def _get_minimum_g_rad(self, G_cutoff: float, g_rad: int) -> int:
-        """Return minimum g_rad."""
-        for _g_rad in range(g_rad, 0, -1):
-            for a, b, c in itertools.product((-1, 0, 1), repeat=3):
-                if (a, b, c) == (0, 0, 0):
-                    continue
-                norm = np.linalg.norm(self._rec_lat @ [a, b, c]) * _g_rad
-                if norm < G_cutoff:
-                    return _g_rad + 1
-        return g_rad
-
-    def _get_G_vec_list(self, g_rad: int) -> NDArray[np.double]:
-        """Return reciprocal lattice point vectors within g_rad cutoff.
-
-        With g_rad = 2,
-        grid.T = [[-2, -2, -2],
-                  [-2, -2, -1],
-                  [-2, -2,  0],
-                  [-2, -2,  1],
-                  [-2, -2,  2],
-                  [-1, -2, -2],
-                  [-1, -2, -1],
-                  ...]
-
-        The implementation using meshgrid may be unstable at numpy 2.0.
-        Therefore, another way is used although it can be slower.
-
-        """
-        # pts = np.arange(-g_rad, g_rad + 1, dtype="int64")
-        # grid = np.r_["-1,2,0", np.meshgrid(pts, pts, pts)].reshape(3, -1)
-        # return (self._rec_lat @ grid).T
-        npts = g_rad * 2 + 1
-        grid = np.array(list(np.ndindex((npts, npts, npts)))) - g_rad
-        return grid @ self._rec_lat.T
 
     def _get_H(self) -> NDArray[np.double]:
         lat = self._scell.cell
@@ -1721,3 +1676,45 @@ def _get_fc_elements_mapping(
             [p2p_map[s2p_map[i]] for i in range(len(s2p_map))], dtype="int64"
         )
         return np.arange(len(p2s_map), dtype="int64"), s2pp_map
+
+
+def _get_G_list(lattice: NDArray[np.double], G_cutoff: float) -> NDArray[np.double]:
+    """Return the reciprocal lattice vectors G with |G| < G_cutoff.
+
+    G = sum_j n_j b_j with integers n_j, where b_j are the reciprocal basis
+    vectors of the basis vectors a_i in the rows of lattice, a_i . b_j =
+    delta_ij (without the factor 2 pi).  Since n_i = a_i . G, every G in the
+    sphere satisfies |n_i| <= |a_i| |G| < |a_i| G_cutoff, and the integer
+    points in the box |n_i| <= ceil(|a_i| G_cutoff) are searched.  This holds
+    for any basis of the lattice, and the Delaunay-reduced basis, whose vectors
+    are short, is used so that the box does not grow for a skewed input basis.
+    When the Delaunay reduction fails, the input basis is used.
+
+    Parameters
+    ----------
+    lattice : ndarray
+        Basis vectors in rows.
+        shape=(3, 3), dtype='double'
+    G_cutoff : float
+        Radius of the sphere in the reciprocal space without the factor 2 pi.
+
+    Returns
+    -------
+    ndarray
+        G vectors in Cartesian coordinates.
+        shape=(num_G, 3), dtype='double', order='C'
+
+    """
+    try:
+        reduced_lattice = get_reduced_bases(lattice, method="delaunay")
+    except RuntimeError:
+        reduced_lattice = np.array(lattice, dtype="double")
+    box_radii = np.ceil(np.linalg.norm(reduced_lattice, axis=1) * G_cutoff).astype(
+        "int64"
+    )
+    indices = (
+        np.indices(tuple(2 * box_radii + 1), dtype="int64").reshape(3, -1).T - box_radii
+    )
+    G_vecs = indices @ np.linalg.inv(reduced_lattice).T
+    G_norm2 = (G_vecs**2).sum(axis=1)
+    return np.array(G_vecs[G_norm2 < G_cutoff**2], dtype="double", order="C")
