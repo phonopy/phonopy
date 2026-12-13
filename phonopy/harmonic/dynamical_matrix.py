@@ -18,6 +18,11 @@ from phonopy.structure.atoms import PhonopyAtoms
 from phonopy.structure.brillouin_zone import BrillouinZone
 from phonopy.structure.cells import Primitive, sparse_to_dense_svecs
 
+_UNIT_CUBE_DIRECTIONS: NDArray[np.double] = np.array(
+    [d for d in itertools.product((-1, 0, 1), repeat=3) if d != (0, 0, 0)],
+    dtype="double",
+)
+
 
 class _NacParamsBase(TypedDict):
     """Required keys of NacParams."""
@@ -892,13 +897,14 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
 
     def _get_minimum_g_rad(self, G_cutoff: float, g_rad: int) -> int:
         """Return minimum g_rad."""
+        # The 26 nonzero directions in {-1, 0, 1}^3 do not depend on _g_rad,
+        # so compute the shortest reciprocal-lattice step once.
+        min_norm = float(
+            np.linalg.norm(_UNIT_CUBE_DIRECTIONS @ self._rec_lat.T, axis=1).min()
+        )
         for _g_rad in range(g_rad, 0, -1):
-            for a, b, c in itertools.product((-1, 0, 1), repeat=3):
-                if (a, b, c) == (0, 0, 0):
-                    continue
-                norm = np.linalg.norm(self._rec_lat @ [a, b, c]) * _g_rad
-                if norm < G_cutoff:
-                    return _g_rad + 1
+            if min_norm * _g_rad < G_cutoff:
+                return _g_rad + 1
         return g_rad
 
     def _get_G_vec_list(self, g_rad: int) -> NDArray[np.double]:

@@ -1247,3 +1247,23 @@ def test_get_phonons_at_qpoints(ph_nacl: Phonopy):
     )
     assert none is None
     np.testing.assert_allclose(freqs_only, freqs, atol=1e-8)
+
+
+def test_get_minimum_g_rad(ph_nacl: Phonopy):
+    """Test DynamicalMatrixGL._get_minimum_g_rad across cutoff regimes."""
+    dm = ph_nacl.dynamical_matrix
+    assert isinstance(dm, DynamicalMatrixGL)
+
+    def _ref_minimum_g_rad(g_cutoff: float, g_rad: int) -> int:
+        for _g_rad in range(g_rad, 0, -1):
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    for c in (-1, 0, 1):
+                        if (a, b, c) == (0, 0, 0):
+                            continue
+                        if np.linalg.norm(dm._rec_lat @ [a, b, c]) * _g_rad < g_cutoff:
+                            return _g_rad + 1
+        return g_rad
+
+    for g_cutoff in (0.05, 0.5, 2.0, 5.0, 20.0, 100.0):
+        assert dm._get_minimum_g_rad(g_cutoff, 100) == _ref_minimum_g_rad(g_cutoff, 100)
