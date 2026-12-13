@@ -17,8 +17,8 @@ in doc/symmetry-adapted-modes.md and doc/phonon-irreps.md.  In short:
   t in crystallographic coordinates.
 - eta = +1 for a unitary operation S and -1 for an antiunitary operation
   S Theta, where Theta is complex conjugation.
-- q' = eta q R^-1.  S belongs to the little group of q when q' - q = G is
-  an integer vector.
+- q_eta = eta q R^-1.  S belongs to the little group of q when
+  q_eta - q = G is an integer vector.
 - T(S): 3N x 3N representation matrix acting on C-type eigenvectors at q.
 
 """
@@ -90,13 +90,13 @@ class LittleGroupOperation:
         Phase factor multiplied to the eigenvector component moved from atom
         j' to atom j = permutation[j']:
 
-            phases[j'] = exp(2 pi i ((q' - q) . x_j - q' . t)),
+            phases[j'] = exp(2 pi i ((q_eta - q) . x_j - q_eta . t)),
 
-        where q' = eta q R^-1 and G = q' - q is an integer vector.  The term
-        G . x_j appears because the phase of phonopy's dynamical matrix
-        contains atomic positions (C-type), so the eigenvector labelled
-        q + G differs from that labelled q by exp(2 pi i G . x_j) on atom j.
-        The same phase is
+        where q_eta = eta q R^-1 and G = q_eta - q is an integer vector.
+        The term G . x_j appears because the phase of phonopy's dynamical
+        matrix contains atomic positions (C-type), so the eigenvector
+        labelled q + G differs from that labelled q by exp(2 pi i G . x_j)
+        on atom j.  The same phase is
 
             phases[j'] = exp(-2 pi i q . (R x_j' + t - eta x_j')),
 
