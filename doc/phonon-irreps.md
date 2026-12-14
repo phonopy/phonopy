@@ -686,7 +686,7 @@ eigenvector as
 
 ```{math}
 :label: phirreps_t
-T(\mathrm{S}_{\mathbf{q}})=V(\mathbf{G}_{\mathrm{S}_{\mathbf{q}}})\,\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}}).
+T(\mathbf{q},\mathrm{S}_{\mathbf{q}})=V(\mathbf{G}_{\mathrm{S}_{\mathbf{q}}})\,\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}}).
 ```
 
 For an operation {math}`\mathrm{S}^\star\Theta`, {math}`\Theta` sends an
@@ -695,13 +695,24 @@ eigenvector at {math}`\mathbf{q}` to one at {math}`-\mathbf{q}` (Eq.
 {math}`\mathbf{q}+\mathbf{G}_{\mathrm{S}^\star\Theta}`, and
 {math}`V(\mathbf{G})` turns it into an eigenvector at {math}`\mathbf{q}`.
 {math}`\mathrm{S}^\star\Theta` therefore acts on an eigenvector as
-{math}`T(\mathrm{S}^\star\Theta)\Theta`, where
+{math}`T(\mathbf{q},\mathrm{S}^\star\Theta)\Theta`, where
 
 ```{math}
 :label: phirreps_t_anti
-T(\mathrm{S}^\star\Theta)=V(\mathbf{G}_{\mathrm{S}^\star\Theta})\,
+T(\mathbf{q},\mathrm{S}^\star\Theta)=V(\mathbf{G}_{\mathrm{S}^\star\Theta})\,
 \Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star).
 ```
+
+The same equations with another wave vector in place of {math}`\mathbf{q}`
+define {math}`T` at that wave vector. On the rest of this page,
+{math}`\mathbf{q}` is fixed, and {math}`T(\mathrm{S})` is short for
+{math}`T(\mathbf{q},\mathrm{S})`.
+
+The {math}`\Theta` in the argument of {math}`T(\mathrm{S}^\star\Theta)` only
+names the operation. {math}`T(\mathrm{S}^\star\Theta)` is a matrix and does not
+take the complex conjugate; the action of {math}`\mathrm{S}^\star\Theta` is
+{math}`T(\mathrm{S}^\star\Theta)\Theta`, with the operator {math}`\Theta`
+outside the argument.
 
 The matrices {math}`T(\mathrm{S}_{\mathbf{q}})` and
 {math}`T(\mathrm{S}^\star\Theta)` are unitary. The operations
@@ -797,6 +808,27 @@ with {math}`\Theta T=T^*\Theta`. {math}`\Theta` may cancel out of the result,
 but it often leaves a complex conjugate behind, such as
 {math}`T(\mathrm{S}_2)^*` in Eq. {eq}`phirreps_product_phase_anti` and
 {math}`M^*` in Eq. {eq}`phirreps_t_action`.
+
+The complex conjugate of {math}`T` is the matrix at {math}`-\mathbf{q}`.
+{math}`\mathrm{R}` and {math}`\Delta` in Eq. {eq}`phirreps_gamma` are real, so
+that
+{math}`\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})^*=\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S})`,
+and {math}`V(\mathbf{G})^*=V(-\mathbf{G})` by Eq. {eq}`phirreps_v`. For
+{math}`\mathrm{S}_2\in\mathcal{G}_{\mathbf{q}}`,
+{math}`\mathrm{R}_2(-\mathbf{q})=-\mathbf{q}-\mathbf{G}_{\mathrm{S}_2}`, and
+Eq. {eq}`phirreps_t` with {math}`-\mathbf{q}` in place of {math}`\mathbf{q}`
+gives
+
+```{math}
+T(\mathbf{q},\mathrm{S}_2)^*
+=V(-\mathbf{G}_{\mathrm{S}_2})\,\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}_2)
+=T(-\mathbf{q},\mathrm{S}_2).
+```
+
+Moving {math}`\Theta` to the right of {math}`T(\mathrm{S}_2)` in Eq.
+{eq}`phirreps_product_phase_anti` thus turns an eigenvector at
+{math}`\mathbf{q}` into one at {math}`-\mathbf{q}`, and
+{math}`T(\mathbf{q},\mathrm{S}_2)` into {math}`T(-\mathbf{q},\mathrm{S}_2)`.
 
 ### Matrix elements
 
@@ -1079,29 +1111,76 @@ By the equation above, the columns of {math}`\bar U` in Eq.
 {math}`\operatorname{span}U` and of {math}`\operatorname{span}\bar U` therefore
 have the same frequency.
 
+Time reversal adds bands to {math}`\operatorname{span}U` only when
+{math}`\operatorname{span}\bar U` differs from {math}`\operatorname{span}U`. The
+next subsection classifies the irreducible invariant subspaces by whether
+{math}`\operatorname{span}\bar U` is equal to {math}`\operatorname{span}U`, and
+by whether the representation of {math}`\mathcal{G}_{\mathbf{q}}` on
+{math}`\operatorname{span}\bar U` is equivalent to {math}`\Gamma_U`.
+
 (phirreps_three_cases)=
 ### Three kinds of irreducible invariant subspaces
 
-Fix one {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, and let
-{math}`U` ({math}`3n_a\times d`) and {math}`\bar U` be those of Eq.
-{eq}`phirreps_u_bar`. For
-{math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}`, the product
-{math}`(\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star` is in
-{math}`\mathcal{G}_{\mathbf{q}}` up to a lattice translation. The columns of
-{math}`\bar U` are orthonormal, because {math}`T(\mathrm{S}^\star\Theta)` is
-unitary, and they span a subspace closed under {math}`\mathcal{G}_{\mathbf{q}}`
-with the matrices
+This subsection uses one element
+{math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, the matrix {math}`U`
+({math}`3n_a\times d`), and the matrix {math}`\bar U` of Eq.
+{eq}`phirreps_u_bar`. The first step is to show that
+{math}`\operatorname{span}\bar U` is an irreducible subspace of
+{math}`\mathcal{G}_{\mathbf{q}}`. For
+{math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}`, the operation
+{math}`\mathrm{S}'_{\mathbf{q}}=(\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star`
+is in {math}`\mathcal{G}_{\mathbf{q}}` up to a lattice translation, because
+{math}`\mathrm{S}^\star` sends {math}`\mathbf{q}` to {math}`-\mathbf{q}`,
+{math}`\mathrm{S}_{\mathbf{q}}` keeps {math}`-\mathbf{q}`, and
+{math}`(\mathrm{S}^\star)^{-1}` sends {math}`-\mathbf{q}` back to
+{math}`\mathbf{q}`, each up to a reciprocal lattice vector. The product
+{math}`T(\mathrm{S}_{\mathbf{q}})T(\mathrm{S}^\star\Theta)\Theta` is
+
+```{math}
+T(\mathrm{S}_{\mathbf{q}})T(\mathrm{S}^\star\Theta)\Theta
+=c_1\,T(\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\Theta)\Theta
+=c_1\,T(\mathrm{S}^\star\mathrm{S}'_{\mathbf{q}}\Theta)\Theta
+=c\,T(\mathrm{S}^\star\Theta)T(\mathrm{S}'_{\mathbf{q}})^*\Theta
+=c\,T(\mathrm{S}^\star\Theta)\,\Theta\,T(\mathrm{S}'_{\mathbf{q}}),
+```
+
+where the first equality is Eq. {eq}`phirreps_product_phase` with its phase
+factor {math}`c_1`, and the last two are the first line of Eq.
+{eq}`phirreps_product_phase_anti` with its phase factor {math}`c_2`, so that
+{math}`c=c_1/c_2`. With
+{math}`T(\mathrm{S}'_{\mathbf{q}})U=U\,\Gamma_U(\mathrm{S}'_{\mathbf{q}})` (the
+section on
+{ref}`subspaces closed under the unitary operations <phirreps_invariant_subspaces>`),
+
+```{math}
+T(\mathrm{S}_{\mathbf{q}})\bar U
+=T(\mathrm{S}_{\mathbf{q}})T(\mathrm{S}^\star\Theta)\,\Theta\,U
+=c\,T(\mathrm{S}^\star\Theta)\,\Theta\,T(\mathrm{S}'_{\mathbf{q}})U
+=c\,T(\mathrm{S}^\star\Theta)\,\Theta\,U\,\Gamma_U(\mathrm{S}'_{\mathbf{q}})
+=c\,T(\mathrm{S}^\star\Theta)\,U^*\,\Gamma_U(\mathrm{S}'_{\mathbf{q}})^*
+=c\,\bar U\,\Gamma_U(\mathrm{S}'_{\mathbf{q}})^*.
+```
+
+{math}`\operatorname{span}\bar U` is therefore
+closed under {math}`\mathcal{G}_{\mathbf{q}}` with the matrices
 
 ```{math}
 \Gamma_{\bar U}(\mathrm{S}_{\mathbf{q}})
-=\Gamma_U\bigl((\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\bigr)^*
+=c\,\Gamma_U\bigl((\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\bigr)^*.
 ```
 
-up to phase factors, where the complex conjugate comes from {math}`\Theta`.
-{math}`\Gamma_{\bar U}` is irreducible and has dimension {math}`d`. Every
-element of
+The columns of {math}`\bar U` are orthonormal, because
+{math}`T(\mathrm{S}^\star\Theta)` is unitary, so that {math}`\Gamma_{\bar U}`
+has dimension {math}`d`. {math}`\Gamma_{\bar U}` is irreducible, because
+{math}`\Gamma_U` is irreducible: the inverse of
+{math}`T(\mathrm{S}^\star\Theta)\Theta` would send a smaller nonzero subspace of
+{math}`\operatorname{span}\bar U` closed under {math}`\mathcal{G}_{\mathbf{q}}`
+to a smaller nonzero subspace of {math}`\operatorname{span}U` closed under
+{math}`\mathcal{G}_{\mathbf{q}}`. Every element of
 {math}`\mathcal{A}_{\mathbf{q}}` is the product of an element of
-{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathrm{S}^\star\Theta`.
+{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathrm{S}^\star\Theta` (the
+subsection on
+{ref}`the unitary and antiunitary operations of the little group <phirreps_gq_aq>`).
 
 {math}`\operatorname{span}U` and {math}`\operatorname{span}\bar U` are closed
 under {math}`\mathcal{G}_{\mathbf{q}}`, and so is
@@ -1115,29 +1194,31 @@ itself or only the zero vector. In the first case,
 
 When {math}`\operatorname{span}\bar U=\operatorname{span}U`, the columns of
 {math}`\bar U` are in {math}`\operatorname{span}U`, and {math}`\bar U=UW` with
-a {math}`d\times d` unitary matrix {math}`W`. By the definition of
-{math}`\bar U`, {math}`\mathrm{S}^\star\Theta` sends a vector
-{math}`U\boldsymbol{\alpha}` of {math}`\operatorname{span}U` to
+a {math}`d\times d` unitary matrix {math}`W`. {math}`\mathrm{S}^\star\Theta`
+sends a vector {math}`U\boldsymbol{\alpha}` of {math}`\operatorname{span}U` to
 
 ```{math}
-T(\mathrm{S}^\star\Theta)\,(U\boldsymbol{\alpha})^*=\bar U\boldsymbol{\alpha}^*
+T(\mathrm{S}^\star\Theta)\,\Theta\,U\boldsymbol{\alpha}
+=T(\mathrm{S}^\star\Theta)\,U^*\boldsymbol{\alpha}^*
+=\bar U\boldsymbol{\alpha}^*
 =UW\boldsymbol{\alpha}^*,
 ```
 
-which is again in {math}`\operatorname{span}U`. The subspace
-{math}`\operatorname{span}U` is therefore closed under
-{math}`\mathcal{A}_{\mathbf{q}}` as well. {math}`\operatorname{span}U` is then
+which is again in {math}`\operatorname{span}U`. Every element of
+{math}`\mathcal{A}_{\mathbf{q}}` is the product of an element of
+{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathrm{S}^\star\Theta`, so
+{math}`\operatorname{span}U` is closed under {math}`\mathcal{A}_{\mathbf{q}}` as
+well. {math}`\operatorname{span}U` is then
 the smallest subspace that
 contains the columns of {math}`U` and is closed under
 {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`. Since
 {math}`\bar U=UW`, {math}`\Gamma_{\bar U}=W^\dagger\Gamma_U W`, which is
 equivalent to {math}`\Gamma_U`.
 
-When the intersection is only the zero vector, the smallest invariant subspace
-that contains the columns of {math}`U` is the direct sum {math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, which
-has dimension {math}`2d`. Let {math}`[\,U\ \ \bar U\,]` be the
-{math}`3n_a\times 2d` matrix whose columns are those of {math}`U` followed by
-those of {math}`\bar U`. Its columns are a basis of this direct sum.
+When the intersection is only the zero vector, the columns of {math}`U`
+followed by those of {math}`\bar U` form the {math}`3n_a\times 2d` matrix
+{math}`[\,U\ \ \bar U\,]`, whose columns are a basis of
+{math}`\operatorname{span}U\oplus\operatorname{span}\bar U`.
 {math}`\operatorname{span}U` and {math}`\operatorname{span}\bar U` are closed
 under {math}`\mathcal{G}_{\mathbf{q}}`, so that
 
@@ -1150,11 +1231,27 @@ T(\mathrm{S}_{\mathbf{q}})\,[\,U\ \ \bar U\,]=[\,U\ \ \bar U\,]
 This is the restriction {math}`\Gamma_U\oplus\Gamma_{\bar U}` to
 {math}`\mathcal{G}_{\mathbf{q}}` in {numref}`phirreps_corep_table`.
 {math}`\mathrm{S}^\star\Theta` sends the columns of {math}`\bar U` into
-{math}`\operatorname{span}U`, because {math}`(\mathrm{S}^\star\Theta)^2` is in
-{math}`\mathcal{G}_{\mathbf{q}}` up to a lattice translation.
+{math}`\operatorname{span}U`: by the second line of Eq.
+{eq}`phirreps_product_phase_anti`,
+
+```{math}
+T(\mathrm{S}^\star\Theta)\,\Theta\,\bar U
+=T(\mathrm{S}^\star\Theta)\,\Theta\,T(\mathrm{S}^\star\Theta)\,\Theta\,U
+=c\,T(\mathrm{S}_3)U
+=c\,U\,\Gamma_U(\mathrm{S}_3),
+```
+
+where {math}`\mathrm{S}_3` is the representative operation with the rotation
+{math}`\mathrm{R}^2`, and {math}`\mathrm{S}_3` is in
+{math}`\mathcal{G}_{\mathbf{q}}`.
 {math}`\operatorname{span}U\oplus\operatorname{span}\bar U` is therefore closed
-under {math}`\mathcal{A}_{\mathbf{q}}`. In this case, {math}`\Gamma_{\bar U}`
-can be equivalent to {math}`\Gamma_U` or not.
+under {math}`\mathcal{A}_{\mathbf{q}}`. A subspace closed under
+{math}`\mathcal{A}_{\mathbf{q}}` that contains the columns of {math}`U` also
+contains the columns of {math}`\bar U`, so
+{math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, with dimension
+{math}`2d`, is the smallest invariant subspace that contains the columns of
+{math}`U`. In this case, {math}`\Gamma_{\bar U}` can be equivalent to
+{math}`\Gamma_U` or not.
 
 {numref}`phirreps_corep_table` lists the three cases, named (a), (b) and (c).
 
@@ -1168,8 +1265,8 @@ can be equivalent to {math}`\Gamma_U` or not.
 | (c) | {math}`\{0\}` | not equivalent to {math}`\Gamma_U` | {math}`\operatorname{span}U\oplus\operatorname{span}\bar U` | {math}`2d` | {math}`\Gamma_U\oplus\Gamma_{\bar U}` | 2 |
 ~~~
 
-The values in the last column of {numref}`phirreps_corep_table` follow from the orthogonality of
-characters, and `test_sets_are_irreducible` checks them.
+The values in the last column of {numref}`phirreps_corep_table` follow from the
+orthogonality of characters.
 
 The restriction to {math}`\mathcal{G}_{\mathbf{q}}` determines the case and
 {math}`\Gamma_U`. In case (a), the restriction is irreducible. In case (b), it
