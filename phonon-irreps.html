@@ -433,7 +433,11 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-time-reversal">Time reversal</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-representative-operations">Representative operations</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-little-group-of-q">Unitary and antiunitary operations of the little group</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-little-group-of-q">Little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#definition-with-time-reversal">Definition with time reversal</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-gq-aq">Unitary operations <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and antiunitary operations <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-representation-matrix">Representation matrices of the little group</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#action-on-the-eigenvectors">Action on the eigenvectors</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#products">Products</a></li>
@@ -898,40 +902,75 @@ overall phase. As a result, the representative operations are enough to
 determine the irreducible subspaces.</p>
 </section>
 <section id="phirreps-little-group-of-q">
-<span id="unitary-and-antiunitary-operations-of-the-little-group"></span><h2>Unitary and antiunitary operations of the little group<a class="headerlink" href="#phirreps-little-group-of-q" title="Link to this heading">#</a></h2>
-<p>A crystal without magnetic order is unchanged by the operations of its space
-group and by the time reversal <span class="math notranslate nohighlight">\(\Theta\)</span> of <a class="reference internal" href="#phirreps-time-reversal"><span class="std std-ref">Time reversal</span></a>.
-Its symmetry group is therefore the space group together with the products of
-its operations with <span class="math notranslate nohighlight">\(\Theta\)</span>, which is called a grey group.</p>
-<p>The little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> is the set of the elements of the symmetry
-group that send an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an eigenvector at
-<span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span>. Multiplied by <span class="math notranslate nohighlight">\(V(\mathbf{G})\)</span>, the
-eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span> is an eigenvector at
-<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> that gives the same displacements, by Eq.
-<a class="reference internal" href="#equation-phirreps-ec-shift">(3)</a>. A space-group operation
-<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}=\{\mathrm{R}|\tau\}\)</span> sends an eigenvector at
-<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an eigenvector at <span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}\)</span>, so it is in
-the little group when <span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}\)</span>. In the
-usual definition, the little group consists of these operations.</p>
-<p>The grey group also contains the products of the space-group operations with
-<span class="math notranslate nohighlight">\(\Theta\)</span>. The products that send an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an
-eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span> are in the little group too.
-<span class="math notranslate nohighlight">\(\Theta\)</span> alone sends an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to an
-eigenvector at <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> (Eq. <a class="reference internal" href="#equation-phirreps-theta-eigen">(9)</a>). A
-space-group operation <span class="math notranslate nohighlight">\(\mathrm{S}^\star=\{\mathrm{R}|\tau\}\)</span> applied after
-<span class="math notranslate nohighlight">\(\Theta\)</span> sends it on to an eigenvector at
-<span class="math notranslate nohighlight">\(\mathrm{R}(-\mathbf{q})\)</span>. The product <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> is
-therefore in the little group when
-<span class="math notranslate nohighlight">\(\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}\)</span>.</p>
-<p><span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> is chosen from all the representative operations,
-including those that do not satisfy the condition
-<span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}\)</span> of
-<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span>. On the line K–Γ of ZnO, for example, the
-two-fold screw rotation about the c axis sends <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to
-<span class="math notranslate nohighlight">\(-\mathbf{q}\)</span>. It satisfies the condition of <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>, but
-not the condition of <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span>.</p>
-<p>With <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> taken from the
-representative operations, the little group consists of the two sets</p>
+<span id="little-group-of-mathbf-q"></span><h2>Little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span><a class="headerlink" href="#phirreps-little-group-of-q" title="Link to this heading">#</a></h2>
+<section id="definition-with-time-reversal">
+<h3>Definition with time reversal<a class="headerlink" href="#definition-with-time-reversal" title="Link to this heading">#</a></h3>
+<p>A crystal is unchanged by every operation
+<span class="math notranslate nohighlight">\(\mathrm{S}=\{\mathrm{R}|\tau\}\)</span> of its space group. The irreducible
+representations on this page act on the eigenvectors of
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span>, that is, on the modes at one q-point. These
+representations therefore need only the operations that send the wave vector
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span>, where <span class="math notranslate nohighlight">\(\mathbf{G}\)</span> is
+a reciprocal lattice vector. In the usual definition, which does not include
+time reversal, the little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> is the set of these
+operations,</p>
+<div class="math notranslate nohighlight">
+\[\{\mathrm{S}=\{\mathrm{R}|\tau\}\mid\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}\}.\]</div>
+<p>An element of this set is written <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span>. The vector
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}})\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>
+of Eq. <a class="reference internal" href="#equation-phirreps-gamma">(4)</a> is an eigenvector of
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q}+\mathbf{G})\)</span> (Eq.
+<a class="reference internal" href="#equation-phirreps-dc-rotation">(6)</a>). Combined with the phase shift
+<span class="math notranslate nohighlight">\(V(\mathbf{G})\)</span>, the vector</p>
+<div class="math notranslate nohighlight">
+\[V(\mathbf{G})\,\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}})\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\]</div>
+<p>is an eigenvector of <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span> (Eq.
+<a class="reference internal" href="#equation-phirreps-ec-shift">(3)</a>).</p>
+<p>A crystal without magnetic order is also unchanged by the time reversal
+<span class="math notranslate nohighlight">\(\Theta\)</span> (<a class="reference internal" href="#phirreps-time-reversal"><span class="std std-ref">Time reversal</span></a>). The operation that applies
+<span class="math notranslate nohighlight">\(\Theta\)</span> first and <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> second is written
+<span class="math notranslate nohighlight">\(\mathrm{S}\Theta\)</span> and is called the product of <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> and
+<span class="math notranslate nohighlight">\(\Theta\)</span>. The crystal is unchanged by <span class="math notranslate nohighlight">\(\mathrm{S}\Theta\)</span>, because it
+is unchanged by <span class="math notranslate nohighlight">\(\Theta\)</span> and by <span class="math notranslate nohighlight">\(\mathrm{S}\)</span>. The symmetry group of
+the crystal consists of the space-group operations <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> and the
+products <span class="math notranslate nohighlight">\(\mathrm{S}\Theta\)</span>, and it is called a grey group.</p>
+<p>On this page, the little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> is the set of the elements
+of the grey group that send the wave vector <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to
+<span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span>. For a product <span class="math notranslate nohighlight">\(\mathrm{S}\Theta\)</span>,
+<span class="math notranslate nohighlight">\(\Theta\)</span> sends <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> first, and
+<span class="math notranslate nohighlight">\(\mathrm{S}=\{\mathrm{R}|\tau\}\)</span> then sends <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> to
+<span class="math notranslate nohighlight">\(\mathrm{R}(-\mathbf{q})\)</span>. The condition on <span class="math notranslate nohighlight">\(\mathrm{S}\Theta\)</span> is
+therefore <span class="math notranslate nohighlight">\(\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}\)</span>, that is,
+<span class="math notranslate nohighlight">\(\mathrm{S}\)</span> sends <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> up to a
+reciprocal lattice vector. This condition on <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> differs from the
+condition <span class="math notranslate nohighlight">\(\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}\)</span> on
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span>. In addition to the operations
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span>, the little group therefore contains the
+products in the set</p>
+<div class="math notranslate nohighlight">
+\[\{\mathrm{S}\Theta\mid\mathrm{S}=\{\mathrm{R}|\tau\},\ \mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}\}.\]</div>
+<p>An element of this set is written <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>, where
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> is the space-group operation of the element. The set is
+empty when no space-group operation satisfies
+<span class="math notranslate nohighlight">\(\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}\)</span>. The vector
+<span class="math notranslate nohighlight">\(\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span> is an eigenvector of
+<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(-\mathbf{q})\)</span> (Eq. <a class="reference internal" href="#equation-phirreps-theta-eigen">(9)</a>), and
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star)\,\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\)</span>
+is an eigenvector of <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q}+\mathbf{G})\)</span> (Eq.
+<a class="reference internal" href="#equation-phirreps-dc-rotation">(6)</a>). Combined with the phase shift
+<span class="math notranslate nohighlight">\(V(\mathbf{G})\)</span>, the vector</p>
+<div class="math notranslate nohighlight">
+\[V(\mathbf{G})\,\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star)\,\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})\]</div>
+<p>is an eigenvector of <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span> (Eq.
+<a class="reference internal" href="#equation-phirreps-ec-shift">(3)</a>).</p>
+<p>On the line K–Γ of ZnO, for example, the two-fold screw rotation about the c
+axis sends <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span>. This operation satisfies
+the condition on <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>, but not the condition on
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span>.</p>
+</section>
+<section id="phirreps-gq-aq">
+<span id="unitary-operations-mathcal-g-mathbf-q-and-antiunitary-operations-mathcal-a-mathbf-q"></span><h3>Unitary operations <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and antiunitary operations <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span><a class="headerlink" href="#phirreps-gq-aq" title="Link to this heading">#</a></h3>
+<p>The representative operations in the little group form the two sets</p>
 <div class="math notranslate nohighlight" id="equation-phirreps-little-group">
 <span class="eqno">(12)<a class="headerlink" href="#equation-phirreps-little-group" title="Link to this equation">#</a></span>\[\mathcal{G}_{\mathbf{q}}
 =\{\mathrm{S}_{\mathbf{q}}\mid\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}_{\mathrm{S}_{\mathbf{q}}}\},
@@ -945,22 +984,31 @@ the rest of this page, <span class="math notranslate nohighlight">\(\mathrm{S}_{
 <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>, <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> is an element
 of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>, and <span class="math notranslate nohighlight">\(\mathrm{S}\)</span> without a subscript
 or a star is any space-group operation. The elements of
-<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> are called unitary operations, and the elements
-of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> are called antiunitary operations.</p>
-<p>The number of elements <span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|\)</span> is either zero or
-<span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>. When <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not
-empty, choose one <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>.
-Then, up to lattice translations,</p>
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> are called unitary operations. The elements of
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> include the complex conjugation <span class="math notranslate nohighlight">\(\Theta\)</span>
+(Eq. <a class="reference internal" href="#equation-phirreps-theta">(7)</a>), and they are called antiunitary operations.</p>
+<p>For one element <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>, every
+element of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is, up to a lattice translation, the
+product of <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> and an element of
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>,</p>
 <div class="math notranslate nohighlight">
 \[\mathcal{A}_{\mathbf{q}}
 =\{\mathrm{S}^\star\mathrm{S}_{\mathbf{q}}\Theta\mid\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\}.\]</div>
+<p>The reason is as follows. For the space-group operation <span class="math notranslate nohighlight">\(\mathrm{S}'\)</span> of
+another element of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>, the operation
+<span class="math notranslate nohighlight">\((\mathrm{S}^\star)^{-1}\mathrm{S}'\)</span> sends <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to
+<span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span>, and it is therefore in
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> up to a lattice translation. The number of
+elements <span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|\)</span> is therefore
+<span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span> when <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not
+empty, and zero otherwise.</p>
 <p>Examples of <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> are as follows.</p>
 <ul class="simple">
-<li><p>In a crystal with inversion, the inversion satisfies the condition of
+<li><p>In a crystal with inversion, the inversion satisfies the condition on
 <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> at every q-point, and
 <span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|\)</span>.</p></li>
 <li><p>At a q-point with <span class="math notranslate nohighlight">\(-\mathbf{q}=\mathbf{q}+\mathbf{G}\)</span>, the identity
-satisfies the condition of <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>, and
+satisfies the condition on <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>, and
 <span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|\)</span>. These are the
 q-points at which every component of <span class="math notranslate nohighlight">\(\tilde q\)</span> is 0 or 1/2 up to an
 integer, such as <span class="math notranslate nohighlight">\(\Gamma\)</span>.</p></li>
@@ -968,13 +1016,14 @@ integer, such as <span class="math notranslate nohighlight">\(\Gamma\)</span>.</
 Therefore <span class="math notranslate nohighlight">\(\tilde q_3\)</span> does not change, and
 <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is empty unless <span class="math notranslate nohighlight">\(\tilde q_3\)</span> is 0 or 1/2
 up to an integer. At <span class="math notranslate nohighlight">\(\tilde q_3=0\)</span> and 1/2, the two-fold screw rotation
-about the c axis satisfies the condition of <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>, as on the
+about the c axis satisfies the condition on <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>, as on the
 lines K–Γ and A–L.</p></li>
 </ul>
 <p>Time reversal can make more bands degenerate than the space-group operations
-alone do. <a class="reference internal" href="#phirreps-antiunitary"><span class="std std-ref">Squares that are lattice translations</span></a> shows when this happens at the q-points
-where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity.
-<a class="reference internal" href="#phirreps-corepresentations"><span class="std std-ref">Representations with time reversal</span></a> treats the other q-points.</p>
+alone do. The subsection on <a class="reference internal" href="#phirreps-antiunitary"><span class="std std-ref">Squares that are lattice translations</span></a> shows when this happens
+at the q-points where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity.
+The section on <a class="reference internal" href="#phirreps-corepresentations"><span class="std std-ref">Representations with time reversal</span></a> treats the other q-points.</p>
+</section>
 </section>
 <section id="phirreps-representation-matrix">
 <span id="representation-matrices-of-the-little-group"></span><h2>Representation matrices of the little group<a class="headerlink" href="#phirreps-representation-matrix" title="Link to this heading">#</a></h2>
@@ -1499,7 +1548,9 @@ Both terms are <span class="math notranslate nohighlight">\(+1\)</span>, and the
 subspace is therefore of case (a), and no two bands form a pair.</p>
 <p>When <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity,
 <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> has one element
-<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> (<a class="reference internal" href="#phirreps-little-group-of-q"><span class="std std-ref">Unitary and antiunitary operations of the little group</span></a>). Applying
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> (the subsection on
+<a class="reference internal" href="#phirreps-gq-aq"><span class="std std-ref">the unitary and antiunitary operations of the little group</span></a>).
+Applying
 the condition for <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> in Eq.
 <a class="reference internal" href="#equation-phirreps-little-group">(12)</a> twice shows that <span class="math notranslate nohighlight">\(\mathrm{R}^2\)</span> satisfies the
 condition for <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>, so <span class="math notranslate nohighlight">\(\mathrm{R}^2=I_3\)</span>.
@@ -1838,7 +1889,11 @@ derivation uses only that none of them equals <span class="math notranslate nohi
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-time-reversal">Time reversal</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-representative-operations">Representative operations</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-little-group-of-q">Unitary and antiunitary operations of the little group</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-little-group-of-q">Little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#definition-with-time-reversal">Definition with time reversal</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-gq-aq">Unitary operations <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and antiunitary operations <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-representation-matrix">Representation matrices of the little group</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#action-on-the-eigenvectors">Action on the eigenvectors</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#products">Products</a></li>

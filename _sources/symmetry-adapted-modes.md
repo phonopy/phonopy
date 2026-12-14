@@ -145,7 +145,9 @@ The symbols below are defined in {ref}`phonon_irreps`.
   (Eq. {eq}`phirreps_ec_shift` of {ref}`phonon_irreps`).
 - {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}` are the
   two parts of the little group of {math}`\mathbf{q}`
-  ({ref}`phirreps_little_group_of_q`). {math}`\mathcal{G}_{\mathbf{q}}` has one
+  (the subsection on
+  {ref}`the unitary and antiunitary operations of the little group <phirreps_gq_aq>`
+  in {ref}`phonon_irreps`). {math}`\mathcal{G}_{\mathbf{q}}` has one
   space-group operation {math}`\mathrm{S}_{\mathbf{q}}` for each rotation
   {math}`\mathrm{R}` with {math}`\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}`.
   {math}`\mathcal{A}_{\mathbf{q}}` has the product
