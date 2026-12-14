@@ -1040,17 +1040,26 @@ which bands must have the same frequency.</p>
 <a class="reference internal" href="#equation-phirreps-ec-shift">(3)</a>). <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> therefore acts on an
 eigenvector as</p>
 <div class="math notranslate nohighlight" id="equation-phirreps-t">
-<span class="eqno">(13)<a class="headerlink" href="#equation-phirreps-t" title="Link to this equation">#</a></span>\[T(\mathrm{S}_{\mathbf{q}})=V(\mathbf{G}_{\mathrm{S}_{\mathbf{q}}})\,\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}}).\]</div>
+<span class="eqno">(13)<a class="headerlink" href="#equation-phirreps-t" title="Link to this equation">#</a></span>\[T(\mathbf{q},\mathrm{S}_{\mathbf{q}})=V(\mathbf{G}_{\mathrm{S}_{\mathbf{q}}})\,\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}}).\]</div>
 <p>For an operation <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>, <span class="math notranslate nohighlight">\(\Theta\)</span> sends an
 eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to one at <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> (Eq.
 <a class="reference internal" href="#equation-phirreps-theta-eigen">(9)</a>), <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> sends it to one at
 <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}_{\mathrm{S}^\star\Theta}\)</span>, and
 <span class="math notranslate nohighlight">\(V(\mathbf{G})\)</span> turns it into an eigenvector at <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>.
 <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> therefore acts on an eigenvector as
-<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta\)</span>, where</p>
+<span class="math notranslate nohighlight">\(T(\mathbf{q},\mathrm{S}^\star\Theta)\Theta\)</span>, where</p>
 <div class="math notranslate nohighlight" id="equation-phirreps-t-anti">
-<span class="eqno">(14)<a class="headerlink" href="#equation-phirreps-t-anti" title="Link to this equation">#</a></span>\[T(\mathrm{S}^\star\Theta)=V(\mathbf{G}_{\mathrm{S}^\star\Theta})\,
+<span class="eqno">(14)<a class="headerlink" href="#equation-phirreps-t-anti" title="Link to this equation">#</a></span>\[T(\mathbf{q},\mathrm{S}^\star\Theta)=V(\mathbf{G}_{\mathrm{S}^\star\Theta})\,
 \Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star).\]</div>
+<p>The same equations with another wave vector in place of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>
+define <span class="math notranslate nohighlight">\(T\)</span> at that wave vector. On the rest of this page,
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> is fixed, and <span class="math notranslate nohighlight">\(T(\mathrm{S})\)</span> is short for
+<span class="math notranslate nohighlight">\(T(\mathbf{q},\mathrm{S})\)</span>.</p>
+<p>The <span class="math notranslate nohighlight">\(\Theta\)</span> in the argument of <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\)</span> only
+names the operation. <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\)</span> is a matrix and does not
+take the complex conjugate; the action of <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> is
+<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta\)</span>, with the operator <span class="math notranslate nohighlight">\(\Theta\)</span>
+outside the argument.</p>
 <p>The matrices <span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})\)</span> and
 <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\)</span> are unitary. The operations
 <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> act on an
@@ -1123,6 +1132,23 @@ with <span class="math notranslate nohighlight">\(\Theta T=T^*\Theta\)</span>. <
 but it often leaves a complex conjugate behind, such as
 <span class="math notranslate nohighlight">\(T(\mathrm{S}_2)^*\)</span> in Eq. <a class="reference internal" href="#equation-phirreps-product-phase-anti">(19)</a> and
 <span class="math notranslate nohighlight">\(M^*\)</span> in Eq. <a class="reference internal" href="#equation-phirreps-t-action">(15)</a>.</p>
+<p>The complex conjugate of <span class="math notranslate nohighlight">\(T\)</span> is the matrix at <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span>.
+<span class="math notranslate nohighlight">\(\mathrm{R}\)</span> and <span class="math notranslate nohighlight">\(\Delta\)</span> in Eq. <a class="reference internal" href="#equation-phirreps-gamma">(4)</a> are real, so
+that
+<span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})^*=\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S})\)</span>,
+and <span class="math notranslate nohighlight">\(V(\mathbf{G})^*=V(-\mathbf{G})\)</span> by Eq. <a class="reference internal" href="#equation-phirreps-v">(2)</a>. For
+<span class="math notranslate nohighlight">\(\mathrm{S}_2\in\mathcal{G}_{\mathbf{q}}\)</span>,
+<span class="math notranslate nohighlight">\(\mathrm{R}_2(-\mathbf{q})=-\mathbf{q}-\mathbf{G}_{\mathrm{S}_2}\)</span>, and
+Eq. <a class="reference internal" href="#equation-phirreps-t">(13)</a> with <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> in place of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>
+gives</p>
+<div class="math notranslate nohighlight">
+\[T(\mathbf{q},\mathrm{S}_2)^*
+=V(-\mathbf{G}_{\mathrm{S}_2})\,\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}_2)
+=T(-\mathbf{q},\mathrm{S}_2).\]</div>
+<p>Moving <span class="math notranslate nohighlight">\(\Theta\)</span> to the right of <span class="math notranslate nohighlight">\(T(\mathrm{S}_2)\)</span> in Eq.
+<a class="reference internal" href="#equation-phirreps-product-phase-anti">(19)</a> thus turns an eigenvector at
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> into one at <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span>, and
+<span class="math notranslate nohighlight">\(T(\mathbf{q},\mathrm{S}_2)\)</span> into <span class="math notranslate nohighlight">\(T(-\mathbf{q},\mathrm{S}_2)\)</span>.</p>
 </section>
 <section id="matrix-elements">
 <h3>Matrix elements<a class="headerlink" href="#matrix-elements" title="Link to this heading">#</a></h3>
@@ -1343,26 +1369,66 @@ By the equation above, the columns of <span class="math notranslate nohighlight"
 <a class="reference internal" href="#equation-phirreps-u-bar">(23)</a> have the same eigenvalue <span class="math notranslate nohighlight">\(\omega^2\)</span>. The bands of
 <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> and of <span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> therefore
 have the same frequency.</p>
+<p>Time reversal adds bands to <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> only when
+<span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> differs from <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>. The
+next subsection classifies the irreducible invariant subspaces by whether
+<span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> is equal to <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>, and
+by whether the representation of <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> on
+<span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> is equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</span>.</p>
 </section>
 <section id="phirreps-three-cases">
 <span id="three-kinds-of-irreducible-invariant-subspaces"></span><h3>Three kinds of irreducible invariant subspaces<a class="headerlink" href="#phirreps-three-cases" title="Link to this heading">#</a></h3>
-<p>Fix one <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>, and let
-<span class="math notranslate nohighlight">\(U\)</span> (<span class="math notranslate nohighlight">\(3n_a\times d\)</span>) and <span class="math notranslate nohighlight">\(\bar U\)</span> be those of Eq.
-<a class="reference internal" href="#equation-phirreps-u-bar">(23)</a>. For
-<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span>, the product
-<span class="math notranslate nohighlight">\((\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\)</span> is in
-<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> up to a lattice translation. The columns of
-<span class="math notranslate nohighlight">\(\bar U\)</span> are orthonormal, because <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\)</span> is
-unitary, and they span a subspace closed under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>
-with the matrices</p>
+<p>This subsection uses one element
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>, the matrix <span class="math notranslate nohighlight">\(U\)</span>
+(<span class="math notranslate nohighlight">\(3n_a\times d\)</span>), and the matrix <span class="math notranslate nohighlight">\(\bar U\)</span> of Eq.
+<a class="reference internal" href="#equation-phirreps-u-bar">(23)</a>. The first step is to show that
+<span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> is an irreducible subspace of
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>. For
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span>, the operation
+<span class="math notranslate nohighlight">\(\mathrm{S}'_{\mathbf{q}}=(\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\)</span>
+is in <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> up to a lattice translation, because
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> sends <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> to <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span>,
+<span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\)</span> keeps <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span>, and
+<span class="math notranslate nohighlight">\((\mathrm{S}^\star)^{-1}\)</span> sends <span class="math notranslate nohighlight">\(-\mathbf{q}\)</span> back to
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span>, each up to a reciprocal lattice vector. The product
+<span class="math notranslate nohighlight">\(T(\mathrm{S}_{\mathbf{q}})T(\mathrm{S}^\star\Theta)\Theta\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[T(\mathrm{S}_{\mathbf{q}})T(\mathrm{S}^\star\Theta)\Theta
+=c_1\,T(\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\Theta)\Theta
+=c_1\,T(\mathrm{S}^\star\mathrm{S}'_{\mathbf{q}}\Theta)\Theta
+=c\,T(\mathrm{S}^\star\Theta)T(\mathrm{S}'_{\mathbf{q}})^*\Theta
+=c\,T(\mathrm{S}^\star\Theta)\,\Theta\,T(\mathrm{S}'_{\mathbf{q}}),\]</div>
+<p>where the first equality is Eq. <a class="reference internal" href="#equation-phirreps-product-phase">(18)</a> with its phase
+factor <span class="math notranslate nohighlight">\(c_1\)</span>, and the last two are the first line of Eq.
+<a class="reference internal" href="#equation-phirreps-product-phase-anti">(19)</a> with its phase factor <span class="math notranslate nohighlight">\(c_2\)</span>, so that
+<span class="math notranslate nohighlight">\(c=c_1/c_2\)</span>. With
+<span class="math notranslate nohighlight">\(T(\mathrm{S}'_{\mathbf{q}})U=U\,\Gamma_U(\mathrm{S}'_{\mathbf{q}})\)</span> (the
+section on
+<a class="reference internal" href="#phirreps-invariant-subspaces"><span class="std std-ref">subspaces closed under the unitary operations</span></a>),</p>
+<div class="math notranslate nohighlight">
+\[T(\mathrm{S}_{\mathbf{q}})\bar U
+=T(\mathrm{S}_{\mathbf{q}})T(\mathrm{S}^\star\Theta)\,\Theta\,U
+=c\,T(\mathrm{S}^\star\Theta)\,\Theta\,T(\mathrm{S}'_{\mathbf{q}})U
+=c\,T(\mathrm{S}^\star\Theta)\,\Theta\,U\,\Gamma_U(\mathrm{S}'_{\mathbf{q}})
+=c\,T(\mathrm{S}^\star\Theta)\,U^*\,\Gamma_U(\mathrm{S}'_{\mathbf{q}})^*
+=c\,\bar U\,\Gamma_U(\mathrm{S}'_{\mathbf{q}})^*.\]</div>
+<p><span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> is therefore
+closed under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> with the matrices</p>
 <div class="math notranslate nohighlight">
 \[\Gamma_{\bar U}(\mathrm{S}_{\mathbf{q}})
-=\Gamma_U\bigl((\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\bigr)^*\]</div>
-<p>up to phase factors, where the complex conjugate comes from <span class="math notranslate nohighlight">\(\Theta\)</span>.
-<span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span> is irreducible and has dimension <span class="math notranslate nohighlight">\(d\)</span>. Every
-element of
+=c\,\Gamma_U\bigl((\mathrm{S}^\star)^{-1}\mathrm{S}_{\mathbf{q}}\mathrm{S}^\star\bigr)^*.\]</div>
+<p>The columns of <span class="math notranslate nohighlight">\(\bar U\)</span> are orthonormal, because
+<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\)</span> is unitary, so that <span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span>
+has dimension <span class="math notranslate nohighlight">\(d\)</span>. <span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span> is irreducible, because
+<span class="math notranslate nohighlight">\(\Gamma_U\)</span> is irreducible: the inverse of
+<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)\Theta\)</span> would send a smaller nonzero subspace of
+<span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> closed under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>
+to a smaller nonzero subspace of <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> closed under
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>. Every element of
 <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is the product of an element of
-<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>.</p>
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> (the
+subsection on
+<a class="reference internal" href="#phirreps-gq-aq"><span class="std std-ref">the unitary and antiunitary operations of the little group</span></a>).</p>
 <p><span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> and <span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> are closed
 under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>, and so is
 <span class="math notranslate nohighlight">\(\operatorname{span}U\cap\operatorname{span}\bar U\)</span>. The intersection
@@ -1374,25 +1440,27 @@ itself or only the zero vector. In the first case,
 <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>.</p>
 <p>When <span class="math notranslate nohighlight">\(\operatorname{span}\bar U=\operatorname{span}U\)</span>, the columns of
 <span class="math notranslate nohighlight">\(\bar U\)</span> are in <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>, and <span class="math notranslate nohighlight">\(\bar U=UW\)</span> with
-a <span class="math notranslate nohighlight">\(d\times d\)</span> unitary matrix <span class="math notranslate nohighlight">\(W\)</span>. By the definition of
-<span class="math notranslate nohighlight">\(\bar U\)</span>, <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> sends a vector
-<span class="math notranslate nohighlight">\(U\boldsymbol{\alpha}\)</span> of <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> to</p>
+a <span class="math notranslate nohighlight">\(d\times d\)</span> unitary matrix <span class="math notranslate nohighlight">\(W\)</span>. <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>
+sends a vector <span class="math notranslate nohighlight">\(U\boldsymbol{\alpha}\)</span> of <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> to</p>
 <div class="math notranslate nohighlight">
-\[T(\mathrm{S}^\star\Theta)\,(U\boldsymbol{\alpha})^*=\bar U\boldsymbol{\alpha}^*
+\[T(\mathrm{S}^\star\Theta)\,\Theta\,U\boldsymbol{\alpha}
+=T(\mathrm{S}^\star\Theta)\,U^*\boldsymbol{\alpha}^*
+=\bar U\boldsymbol{\alpha}^*
 =UW\boldsymbol{\alpha}^*,\]</div>
-<p>which is again in <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>. The subspace
-<span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> is therefore closed under
-<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> as well. <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> is then
+<p>which is again in <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>. Every element of
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is the product of an element of
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>, so
+<span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> is closed under <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> as
+well. <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> is then
 the smallest subspace that
 contains the columns of <span class="math notranslate nohighlight">\(U\)</span> and is closed under
 <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. Since
 <span class="math notranslate nohighlight">\(\bar U=UW\)</span>, <span class="math notranslate nohighlight">\(\Gamma_{\bar U}=W^\dagger\Gamma_U W\)</span>, which is
 equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</span>.</p>
-<p>When the intersection is only the zero vector, the smallest invariant subspace
-that contains the columns of <span class="math notranslate nohighlight">\(U\)</span> is the direct sum <span class="math notranslate nohighlight">\(\operatorname{span}U\oplus\operatorname{span}\bar U\)</span>, which
-has dimension <span class="math notranslate nohighlight">\(2d\)</span>. Let <span class="math notranslate nohighlight">\([\,U\ \ \bar U\,]\)</span> be the
-<span class="math notranslate nohighlight">\(3n_a\times 2d\)</span> matrix whose columns are those of <span class="math notranslate nohighlight">\(U\)</span> followed by
-those of <span class="math notranslate nohighlight">\(\bar U\)</span>. Its columns are a basis of this direct sum.
+<p>When the intersection is only the zero vector, the columns of <span class="math notranslate nohighlight">\(U\)</span>
+followed by those of <span class="math notranslate nohighlight">\(\bar U\)</span> form the <span class="math notranslate nohighlight">\(3n_a\times 2d\)</span> matrix
+<span class="math notranslate nohighlight">\([\,U\ \ \bar U\,]\)</span>, whose columns are a basis of
+<span class="math notranslate nohighlight">\(\operatorname{span}U\oplus\operatorname{span}\bar U\)</span>.
 <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> and <span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span> are closed
 under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>, so that</p>
 <div class="math notranslate nohighlight">
@@ -1402,11 +1470,24 @@ under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</s
 <p>This is the restriction <span class="math notranslate nohighlight">\(\Gamma_U\oplus\Gamma_{\bar U}\)</span> to
 <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> in <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>.
 <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> sends the columns of <span class="math notranslate nohighlight">\(\bar U\)</span> into
-<span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>, because <span class="math notranslate nohighlight">\((\mathrm{S}^\star\Theta)^2\)</span> is in
-<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> up to a lattice translation.
+<span class="math notranslate nohighlight">\(\operatorname{span}U\)</span>: by the second line of Eq.
+<a class="reference internal" href="#equation-phirreps-product-phase-anti">(19)</a>,</p>
+<div class="math notranslate nohighlight">
+\[T(\mathrm{S}^\star\Theta)\,\Theta\,\bar U
+=T(\mathrm{S}^\star\Theta)\,\Theta\,T(\mathrm{S}^\star\Theta)\,\Theta\,U
+=c\,T(\mathrm{S}_3)U
+=c\,U\,\Gamma_U(\mathrm{S}_3),\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span> is the representative operation with the rotation
+<span class="math notranslate nohighlight">\(\mathrm{R}^2\)</span>, and <span class="math notranslate nohighlight">\(\mathrm{S}_3\)</span> is in
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>.
 <span class="math notranslate nohighlight">\(\operatorname{span}U\oplus\operatorname{span}\bar U\)</span> is therefore closed
-under <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. In this case, <span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span>
-can be equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</span> or not.</p>
+under <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>. A subspace closed under
+<span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> that contains the columns of <span class="math notranslate nohighlight">\(U\)</span> also
+contains the columns of <span class="math notranslate nohighlight">\(\bar U\)</span>, so
+<span class="math notranslate nohighlight">\(\operatorname{span}U\oplus\operatorname{span}\bar U\)</span>, with dimension
+<span class="math notranslate nohighlight">\(2d\)</span>, is the smallest invariant subspace that contains the columns of
+<span class="math notranslate nohighlight">\(U\)</span>. In this case, <span class="math notranslate nohighlight">\(\Gamma_{\bar U}\)</span> can be equivalent to
+<span class="math notranslate nohighlight">\(\Gamma_U\)</span> or not.</p>
 <p><a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a> lists the three cases, named (a), (b) and (c).</p>
 <div class="pst-scrollable-table-container"><table class="table" id="phirreps-corep-table">
 <caption><span class="caption-number">Table 1 </span><span class="caption-text">Smallest subspace invariant under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> that contains the columns of <span class="math notranslate nohighlight">\(U\)</span></span><a class="headerlink" href="#phirreps-corep-table" title="Link to this table">#</a></caption>
@@ -1448,8 +1529,8 @@ can be equivalent to <span class="math notranslate nohighlight">\(\Gamma_U\)</sp
 </tbody>
 </table>
 </div>
-<p>The values in the last column of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a> follow from the orthogonality of
-characters, and <code class="docutils literal notranslate"><span class="pre">test_sets_are_irreducible</span></code> checks them.</p>
+<p>The values in the last column of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a> follow from the
+orthogonality of characters.</p>
 <p>The restriction to <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> determines the case and
 <span class="math notranslate nohighlight">\(\Gamma_U\)</span>. In case (a), the restriction is irreducible. In case (b), it
 is the sum of two equivalent irreducible representations. In case (c), it is the
