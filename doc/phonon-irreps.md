@@ -519,45 +519,92 @@ overall phase. As a result, the representative operations are enough to
 determine the irreducible subspaces.
 
 (phirreps_little_group_of_q)=
-## Unitary and antiunitary operations of the little group
+## Little group of {math}`\mathbf{q}`
 
-A crystal without magnetic order is unchanged by the operations of its space
-group and by the time reversal {math}`\Theta` of {ref}`phirreps_time_reversal`.
-Its symmetry group is therefore the space group together with the products of
-its operations with {math}`\Theta`, which is called a grey group.
+### Definition with time reversal
 
-The little group of {math}`\mathbf{q}` is the set of the elements of the symmetry
-group that send an eigenvector at {math}`\mathbf{q}` to an eigenvector at
-{math}`\mathbf{q}+\mathbf{G}`. Multiplied by {math}`V(\mathbf{G})`, the
-eigenvector at {math}`\mathbf{q}+\mathbf{G}` is an eigenvector at
-{math}`\mathbf{q}` that gives the same displacements, by Eq.
-{eq}`phirreps_ec_shift`. A space-group operation
-{math}`\mathrm{S}_{\mathbf{q}}=\{\mathrm{R}|\tau\}` sends an eigenvector at
-{math}`\mathbf{q}` to an eigenvector at {math}`\mathrm{R}\mathbf{q}`, so it is in
-the little group when {math}`\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}`. In the
-usual definition, the little group consists of these operations.
+A crystal is unchanged by every operation
+{math}`\mathrm{S}=\{\mathrm{R}|\tau\}` of its space group. The irreducible
+representations on this page act on the eigenvectors of
+{math}`D^{\mathrm{C}}(\mathbf{q})`, that is, on the modes at one q-point. These
+representations therefore need only the operations that send the wave vector
+{math}`\mathbf{q}` to {math}`\mathbf{q}+\mathbf{G}`, where {math}`\mathbf{G}` is
+a reciprocal lattice vector. In the usual definition, which does not include
+time reversal, the little group of {math}`\mathbf{q}` is the set of these
+operations,
 
-The grey group also contains the products of the space-group operations with
-{math}`\Theta`. The products that send an eigenvector at {math}`\mathbf{q}` to an
-eigenvector at {math}`\mathbf{q}+\mathbf{G}` are in the little group too.
-{math}`\Theta` alone sends an eigenvector at {math}`\mathbf{q}` to an
-eigenvector at {math}`-\mathbf{q}` (Eq. {eq}`phirreps_theta_eigen`). A
-space-group operation {math}`\mathrm{S}^\star=\{\mathrm{R}|\tau\}` applied after
-{math}`\Theta` sends it on to an eigenvector at
-{math}`\mathrm{R}(-\mathbf{q})`. The product {math}`\mathrm{S}^\star\Theta` is
-therefore in the little group when
-{math}`\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}`.
+```{math}
+\{\mathrm{S}=\{\mathrm{R}|\tau\}\mid\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}\}.
+```
 
-{math}`\mathrm{S}^\star` is chosen from all the representative operations,
-including those that do not satisfy the condition
-{math}`\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}` of
-{math}`\mathrm{S}_{\mathbf{q}}`. On the line K–Γ of ZnO, for example, the
-two-fold screw rotation about the c axis sends {math}`\mathbf{q}` to
-{math}`-\mathbf{q}`. It satisfies the condition of {math}`\mathrm{S}^\star`, but
-not the condition of {math}`\mathrm{S}_{\mathbf{q}}`.
+An element of this set is written {math}`\mathrm{S}_{\mathbf{q}}`. The vector
+{math}`\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}})\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})`
+of Eq. {eq}`phirreps_gamma` is an eigenvector of
+{math}`D^{\mathrm{C}}(\mathbf{q}+\mathbf{G})` (Eq.
+{eq}`phirreps_dc_rotation`). Combined with the phase shift
+{math}`V(\mathbf{G})`, the vector
 
-With {math}`\mathrm{S}_{\mathbf{q}}` and {math}`\mathrm{S}^\star` taken from the
-representative operations, the little group consists of the two sets
+```{math}
+V(\mathbf{G})\,\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S}_{\mathbf{q}})\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})
+```
+
+is an eigenvector of {math}`D^{\mathrm{C}}(\mathbf{q})` (Eq.
+{eq}`phirreps_ec_shift`).
+
+A crystal without magnetic order is also unchanged by the time reversal
+{math}`\Theta` ({ref}`phirreps_time_reversal`). The operation that applies
+{math}`\Theta` first and {math}`\mathrm{S}` second is written
+{math}`\mathrm{S}\Theta` and is called the product of {math}`\mathrm{S}` and
+{math}`\Theta`. The crystal is unchanged by {math}`\mathrm{S}\Theta`, because it
+is unchanged by {math}`\Theta` and by {math}`\mathrm{S}`. The symmetry group of
+the crystal consists of the space-group operations {math}`\mathrm{S}` and the
+products {math}`\mathrm{S}\Theta`, and it is called a grey group.
+
+On this page, the little group of {math}`\mathbf{q}` is the set of the elements
+of the grey group that send the wave vector {math}`\mathbf{q}` to
+{math}`\mathbf{q}+\mathbf{G}`. For a product {math}`\mathrm{S}\Theta`,
+{math}`\Theta` sends {math}`\mathbf{q}` to {math}`-\mathbf{q}` first, and
+{math}`\mathrm{S}=\{\mathrm{R}|\tau\}` then sends {math}`-\mathbf{q}` to
+{math}`\mathrm{R}(-\mathbf{q})`. The condition on {math}`\mathrm{S}\Theta` is
+therefore {math}`\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}`, that is,
+{math}`\mathrm{S}` sends {math}`\mathbf{q}` to {math}`-\mathbf{q}` up to a
+reciprocal lattice vector. This condition on {math}`\mathrm{S}` differs from the
+condition {math}`\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}` on
+{math}`\mathrm{S}_{\mathbf{q}}`. In addition to the operations
+{math}`\mathrm{S}_{\mathbf{q}}`, the little group therefore contains the
+products in the set
+
+```{math}
+\{\mathrm{S}\Theta\mid\mathrm{S}=\{\mathrm{R}|\tau\},\ \mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}\}.
+```
+
+An element of this set is written {math}`\mathrm{S}^\star\Theta`, where
+{math}`\mathrm{S}^\star` is the space-group operation of the element. The set is
+empty when no space-group operation satisfies
+{math}`\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}`. The vector
+{math}`\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})` is an eigenvector of
+{math}`D^{\mathrm{C}}(-\mathbf{q})` (Eq. {eq}`phirreps_theta_eigen`), and
+{math}`\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star)\,\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})`
+is an eigenvector of {math}`D^{\mathrm{C}}(\mathbf{q}+\mathbf{G})` (Eq.
+{eq}`phirreps_dc_rotation`). Combined with the phase shift
+{math}`V(\mathbf{G})`, the vector
+
+```{math}
+V(\mathbf{G})\,\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star)\,\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})
+```
+
+is an eigenvector of {math}`D^{\mathrm{C}}(\mathbf{q})` (Eq.
+{eq}`phirreps_ec_shift`).
+
+On the line K–Γ of ZnO, for example, the two-fold screw rotation about the c
+axis sends {math}`\mathbf{q}` to {math}`-\mathbf{q}`. This operation satisfies
+the condition on {math}`\mathrm{S}^\star`, but not the condition on
+{math}`\mathrm{S}_{\mathbf{q}}`.
+
+(phirreps_gq_aq)=
+### Unitary operations {math}`\mathcal{G}_{\mathbf{q}}` and antiunitary operations {math}`\mathcal{A}_{\mathbf{q}}`
+
+The representative operations in the little group form the two sets
 
 ```{math}
 :label: phirreps_little_group
@@ -575,26 +622,36 @@ the rest of this page, {math}`\mathrm{S}_{\mathbf{q}}` is an element of
 {math}`\mathcal{G}_{\mathbf{q}}`, {math}`\mathrm{S}^\star\Theta` is an element
 of {math}`\mathcal{A}_{\mathbf{q}}`, and {math}`\mathrm{S}` without a subscript
 or a star is any space-group operation. The elements of
-{math}`\mathcal{G}_{\mathbf{q}}` are called unitary operations, and the elements
-of {math}`\mathcal{A}_{\mathbf{q}}` are called antiunitary operations.
+{math}`\mathcal{G}_{\mathbf{q}}` are called unitary operations. The elements of
+{math}`\mathcal{A}_{\mathbf{q}}` include the complex conjugation {math}`\Theta`
+(Eq. {eq}`phirreps_theta`), and they are called antiunitary operations.
 
-The number of elements {math}`|\mathcal{A}_{\mathbf{q}}|` is either zero or
-{math}`|\mathcal{G}_{\mathbf{q}}|`. When {math}`\mathcal{A}_{\mathbf{q}}` is not
-empty, choose one {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`.
-Then, up to lattice translations,
+For one element {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, every
+element of {math}`\mathcal{A}_{\mathbf{q}}` is, up to a lattice translation, the
+product of {math}`\mathrm{S}^\star\Theta` and an element of
+{math}`\mathcal{G}_{\mathbf{q}}`,
 
 ```{math}
 \mathcal{A}_{\mathbf{q}}
 =\{\mathrm{S}^\star\mathrm{S}_{\mathbf{q}}\Theta\mid\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\}.
 ```
 
+The reason is as follows. For the space-group operation {math}`\mathrm{S}'` of
+another element of {math}`\mathcal{A}_{\mathbf{q}}`, the operation
+{math}`(\mathrm{S}^\star)^{-1}\mathrm{S}'` sends {math}`\mathbf{q}` to
+{math}`\mathbf{q}+\mathbf{G}`, and it is therefore in
+{math}`\mathcal{G}_{\mathbf{q}}` up to a lattice translation. The number of
+elements {math}`|\mathcal{A}_{\mathbf{q}}|` is therefore
+{math}`|\mathcal{G}_{\mathbf{q}}|` when {math}`\mathcal{A}_{\mathbf{q}}` is not
+empty, and zero otherwise.
+
 Examples of {math}`\mathrm{S}^\star` are as follows.
 
-- In a crystal with inversion, the inversion satisfies the condition of
+- In a crystal with inversion, the inversion satisfies the condition on
   {math}`\mathrm{S}^\star` at every q-point, and
   {math}`|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|`.
 - At a q-point with {math}`-\mathbf{q}=\mathbf{q}+\mathbf{G}`, the identity
-  satisfies the condition of {math}`\mathrm{S}^\star`, and
+  satisfies the condition on {math}`\mathrm{S}^\star`, and
   {math}`|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|`. These are the
   q-points at which every component of {math}`\tilde q` is 0 or 1/2 up to an
   integer, such as {math}`\Gamma`.
@@ -602,13 +659,13 @@ Examples of {math}`\mathrm{S}^\star` are as follows.
   Therefore {math}`\tilde q_3` does not change, and
   {math}`\mathcal{A}_{\mathbf{q}}` is empty unless {math}`\tilde q_3` is 0 or 1/2
   up to an integer. At {math}`\tilde q_3=0` and 1/2, the two-fold screw rotation
-  about the c axis satisfies the condition of {math}`\mathrm{S}^\star`, as on the
+  about the c axis satisfies the condition on {math}`\mathrm{S}^\star`, as on the
   lines K–Γ and A–L.
 
 Time reversal can make more bands degenerate than the space-group operations
-alone do. {ref}`phirreps_antiunitary` shows when this happens at the q-points
-where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity.
-{ref}`phirreps_corepresentations` treats the other q-points.
+alone do. The subsection on {ref}`phirreps_antiunitary` shows when this happens
+at the q-points where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity.
+The section on {ref}`phirreps_corepresentations` treats the other q-points.
 
 (phirreps_representation_matrix)=
 ## Representation matrices of the little group
@@ -1233,7 +1290,9 @@ subspace is therefore of case (a), and no two bands form a pair.
 
 When {math}`\mathcal{G}_{\mathbf{q}}` has only the identity,
 {math}`\mathcal{A}_{\mathbf{q}}` has one element
-{math}`\mathrm{S}^\star\Theta` ({ref}`phirreps_little_group_of_q`). Applying
+{math}`\mathrm{S}^\star\Theta` (the subsection on
+{ref}`the unitary and antiunitary operations of the little group <phirreps_gq_aq>`).
+Applying
 the condition for {math}`\mathcal{A}_{\mathbf{q}}` in Eq.
 {eq}`phirreps_little_group` twice shows that {math}`\mathrm{R}^2` satisfies the
 condition for {math}`\mathcal{G}_{\mathbf{q}}`, so {math}`\mathrm{R}^2=I_3`.
