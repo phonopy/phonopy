@@ -164,14 +164,15 @@ The symbols below are defined in {ref}`phonon_irreps`.
   ({ref}`phirreps_representation_matrix`).
 - {math}`c` is the phase factor in the products of these matrices,
   {math}`T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3)`,
-  {math}`T(\mathrm{S}_1)T(\mathrm{S}_2\Theta)=c\,T(\mathrm{S}_3\Theta)`,
-  {math}`T(\mathrm{S}_1\Theta)T(\mathrm{S}_2)^*=c\,T(\mathrm{S}_3\Theta)` and
-  {math}`T(\mathrm{S}_1\Theta)T(\mathrm{S}_2\Theta)^*=c\,T(\mathrm{S}_3)`,
-  where {math}`\mathrm{S}_3` is the representative operation with the rotation
-  {math}`\mathrm{R}_1\mathrm{R}_2` and {math}`|c|=1` (Eqs.
-  {eq}`phirreps_product_phase` and {eq}`phirreps_product_phase_anti` of
-  {ref}`phonon_irreps`). A product of two elements of the little group in the
-  argument of {math}`T` or {math}`\Gamma` denotes the element of the little
+  {math}`T(\mathrm{S}_1)T(\mathrm{S}_2^\star\Theta)=c\,T(\mathrm{S}_3^\star\Theta)`,
+  {math}`T(\mathrm{S}_1^\star\Theta)T(\mathrm{S}_2)^*=c\,T(\mathrm{S}_3^\star\Theta)` and
+  {math}`T(\mathrm{S}_1^\star\Theta)T(\mathrm{S}_2^\star\Theta)^*=c\,T(\mathrm{S}_3)`,
+  where the rotation of {math}`\mathrm{S}_3` or {math}`\mathrm{S}_3^\star` is
+  the product of the rotations of the two factors, and {math}`|c|=1` (Eqs.
+  {eq}`phirreps_product_phase`, {eq}`phirreps_product_phase_theta`,
+  {eq}`phirreps_product_phase_anti` and
+  {eq}`phirreps_product_phase_anti_theta` of {ref}`phonon_irreps`). A product
+  of two elements of the little group in the argument of {math}`T` or {math}`\Gamma` denotes the element of the little
   group that it equals up to a lattice translation.
 
 (symmodes_little_group_operations)=
@@ -593,8 +594,8 @@ one-dimensional space spanned by an eigenvector is invariant, and every
 irreducible subspace is one-dimensional.
 
 When {math}`\mathcal{A}_{\mathbf{q}}` has one element
-{math}`\mathrm{S}^\star\Theta`, {ref}`phirreps_antiunitary` in
-{ref}`phonon_irreps` shows that the irreducible subspaces depend only on
+{math}`\mathrm{S}^\star\Theta`, the subsection on {ref}`phirreps_antiunitary`
+in {ref}`phonon_irreps` shows that the irreducible subspaces depend only on
 {math}`\tilde q` and on the rotation {math}`\tilde R` and the translation
 {math}`t` of {math}`\mathrm{S}^\star` in crystallographic coordinates. Let
 
@@ -624,8 +625,9 @@ one-dimensional.
 does not. `SymmetryAdaptedModes` finds each pair of bands of the half-integer
 case as one eigenspace of {math}`X` with dimension two
 ({ref}`symmodes_commuting_matrices`). When {math}`\mathcal{G}_{\mathbf{q}}` has
-more operations than the identity, the module does not use the test of
-{ref}`phirreps_antiunitary`. {math}`X` is then averaged over
+more operations than the identity, the module does not use the result of
+{ref}`phirreps_antiunitary` for a single element
+{math}`\mathrm{S}^\star\Theta`. {math}`X` is then averaged over
 {math}`\mathcal{A}_{\mathbf{q}}` as well as over {math}`\mathcal{G}_{\mathbf{q}}`
 by Eq. {eq}`symmodes_group_average`, and the eigenspaces of {math}`X` give the
 irreducible subspaces ({ref}`symmodes_commuting_matrices`).
@@ -633,8 +635,9 @@ irreducible subspaces ({ref}`symmodes_commuting_matrices`).
 At a q-point where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity and
 time reversal does not pair the bands, `get_degenerate_ids_by_symmetry`
 diagonalizes no matrix. The function finds the
-little group of every q-point by Eq. {eq}`phirreps_little_group` of
-{ref}`phonon_irreps`, for all q-points at once. It then divides the q-points
+little group of every q-point by Eqs. {eq}`phirreps_little_group` and
+{eq}`phirreps_little_group_anti` of {ref}`phonon_irreps`, for all q-points at
+once. It then divides the q-points
 into two kinds.
 
 1. At a q-point where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity, and
