@@ -518,6 +518,19 @@ where each coset consists of the operations with one rotation
 overall phase. As a result, the representative operations are enough to
 determine the irreducible subspaces.
 
+The product of two representative operations {math}`\{\mathrm{R}_1|\tau_1\}`
+and {math}`\{\mathrm{R}_2|\tau_2\}` is
+
+```{math}
+:label: phirreps_product
+\{\mathrm{R}_1|\tau_1\}\{\mathrm{R}_2|\tau_2\}
+=\{\mathrm{R}_1\mathrm{R}_2|\mathrm{R}_1\tau_2+\tau_1\}
+=\{\mathrm{E}|\mathbf{r}(l)\}\,\{\mathrm{R}_1\mathrm{R}_2|\tau_3\},
+```
+
+where {math}`\{\mathrm{R}_1\mathrm{R}_2|\tau_3\}` is the representative
+operation with the rotation {math}`\mathrm{R}_1\mathrm{R}_2`.
+
 (phirreps_little_group_of_q)=
 ## Little group of {math}`\mathbf{q}`
 
@@ -527,9 +540,9 @@ A crystal is unchanged by every operation
 {math}`\mathrm{S}=\{\mathrm{R}|\tau\}` of its space group. The irreducible
 representations on this page act on the eigenvectors of
 {math}`D^{\mathrm{C}}(\mathbf{q})`, that is, on the modes at one q-point. These
-representations therefore need only the operations that send the wave vector
-{math}`\mathbf{q}` to {math}`\mathbf{q}+\mathbf{G}`, where {math}`\mathbf{G}` is
-a reciprocal lattice vector. In the usual definition, which does not include
+representations therefore need only the operations that send an eigenvector at
+{math}`\mathbf{q}` to an eigenvector at {math}`\mathbf{q}+\mathbf{G}`, where
+{math}`\mathbf{G}` is a reciprocal lattice vector. In the usual definition, which does not include
 time reversal, the little group of {math}`\mathbf{q}` is the set of these
 operations,
 
@@ -561,33 +574,26 @@ the crystal consists of the space-group operations {math}`\mathrm{S}` and the
 products {math}`\mathrm{S}\Theta`, and it is called a grey group.
 
 On this page, the little group of {math}`\mathbf{q}` is the set of the elements
-of the grey group that send the wave vector {math}`\mathbf{q}` to
-{math}`\mathbf{q}+\mathbf{G}`. For a product {math}`\mathrm{S}\Theta`,
-{math}`\Theta` sends {math}`\mathbf{q}` to {math}`-\mathbf{q}` first, and
-{math}`\mathrm{S}=\{\mathrm{R}|\tau\}` then sends {math}`-\mathbf{q}` to
-{math}`\mathrm{R}(-\mathbf{q})`. The condition on {math}`\mathrm{S}\Theta` is
-therefore {math}`\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}`, that is,
-{math}`\mathrm{S}` sends {math}`\mathbf{q}` to {math}`-\mathbf{q}` up to a
-reciprocal lattice vector. This condition on {math}`\mathrm{S}` differs from the
-condition {math}`\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}` on
-{math}`\mathrm{S}_{\mathbf{q}}`. In addition to the operations
-{math}`\mathrm{S}_{\mathbf{q}}`, the little group therefore contains the
-products in the set
-
-```{math}
-\{\mathrm{S}\Theta\mid\mathrm{S}=\{\mathrm{R}|\tau\},\ \mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}\}.
-```
-
-An element of this set is written {math}`\mathrm{S}^\star\Theta`, where
-{math}`\mathrm{S}^\star` is the space-group operation of the element. The set is
-empty when no space-group operation satisfies
-{math}`\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}`. The vector
+of the grey group that send an eigenvector at {math}`\mathbf{q}` to an
+eigenvector at {math}`\mathbf{q}+\mathbf{G}`. For a product
+{math}`\mathrm{S}^\star\Theta` in the little group, where
+{math}`\mathrm{S}^\star=\{\mathrm{R}|\tau\}`, the vector
 {math}`\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})` is an eigenvector of
 {math}`D^{\mathrm{C}}(-\mathbf{q})` (Eq. {eq}`phirreps_theta_eigen`), and
 {math}`\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star)\,\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})`
-is an eigenvector of {math}`D^{\mathrm{C}}(\mathbf{q}+\mathbf{G})` (Eq.
-{eq}`phirreps_dc_rotation`). Combined with the phase shift
-{math}`V(\mathbf{G})`, the vector
+is an eigenvector of {math}`D^{\mathrm{C}}(\mathrm{R}(-\mathbf{q}))` (Eq.
+{eq}`phirreps_dc_rotation`). In addition to the operations
+{math}`\mathrm{S}_{\mathbf{q}}`, the little group therefore contains a product
+{math}`\mathrm{S}^\star\Theta` exactly when {math}`\mathrm{S}^\star` is in the
+set
+
+```{math}
+\{\mathrm{S}^\star=\{\mathrm{R}|\tau\}\mid\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}\}.
+```
+
+{math}`\mathrm{S}^\star` need not be one of the operations
+{math}`\mathrm{S}_{\mathbf{q}}`, and the set can be empty. Combined with the
+phase shift {math}`V(\mathbf{G})`, the vector
 
 ```{math}
 V(\mathbf{G})\,\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star)\,\Theta\,\mathbf{e}^{\mathrm{C}}_\nu(\mathbf{q})
@@ -597,7 +603,8 @@ is an eigenvector of {math}`D^{\mathrm{C}}(\mathbf{q})` (Eq.
 {eq}`phirreps_ec_shift`).
 
 On the line K–Γ of ZnO, for example, the two-fold screw rotation about the c
-axis sends {math}`\mathbf{q}` to {math}`-\mathbf{q}`. This operation satisfies
+axis has the rotation {math}`\mathrm{R}` with
+{math}`\mathrm{R}\mathbf{q}=-\mathbf{q}`. This operation satisfies
 the condition on {math}`\mathrm{S}^\star`, but not the condition on
 {math}`\mathrm{S}_{\mathbf{q}}`.
 
@@ -610,7 +617,10 @@ The representative operations in the little group form the two sets
 :label: phirreps_little_group
 \mathcal{G}_{\mathbf{q}}
 =\{\mathrm{S}_{\mathbf{q}}\mid\mathrm{R}\mathbf{q}=\mathbf{q}+\mathbf{G}_{\mathrm{S}_{\mathbf{q}}}\},
-\qquad
+```
+
+```{math}
+:label: phirreps_little_group_anti
 \mathcal{A}_{\mathbf{q}}
 =\{\mathrm{S}^\star\Theta\mid\mathrm{R}(-\mathbf{q})=\mathbf{q}+\mathbf{G}_{\mathrm{S}^\star\Theta}\},
 ```
@@ -621,7 +631,10 @@ where {math}`\mathrm{R}` is the rotation of {math}`\mathrm{S}_{\mathbf{q}}` or
 the rest of this page, {math}`\mathrm{S}_{\mathbf{q}}` is an element of
 {math}`\mathcal{G}_{\mathbf{q}}`, {math}`\mathrm{S}^\star\Theta` is an element
 of {math}`\mathcal{A}_{\mathbf{q}}`, and {math}`\mathrm{S}` without a subscript
-or a star is any space-group operation. The elements of
+or a star is any space-group operation. Numbered operations follow the same
+rule: {math}`\mathrm{S}_1` is an element of {math}`\mathcal{G}_{\mathbf{q}}`,
+and {math}`\mathrm{S}_1^\star\Theta` is an element of
+{math}`\mathcal{A}_{\mathbf{q}}`. The elements of
 {math}`\mathcal{G}_{\mathbf{q}}` are called unitary operations. The elements of
 {math}`\mathcal{A}_{\mathbf{q}}` include the complex conjugation {math}`\Theta`
 (Eq. {eq}`phirreps_theta`), and they are called antiunitary operations.
@@ -708,8 +721,11 @@ define {math}`T` at that wave vector. On the rest of this page,
 {math}`\mathbf{q}` is fixed, and {math}`T(\mathrm{S})` is short for
 {math}`T(\mathbf{q},\mathrm{S})`.
 
-The {math}`\Theta` in the argument of {math}`T(\mathrm{S}^\star\Theta)` only
-names the operation. {math}`T(\mathrm{S}^\star\Theta)` is a matrix and does not
+The {math}`\Theta` in the argument of {math}`T(\mathrm{S}^\star\Theta)` shows
+that {math}`\mathrm{S}^\star` sends {math}`-\mathbf{q}`, not {math}`\mathbf{q}`,
+to {math}`\mathbf{q}+\mathbf{G}`, so that {math}`T(\mathrm{S}^\star\Theta)` is
+built with {math}`\Gamma^{\mathrm{C},-\mathbf{q}}(\mathrm{S}^\star)` (Eq.
+{eq}`phirreps_t_anti`). {math}`T(\mathrm{S}^\star\Theta)` is a matrix and does not
 take the complex conjugate; the action of {math}`\mathrm{S}^\star\Theta` is
 {math}`T(\mathrm{S}^\star\Theta)\Theta`, with the operator {math}`\Theta`
 outside the argument.
@@ -746,32 +762,65 @@ D^{\mathrm{C}}(\mathbf{q})=T(\mathrm{S}^\star\Theta)\,D^{\mathrm{C}}(\mathbf{q})
 
 ### Products
 
-The product of two representative operations
-{math}`\mathrm{S}_1=\{\mathrm{R}_1|\tau_1\}` and
-{math}`\mathrm{S}_2=\{\mathrm{R}_2|\tau_2\}` is
+This subsection gives the product of two elements of the little group. The
+first element is {math}`\mathrm{S}_1\in\mathcal{G}_{\mathbf{q}}` or
+{math}`\mathrm{S}_1^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, and the second is
+{math}`\mathrm{S}_2\in\mathcal{G}_{\mathbf{q}}` or
+{math}`\mathrm{S}_2^\star\Theta\in\mathcal{A}_{\mathbf{q}}`. {math}`\Theta`
+commutes with every space-group operation, and {math}`\Theta^2` is the
+identity. By Eq. {eq}`phirreps_product`, the products of the two elements are
+therefore
 
 ```{math}
-:label: phirreps_product
-\mathrm{S}_1\mathrm{S}_2=\{\mathrm{R}_1\mathrm{R}_2|\mathrm{R}_1\tau_2+\tau_1\}
-=\{\mathrm{E}|\mathbf{r}(l)\}\,\mathrm{S}_3,
+\begin{aligned}
+\mathrm{S}_1\mathrm{S}_2&=\{\mathrm{E}|\mathbf{r}(l)\}\,\mathrm{S}_3,
+&\qquad
+\mathrm{S}_1(\mathrm{S}_2^\star\Theta)
+&=\{\mathrm{E}|\mathbf{r}(l)\}\,\mathrm{S}_3^\star\Theta,\\
+(\mathrm{S}_1^\star\Theta)\mathrm{S}_2
+&=\{\mathrm{E}|\mathbf{r}(l)\}\,\mathrm{S}_3^\star\Theta,
+&\qquad
+(\mathrm{S}_1^\star\Theta)(\mathrm{S}_2^\star\Theta)
+&=\{\mathrm{E}|\mathbf{r}(l)\}\,\mathrm{S}_3,
+\end{aligned}
 ```
 
-where {math}`\mathrm{S}_3` is the representative operation with the rotation
-{math}`\mathrm{R}_1\mathrm{R}_2`. {math}`\Theta` commutes with every
-space-group operation, and {math}`\Theta^2` is the identity. By Eq.
-{eq}`phirreps_product`, the products with {math}`\Theta` are therefore
+where the rotation of {math}`\mathrm{S}_3` or {math}`\mathrm{S}_3^\star` is
+the product of the rotations of the two space-group operations. The product of
+two elements of the little group is thus {math}`\{\mathrm{E}|\mathbf{r}(l)\}`
+times {math}`\mathrm{S}_3` or {math}`\mathrm{S}_3^\star\Theta`, and
+{math}`\mathrm{S}_3` or {math}`\mathrm{S}_3^\star\Theta` is again an element of
+the little group. With the rotations {math}`\mathrm{R}_1`, {math}`\mathrm{R}_2`
+of {math}`\mathrm{S}_1`, {math}`\mathrm{S}_2` and {math}`\mathrm{R}_1^\star`,
+{math}`\mathrm{R}_2^\star` of {math}`\mathrm{S}_1^\star`,
+{math}`\mathrm{S}_2^\star`, and the reciprocal lattice vectors
+{math}`\mathbf{G}_1` and {math}`\mathbf{G}_2` in the conditions of Eqs.
+{eq}`phirreps_little_group` and {eq}`phirreps_little_group_anti`, the four
+products above give, in the same order,
 
 ```{math}
-(\mathrm{S}_1\Theta)\mathrm{S}_2=\mathrm{S}_1(\mathrm{S}_2\Theta)
-=\{\mathrm{E}|\mathbf{r}(l)\}\,\mathrm{S}_3\Theta,
-\qquad
-(\mathrm{S}_1\Theta)(\mathrm{S}_2\Theta)=\{\mathrm{E}|\mathbf{r}(l)\}\,\mathrm{S}_3.
+:label: phirreps_product_rotation
+\begin{aligned}
+\mathrm{R}_1\mathrm{R}_2\mathbf{q}
+&=\mathrm{R}_1(\mathbf{q}+\mathbf{G}_2)
+=\mathbf{q}+\mathbf{G}_1+\mathrm{R}_1\mathbf{G}_2,
+&\qquad
+\mathrm{R}_1\mathrm{R}_2^\star(-\mathbf{q})
+&=\mathrm{R}_1(\mathbf{q}+\mathbf{G}_2)
+=\mathbf{q}+\mathbf{G}_1+\mathrm{R}_1\mathbf{G}_2,\\
+\mathrm{R}_1^\star\mathrm{R}_2(-\mathbf{q})
+&=\mathrm{R}_1^\star(-\mathbf{q}-\mathbf{G}_2)
+=\mathbf{q}+\mathbf{G}_1-\mathrm{R}_1^\star\mathbf{G}_2,
+&\qquad
+\mathrm{R}_1^\star\mathrm{R}_2^\star\bigl(-(-\mathbf{q})\bigr)
+&=\mathrm{R}_1^\star\bigl(-(\mathbf{q}+\mathbf{G}_2)\bigr)
+=\mathbf{q}+\mathbf{G}_1-\mathrm{R}_1^\star\mathbf{G}_2.
+\end{aligned}
 ```
 
-The product of two elements of the little group is thus
-{math}`\{\mathrm{E}|\mathbf{r}(l)\}` times an element of the little group. On
-this page, a product of two elements in the argument of {math}`T` or
-{math}`\Gamma` denotes this element, without
+On this page, a product of two elements in the argument of {math}`T` or
+{math}`\Gamma` denotes {math}`\mathrm{S}_3` or
+{math}`\mathrm{S}_3^\star\Theta`, without
 {math}`\{\mathrm{E}|\mathbf{r}(l)\}`. By Eq. {eq}`phirreps_gamma`,
 {math}`\{\mathrm{E}|\mathbf{r}(l)\}` multiplies an eigenvector at
 {math}`\mathbf{q}` by {math}`c=e^{-i\mathbf{q}\cdot\mathbf{r}(l)}`. When the
@@ -780,8 +829,11 @@ first factor is in {math}`\mathcal{G}_{\mathbf{q}}`,
 ```{math}
 :label: phirreps_product_phase
 T(\mathrm{S}_1)T(\mathrm{S}_2)=c\,T(\mathrm{S}_3),
-\qquad
-T(\mathrm{S}_1)T(\mathrm{S}_2\Theta)=c\,T(\mathrm{S}_3\Theta).
+```
+
+```{math}
+:label: phirreps_product_phase_theta
+T(\mathrm{S}_1)T(\mathrm{S}_2^\star\Theta)=c\,T(\mathrm{S}_3^\star\Theta).
 ```
 
 When the first factor is in {math}`\mathcal{A}_{\mathbf{q}}`, the actions of
@@ -790,14 +842,16 @@ Eq. {eq}`phirreps_t_action`, written with {math}`\Theta` of Eq.
 
 ```{math}
 :label: phirreps_product_phase_anti
-\begin{aligned}
-T(\mathrm{S}_1\Theta)\,\Theta\,T(\mathrm{S}_2)
-&=T(\mathrm{S}_1\Theta)T(\mathrm{S}_2)^*\,\Theta
-=c\,T(\mathrm{S}_3\Theta)\,\Theta,\\
-T(\mathrm{S}_1\Theta)\,\Theta\,T(\mathrm{S}_2\Theta)\,\Theta
-&=T(\mathrm{S}_1\Theta)T(\mathrm{S}_2\Theta)^*
+T(\mathrm{S}_1^\star\Theta)\,\Theta\,T(\mathrm{S}_2)
+=T(\mathrm{S}_1^\star\Theta)T(\mathrm{S}_2)^*\,\Theta
+=c\,T(\mathrm{S}_3^\star\Theta)\,\Theta,
+```
+
+```{math}
+:label: phirreps_product_phase_anti_theta
+T(\mathrm{S}_1^\star\Theta)\,\Theta\,T(\mathrm{S}_2^\star\Theta)\,\Theta
+=T(\mathrm{S}_1^\star\Theta)T(\mathrm{S}_2^\star\Theta)^*
 =c\,T(\mathrm{S}_3).
-\end{aligned}
 ```
 
 {math}`\Theta` is antilinear and is not a matrix ({ref}`phirreps_notation`). A
@@ -833,57 +887,61 @@ Moving {math}`\Theta` to the right of {math}`T(\mathrm{S}_2)` in Eq.
 ### Matrix elements
 
 This subsection writes the elements of the matrices
-{math}`T(\mathrm{S}_{\mathbf{q}})` and {math}`T(\mathrm{S}^\star\Theta)` as one
-formula. In it, the space-group
-operation {math}`\mathrm{S}` is {math}`\mathrm{S}_{\mathbf{q}}` or the
-{math}`\mathrm{S}^\star` of an element {math}`\mathrm{S}^\star\Theta`, and
-{math}`T` and {math}`\mathbf{G}` are {math}`T(\mathrm{S}_{\mathbf{q}})` and
-{math}`\mathbf{G}_{\mathrm{S}_{\mathbf{q}}}`, or
-{math}`T(\mathrm{S}^\star\Theta)` and
-{math}`\mathbf{G}_{\mathrm{S}^\star\Theta}`. {math}`\mathrm{S}_{\mathbf{q}}`
-rotates {math}`\mathbf{q}`, and {math}`\mathrm{S}^\star` rotates
-{math}`-\mathbf{q}`. The sign {math}`\eta`, which is {math}`+1` for
-{math}`\mathrm{S}_{\mathbf{q}}` and {math}`-1` for {math}`\mathrm{S}^\star`, is
-introduced so that {math}`\mathrm{S}` rotates {math}`\eta\mathbf{q}` in both
-cases. By Eq. {eq}`phirreps_little_group`, the rotated vector is
+{math}`T(\mathrm{S}_{\mathbf{q}})` and {math}`T(\mathrm{S}^\star\Theta)`. With
+{math}`\mathrm{S}_{\mathbf{q}}=\{\mathrm{R}|\tau\}` and
+{math}`\mathrm{S}^\star=\{\mathrm{R}^\star|\tau^\star\}`, substituting Eqs.
+{eq}`phirreps_v` and {eq}`phirreps_gamma` into Eqs. {eq}`phirreps_t` and
+{eq}`phirreps_t_anti` gives
 
 ```{math}
-\mathbf{q}_\eta=\mathrm{R}(\eta\mathbf{q})=\mathbf{q}+\mathbf{G}.
+\begin{aligned}
+T(\mathrm{S}_{\mathbf{q}})_{j\alpha,j'\beta}
+&=\mathrm{R}_{\alpha\beta}\,
+\exp\bigl(i\,[\mathbf{G}_{\mathrm{S}_{\mathbf{q}}}\cdot\mathbf{r}_{j0}
+-(\mathbf{q}+\mathbf{G}_{\mathrm{S}_{\mathbf{q}}})\cdot\tau]\bigr)\,
+\Delta(\mathbf{r}_{j0}-\mathrm{S}_{\mathbf{q}}\mathbf{r}_{j'0}),\\
+T(\mathrm{S}^\star\Theta)_{j\alpha,j'\beta}
+&=\mathrm{R}^\star_{\alpha\beta}\,
+\exp\bigl(i\,[\mathbf{G}_{\mathrm{S}^\star\Theta}\cdot\mathbf{r}_{j0}
+-(\mathbf{q}+\mathbf{G}_{\mathrm{S}^\star\Theta})\cdot\tau^\star]\bigr)\,
+\Delta(\mathbf{r}_{j0}-\mathrm{S}^\star\mathbf{r}_{j'0}).
+\end{aligned}
 ```
 
-Substituting Eqs. {eq}`phirreps_v` and {eq}`phirreps_gamma` into Eqs.
-{eq}`phirreps_t` and {eq}`phirreps_t_anti` gives the elements of
-{math}`T(\mathrm{S}_{\mathbf{q}})` and {math}`T(\mathrm{S}^\star\Theta)` in one
-formula,
+In crystallographic coordinates, the reciprocal lattice vectors are
 
 ```{math}
-T_{j\alpha,j'\beta}=\mathrm{R}_{\alpha\beta}\,
-\exp\bigl(i\,[\mathbf{G}\cdot\mathbf{r}_{j0}-\mathbf{q}_\eta\cdot\tau]\bigr)\,
-\Delta(\mathbf{r}_{j0}-\mathrm{S}\mathbf{r}_{j'0}).
-```
-
-In crystallographic coordinates,
-
-```{math}
-\tilde q_\eta=\eta\,(\tilde R^{-1})^{\mathsf{T}}\tilde q,
+\tilde G_{\mathrm{S}_{\mathbf{q}}}=(\tilde R^{-1})^{\mathsf{T}}\tilde q-\tilde q,
+\qquad
+\tilde G_{\mathrm{S}^\star\Theta}=-(\tilde R^{\star-1})^{\mathsf{T}}\tilde q-\tilde q,
 ```
 
 and the phase of the element that sends atom {math}`j'` to atom
-{math}`j=\sigma_{\mathrm{S}}(j')` is
+{math}`j=\sigma_{\mathrm{S}}(j')`, where {math}`\mathrm{S}` is
+{math}`\mathrm{S}_{\mathbf{q}}` or {math}`\mathrm{S}^\star`, is
 
 ```{math}
 :label: phirreps_phase
-\exp\bigl(2\pi i\,[(\tilde q_\eta-\tilde q)\cdot x_j-\tilde q_\eta\cdot t]\bigr).
+\exp\bigl(2\pi i\,[\tilde G\cdot x_j-(\tilde q+\tilde G)\cdot t]\bigr),
 ```
 
-With {math}`\mathbf{r}_{j0}=\mathrm{S}\mathbf{r}_{j'0}-\mathbf{r}(l)` and
-{math}`\mathbf{G}=\mathbf{q}_\eta-\mathbf{q}`, the elements are also written as
+with {math}`\tilde G` and {math}`t` of {math}`\mathrm{S}_{\mathbf{q}}` or
+{math}`\mathrm{S}^\star`. With
+{math}`\mathbf{r}_{j0}=\mathrm{S}\mathbf{r}_{j'0}-\mathbf{r}(l)`, the elements
+are also written as
 
 ```{math}
 :label: phirreps_t_elements
-T_{j\alpha,j'\beta}=\mathrm{R}_{\alpha\beta}\,
-\exp\bigl(-i\,\mathbf{q}\cdot(\mathrm{S}\mathbf{r}_{j'0}-\eta\,\mathbf{r}_{j'0})\bigr)\,
-\Delta(\mathbf{r}_{j0}-\mathrm{S}\mathbf{r}_{j'0}).
+\begin{aligned}
+T(\mathrm{S}_{\mathbf{q}})_{j\alpha,j'\beta}
+&=\mathrm{R}_{\alpha\beta}\,
+\exp\bigl(-i\,\mathbf{q}\cdot(\mathrm{S}_{\mathbf{q}}\mathbf{r}_{j'0}-\mathbf{r}_{j'0})\bigr)\,
+\Delta(\mathbf{r}_{j0}-\mathrm{S}_{\mathbf{q}}\mathbf{r}_{j'0}),\\
+T(\mathrm{S}^\star\Theta)_{j\alpha,j'\beta}
+&=\mathrm{R}^\star_{\alpha\beta}\,
+\exp\bigl(-i\,\mathbf{q}\cdot(\mathrm{S}^\star\mathbf{r}_{j'0}+\mathbf{r}_{j'0})\bigr)\,
+\Delta(\mathbf{r}_{j0}-\mathrm{S}^\star\mathbf{r}_{j'0}).
+\end{aligned}
 ```
 
 (phirreps_invariant_subspaces)=
@@ -1144,8 +1202,8 @@ T(\mathrm{S}_{\mathbf{q}})T(\mathrm{S}^\star\Theta)\Theta
 =c\,T(\mathrm{S}^\star\Theta)\,\Theta\,T(\mathrm{S}'_{\mathbf{q}}),
 ```
 
-where the first equality is Eq. {eq}`phirreps_product_phase` with its phase
-factor {math}`c_1`, and the last two are the first line of Eq.
+where the first equality is Eq. {eq}`phirreps_product_phase_theta` with its
+phase factor {math}`c_1`, and the last two are Eq.
 {eq}`phirreps_product_phase_anti` with its phase factor {math}`c_2`, so that
 {math}`c=c_1/c_2`. With
 {math}`T(\mathrm{S}'_{\mathbf{q}})U=U\,\Gamma_U(\mathrm{S}'_{\mathbf{q}})` (the
@@ -1182,6 +1240,16 @@ to a smaller nonzero subspace of {math}`\operatorname{span}U` closed under
 subsection on
 {ref}`the unitary and antiunitary operations of the little group <phirreps_gq_aq>`).
 
+An irreducible invariant subspace {math}`V` contains an irreducible subspace
+{math}`\operatorname{span}U` of {math}`\mathcal{G}_{\mathbf{q}}`, because
+{math}`V` is closed under {math}`\mathcal{G}_{\mathbf{q}}`. Because {math}`V` is
+invariant, {math}`V` also contains the columns of {math}`\bar U`, and therefore
+{math}`\operatorname{span}U+\operatorname{span}\bar U`. Below,
+{math}`\operatorname{span}U+\operatorname{span}\bar U` is shown to be
+invariant. {math}`V` is then equal to
+{math}`\operatorname{span}U+\operatorname{span}\bar U`, because no smaller
+nonzero subspace of {math}`V` is invariant.
+
 {math}`\operatorname{span}U` and {math}`\operatorname{span}\bar U` are closed
 under {math}`\mathcal{G}_{\mathbf{q}}`, and so is
 {math}`\operatorname{span}U\cap\operatorname{span}\bar U`. The intersection
@@ -1207,11 +1275,8 @@ T(\mathrm{S}^\star\Theta)\,\Theta\,U\boldsymbol{\alpha}
 which is again in {math}`\operatorname{span}U`. Every element of
 {math}`\mathcal{A}_{\mathbf{q}}` is the product of an element of
 {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathrm{S}^\star\Theta`, so
-{math}`\operatorname{span}U` is closed under {math}`\mathcal{A}_{\mathbf{q}}` as
-well. {math}`\operatorname{span}U` is then
-the smallest subspace that
-contains the columns of {math}`U` and is closed under
-{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}`. Since
+{math}`\operatorname{span}U` is invariant, and {math}`V=\operatorname{span}U`.
+Since
 {math}`\bar U=UW`, {math}`\Gamma_{\bar U}=W^\dagger\Gamma_U W`, which is
 equivalent to {math}`\Gamma_U`.
 
@@ -1228,11 +1293,10 @@ T(\mathrm{S}_{\mathbf{q}})\,[\,U\ \ \bar U\,]=[\,U\ \ \bar U\,]
 0 & \Gamma_{\bar U}(\mathrm{S}_{\mathbf{q}})\end{pmatrix}.
 ```
 
-This is the restriction {math}`\Gamma_U\oplus\Gamma_{\bar U}` to
-{math}`\mathcal{G}_{\mathbf{q}}` in {numref}`phirreps_corep_table`.
-{math}`\mathrm{S}^\star\Theta` sends the columns of {math}`\bar U` into
-{math}`\operatorname{span}U`: by the second line of Eq.
-{eq}`phirreps_product_phase_anti`,
+{math}`\mathrm{S}^\star\Theta` sends the columns of {math}`U` to those of
+{math}`\bar U` (Eq. {eq}`phirreps_u_bar`), and it sends the columns of
+{math}`\bar U` into {math}`\operatorname{span}U`: by Eq.
+{eq}`phirreps_product_phase_anti_theta`,
 
 ```{math}
 T(\mathrm{S}^\star\Theta)\,\Theta\,\bar U
@@ -1242,23 +1306,21 @@ T(\mathrm{S}^\star\Theta)\,\Theta\,\bar U
 ```
 
 where {math}`\mathrm{S}_3` is the representative operation with the rotation
-{math}`\mathrm{R}^2`, and {math}`\mathrm{S}_3` is in
-{math}`\mathcal{G}_{\mathbf{q}}`.
-{math}`\operatorname{span}U\oplus\operatorname{span}\bar U` is therefore closed
-under {math}`\mathcal{A}_{\mathbf{q}}`. A subspace closed under
-{math}`\mathcal{A}_{\mathbf{q}}` that contains the columns of {math}`U` also
-contains the columns of {math}`\bar U`, so
-{math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, with dimension
-{math}`2d`, is the smallest invariant subspace that contains the columns of
-{math}`U`. In this case, {math}`\Gamma_{\bar U}` can be equivalent to
+{math}`\mathrm{R}^2`, {math}`\mathrm{R}` is the rotation of
+{math}`\mathrm{S}^\star`, and {math}`\mathrm{S}_3` is in
+{math}`\mathcal{G}_{\mathbf{q}}` by Eq. {eq}`phirreps_product_rotation`. As in
+the first case,
+{math}`\operatorname{span}U\oplus\operatorname{span}\bar U` is therefore
+invariant, and {math}`V=\operatorname{span}U\oplus\operatorname{span}\bar U`,
+with dimension {math}`2d`. {math}`\Gamma_{\bar U}` can be equivalent to
 {math}`\Gamma_U` or not.
 
 {numref}`phirreps_corep_table` lists the three cases, named (a), (b) and (c).
 
-~~~{table} Smallest subspace invariant under {math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}` that contains the columns of {math}`U`
+~~~{table} Irreducible invariant subspace {math}`V` that contains an irreducible subspace {math}`\operatorname{span}U` of {math}`\mathcal{G}_{\mathbf{q}}`
 :name: phirreps_corep_table
 
-| Case | {math}`\operatorname{span}U\cap\operatorname{span}\bar U` | {math}`\Gamma_{\bar U}` | Smallest invariant space | Dimension | Restriction to {math}`\mathcal{G}_{\mathbf{q}}` | {math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert` |
+| Case | {math}`\operatorname{span}U\cap\operatorname{span}\bar U` | {math}`\Gamma_{\bar U}` | {math}`V` | Dimension | Representation of {math}`\mathcal{G}_{\mathbf{q}}` on {math}`V` | {math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert` |
 | --- | --- | --- | --- | --- | --- | --- |
 | (a) | {math}`\operatorname{span}U` | equivalent to {math}`\Gamma_U` | {math}`\operatorname{span}U` | {math}`d` | {math}`\Gamma_U` | 1 |
 | (b) | {math}`\{0\}` | equivalent to {math}`\Gamma_U` | {math}`\operatorname{span}U\oplus\operatorname{span}\bar U` | {math}`2d` | {math}`\Gamma_U\oplus\Gamma_U` | 4 |
@@ -1268,28 +1330,28 @@ contains the columns of {math}`\bar U`, so
 The values in the last column of {numref}`phirreps_corep_table` follow from the
 orthogonality of characters.
 
-The restriction to {math}`\mathcal{G}_{\mathbf{q}}` determines the case and
-{math}`\Gamma_U`. In case (a), the restriction is irreducible. In case (b), it
-is the sum of two equivalent irreducible representations. In case (c), it is the
-sum of two irreducible representations that are not equivalent. {math}`\Gamma_U`
-is one of the two, and {math}`\Gamma_{\bar U}` is the other. In case (c), the
-smallest invariant subspace that contains the columns of {math}`\bar U` is also
-{math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, so the case does
-not depend on which of the two is called {math}`\Gamma_U`. Two irreducible
+The representation of {math}`\mathcal{G}_{\mathbf{q}}` on {math}`V` is a
+property of {math}`V`, and it determines the case. In case (a), this
+representation is irreducible. In case (b), it is the sum of two equivalent
+irreducible representations. In case (c), it is the sum of two irreducible
+representations that are not equivalent.
+
+Any irreducible subspace of {math}`\mathcal{G}_{\mathbf{q}}` in {math}`V` can be
+taken as {math}`\operatorname{span}U`, because the argument above holds for
+each of them. In case (c), {math}`\Gamma_U` is therefore either of the two
+irreducible representations in the representation of
+{math}`\mathcal{G}_{\mathbf{q}}` on {math}`V`. Two irreducible invariant
 subspaces with the same dimension and the same characters for
 {math}`\mathcal{G}_{\mathbf{q}}` therefore have the same case and equivalent
-{math}`\Gamma_U`. {ref}`symmetry_adapted_modes` uses this fact in step 3 of
-{ref}`symmodes_decomposition`, where irreducible subspaces are told apart by
-their dimensions and their characters for {math}`\mathcal{G}_{\mathbf{q}}`.
+{math}`\Gamma_U`. The page {ref}`symmetry_adapted_modes` uses this fact in step
+3 of {ref}`symmodes_decomposition`, where irreducible invariant subspaces are
+told apart by their dimensions and their characters for
+{math}`\mathcal{G}_{\mathbf{q}}`.
 
-An irreducible invariant subspace contains an irreducible subspace
-{math}`\operatorname{span}U` of {math}`\mathcal{G}_{\mathbf{q}}`. The smallest
-invariant subspace that contains the columns of {math}`U` is inside the
-irreducible invariant subspace, and it is therefore equal to the irreducible
-invariant subspace. By {numref}`phirreps_corep_table`, the irreducible
-invariant subspace is {math}`\operatorname{span}U` or
-{math}`\operatorname{span}U\oplus\operatorname{span}\bar U`, and its bands have
-the same frequency.
+In each case, the bands of {math}`V` have the same frequency, because the bands
+of {math}`\operatorname{span}U` and of {math}`\operatorname{span}\bar U` have
+the same frequency (the subsection on
+{ref}`subspaces invariant under the unitary and antiunitary operations <phirreps_invariant>`).
 
 (phirreps_herring_test)=
 ### Herring's test
@@ -1307,11 +1369,11 @@ T(\mathrm{S}^\star\Theta)\Theta\,T(\mathrm{S}^\star\Theta)\Theta
 =T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*.
 ```
 
-By Eq. {eq}`phirreps_product_phase_anti`,
+By Eq. {eq}`phirreps_product_phase_anti_theta`,
 {math}`T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*=c\,T(\mathrm{S}_3)`,
 where {math}`\mathrm{S}_3` is the representative operation with the rotation
 {math}`\mathrm{R}^2`. {math}`\mathrm{S}_3` is in
-{math}`\mathcal{G}_{\mathbf{q}}`, so
+{math}`\mathcal{G}_{\mathbf{q}}` by Eq. {eq}`phirreps_product_rotation`, so
 {math}`T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*` maps
 {math}`\operatorname{span}U` into itself, and its trace on
 {math}`\operatorname{span}U` is
@@ -1337,7 +1399,7 @@ Herring's test is
 ```
 
 (phirreps_antiunitary)=
-### Squares that are lattice translations
+### Evaluating Herring's test
 
 Eq. {eq}`phirreps_herring` is simple to evaluate when the square of
 {math}`\mathrm{S}^\star\Theta` is a lattice translation. Let
@@ -1385,14 +1447,47 @@ form six pairs. At {math}`\tilde q=(1/6,1/6,0)`,
 Both terms are {math}`+1`, and the left side is {math}`+1`. Every irreducible
 subspace is therefore of case (a), and no two bands form a pair.
 
+At the A point, {math}`\tilde q=(0,0,1/2)`, {math}`\tilde q` and
+{math}`-\tilde q` differ by a reciprocal lattice vector, and every rotation of
+ZnO keeps the c axis. {math}`\mathcal{G}_{\mathbf{q}}` therefore has the 12
+representative operations, and {math}`\mathcal{A}_{\mathbf{q}}` has the 12
+elements {math}`\mathrm{S}^\star\Theta`, one for each of them. Some of the
+squares are not lattice translations. The term of each
+{math}`\mathrm{S}^\star\Theta` in Eq. {eq}`phirreps_herring` is
+{math}`c\operatorname{tr}\Gamma_U(\mathrm{S}_3)` of Eq.
+{eq}`phirreps_product_phase_anti_theta`:
+
+| {math}`\mathrm{S}^\star` | Number | {math}`t` | {math}`(\mathrm{S}^\star)^2` | Term |
+| --- | --- | --- | --- | --- |
+| Identity | 1 | {math}`(0,0,0)` | {math}`\mathrm{E}` | {math}`d` |
+| Reflection | 3 | {math}`(0,0,0)` | {math}`\mathrm{E}` | {math}`d` |
+| Glide reflection | 3 | {math}`(0,0,1/2)` | {math}`\{\mathrm{E}\vert(0,0,1)\}` | {math}`-d` |
+| Two-fold screw rotation | 1 | {math}`(0,0,1/2)` | {math}`\{\mathrm{E}\vert(0,0,1)\}` | {math}`-d` |
+| Three-fold rotation | 2 | {math}`(0,0,0)` | {math}`\{\mathrm{R}^2\vert0\}` | {math}`\chi_U(\mathrm{S}_3)` |
+| Six-fold screw rotation | 2 | {math}`(0,0,1/2)` | {math}`\{\mathrm{E}\vert(0,0,1)\}\{\mathrm{R}^2\vert0\}` | {math}`-\chi_U(\mathrm{S}_3)` |
+
+{math}`\mathrm{R}` is the rotation of {math}`\mathrm{S}^\star`,
+{math}`\mathrm{S}_3=\{\mathrm{R}^2|0\}` is a three-fold rotation,
+{math}`\chi_U(\mathrm{S}_3)=\operatorname{tr}\Gamma_U(\mathrm{S}_3)`, and
+{math}`-1` is {math}`\exp(-2\pi i\,\tilde q\cdot h)` with {math}`h=(0,0,1)`.
+The rotations {math}`\mathrm{R}^2` of the two three-fold rotations are the two
+three-fold rotations, and so are those of the two six-fold screw rotations, so
+the terms with {math}`\chi_U` cancel. The terms {math}`d` and {math}`-d` also
+cancel, and the left side of Eq. {eq}`phirreps_herring` is 0. Every irreducible
+subspace of {math}`\mathcal{G}_{\mathbf{q}}` at A is therefore of case (c). For
+`example/ZnO`, {math}`\mathcal{G}_{\mathbf{q}}` alone gives four irreducible
+subspaces of dimension one and four of dimension two. With time reversal, the 12
+bands form two irreducible invariant subspaces of two bands and two of four
+bands. The subspaces of four bands are the dots at A in
+{numref}`fig_phirreps_zno_bands`.
+
 When {math}`\mathcal{G}_{\mathbf{q}}` has only the identity,
 {math}`\mathcal{A}_{\mathbf{q}}` has one element
 {math}`\mathrm{S}^\star\Theta` (the subsection on
 {ref}`the unitary and antiunitary operations of the little group <phirreps_gq_aq>`).
-Applying
-the condition for {math}`\mathcal{A}_{\mathbf{q}}` in Eq.
-{eq}`phirreps_little_group` twice shows that {math}`\mathrm{R}^2` satisfies the
-condition for {math}`\mathcal{G}_{\mathbf{q}}`, so {math}`\mathrm{R}^2=I_3`.
+Applying the condition in Eq. {eq}`phirreps_little_group_anti` twice shows that
+{math}`\mathrm{R}^2` satisfies the condition in Eq.
+{eq}`phirreps_little_group`, so {math}`\mathrm{R}^2=I_3`.
 Eq. {eq}`phirreps_herring` then has the single term
 {math}`\exp(-2\pi i\,\tilde q\cdot h)`, with {math}`d=1`. This number is real:
 {math}`T(\mathrm{S}^\star\Theta)\Theta` commutes with its square
