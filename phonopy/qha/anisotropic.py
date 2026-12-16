@@ -441,7 +441,9 @@ class AnisotropicQHAResult:
         Mesh numbers used for the phonon sampling, recorded as they were
         given. The axial thermal expansions are sensitive to this setting,
         so it is carried with the result and written into the output
-        headers. None when the result was built without recording it.
+        headers. None when phonon_free_energies was given to
+        run_anisotropic_qha, since no mesh was sampled then. None also when
+        the result was constructed directly without a mesh.
     lattice_smoothing_fit : LatticeSmoothingFit, optional
         The fitted models of a(T), b(T), c(T) themselves, and None when the
         lattice parameters were not smoothed. It is the one record of the
@@ -795,7 +797,7 @@ def run_anisotropic_qha(
         surface_fit_rank=minima.surface_fit_rank,
         polynomial_n_terms=n_terms,
         minimum_extrapolated=minima.minimum_extrapolated[:n_returned],
-        mesh=mesh,
+        mesh=mesh if phonon_free_energies is None else None,
         lattice_smoothing_fit=smoothing_fit,
         with_electronic=(
             electronic_structures is not None or electronic_free_energies is not None
