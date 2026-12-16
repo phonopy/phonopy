@@ -50,9 +50,9 @@ The Topics pages of this documentation describe the following calculations:
 - {ref}`Temperature dependent force constants <polymlp-sscha>` (experimental):
   Force constants in the stochastic self-consistent harmonic approximation
   (SSCHA) with pypolymlp and symfc
-- {ref}`Symmetry-adapted phonon modes <symmetry_adapted_modes>`: Degenerate
-  sets of phonon modes decided by the symmetry of the q-point, used by the
-  irreducible representations
+- {ref}`Symmetry-adapted phonon modes <symmetry_adapted_modes>`: Irreducible
+  subspaces of phonon modes found from the symmetry of the q-point, including
+  time reversal, used by the irreducible representations
 
 Phonopy also provides:
 
@@ -123,6 +123,7 @@ api-reference
 :hidden:
 :caption: Theory
 formulation
+phonon-irreps
 ```
 
 ```{toctree}

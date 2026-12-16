@@ -39,6 +39,11 @@ extensions = [
 ]
 myst_enable_extensions = ["linkify", "dollarmath", "amsmath"]
 
+# Number figures, tables and captioned code blocks, so that {numref} can refer
+# to them.  Equations keep their numbering within each page.
+numfig = True
+math_numfig = False
+
 # Copy buttons on the code blocks that carry a caption, i.e. the scripts meant
 # to be taken away and run.
 copybutton_selector = "div.literal-block-wrapper div.highlight pre"
