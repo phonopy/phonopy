@@ -567,12 +567,14 @@ def main() -> None:
     )
     anisotropic_output.write_axial_thermal_expansion(result, provenance=provenance)
     anisotropic_output.write_volume_temperature(result, provenance=provenance)
+    anisotropic_output.write_free_energy_temperature(result, provenance=provenance)
     fig = anisotropic_plot.plot_anisotropic_qha(result)
     fig.savefig(f"anisotropic_qha.{args.plot_format}")
     plt.close(fig)
     print(
         "Wrote lattice_parameters-temperature.dat, axial_thermal_expansion.dat, "
-        f"volume-temperature.dat and anisotropic_qha.{args.plot_format}"
+        "volume-temperature.dat, free_energy-temperature.dat and "
+        f"anisotropic_qha.{args.plot_format}"
     )
 
     # Only a smoothed run has a fit to show against the minima.
