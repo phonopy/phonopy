@@ -20,9 +20,9 @@ from phonopy.structure.cells import Primitive, Supercell, merge_weighted_species
 from phonopy.structure.symmetry import Symmetry
 
 try:
-    from yaml import CLoader as Loader
+    from yaml import CSafeLoader as Loader
 except ImportError:
-    from yaml import Loader
+    from yaml import SafeLoader as Loader
 
 from spglib import SpglibDataset, SpglibMagneticDataset
 

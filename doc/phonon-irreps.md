@@ -21,13 +21,17 @@ The page treats these topics in order.
 - Subspaces closed under the unitary operations of the little group.
 - Representations with time reversal, which fall into three cases, and
   Herring's test, which tells the cases apart.
-- Another phase convention of the dynamical matrix, called D-type, which
-  {ref}`symmetry_adapted_modes` does not use.
+
+Appendices describe another phase convention of the dynamical matrix, called
+D-type, which {ref}`symmetry_adapted_modes` does not use, the relation of this
+page to the literature, and a derivation in block form for the section on
+subspaces closed under the unitary operations.
 
 This explanation is based on the group theory of lattice vibrations and of time
 reversal developed by C. Herring, A. A. Maradudin and S. H. Vosko, C. J.
-Bradley and A. P. Cracknell, and others. {ref}`phirreps_literature` summarizes
-how this page relates to their work.
+Bradley and A. P. Cracknell, and others. The appendix on
+{ref}`the literature <phirreps_literature>` summarizes how this page relates to
+their work.
 
 (phirreps_zno)=
 ## Degeneracy in the phonon bands of ZnO
@@ -163,7 +167,8 @@ proportional to
 {math}`m_j^{-1/2}\,e^{\mathrm{C}}_\alpha(j,\mathbf{q})\exp(i\mathbf{q}\cdot\mathbf{r}(jl))`.
 `symmetry_adapted_modes.py` takes phonopy's `DynamicalMatrix` object, which
 builds the C-type matrix, and returns C-type eigenvectors. Another common
-convention, called D-type, is described in {ref}`phirreps_d_type`. The module
+convention, called D-type, is described in the appendix on
+{ref}`the D-type dynamical matrix <phirreps_d_type>`. The module
 does not use it.
 
 Replacing {math}`\mathbf{q}` by {math}`\mathbf{q}+\mathbf{G}` in the phase of
@@ -1452,12 +1457,20 @@ At the A point, {math}`\tilde q=(0,0,1/2)`, {math}`\tilde q` and
 ZnO keeps the c axis. {math}`\mathcal{G}_{\mathbf{q}}` therefore has the 12
 representative operations, and {math}`\mathcal{A}_{\mathbf{q}}` has the 12
 elements {math}`\mathrm{S}^\star\Theta`, one for each of them. Some of the
-squares are not lattice translations. The term of each
-{math}`\mathrm{S}^\star\Theta` in Eq. {eq}`phirreps_herring` is
+squares are not lattice translations. {numref}`phirreps_zno_a_table` lists the
+12 operations {math}`\mathrm{S}^\star` by kind. For each kind, it gives the
+number of operations, the translation {math}`t` in crystallographic
+coordinates, the square {math}`(\mathrm{S}^\star)^2` written as
+{math}`\{\mathrm{E}|\mathbf{r}(l)\}\,\mathrm{S}_3` by Eq. {eq}`phirreps_product`,
+with factors equal to {math}`\mathrm{E}` left out, and the term of each
+{math}`\mathrm{S}^\star\Theta` in Eq. {eq}`phirreps_herring`, which is
 {math}`c\operatorname{tr}\Gamma_U(\mathrm{S}_3)` of Eq.
-{eq}`phirreps_product_phase_anti_theta`:
+{eq}`phirreps_product_phase_anti_theta`.
 
-| {math}`\mathrm{S}^\star` | Number | {math}`t` | {math}`(\mathrm{S}^\star)^2` | Term |
+~~~{table} Terms of Eq. {eq}`phirreps_herring` for ZnO at the A point
+:name: phirreps_zno_a_table
+
+| {math}`\mathrm{S}^\star` | Number of operations | {math}`t` | {math}`(\mathrm{S}^\star)^2` | Term of each {math}`\mathrm{S}^\star\Theta` |
 | --- | --- | --- | --- | --- |
 | Identity | 1 | {math}`(0,0,0)` | {math}`\mathrm{E}` | {math}`d` |
 | Reflection | 3 | {math}`(0,0,0)` | {math}`\mathrm{E}` | {math}`d` |
@@ -1465,11 +1478,15 @@ squares are not lattice translations. The term of each
 | Two-fold screw rotation | 1 | {math}`(0,0,1/2)` | {math}`\{\mathrm{E}\vert(0,0,1)\}` | {math}`-d` |
 | Three-fold rotation | 2 | {math}`(0,0,0)` | {math}`\{\mathrm{R}^2\vert0\}` | {math}`\chi_U(\mathrm{S}_3)` |
 | Six-fold screw rotation | 2 | {math}`(0,0,1/2)` | {math}`\{\mathrm{E}\vert(0,0,1)\}\{\mathrm{R}^2\vert0\}` | {math}`-\chi_U(\mathrm{S}_3)` |
+~~~
 
+In the first four rows, {math}`\mathrm{S}_3=\mathrm{E}`, and
+{math}`\operatorname{tr}\Gamma_U(\mathrm{E})=d`. In the last two rows,
 {math}`\mathrm{R}` is the rotation of {math}`\mathrm{S}^\star`,
-{math}`\mathrm{S}_3=\{\mathrm{R}^2|0\}` is a three-fold rotation,
-{math}`\chi_U(\mathrm{S}_3)=\operatorname{tr}\Gamma_U(\mathrm{S}_3)`, and
-{math}`-1` is {math}`\exp(-2\pi i\,\tilde q\cdot h)` with {math}`h=(0,0,1)`.
+{math}`\mathrm{S}_3=\{\mathrm{R}^2|0\}` is a three-fold rotation, and
+{math}`\chi_U(\mathrm{S}_3)=\operatorname{tr}\Gamma_U(\mathrm{S}_3)`. In the
+rows with {math}`\mathbf{r}(l)=(0,0,1)`,
+{math}`c=\exp(-2\pi i\,\tilde q\cdot h)=-1` with {math}`h=(0,0,1)`.
 The rotations {math}`\mathrm{R}^2` of the two three-fold rotations are the two
 three-fold rotations, and so are those of the two six-fold screw rotations, so
 the terms with {math}`\chi_U` cancel. The terms {math}`d` and {math}`-d` also
@@ -1609,7 +1626,7 @@ column of {numref}`phirreps_corep_table`, so it would not detect the two
 reducible subspaces above.
 
 (phirreps_d_type)=
-## D-type dynamical matrix
+## Appendix: D-type dynamical matrix
 
 Besides the C-type convention of {ref}`phirreps_phase_convention`, another
 common convention puts only the lattice vectors in the phase. It is called
@@ -1641,7 +1658,7 @@ A D-type matrix is in general not left unchanged by the matrices {math}`T` of
 `symmetry_adapted_modes.py` gives wrong results with a D-type matrix.
 
 (phirreps_literature)=
-## Relation to the literature
+## Appendix: relation to the literature
 
 When {math}`\mathcal{G}_{\mathbf{q}}` has more operations than the identity, an
 antiunitary operation, an element {math}`\mathrm{S}^\star\Theta` of
@@ -1654,8 +1671,8 @@ antiunitary operations.
 A. A. Maradudin and S. H. Vosko, Rev. Mod. Phys. **40**, 1 (1968) wrote the
 test for the dynamical matrix of a crystal, including the phase factors of
 nonsymmorphic space groups. Their dynamical matrix, Eq. (2.15), has only the
-lattice vectors in the phase, as the D-type matrix of {ref}`phirreps_d_type`
-does. Their matrix
+lattice vectors in the phase, as the D-type matrix does (the appendix on
+{ref}`the D-type dynamical matrix <phirreps_d_type>`). Their matrix
 {math}`\Gamma(\mathbf{k};\{\mathrm{S}|\mathbf{v}(\mathrm{S})+\mathbf{x}(m)\})`
 of Eq. (2.37), which corresponds to
 {math}`\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})` of Eq. {eq}`phirreps_gamma`,
@@ -1690,10 +1707,14 @@ Their Eq. (5.61) is Eq. {eq}`phirreps_herring`.
 Maradudin and Vosko first build the group of all these matrices, with the
 multipliers of all products, and then derive the test for any
 {math}`G_{\mathbf{k}}`. This page states the test without proof and evaluates
-it only when the squares of the elements of {math}`\mathcal{A}_{\mathbf{q}}`
-are lattice translations.
-{ref}`symmetry_adapted_modes` treats the other cases without the test, with the
-eigenspaces of a random matrix averaged over the little group. Their Sec. 5 starts from the question whether
+it by hand for three q-points of ZnO and for the q-points where
+{math}`\mathcal{G}_{\mathbf{q}}` has only the identity
+({ref}`evaluating Herring's test <phirreps_antiunitary>`). On the page
+{ref}`symmetry_adapted_modes`, `get_degenerate_ids_by_symmetry` uses the test
+only at the q-points where {math}`\mathcal{G}_{\mathbf{q}}` has only the
+identity, and only to skip the calculation when every band is a set of its own.
+Otherwise, the irreducible invariant subspaces are found without the test, with
+the eigenspaces of a random matrix averaged over the little group. Their Sec. 5 starts from the question whether
 {math}`\tilde{\mathbf{e}}` is linearly independent of {math}`\mathbf{e}`,
 which for {math}`d=1` is the question whether
 {math}`\operatorname{span}\bar U=\operatorname{span}U`.
