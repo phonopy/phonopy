@@ -15,11 +15,13 @@ in doc/symmetry-adapted-modes.md and doc/phonon-irreps.md.  In short:
 - q: q-point in crystallographic coordinates (row vector).
 - S = {R|t}: space-group operation with integer rotation R and translation
   t in crystallographic coordinates.
-- eta = +1 for a unitary operation S and -1 for an antiunitary operation
-  S Theta, where Theta is complex conjugation.
-- q_eta = eta q R^-1.  S belongs to the little group of q when
-  q_eta - q = G is an integer vector.
-- T(S): 3N x 3N representation matrix acting on C-type eigenvectors at q.
+- Theta: complex conjugation.  An operation of the little group of q is
+  either a unitary operation S or an antiunitary operation S Theta, which
+  doc/phonon-irreps.md writes S_q and S^star Theta.
+- G = q R^-1 - q for S and G = -q R^-1 - q for S Theta.  S or S Theta
+  belongs to the little group of q when G is an integer vector.
+- T: 3N x 3N representation matrix of an operation, acting on C-type
+  eigenvectors at q.
 
 """
 
@@ -51,17 +53,19 @@ OVERLAP_TOLERANCE = 1e-2
 
 @dataclass(frozen=True)
 class LittleGroupOperation:
-    """Representation matrix T(S) of one little-group operation at q.
+    """Representation matrix T of one little-group operation at q.
 
-    T(S) is the 3N x 3N matrix
+    T is the 3N x 3N matrix
 
         T[3j + a, 3j' + b] = R_cart[a, b] * phases[j'] * delta(j, permutation[j'])
 
-    with T(S) = V(G) Gamma^{C, eta q}(S) in doc/phonon-irreps.md.  It acts
-    on a C-type eigenvector e at q as
+    with T = V(G) Gamma^{C, q}(S) for a unitary operation S and
+    T = V(G) Gamma^{C, -q}(S) for an antiunitary operation S Theta (Eqs.
+    phirreps_t and phirreps_t_anti in doc/phonon-irreps.md).  It acts on a
+    C-type eigenvector e at q as
 
-        e -> T e        (unitary, eta = +1)
-        e -> T conj(e)  (antiunitary, eta = -1)
+        e -> T e        (S)
+        e -> T conj(e)  (S Theta)
 
     and the result is again an eigenvector at q with the same frequency.  The
     dense matrix is not built; the operation is kept as a permutation of
@@ -90,20 +94,22 @@ class LittleGroupOperation:
         Phase factor multiplied to the eigenvector component moved from atom
         j' to atom j = permutation[j']:
 
-            phases[j'] = exp(2 pi i ((q_eta - q) . x_j - q_eta . t)),
+            phases[j'] = exp(2 pi i (G . x_j - (q + G) . t)),
 
-        where q_eta = eta q R^-1 and G = q_eta - q is an integer vector.
-        The term G . x_j appears because the phase of phonopy's dynamical
-        matrix contains atomic positions (C-type), so the eigenvector
-        labelled q + G differs from that labelled q by exp(2 pi i G . x_j)
-        on atom j.  The same phase is
+        with G = q R^-1 - q for S and G = -q R^-1 - q for S Theta, an
+        integer vector in both cases (Eq. phirreps_phase in
+        doc/phonon-irreps.md).  The term G . x_j appears because the phase
+        of phonopy's dynamical matrix contains atomic positions (C-type), so
+        the eigenvector labelled q + G differs from that labelled q by
+        exp(2 pi i G . x_j) on atom j.  The same phase is
 
-            phases[j'] = exp(-2 pi i q . (R x_j' + t - eta x_j')),
+            phases[j'] = exp(-2 pi i q . (R x_j' + t - x_j'))   for S,
+            phases[j'] = exp(-2 pi i q . (R x_j' + t + x_j'))   for S Theta,
 
         where R x_j' + t is the image not brought back into the unit cell.
         shape=(num_atom,), dtype=cdouble
     is_antiunitary : bool
-        True for an operation combined with time reversal (eta = -1).
+        True for an antiunitary operation S Theta.
 
     """
 
@@ -204,14 +210,11 @@ def get_little_group_operations(
     """Return operations that leave q invariant, unitary ones first.
 
     An operation S = {R|t} of the space group belongs to the little group
-    when
-
-        eta q R^-1 - q = G  (an integer vector),
-
-    with eta = +1 for S and eta = -1 for S Theta.  One operation is kept for
-    each rotation, as spglib returns them for the primitive cell.  The
-    lattice and the positions are symmetrized over the space group before
-    the phases are computed, so that the T(S) close as a group to round-off.
+    when G = q R^-1 - q is an integer vector, and S Theta belongs to it when
+    G = -q R^-1 - q is.  One operation is kept for each rotation, as spglib
+    returns them for the primitive cell.  The lattice and the positions are
+    symmetrized over the space group before the phases are computed, so
+    that the matrices T close as a group to round-off.
 
     Parameters
     ----------
@@ -402,7 +405,9 @@ def _get_little_group_operations(
     """Return the operations of get_little_group_operations from their masks.
 
     is_unitary and is_antiunitary are the rows of _get_little_group_masks
-    for qpoint.
+    for qpoint.  In the loop, sign is +1 for S and -1 for S Theta, and
+    q_dst = sign q R^-1 = q + G, so the phase is G . x_j - q_dst . t of
+    LittleGroupOperation.phases.
 
     """
     ops = []

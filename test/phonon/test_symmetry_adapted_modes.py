@@ -115,12 +115,12 @@ def test_operations_rotate_complex_displacements(case):
     for q in qpoints:
         q = np.array(q, dtype="double")
         for op in get_little_group_operations(q, primitive, symmetry):
-            eta = -1 if op.is_antiunitary else 1
+            sign = -1 if op.is_antiunitary else 1
             e_src = (e.conj() if op.is_antiunitary else e).reshape(num_atom, 3)
             te = op.transform_vectors(e).reshape(num_atom, 3)
             # x[j', n]: positions of atom j' in cell n, shape (num_atom, 27, 3)
             x = positions[:, None, :] + cells[None, :, :]
-            u = e_src[:, None, :] * np.exp(2j * np.pi * eta * (x @ q))[:, :, None]
+            u = e_src[:, None, :] * np.exp(2j * np.pi * sign * (x @ q))[:, :, None]
             u_rot = u @ op.rotation_cartesian.T
             images = x @ op.rotation.T + op.translation
             x_dst = positions[op.permutation][:, None, :]
