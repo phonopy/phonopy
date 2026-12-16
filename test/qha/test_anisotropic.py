@@ -338,6 +338,10 @@ def test_run_anisotropic_precomputed_free_energies(ph_nacl: Phonopy) -> None:
             getattr(result, name), getattr(reference, name), rtol=1e-12, atol=0.0
         )
 
+    # The mesh is recorded only where it was sampled.
+    assert reference.mesh == MESH
+    assert result.mesh is None
+
 
 def test_run_anisotropic_precomputed_needs_no_force_constants(
     ph_nacl: Phonopy,
