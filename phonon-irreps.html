@@ -459,8 +459,8 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-irreducibility-test">Test of irreducibility</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-d-type">D-type dynamical matrix</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-literature">Relation to the literature</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-d-type">Appendix: D-type dynamical matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-literature">Appendix: relation to the literature</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-appendix-one-eigenvalue">Appendix: one eigenvalue in an irreducible subspace</a></li>
 </ul>
             </nav>
@@ -494,13 +494,16 @@ derivation.</p></li>
 <li><p>Subspaces closed under the unitary operations of the little group.</p></li>
 <li><p>Representations with time reversal, which fall into three cases, and
 Herring’s test, which tells the cases apart.</p></li>
-<li><p>Another phase convention of the dynamical matrix, called D-type, which
-<a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a> does not use.</p></li>
 </ul>
+<p>Appendices describe another phase convention of the dynamical matrix, called
+D-type, which <a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a> does not use, the relation of this
+page to the literature, and a derivation in block form for the section on
+subspaces closed under the unitary operations.</p>
 <p>This explanation is based on the group theory of lattice vibrations and of time
 reversal developed by C. Herring, A. A. Maradudin and S. H. Vosko, C. J.
-Bradley and A. P. Cracknell, and others. <a class="reference internal" href="#phirreps-literature"><span class="std std-ref">Relation to the literature</span></a> summarizes
-how this page relates to their work.</p>
+Bradley and A. P. Cracknell, and others. The appendix on
+<a class="reference internal" href="#phirreps-literature"><span class="std std-ref">the literature</span></a> summarizes how this page relates to
+their work.</p>
 <section id="phirreps-zno">
 <span id="degeneracy-in-the-phonon-bands-of-zno"></span><h2>Degeneracy in the phonon bands of ZnO<a class="headerlink" href="#phirreps-zno" title="Link to this heading">#</a></h2>
 <p>As an example, this section first shows which phonon bands of ZnO are
@@ -625,7 +628,8 @@ proportional to
 <span class="math notranslate nohighlight">\(m_j^{-1/2}\,e^{\mathrm{C}}_\alpha(j,\mathbf{q})\exp(i\mathbf{q}\cdot\mathbf{r}(jl))\)</span>.
 <code class="docutils literal notranslate"><span class="pre">symmetry_adapted_modes.py</span></code> takes phonopy’s <code class="docutils literal notranslate"><span class="pre">DynamicalMatrix</span></code> object, which
 builds the C-type matrix, and returns C-type eigenvectors. Another common
-convention, called D-type, is described in <a class="reference internal" href="#phirreps-d-type"><span class="std std-ref">D-type dynamical matrix</span></a>. The module
+convention, called D-type, is described in the appendix on
+<a class="reference internal" href="#phirreps-d-type"><span class="std std-ref">the D-type dynamical matrix</span></a>. The module
 does not use it.</p>
 <p>Replacing <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> by <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span> in the phase of
 Eq. <a class="reference internal" href="#equation-phirreps-dc">(1)</a> multiplies each element by a factor,</p>
@@ -1608,7 +1612,7 @@ the same frequency (the subsection on
 <span class="math notranslate nohighlight">\(\operatorname{span}U\)</span> with <span class="math notranslate nohighlight">\(\operatorname{span}\bar U\)</span>. C. Herring
 gave a test that tells the three cases apart without <span class="math notranslate nohighlight">\(\bar U\)</span>. This page
 states the test without proof. Chap. 7 of Bradley and Cracknell
-(<a class="reference internal" href="#phirreps-literature"><span class="std std-ref">Relation to the literature</span></a>) treats it. An operation
+(<a class="reference internal" href="#phirreps-literature"><span class="std std-ref">Appendix: relation to the literature</span></a>) treats it. An operation
 <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span> applied twice acts on
 an eigenvector as</p>
 <div class="math notranslate nohighlight">
@@ -1681,17 +1685,23 @@ subspace is therefore of case (a), and no two bands form a pair.</p>
 ZnO keeps the c axis. <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> therefore has the 12
 representative operations, and <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> has the 12
 elements <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>, one for each of them. Some of the
-squares are not lattice translations. The term of each
-<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> in Eq. <a class="reference internal" href="#equation-phirreps-herring">(29)</a> is
+squares are not lattice translations. <a class="reference internal" href="#phirreps-zno-a-table"><span class="std std-numref">Table 2</span></a> lists the
+12 operations <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> by kind. For each kind, it gives the
+number of operations, the translation <span class="math notranslate nohighlight">\(t\)</span> in crystallographic
+coordinates, the square <span class="math notranslate nohighlight">\((\mathrm{S}^\star)^2\)</span> written as
+<span class="math notranslate nohighlight">\(\{\mathrm{E}|\mathbf{r}(l)\}\,\mathrm{S}_3\)</span> by Eq. <a class="reference internal" href="#equation-phirreps-product">(12)</a>,
+with factors equal to <span class="math notranslate nohighlight">\(\mathrm{E}\)</span> left out, and the term of each
+<span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> in Eq. <a class="reference internal" href="#equation-phirreps-herring">(29)</a>, which is
 <span class="math notranslate nohighlight">\(c\operatorname{tr}\Gamma_U(\mathrm{S}_3)\)</span> of Eq.
-<a class="reference internal" href="#equation-phirreps-product-phase-anti-theta">(23)</a>:</p>
-<div class="pst-scrollable-table-container"><table class="table">
+<a class="reference internal" href="#equation-phirreps-product-phase-anti-theta">(23)</a>.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="phirreps-zno-a-table">
+<caption><span class="caption-number">Table 2 </span><span class="caption-text">Terms of Eq. <a class="reference internal" href="#equation-phirreps-herring">(29)</a> for ZnO at the A point</span><a class="headerlink" href="#phirreps-zno-a-table" title="Link to this table">#</a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span></p></th>
-<th class="head"><p>Number</p></th>
+<th class="head"><p>Number of operations</p></th>
 <th class="head"><p><span class="math notranslate nohighlight">\(t\)</span></p></th>
 <th class="head"><p><span class="math notranslate nohighlight">\((\mathrm{S}^\star)^2\)</span></p></th>
-<th class="head"><p>Term</p></th>
+<th class="head"><p>Term of each <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span></p></th>
 </tr>
 </thead>
 <tbody>
@@ -1734,10 +1744,13 @@ squares are not lattice translations. The term of each
 </tbody>
 </table>
 </div>
-<p><span class="math notranslate nohighlight">\(\mathrm{R}\)</span> is the rotation of <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>,
-<span class="math notranslate nohighlight">\(\mathrm{S}_3=\{\mathrm{R}^2|0\}\)</span> is a three-fold rotation,
-<span class="math notranslate nohighlight">\(\chi_U(\mathrm{S}_3)=\operatorname{tr}\Gamma_U(\mathrm{S}_3)\)</span>, and
-<span class="math notranslate nohighlight">\(-1\)</span> is <span class="math notranslate nohighlight">\(\exp(-2\pi i\,\tilde q\cdot h)\)</span> with <span class="math notranslate nohighlight">\(h=(0,0,1)\)</span>.
+<p>In the first four rows, <span class="math notranslate nohighlight">\(\mathrm{S}_3=\mathrm{E}\)</span>, and
+<span class="math notranslate nohighlight">\(\operatorname{tr}\Gamma_U(\mathrm{E})=d\)</span>. In the last two rows,
+<span class="math notranslate nohighlight">\(\mathrm{R}\)</span> is the rotation of <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span>,
+<span class="math notranslate nohighlight">\(\mathrm{S}_3=\{\mathrm{R}^2|0\}\)</span> is a three-fold rotation, and
+<span class="math notranslate nohighlight">\(\chi_U(\mathrm{S}_3)=\operatorname{tr}\Gamma_U(\mathrm{S}_3)\)</span>. In the
+rows with <span class="math notranslate nohighlight">\(\mathbf{r}(l)=(0,0,1)\)</span>,
+<span class="math notranslate nohighlight">\(c=\exp(-2\pi i\,\tilde q\cdot h)=-1\)</span> with <span class="math notranslate nohighlight">\(h=(0,0,1)\)</span>.
 The rotations <span class="math notranslate nohighlight">\(\mathrm{R}^2\)</span> of the two three-fold rotations are the two
 three-fold rotations, and so are those of the two six-fold screw rotations, so
 the terms with <span class="math notranslate nohighlight">\(\chi_U\)</span> cancel. The terms <span class="math notranslate nohighlight">\(d\)</span> and <span class="math notranslate nohighlight">\(-d\)</span> also
@@ -1833,9 +1846,9 @@ The average of these traces is Eq. <a class="reference internal" href="#equation
 <span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|\)</span>. The two sums in
 Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(31)</a>, each divided by
 <span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>, are listed in
-<a class="reference internal" href="#phirreps-irreducibility-table"><span class="std std-numref">Table 2</span></a>.</p>
+<a class="reference internal" href="#phirreps-irreducibility-table"><span class="std std-numref">Table 3</span></a>.</p>
 <div class="pst-scrollable-table-container"><table class="table" id="phirreps-irreducibility-table">
-<caption><span class="caption-number">Table 2 </span><span class="caption-text">The two sums in Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(31)</a>, each divided by <span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>, when <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not empty</span><a class="headerlink" href="#phirreps-irreducibility-table" title="Link to this table">#</a></caption>
+<caption><span class="caption-number">Table 3 </span><span class="caption-text">The two sums in Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(31)</a>, each divided by <span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>, when <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not empty</span><a class="headerlink" href="#phirreps-irreducibility-table" title="Link to this table">#</a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Subspace</p></th>
 <th class="head"><p>First sum</p></th>
@@ -1888,7 +1901,7 @@ reducible subspaces above.</p>
 </section>
 </section>
 <section id="phirreps-d-type">
-<span id="d-type-dynamical-matrix"></span><h2>D-type dynamical matrix<a class="headerlink" href="#phirreps-d-type" title="Link to this heading">#</a></h2>
+<span id="appendix-d-type-dynamical-matrix"></span><h2>Appendix: D-type dynamical matrix<a class="headerlink" href="#phirreps-d-type" title="Link to this heading">#</a></h2>
 <p>Besides the C-type convention of <a class="reference internal" href="#phirreps-phase-convention"><span class="std std-ref">Phase convention of the dynamical matrix</span></a>, another
 common convention puts only the lattice vectors in the phase. It is called
 D-type:</p>
@@ -1912,7 +1925,7 @@ gives Eq. <a class="reference internal" href="#equation-phirreps-ec-shift">(3)</
 <code class="docutils literal notranslate"><span class="pre">symmetry_adapted_modes.py</span></code> gives wrong results with a D-type matrix.</p>
 </section>
 <section id="phirreps-literature">
-<span id="relation-to-the-literature"></span><h2>Relation to the literature<a class="headerlink" href="#phirreps-literature" title="Link to this heading">#</a></h2>
+<span id="appendix-relation-to-the-literature"></span><h2>Appendix: relation to the literature<a class="headerlink" href="#phirreps-literature" title="Link to this heading">#</a></h2>
 <p>When <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has more operations than the identity, an
 antiunitary operation, an element <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span> of
 <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>, acts on the subspaces that are irreducible
@@ -1923,8 +1936,8 @@ antiunitary operations.</p>
 <p>A. A. Maradudin and S. H. Vosko, Rev. Mod. Phys. <strong>40</strong>, 1 (1968) wrote the
 test for the dynamical matrix of a crystal, including the phase factors of
 nonsymmorphic space groups. Their dynamical matrix, Eq. (2.15), has only the
-lattice vectors in the phase, as the D-type matrix of <a class="reference internal" href="#phirreps-d-type"><span class="std std-ref">D-type dynamical matrix</span></a>
-does. Their matrix
+lattice vectors in the phase, as the D-type matrix does (the appendix on
+<a class="reference internal" href="#phirreps-d-type"><span class="std std-ref">the D-type dynamical matrix</span></a>). Their matrix
 <span class="math notranslate nohighlight">\(\Gamma(\mathbf{k};\{\mathrm{S}|\mathbf{v}(\mathrm{S})+\mathbf{x}(m)\})\)</span>
 of Eq. (2.37), which corresponds to
 <span class="math notranslate nohighlight">\(\Gamma^{\mathrm{C},\mathbf{q}}(\mathrm{S})\)</span> of Eq. <a class="reference internal" href="#equation-phirreps-gamma">(4)</a>,
@@ -1981,10 +1994,14 @@ or third type.</p>
 <p>Maradudin and Vosko first build the group of all these matrices, with the
 multipliers of all products, and then derive the test for any
 <span class="math notranslate nohighlight">\(G_{\mathbf{k}}\)</span>. This page states the test without proof and evaluates
-it only when the squares of the elements of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>
-are lattice translations.
-<a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a> treats the other cases without the test, with the
-eigenspaces of a random matrix averaged over the little group. Their Sec. 5 starts from the question whether
+it by hand for three q-points of ZnO and for the q-points where
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity
+(<a class="reference internal" href="#phirreps-antiunitary"><span class="std std-ref">evaluating Herring’s test</span></a>). On the page
+<a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>, <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code> uses the test
+only at the q-points where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the
+identity, and only to skip the calculation when every band is a set of its own.
+Otherwise, the irreducible invariant subspaces are found without the test, with
+the eigenspaces of a random matrix averaged over the little group. Their Sec. 5 starts from the question whether
 <span class="math notranslate nohighlight">\(\tilde{\mathbf{e}}\)</span> is linearly independent of <span class="math notranslate nohighlight">\(\mathbf{e}\)</span>,
 which for <span class="math notranslate nohighlight">\(d=1\)</span> is the question whether
 <span class="math notranslate nohighlight">\(\operatorname{span}\bar U=\operatorname{span}U\)</span>.</p>
@@ -2116,8 +2133,8 @@ derivation uses only that none of them equals <span class="math notranslate nohi
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-irreducibility-test">Test of irreducibility</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-d-type">D-type dynamical matrix</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-literature">Relation to the literature</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-d-type">Appendix: D-type dynamical matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-literature">Appendix: relation to the literature</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phirreps-appendix-one-eigenvalue">Appendix: one eigenvalue in an irreducible subspace</a></li>
 </ul>
   </nav></div>
