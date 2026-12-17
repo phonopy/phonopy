@@ -1542,21 +1542,32 @@ is the value of case (b). The last column of
 subspaces from irreducible ones.
 
 For an invariant subspace with an orthonormal basis {math}`V`
-({math}`3n_a\times d_V`), the number {math}`n_V` is defined by
+({math}`3n_a\times d_V`), two sums over the operations are written
 
 ```{math}
-:label: phirreps_irreducibility
-n_V=\frac{1}{|\mathcal{G}_{\mathbf{q}}|+|\mathcal{A}_{\mathbf{q}}|}
-\Bigl(\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
-\bigl|\operatorname{tr}\Gamma_V(\mathrm{S}_{\mathbf{q}})\bigr|^2
-+\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
+:label: phirreps_irreducibility_sums
+n^{\mathcal{G}}_V=\frac{1}{|\mathcal{G}_{\mathbf{q}}|}
+\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
+\bigl|\operatorname{tr}\Gamma_V(\mathrm{S}_{\mathbf{q}})\bigr|^2,
+\qquad
+n^{\mathcal{A}}_V=\frac{1}{|\mathcal{G}_{\mathbf{q}}|}
+\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
 \operatorname{tr}\bigl(\Gamma_V(\mathrm{S}^\star\Theta)\,
-\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)\Bigr)
+\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)
 ```
 
 with {math}`\Gamma_V` of Eqs. {eq}`phirreps_gamma_u` and
-{eq}`phirreps_gamma_u_anti`. The subspace is
-irreducible if and only if {math}`n_V=1`.
+{eq}`phirreps_gamma_u_anti`. When {math}`\mathcal{A}_{\mathbf{q}}` is not
+empty, {math}`|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|`, and the
+number {math}`n_V` is defined by
+
+```{math}
+:label: phirreps_irreducibility
+n_V=\frac{1}{2}\bigl(n^{\mathcal{G}}_V+n^{\mathcal{A}}_V\bigr).
+```
+
+When {math}`\mathcal{A}_{\mathbf{q}}` is empty, {math}`n_V=n^{\mathcal{G}}_V`.
+The subspace is irreducible if and only if {math}`n_V=1`.
 
 {math}`n_V` is the dimension of the real vector space of the
 {math}`d_V\times d_V` Hermitian matrices {math}`M_V` that satisfy
@@ -1575,7 +1586,7 @@ it also satisfies the conditions and is not a multiple of the identity, so
 {math}`M_V` is invariant and is therefore the whole subspace, so {math}`M_V` is
 a multiple of the identity and {math}`n_V=1`.
 
-The trace in Eq. {eq}`phirreps_irreducibility` comes from a projection. The
+The traces in Eq. {eq}`phirreps_irreducibility_sums` come from a projection. The
 average of the two actions on {math}`M_V` in the equation above, over all
 {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}` and
 {math}`\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}`, is a projection onto
@@ -1590,39 +1601,62 @@ map
 {math}`M_V\mapsto\Gamma_V(\mathrm{S}^\star\Theta)M_V^*\Gamma_V(\mathrm{S}^\star\Theta)^\dagger`
 has the trace
 {math}`\operatorname{tr}\bigl(\Gamma_V(\mathrm{S}^\star\Theta)\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)`.
-The average of these traces is Eq. {eq}`phirreps_irreducibility`.
+The average of these traces over all the operations of
+{math}`\mathcal{G}_{\mathbf{q}}` and {math}`\mathcal{A}_{\mathbf{q}}` is
+{math}`n_V`.
 
-When {math}`\mathcal{A}_{\mathbf{q}}` is not empty,
-{math}`|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|`. The two sums in
-Eq. {eq}`phirreps_irreducibility`, each divided by
-{math}`|\mathcal{G}_{\mathbf{q}}|`, are listed in
+The values of {math}`n^{\mathcal{G}}_V`, {math}`n^{\mathcal{A}}_V` and
+{math}`n_V` for the three cases of {numref}`phirreps_corep_table` are listed in
 {numref}`phirreps_irreducibility_table`.
 
-~~~{table} The two sums in Eq. {eq}`phirreps_irreducibility`, each divided by {math}`|\mathcal{G}_{\mathbf{q}}|`, when {math}`\mathcal{A}_{\mathbf{q}}` is not empty
+~~~{table} {math}`n^{\mathcal{G}}_V`, {math}`n^{\mathcal{A}}_V` and {math}`n_V` of the irreducible subspaces of the three cases of {numref}`phirreps_corep_table`, when {math}`\mathcal{A}_{\mathbf{q}}` is not empty
 :name: phirreps_irreducibility_table
 
-| Subspace | First sum | Second sum | {math}`n_V` |
+| Subspace | {math}`n^{\mathcal{G}}_V` | {math}`n^{\mathcal{A}}_V` | {math}`n_V=(n^{\mathcal{G}}_V+n^{\mathcal{A}}_V)/2` |
 | --- | --- | --- | --- |
 | Case (a) of {numref}`phirreps_corep_table` | 1 | 1 | 1 |
 | Case (b) of {numref}`phirreps_corep_table` | 4 | −2 | 1 |
 | Case (c) of {numref}`phirreps_corep_table` | 2 | 0 | 1 |
-| Two of case (a), of different types | 2 | 2 | 2 |
-| Two of case (a), of the same type | 4 | 2 | 3 |
 ~~~
 
-The first sum is
+{math}`n^{\mathcal{G}}_V` is
 {math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert` of the last
-column of {numref}`phirreps_corep_table`. For the two reducible subspaces it is
-equal to that of cases (c) and (b) of {numref}`phirreps_corep_table`,
-and the second sum differs. The second sum is the
-sum of Herring's test, taken over the whole subspace instead of over an
-irreducible representation of {math}`\mathcal{G}_{\mathbf{q}}`.
+column of {numref}`phirreps_corep_table`. The two reducible subspaces at the
+beginning of this section have the same {math}`n^{\mathcal{G}}_V` as cases (c)
+and (b), and they differ in {math}`n^{\mathcal{A}}_V`. Each of the two
+subspaces of case (a) that span them has {math}`n^{\mathcal{A}}_V=1`.
+{math}`\Gamma_V(\mathrm{S}^\star\Theta)` is block diagonal with one block for
+each of the two, so {math}`n^{\mathcal{A}}_V` of the subspace that they span is
+the sum of the two, 2. The subspace spanned by two of different types therefore
+has {math}`n^{\mathcal{G}}_V=2`, {math}`n^{\mathcal{A}}_V=2` and
+{math}`n_V=2`. The subspace spanned by two of the same type has
+{math}`n^{\mathcal{G}}_V=4`, {math}`n^{\mathcal{A}}_V=2` and {math}`n_V=3`.
 
-When {math}`\mathcal{A}_{\mathbf{q}}` is empty,
-Eq. {eq}`phirreps_irreducibility` has only the first sum, and {math}`n_V` is
-{math}`\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert`. The module
-does not compute {math}`n_V`. `test_sets_are_irreducible` checks only the last
-column of {numref}`phirreps_corep_table`, so it would not detect the two
+{math}`n^{\mathcal{A}}_V` is the left side of Herring's test,
+Eq. {eq}`phirreps_herring`, taken over the whole subspace instead of over an
+irreducible representation of {math}`\mathcal{G}_{\mathbf{q}}`. The subspace is
+invariant, so {math}`T(\mathrm{S}^\star\Theta)V^*=V\,\Gamma_V(\mathrm{S}^\star\Theta)`
+by the definition of {math}`\Gamma_V(\mathrm{S}^\star\Theta)` above
+Eq. {eq}`phirreps_gamma_u_anti`. Its complex conjugate gives
+{math}`T(\mathrm{S}^\star\Theta)^*V=V^*\,\Gamma_V(\mathrm{S}^\star\Theta)^*`,
+and therefore
+
+```{math}
+T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*\,V
+=T(\mathrm{S}^\star\Theta)\,V^*\,\Gamma_V(\mathrm{S}^\star\Theta)^*
+=V\,\Gamma_V(\mathrm{S}^\star\Theta)\,\Gamma_V(\mathrm{S}^\star\Theta)^*.
+```
+
+Multiplying by {math}`V^\dagger` from the left shows that the trace in
+{math}`n^{\mathcal{A}}_V` is
+{math}`\operatorname{tr}\bigl(V^\dagger T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*V\bigr)=\chi_V\bigl((\mathrm{S}^\star\Theta)^2\bigr)`,
+the trace that Eq. {eq}`phirreps_herring` sums.
+
+The module computes {math}`n_V` for every subspace that it finds in step 2 of
+{ref}`symmodes_decomposition`. When {math}`n_V\ne1` for one of them, the module
+runs steps 1 to 3 again with another random matrix.
+`test_sets_are_irreducible` checks only the last column of
+{numref}`phirreps_corep_table`, so the test alone would not detect the two
 reducible subspaces above.
 
 (phirreps_d_type)=

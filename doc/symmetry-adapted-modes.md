@@ -366,16 +366,24 @@ and are
    tolerance are grouped, and each group of eigenvectors spans one subspace
    {math}`U^X_k` ({math}`3n_a\times d_k`). {math}`X` commutes with the
    operations, so each {math}`U^X_k` is invariant under them. For a random
-   {math}`Y`, each {math}`U^X_k` is irreducible
-   ({ref}`symmodes_commuting_matrices`).
+   {math}`Y`, each {math}`U^X_k` is irreducible except by chance
+   ({ref}`symmodes_commuting_matrices`), and step 3 checks it.
 3. The character of subspace {math}`k` is computed for
    {math}`\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}`,
    {math}`\chi_k(\mathrm{S}_{\mathbf{q}})=\operatorname{Tr}\Gamma_{U^X_k}(\mathrm{S}_{\mathbf{q}})`,
-   where {math}`\Gamma_{U^X_k}` is given by Eq. {eq}`symmodes_gamma_u`.
-   Subspaces with the same dimension and the same characters to a tolerance
-   are collected into one type {math}`\mu`, which has {math}`m_\mu` subspaces
-   of dimension {math}`d_\mu`. The characters are those of the representative
-   operations that spglib returns.
+   where {math}`\Gamma_{U^X_k}` is given by Eq. {eq}`symmodes_gamma_u`. Each
+   {math}`U^X_k` is checked to be irreducible by {math}`n_V=1`, where
+   {math}`n_V` is defined around Eq. {eq}`phirreps_irreducibility` and is
+   taken with {math}`V=U^X_k` ({ref}`phirreps_irreducibility_test`). When
+   {math}`n_V\ne1` for one of the subspaces, steps 1 to 3 are run again with
+   {math}`Y` drawn with another seed. When this fails for every {math}`Y`
+   tried, the module stops with an error. Subspaces with the same dimension
+   and the same characters to a tolerance are then collected into one type
+   {math}`\mu`, which has {math}`m_\mu` subspaces of dimension {math}`d_\mu`.
+   The subspaces are irreducible, so two of them with the same characters
+   carry equivalent representations ({ref}`phirreps_three_cases`). The
+   characters are those of the representative operations that spglib
+   returns.
 4. {math}`D_{\mathrm{sym}}` is diagonalized type by type. When
    {math}`m_\mu>1`, the eigenspaces {math}`U^X_k` of {math}`X` that have type
    {math}`\mu` are in general not eigenspaces of {math}`D_{\mathrm{sym}}`.
@@ -564,16 +572,15 @@ equal for every {math}`Y`, and two irreducible components of
 (c) of {numref}`phirreps_corep_table`. Each eigenspace of {math}`X` is still
 irreducible under {math}`\mathcal{G}_{\mathbf{q}}` and
 {math}`\mathcal{A}_{\mathbf{q}}` together, except by chance. This is not proven
-here. For the structures in `test/phonon/test_symmetry_adapted_modes.py`,
-`test_sets_are_irreducible` checks that the subspaces spanned by the
-{math}`U^D_{\mu,n}` satisfy the last column of {numref}`phirreps_corep_table`,
-as irreducible subspaces do. Eq. {eq}`phirreps_irreducibility` of
-{ref}`phonon_irreps` tests irreducibility itself
+here, and step 3 checks it for every eigenspace with
+Eq. {eq}`phirreps_irreducibility` of {ref}`phonon_irreps`
 ({ref}`phirreps_irreducibility_test`). For an invariant subspace with an
 orthonormal basis {math}`V`, the number {math}`n_V` of that equation is the
 dimension of a space of Hermitian matrices {math}`M_V`. These matrices are the
 matrices {math}`V^\dagger XV` that {math}`X` of step 1 gives for different
-{math}`Y`.
+{math}`Y`. When {math}`n_V=1`, {math}`V^\dagger XV` is a multiple of the
+identity for every {math}`Y`, so that no {math}`X` splits {math}`V` into
+eigenspaces with different eigenvalues.
 
 (symmodes_many_qpoints)=
 ## Irreducible subspaces on many q-points
