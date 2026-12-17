@@ -210,6 +210,19 @@ def _identity_for_seeds(seeds):
     return get_matrix
 
 
+def _frequencies_and_dims_of_sets(modes: SymmetryAdaptedModes):
+    """Return (frequency rounded to 1e-4 THz, dimension) of each set, sorted.
+
+    The order of sets of the same frequency to round-off, such as the
+    acoustic sets at Gamma, depends on the matrix Y.
+
+    """
+    return sorted(
+        (round(float(modes.frequencies[band_set[0]]), 4), len(band_set))
+        for band_set in modes.degenerate_sets
+    )
+
+
 def test_reducible_subspace_is_retried_with_another_seed(case, monkeypatch):
     """Test a reducible subspace with the first Y is fixed by the next Y."""
     phonon, qpoints = case
@@ -219,7 +232,9 @@ def test_reducible_subspace_is_retried_with_another_seed(case, monkeypatch):
         _identity_for_seeds({RANDOM_SEED}),
     )
     modes = _get_modes(phonon, qpoints[0])
-    assert modes.degenerate_sets == expected.degenerate_sets
+    assert _frequencies_and_dims_of_sets(modes) == _frequencies_and_dims_of_sets(
+        expected
+    )
     # Frequencies of the acoustic modes at Gamma, square roots of eigenvalues
     # of the order of round-off, differ by about 1e-7 between the matrices Y.
     np.testing.assert_allclose(modes.frequencies, expected.frequencies, atol=1e-5)
