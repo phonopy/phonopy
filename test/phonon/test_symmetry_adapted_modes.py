@@ -13,7 +13,9 @@ import phonopy
 from phonopy import Phonopy
 from phonopy.interface.vasp import read_vasp
 from phonopy.phonon.symmetry_adapted_modes import (
+    RANDOM_SEED,
     SymmetryAdaptedModes,
+    _get_random_hermitian_matrix,
     _get_symmetrized_lattice,
     _get_symmetrized_positions,
     get_degenerate_ids_by_symmetry,
@@ -166,6 +168,72 @@ def test_sets_are_irreducible(case):
             ratio = np.vdot(chars, chars).real / order
             assert int(np.rint(ratio)) in (1, 2, 4)
             assert abs(ratio - np.rint(ratio)) < 1e-6
+
+
+def test_is_irreducible_rejects_reducible_subspace(case):
+    """Test the whole space of the bands, which is reducible, is rejected."""
+    phonon, qpoints = case
+    for q in qpoints:
+        modes = _get_modes(phonon, q)
+        whole = [np.eye(len(modes.frequencies), dtype="cdouble")]
+        assert not modes._is_irreducible(whole, modes._get_characters(whole))
+
+
+def test_is_irreducible_rejects_non_invariant_subspace(case):
+    """Test one column of a degenerate set, which is not invariant, is rejected."""
+    phonon, qpoints = case
+    num_tested = 0
+    for q in qpoints:
+        modes = _get_modes(phonon, q)
+        for band_set in modes.degenerate_sets:
+            if len(band_set) > 1:
+                column = [modes.eigenvectors[:, band_set[:1]]]
+                assert not modes._is_irreducible(column, modes._get_characters(column))
+                num_tested += 1
+    if num_tested == 0:
+        pytest.skip("No degenerate set of two or more bands.")
+
+
+def _identity_for_seeds(seeds):
+    """Return _get_random_hermitian_matrix giving the identity for seeds.
+
+    X of the identity is the identity, whose only eigenspace is the whole
+    space of the bands, so the subspace is reducible.
+
+    """
+
+    def get_matrix(num_band, seed=RANDOM_SEED):
+        if seed in seeds:
+            return np.eye(num_band, dtype="cdouble")
+        return _get_random_hermitian_matrix(num_band, seed)
+
+    return get_matrix
+
+
+def test_reducible_subspace_is_retried_with_another_seed(case, monkeypatch):
+    """Test a reducible subspace with the first Y is fixed by the next Y."""
+    phonon, qpoints = case
+    expected = _get_modes(phonon, qpoints[0])
+    monkeypatch.setattr(
+        "phonopy.phonon.symmetry_adapted_modes._get_random_hermitian_matrix",
+        _identity_for_seeds({RANDOM_SEED}),
+    )
+    modes = _get_modes(phonon, qpoints[0])
+    assert modes.degenerate_sets == expected.degenerate_sets
+    # Frequencies of the acoustic modes at Gamma, square roots of eigenvalues
+    # of the order of round-off, differ by about 1e-7 between the matrices Y.
+    np.testing.assert_allclose(modes.frequencies, expected.frequencies, atol=1e-5)
+
+
+def test_reducible_subspace_with_every_seed_raises(case, monkeypatch):
+    """Test RuntimeError when the subspace is reducible with every Y."""
+    phonon, qpoints = case
+    monkeypatch.setattr(
+        "phonopy.phonon.symmetry_adapted_modes._get_random_hermitian_matrix",
+        _identity_for_seeds(set(range(RANDOM_SEED, RANDOM_SEED + 100))),
+    )
+    with pytest.raises(RuntimeError, match="Irreducible subspaces were not found"):
+        _get_modes(phonon, qpoints[0])
 
 
 def test_characters_match_irreps_at_gamma(case):
