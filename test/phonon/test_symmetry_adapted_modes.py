@@ -19,9 +19,13 @@ from phonopy.interface.vasp import read_vasp
 from phonopy.phonon.symmetry_adapted_modes import (
     RANDOM_SEED,
     SymmetryAdaptedModes,
+    _align,
+    _get_characters,
+    _get_num_unitary,
     _get_random_hermitian_matrix,
     _get_symmetrized_lattice,
     _get_symmetrized_positions,
+    _is_irreducible,
     diagonalize_dynamical_matrices_by_symmetry,
     get_little_group_operations,
 )
@@ -174,13 +178,23 @@ def test_sets_are_irreducible(case):
             assert abs(ratio - np.rint(ratio)) < 1e-6
 
 
+def _is_irreducible_at(
+    modes: SymmetryAdaptedModes, subspaces: list[np.ndarray]
+) -> bool:
+    """Return _is_irreducible for subspaces under the operations of modes."""
+    operations = modes.operations
+    num_unitary = _get_num_unitary(operations)
+    characters = _get_characters(operations, num_unitary, subspaces)
+    return _is_irreducible(operations, num_unitary, subspaces, characters)
+
+
 def test_is_irreducible_rejects_reducible_subspace(case):
     """Test the whole space of the bands, which is reducible, is rejected."""
     phonon, qpoints = case
     for q in qpoints:
         modes = _get_modes(phonon, q)
         whole = [np.eye(len(modes.frequencies), dtype="cdouble")]
-        assert not modes._is_irreducible(whole, modes._get_characters(whole))
+        assert not _is_irreducible_at(modes, whole)
 
 
 def test_is_irreducible_rejects_non_invariant_subspace(case):
@@ -192,7 +206,7 @@ def test_is_irreducible_rejects_non_invariant_subspace(case):
         for band_set in modes.degenerate_sets:
             if len(band_set) > 1:
                 column = [modes.eigenvectors[:, band_set[:1]]]
-                assert not modes._is_irreducible(column, modes._get_characters(column))
+                assert not _is_irreducible_at(modes, column)
                 num_tested += 1
     if num_tested == 0:
         pytest.skip("No degenerate set of two or more bands.")
@@ -346,9 +360,7 @@ def test_align_finds_rotation_of_any_phase(dim, phase):
         dtype="cdouble",
     )
     num_unitary = len(unitary)
-    q = SymmetryAdaptedModes._align(
-        np.eye(dim, dtype="cdouble"), gammas_vecs, gammas_ref, num_unitary
-    )
+    q = _align(np.eye(dim, dtype="cdouble"), gammas_vecs, gammas_ref, num_unitary)
     np.testing.assert_allclose(q.conj().T @ q, np.eye(dim), atol=1e-12)
     for i, (gamma_vecs, gamma_ref) in enumerate(
         zip(gammas_vecs, gammas_ref, strict=True)
