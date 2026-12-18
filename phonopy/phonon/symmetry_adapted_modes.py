@@ -37,7 +37,6 @@ from numpy.typing import NDArray
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     diagonalize_dynamical_matrices,
-    get_dynamical_matrices_at_qpoints,
 )
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.atoms import PhonopyAtoms
@@ -51,7 +50,6 @@ CHARACTER_TOLERANCE = 1e-5
 IRREDUCIBILITY_TOLERANCE = 1e-5
 RANDOM_SEED = 42
 MAX_RANDOM_MATRICES = 3
-OVERLAP_TOLERANCE = 1e-2
 
 _IrreducibleDecomposition: TypeAlias = tuple[
     list[NDArray[np.cdouble]], list[tuple[list[int], NDArray[np.cdouble]]]
@@ -699,6 +697,7 @@ class SymmetryAdaptedModes:
         self._num_unitary = sum(not op.is_antiunitary for op in self._operations)
         self._dynamical_matrix = np.array(dynamical_matrix_at_q, dtype="cdouble")
 
+        self._eigenvalues: NDArray[np.double]
         self._frequencies: NDArray[np.double]
         self._eigenvectors: NDArray[np.cdouble]
         self._degenerate_sets: list[list[int]]
@@ -871,9 +870,11 @@ class SymmetryAdaptedModes:
             self._degenerate_sets.append(list(range(start, start + dim)))
             vals_band += [eigvals[k]] * dim
             start += dim
-        vals_band_arr = np.array(vals_band, dtype="double")
+        self._eigenvalues = np.array(vals_band, dtype="double")
         self._frequencies = (
-            np.sqrt(np.abs(vals_band_arr)) * np.sign(vals_band_arr) * self._factor
+            np.sqrt(np.abs(self._eigenvalues))
+            * np.sign(self._eigenvalues)
+            * self._factor
         )
 
     def _get_representation_matrices(
@@ -1348,150 +1349,95 @@ def _run_modes(modes_list: list[SymmetryAdaptedModes], align: bool) -> None:
         start += len(bases)
 
 
-def get_degenerate_ids_by_symmetry(
-    dynamical_matrix: DynamicalMatrix,
+def diagonalize_dynamical_matrices_by_symmetry(
+    dynamical_matrices: NDArray[np.cdouble],
     qpoints: Sequence[Sequence[float]] | NDArray[np.double],
+    primitive: PhonopyAtoms,
     primitive_symmetry: Symmetry,
-    eigenvectors: NDArray[np.cdouble] | None = None,
     with_time_reversal: bool = True,
-) -> NDArray[np.int64]:
-    """Return degenerate sets of bands found from symmetry.
+) -> tuple[NDArray[np.double], NDArray[np.cdouble], NDArray[np.int64]]:
+    """Diagonalize dynamical matrices and give the degenerate sets by symmetry.
 
-    The degenerate sets of SymmetryAdaptedModes are given for the bands of
-    ``eigenvectors``, in the form of get_degenerate_ids in
-    phonopy.phonon.degeneracy.
+    The bands are in ascending order of eigenvalue, and the bands of each
+    degenerate set are consecutive.
 
     At the q-points found by _has_trivial_little_group, every band is a set
-    of its own.  At the other q-points, steps 1-4 and 6 of
-    SymmetryAdaptedModes are run for all of them together, and each band is
-    assigned to the sets by _get_degenerate_ids_of_eigenvectors.
+    of its own, and the eigenvalues and eigenvectors are those of
+    diagonalize_dynamical_matrices.  At the other q-points, steps 1-4 and 6
+    of SymmetryAdaptedModes are run for all of them together, and the
+    eigenvalues, eigenvectors and sets are those of SymmetryAdaptedModes,
+    i.e., of D_sym of step 1.  Bands of different sets are told apart also
+    when their eigenvalues agree to round-off.
 
     Parameters
     ----------
-    dynamical_matrix : DynamicalMatrix
-        Dynamical matrix.
+    dynamical_matrices : ndarray
+        C-type dynamical matrices at exactly these q-points.  The one at
+        q + G differs from that at q by a phase on each atom, so it is not
+        accepted for q.
+        shape=(num_qpoints, num_band, num_band), dtype=cdouble
     qpoints : array_like
         q-points in reduced coordinates of the reciprocal basis vectors.
         shape=(num_qpoints, 3)
+    primitive : PhonopyAtoms
+        Primitive cell of the dynamical matrices.
     primitive_symmetry : Symmetry
         Symmetry of the primitive cell.
-    eigenvectors : ndarray, optional
-        Eigenvectors in columns of the dynamical matrices at exactly these
-        q-points, in the convention of phonopy.  An eigenvector at q + G
-        differs from that at q by a phase on each atom, so it is not
-        accepted for q.  The band indices refer to the columns.  Without
-        them, the eigenvectors of the eigensolver are used, whose bands are
-        in ascending order of frequency.
-        shape=(num_qpoints, num_band, num_band), dtype=cdouble
     with_time_reversal : bool, optional
         Include antiunitary operations.  Default is True.
 
     Returns
     -------
-    ndarray
-        Smallest band index in the degenerate set of each band.
-        shape=(num_qpoints, num_band), dtype=int64
+    eigenvalues : ndarray
+        shape=(num_qpoints, num_band), dtype=double, order='C'
+    eigenvectors : ndarray
+        Eigenvectors in columns.
+        shape=(num_qpoints, num_band, num_band), dtype=cdouble, order='C'
+    degenerate_ids : ndarray
+        Smallest band index in the degenerate set of each band, in the form
+        of get_degenerate_ids in phonopy.phonon.degeneracy.
+        shape=(num_qpoints, num_band), dtype=int64, order='C'
 
     """
     _qpoints = np.array(qpoints, dtype="double").reshape(-1, 3)
-    num_band = len(dynamical_matrix.primitive) * 3
-    if eigenvectors is not None and np.shape(eigenvectors) != (
-        len(_qpoints),
-        num_band,
-        num_band,
-    ):
+    num_band = len(primitive) * 3
+    if np.shape(dynamical_matrices) != (len(_qpoints), num_band, num_band):
         raise ValueError(
-            "Shape of eigenvectors does not match the q-points and the number of bands."
+            "Shape of dynamical_matrices does not match the q-points and the "
+            "number of bands."
         )
-    data = _get_space_group_data(dynamical_matrix.primitive, primitive_symmetry)
+    data = _get_space_group_data(primitive, primitive_symmetry)
     is_unitary, is_antiunitary = _get_little_group_masks(
         _qpoints, data, with_time_reversal
     )
-    nontrivial = np.flatnonzero(
-        ~_has_trivial_little_group(_qpoints, data, is_unitary, is_antiunitary)
-    )
+    is_trivial = _has_trivial_little_group(_qpoints, data, is_unitary, is_antiunitary)
+    trivial = np.flatnonzero(is_trivial)
+    nontrivial = np.flatnonzero(~is_trivial)
 
+    eigenvalues = np.zeros((len(_qpoints), num_band), dtype="double")
+    eigenvectors = np.zeros((len(_qpoints), num_band, num_band), dtype="cdouble")
     degenerate_ids = np.tile(np.arange(num_band, dtype="int64"), (len(_qpoints), 1))
-    if len(nontrivial) > 0:
-        dms = get_dynamical_matrices_at_qpoints(dynamical_matrix, _qpoints[nontrivial])
-        if eigenvectors is None:
-            _, eigvecs = diagonalize_dynamical_matrices(dms)
-            assert eigvecs is not None
-        else:
-            eigvecs = np.asarray(eigenvectors, dtype="cdouble")[nontrivial]
-        modes_list = [
-            SymmetryAdaptedModes._from_dynamical_matrix_at_q(
-                _qpoints[i],
-                _get_little_group_operations(
-                    _qpoints[i], data, is_unitary[i], is_antiunitary[i]
-                ),
-                dm,
-                None,
-            )
-            for i, dm in zip(nontrivial, dms, strict=True)
-        ]
+    if len(trivial) > 0:
+        vals, vecs = diagonalize_dynamical_matrices(dynamical_matrices[trivial])
+        assert vecs is not None
+        eigenvalues[trivial] = vals
+        eigenvectors[trivial] = vecs
+    modes_list = [
+        SymmetryAdaptedModes._from_dynamical_matrix_at_q(
+            _qpoints[i],
+            _get_little_group_operations(
+                _qpoints[i], data, is_unitary[i], is_antiunitary[i]
+            ),
+            dynamical_matrices[i],
+            None,
+        )
+        for i in nontrivial
+    ]
+    if modes_list:
         _run_modes(modes_list, align=False)
-        for i, modes, eigvecs_at_q in zip(nontrivial, modes_list, eigvecs, strict=True):
-            degenerate_ids[i] = _get_degenerate_ids_of_eigenvectors(
-                modes.eigenvectors, modes.degenerate_sets, eigvecs_at_q
-            )
-    return degenerate_ids
-
-
-def _get_degenerate_ids_of_eigenvectors(
-    modes_eigenvectors: NDArray[np.cdouble],
-    degenerate_sets: list[list[int]],
-    eigenvectors: NDArray[np.cdouble],
-) -> NDArray[np.int64]:
-    """Return degenerate ids of given eigenvectors from sets of another basis.
-
-    With the eigenvectors E of SymmetryAdaptedModes and the given ones e_j,
-    the weight of band j in set k is
-
-        w[k, j] = sum over i in set k of |E[:, i]^dagger e_j|^2,
-
-    and the weights of a band sum to one.  Band j belongs to set k when
-    w[k, j] > OVERLAP_TOLERANCE, and to the set of its largest weight.  Bands
-    that belong to a common set are put in one degenerate set, also through
-    other bands, so that sets mixed in the given eigenvectors, as by an
-    eigensolver for sets whose frequencies agree to round-off, become one
-    set.
-
-    Parameters
-    ----------
-    modes_eigenvectors : ndarray
-        E.
-        shape=(num_band, num_band), dtype=cdouble
-    degenerate_sets : list of list of int
-        Columns of E of each set.
-    eigenvectors : ndarray
-        e_j in columns.
-        shape=(num_band, num_band), dtype=cdouble
-
-    Returns
-    -------
-    ndarray
-        Smallest band index in the degenerate set of each band.
-        shape=(num_band,), dtype=int64
-
-    """
-    num_band = eigenvectors.shape[1]
-    overlaps = np.abs(modes_eigenvectors.conj().T @ eigenvectors) ** 2
-    weights = np.array([overlaps[band_set].sum(axis=0) for band_set in degenerate_sets])
-    belongs = weights > OVERLAP_TOLERANCE
-    belongs[np.argmax(weights, axis=0), np.arange(num_band)] = True
-
-    # Union-find whose root is the smallest band index of each component
-    parent = list(range(num_band))
-
-    def find(j: int) -> int:
-        while parent[j] != j:
-            parent[j] = parent[parent[j]]
-            j = parent[j]
-        return j
-
-    for members in belongs:
-        roots = sorted({find(int(j)) for j in np.flatnonzero(members)})
-        for root in roots[1:]:
-            parent[root] = roots[0]
-    return np.array([find(j) for j in range(num_band)], dtype="int64")
+    for i, modes in zip(nontrivial, modes_list, strict=True):
+        eigenvalues[i] = modes._eigenvalues
+        eigenvectors[i] = modes.eigenvectors
+        for band_set in modes.degenerate_sets:
+            degenerate_ids[i, band_set] = band_set[0]
+    return eigenvalues, eigenvectors, degenerate_ids

@@ -11,6 +11,10 @@ import pytest
 
 import phonopy
 from phonopy import Phonopy
+from phonopy.harmonic.dynamical_matrix import (
+    diagonalize_dynamical_matrices,
+    get_dynamical_matrices_at_qpoints,
+)
 from phonopy.interface.vasp import read_vasp
 from phonopy.phonon.symmetry_adapted_modes import (
     RANDOM_SEED,
@@ -18,7 +22,7 @@ from phonopy.phonon.symmetry_adapted_modes import (
     _get_random_hermitian_matrix,
     _get_symmetrized_lattice,
     _get_symmetrized_positions,
-    get_degenerate_ids_by_symmetry,
+    diagonalize_dynamical_matrices_by_symmetry,
     get_little_group_operations,
 )
 
@@ -366,32 +370,57 @@ def test_result_is_reproducible(case):
         assert m1.degenerate_sets == m2.degenerate_sets
 
 
-def test_degenerate_ids_by_symmetry(case):
-    """Test degenerate ids agree with the sets of SymmetryAdaptedModes.
+def _get_dynamical_matrices(phonon: Phonopy, qpoints) -> np.ndarray:
+    assert phonon.dynamical_matrix is not None
+    return get_dynamical_matrices_at_qpoints(
+        phonon.dynamical_matrix, np.array(qpoints, dtype="double")
+    )
 
-    The eigenvectors of SymmetryAdaptedModes are given, so that the band
-    indices of both refer to the same basis.  The general points on zone
-    faces include points whose unitary little group has only the identity
-    and whose antiunitary operation pairs all bands, e.g., (0.2, 0.3, 0.5)
-    of P222_1.
+
+def _get_sets_of_ids(ids_at_q: np.ndarray) -> list[list[int]]:
+    """Return the bands of each set of degenerate ids, sets in order of ids."""
+    return [np.flatnonzero(ids_at_q == root).tolist() for root in np.unique(ids_at_q)]
+
+
+# General points on zone faces, whose unitary little group can have only the
+# identity and whose antiunitary operation can pair all bands, e.g.,
+# (0.2, 0.3, 0.5) of P222_1
+_EXTRA_QPOINTS = [[0.2, 0.3, 0.5], [0.5, 0.3, 0.37], [0.2, 0.5, 0.37], [0.2, 0.3, 0.37]]
+
+
+def _assert_sets_are_consecutive(ids_at_q: np.ndarray, sets: list[list[int]]):
+    assert [band for band_set in sets for band in band_set] == list(
+        range(len(ids_at_q))
+    )
+    assert all(ids_at_q[band_set[0]] == band_set[0] for band_set in sets)
+
+
+def test_diagonalize_dynamical_matrices_by_symmetry(case):
+    """Test diagonalize_dynamical_matrices_by_symmetry against SymmetryAdaptedModes.
+
+    The sets correspond one to one to those of SymmetryAdaptedModes, also
+    for the acoustic modes at Gamma.  The eigenvectors are those of D_sym,
+    so they agree with the eigenvectors of the dynamical matrix to
+    round-off of the force constants.
 
     """
     phonon, qpoints = case
-    qpoints = list(qpoints) + [
-        [0.2, 0.3, 0.5],
-        [0.5, 0.3, 0.37],
-        [0.2, 0.5, 0.37],
-        [0.2, 0.3, 0.37],
-    ]
-    modes_list = [_get_modes(phonon, q) for q in qpoints]
-    ids = get_degenerate_ids_by_symmetry(
-        phonon.dynamical_matrix,
-        qpoints,
-        phonon.primitive_symmetry,
-        eigenvectors=np.array([modes.eigenvectors for modes in modes_list]),
+    qpoints = list(qpoints) + _EXTRA_QPOINTS
+    dms = _get_dynamical_matrices(phonon, qpoints)
+    eigvals, eigvecs, ids = diagonalize_dynamical_matrices_by_symmetry(
+        dms, qpoints, phonon.primitive, phonon.primitive_symmetry
     )
-    for q, modes, ids_at_q in zip(qpoints, modes_list, ids, strict=True):
-        expected = np.empty(len(ids_at_q), dtype="int64")
-        for band_set in modes.degenerate_sets:
-            expected[band_set] = band_set[0]
-        np.testing.assert_array_equal(ids_at_q, expected, err_msg=f"q={q}")
+    ref_eigvals, _ = diagonalize_dynamical_matrices(dms)
+    np.testing.assert_allclose(eigvals, ref_eigvals, atol=1e-8)
+    for q, dm, vals, vecs, ids_at_q in zip(
+        qpoints, dms, eigvals, eigvecs, ids, strict=True
+    ):
+        np.testing.assert_allclose(dm @ vecs, vecs * vals, atol=1e-7)
+        sets = _get_sets_of_ids(ids_at_q)
+        _assert_sets_are_consecutive(ids_at_q, sets)
+        modes = _get_modes(phonon, q)
+        assert [len(s) for s in sets] == [len(s) for s in modes.degenerate_sets]
+        overlaps = np.abs(modes.eigenvectors.conj().T @ vecs) ** 2
+        for band_set, expected_set in zip(sets, modes.degenerate_sets, strict=True):
+            weight = overlaps[np.ix_(expected_set, band_set)].sum()
+            assert weight == pytest.approx(len(band_set), abs=1e-8), f"q={q}"
