@@ -37,7 +37,6 @@ from numpy.typing import NDArray
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     diagonalize_dynamical_matrices,
-    get_dynamical_matrices_at_qpoints,
 )
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.atoms import PhonopyAtoms
@@ -699,6 +698,7 @@ class SymmetryAdaptedModes:
         self._num_unitary = sum(not op.is_antiunitary for op in self._operations)
         self._dynamical_matrix = np.array(dynamical_matrix_at_q, dtype="cdouble")
 
+        self._eigenvalues: NDArray[np.double]
         self._frequencies: NDArray[np.double]
         self._eigenvectors: NDArray[np.cdouble]
         self._degenerate_sets: list[list[int]]
@@ -871,9 +871,11 @@ class SymmetryAdaptedModes:
             self._degenerate_sets.append(list(range(start, start + dim)))
             vals_band += [eigvals[k]] * dim
             start += dim
-        vals_band_arr = np.array(vals_band, dtype="double")
+        self._eigenvalues = np.array(vals_band, dtype="double")
         self._frequencies = (
-            np.sqrt(np.abs(vals_band_arr)) * np.sign(vals_band_arr) * self._factor
+            np.sqrt(np.abs(self._eigenvalues))
+            * np.sign(self._eigenvalues)
+            * self._factor
         )
 
     def _get_representation_matrices(
@@ -1348,62 +1350,82 @@ def _run_modes(modes_list: list[SymmetryAdaptedModes], align: bool) -> None:
         start += len(bases)
 
 
-def get_degenerate_ids_by_symmetry(
-    dynamical_matrix: DynamicalMatrix,
+def diagonalize_dynamical_matrices_by_symmetry(
+    dynamical_matrices: NDArray[np.cdouble],
     qpoints: Sequence[Sequence[float]] | NDArray[np.double],
+    primitive: PhonopyAtoms,
     primitive_symmetry: Symmetry,
-    eigenvectors: NDArray[np.cdouble] | None = None,
     with_time_reversal: bool = True,
-) -> NDArray[np.int64]:
-    """Return degenerate sets of bands found from symmetry.
+    symmetry_adapted: bool = False,  # CHANGE-AT-V5: default True
+) -> tuple[NDArray[np.double], NDArray[np.cdouble], NDArray[np.int64]]:
+    """Diagonalize dynamical matrices and order the bands by degenerate sets.
 
-    The degenerate sets of SymmetryAdaptedModes are given for the bands of
-    ``eigenvectors``, in the form of get_degenerate_ids in
-    phonopy.phonon.degeneracy.
+    The bands are in ascending order of eigenvalue, and the bands of each
+    degenerate set are consecutive.
 
     At the q-points found by _has_trivial_little_group, every band is a set
-    of its own.  At the other q-points, steps 1-4 and 6 of
-    SymmetryAdaptedModes are run for all of them together, and each band is
-    assigned to the sets by _get_degenerate_ids_of_eigenvectors.
+    of its own, and the eigenvalues and eigenvectors are those of
+    diagonalize_dynamical_matrices.  At the other q-points, steps 1-4 and 6
+    of SymmetryAdaptedModes are run for all of them together, and the
+    result depends on symmetry_adapted.
+
+    - With symmetry_adapted=True, the eigenvalues, eigenvectors and sets are
+      those of SymmetryAdaptedModes, i.e., of D_sym of step 1.  Bands of
+      different sets are told apart also when their eigenvalues agree to
+      round-off.
+    - With symmetry_adapted=False, the eigenvalues and eigenvectors are
+      those of diagonalize_dynamical_matrices.  Each band is assigned to the
+      sets by _get_degenerate_ids_of_eigenvectors, which joins sets mixed by
+      the eigensolver, and the bands are reordered by _get_band_order.
+      Bands of different sets are interleaved only when their eigenvalues
+      agree to round-off, so the eigenvalues stay in ascending order to
+      round-off.
 
     Parameters
     ----------
-    dynamical_matrix : DynamicalMatrix
-        Dynamical matrix.
+    dynamical_matrices : ndarray
+        C-type dynamical matrices at exactly these q-points.  The one at
+        q + G differs from that at q by a phase on each atom, so it is not
+        accepted for q.
+        shape=(num_qpoints, num_band, num_band), dtype=cdouble
     qpoints : array_like
         q-points in reduced coordinates of the reciprocal basis vectors.
         shape=(num_qpoints, 3)
+    primitive : PhonopyAtoms
+        Primitive cell of the dynamical matrices.
     primitive_symmetry : Symmetry
         Symmetry of the primitive cell.
-    eigenvectors : ndarray, optional
-        Eigenvectors in columns of the dynamical matrices at exactly these
-        q-points, in the convention of phonopy.  An eigenvector at q + G
-        differs from that at q by a phase on each atom, so it is not
-        accepted for q.  The band indices refer to the columns.  Without
-        them, the eigenvectors of the eigensolver are used, whose bands are
-        in ascending order of frequency.
-        shape=(num_qpoints, num_band, num_band), dtype=cdouble
     with_time_reversal : bool, optional
         Include antiunitary operations.  Default is True.
+    symmetry_adapted : bool, optional
+        Return the eigenvectors of SymmetryAdaptedModes at the q-points
+        whose little group is not trivial.  Default is False, and will be
+        True in v5.
 
     Returns
     -------
-    ndarray
-        Smallest band index in the degenerate set of each band.
-        shape=(num_qpoints, num_band), dtype=int64
+    eigenvalues : ndarray
+        shape=(num_qpoints, num_band), dtype=double, order='C'
+    eigenvectors : ndarray
+        Eigenvectors in columns.
+        shape=(num_qpoints, num_band, num_band), dtype=cdouble, order='C'
+    degenerate_ids : ndarray
+        Smallest band index in the degenerate set of each band, in the form
+        of get_degenerate_ids in phonopy.phonon.degeneracy.
+        shape=(num_qpoints, num_band), dtype=int64, order='C'
 
     """
     _qpoints = np.array(qpoints, dtype="double").reshape(-1, 3)
-    num_band = len(dynamical_matrix.primitive) * 3
-    if eigenvectors is not None and np.shape(eigenvectors) != (
-        len(_qpoints),
-        num_band,
-        num_band,
-    ):
+    num_band = len(primitive) * 3
+    if np.shape(dynamical_matrices) != (len(_qpoints), num_band, num_band):
         raise ValueError(
-            "Shape of eigenvectors does not match the q-points and the number of bands."
+            "Shape of dynamical_matrices does not match the q-points and the "
+            "number of bands."
         )
-    data = _get_space_group_data(dynamical_matrix.primitive, primitive_symmetry)
+    dms = np.ascontiguousarray(dynamical_matrices, dtype="cdouble")
+    eigenvalues, eigenvectors = diagonalize_dynamical_matrices(dms)
+    assert eigenvectors is not None
+    data = _get_space_group_data(primitive, primitive_symmetry)
     is_unitary, is_antiunitary = _get_little_group_masks(
         _qpoints, data, with_time_reversal
     )
@@ -1412,30 +1434,34 @@ def get_degenerate_ids_by_symmetry(
     )
 
     degenerate_ids = np.tile(np.arange(num_band, dtype="int64"), (len(_qpoints), 1))
-    if len(nontrivial) > 0:
-        dms = get_dynamical_matrices_at_qpoints(dynamical_matrix, _qpoints[nontrivial])
-        if eigenvectors is None:
-            _, eigvecs = diagonalize_dynamical_matrices(dms)
-            assert eigvecs is not None
-        else:
-            eigvecs = np.asarray(eigenvectors, dtype="cdouble")[nontrivial]
-        modes_list = [
-            SymmetryAdaptedModes._from_dynamical_matrix_at_q(
-                _qpoints[i],
-                _get_little_group_operations(
-                    _qpoints[i], data, is_unitary[i], is_antiunitary[i]
-                ),
-                dm,
-                None,
-            )
-            for i, dm in zip(nontrivial, dms, strict=True)
-        ]
+    modes_list = [
+        SymmetryAdaptedModes._from_dynamical_matrix_at_q(
+            _qpoints[i],
+            _get_little_group_operations(
+                _qpoints[i], data, is_unitary[i], is_antiunitary[i]
+            ),
+            dms[i],
+            None,
+        )
+        for i in nontrivial
+    ]
+    if modes_list:
         _run_modes(modes_list, align=False)
-        for i, modes, eigvecs_at_q in zip(nontrivial, modes_list, eigvecs, strict=True):
-            degenerate_ids[i] = _get_degenerate_ids_of_eigenvectors(
-                modes.eigenvectors, modes.degenerate_sets, eigvecs_at_q
+    for i, modes in zip(nontrivial, modes_list, strict=True):
+        if symmetry_adapted:
+            eigenvalues[i] = modes._eigenvalues
+            eigenvectors[i] = modes.eigenvectors
+            for band_set in modes.degenerate_sets:
+                degenerate_ids[i, band_set] = band_set[0]
+        else:
+            ids_at_q = _get_degenerate_ids_of_eigenvectors(
+                modes.eigenvectors, modes.degenerate_sets, eigenvectors[i]
             )
-    return degenerate_ids
+            band_order, degenerate_ids[i] = _get_band_order(ids_at_q)
+            eigenvalues[i] = eigenvalues[i, band_order]
+            # eigenvectors[i, :, band_order] would put the band axis first
+            eigenvectors[i] = eigenvectors[i][:, band_order]
+    return eigenvalues, eigenvectors, degenerate_ids
 
 
 def _get_degenerate_ids_of_eigenvectors(
@@ -1455,7 +1481,8 @@ def _get_degenerate_ids_of_eigenvectors(
     that belong to a common set are put in one degenerate set, also through
     other bands, so that sets mixed in the given eigenvectors, as by an
     eigensolver for sets whose frequencies agree to round-off, become one
-    set.
+    set.  The bands of a set need not be consecutive, and _get_band_order
+    gives the order that makes them so.
 
     Parameters
     ----------
@@ -1495,3 +1522,49 @@ def _get_degenerate_ids_of_eigenvectors(
         for root in roots[1:]:
             parent[root] = roots[0]
     return np.array([find(j) for j in range(num_band)], dtype="int64")
+
+
+def _get_band_order(
+    degenerate_ids: NDArray[np.int64],
+) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
+    """Return the order of the bands that makes every degenerate set consecutive.
+
+    The bands are sorted by the smallest band index of their sets, and the
+    bands of one set keep their order.  Two bands change their relative
+    order only when one of them lies between two bands of the set of the
+    other.  For bands in ascending order of eigenvalue, the bands of a set
+    have one eigenvalue to round-off, so the bands that move past each other
+    have this eigenvalue too.
+
+    Parameters
+    ----------
+    degenerate_ids : ndarray
+        Smallest band index in the degenerate set of each band.
+        shape=(num_band,), dtype=int64
+
+    Returns
+    -------
+    band_order : ndarray
+        Band indices in the new order.
+        shape=(num_band,), dtype=int64
+    reordered_ids : ndarray
+        Smallest band index in the degenerate set of each band in the new
+        order.
+        shape=(num_band,), dtype=int64
+
+    Example
+    -------
+    In : _get_band_order(np.array([0, 1, 0]))
+    Out: (array([0, 2, 1]), array([0, 0, 2]))
+
+    """
+    num_band = len(degenerate_ids)
+    band_order = np.argsort(degenerate_ids, kind="stable").astype("int64")
+    sorted_ids = degenerate_ids[band_order]
+    reordered_ids = np.empty(num_band, dtype="int64")
+    first = 0
+    for band in range(num_band):
+        if sorted_ids[band] != sorted_ids[first]:
+            first = band
+        reordered_ids[band] = first
+    return band_order, reordered_ids

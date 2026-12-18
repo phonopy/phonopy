@@ -1514,8 +1514,8 @@ complex conjugate. The factor is therefore {math}`+1` when
 {math}`\tilde q\cdot h` is an integer, and {math}`-1` when
 {math}`\tilde q\cdot h` is a half-integer. For {math}`+1`, case (a), every
 irreducible subspace is one-dimensional. For {math}`-1`, case (b), the bands
-form pairs. Case (c) does not occur. `get_degenerate_ids_by_symmetry` uses this
-test ({ref}`symmetry_adapted_modes`).
+form pairs. Case (c) does not occur. `diagonalize_dynamical_matrices_by_symmetry`
+uses this test ({ref}`symmetry_adapted_modes`).
 
 In a crystal with inversion, the inversion satisfies the condition for
 {math}`\mathcal{A}_{\mathbf{q}}` at every q-point. At a q-point where
@@ -1744,8 +1744,8 @@ multipliers of all products, and then derive the test for any
 it by hand for three q-points of ZnO and for the q-points where
 {math}`\mathcal{G}_{\mathbf{q}}` has only the identity
 ({ref}`evaluating Herring's test <phirreps_antiunitary>`). On the page
-{ref}`symmetry_adapted_modes`, `get_degenerate_ids_by_symmetry` uses the test
-only at the q-points where {math}`\mathcal{G}_{\mathbf{q}}` has only the
+{ref}`symmetry_adapted_modes`, `diagonalize_dynamical_matrices_by_symmetry` uses
+the test only at the q-points where {math}`\mathcal{G}_{\mathbf{q}}` has only the
 identity, and only to skip the calculation when every band is a set of its own.
 Otherwise, the irreducible invariant subspaces are found without the test, with
 the eigenspaces of a random matrix averaged over the little group. Their Sec. 5 starts from the question whether

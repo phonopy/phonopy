@@ -7,12 +7,14 @@ returns the phonon frequencies, the eigenvectors and the band indices of each
 irreducible subspace ({ref}`symmodes_decomposition`). The bands of one
 irreducible subspace have the same frequency. The irreducible subspaces are
 found from the symmetry of the q-point, including time reversal, and not from
-how close the frequencies are. The function `get_degenerate_ids_by_symmetry` of
-the same module gives only which bands belong to one irreducible subspace, at
-many q-points such as the q-points of a mesh. It does this with less
-computation than `SymmetryAdaptedModes` run at each q-point. It diagonalizes no
-matrix at a q-point where every irreducible subspace is one-dimensional, and it
-diagonalizes the matrices of the other q-points together ({ref}`symmodes_many_qpoints`).
+how close the frequencies are. The function
+`diagonalize_dynamical_matrices_by_symmetry` of the same module diagonalizes the
+dynamical matrices at many q-points, such as the q-points of a mesh, and gives
+which bands belong to one irreducible subspace. It does this with less
+computation than `SymmetryAdaptedModes` run at each q-point. It runs the method
+of `SymmetryAdaptedModes` only at the q-points where some irreducible subspace
+has more than one dimension, and for these q-points together
+({ref}`symmodes_many_qpoints`).
 
 The method is based on the group theory given in {ref}`phonon_irreps`.
 That page derives how the space-group operations and time reversal act on the
@@ -39,14 +41,15 @@ called with `symmetry_adapted=True`.
 ## Usage
 
 In `example/ZnO`, the following script prints the band indices of each
-irreducible subspace at one q-point with `SymmetryAdaptedModes`, and the output
-of `get_degenerate_ids_by_symmetry` at two q-points.
+irreducible subspace at one q-point with `SymmetryAdaptedModes`, and the
+degenerate ids of `diagonalize_dynamical_matrices_by_symmetry` at two q-points.
 
 ```python
 import phonopy
+from phonopy.harmonic.dynamical_matrix import get_dynamical_matrices_at_qpoints
 from phonopy.phonon.symmetry_adapted_modes import (
     SymmetryAdaptedModes,
-    get_degenerate_ids_by_symmetry,
+    diagonalize_dynamical_matrices_by_symmetry,
 )
 
 ph = phonopy.load("phonopy_disp.yaml")
@@ -54,8 +57,10 @@ modes = SymmetryAdaptedModes(
     ph.dynamical_matrix, [0.1, 0.2, 0.5], ph.primitive_symmetry
 )
 print(modes.degenerate_sets)
-ids = get_degenerate_ids_by_symmetry(
-    ph.dynamical_matrix, [[0.1, 0.2, 0.5], [0.1, 0.2, 0]], ph.primitive_symmetry
+qpoints = [[0.1, 0.2, 0.5], [0.1, 0.2, 0]]
+dms = get_dynamical_matrices_at_qpoints(ph.dynamical_matrix, qpoints)
+eigvals, eigvecs, ids = diagonalize_dynamical_matrices_by_symmetry(
+    dms, qpoints, ph.primitive, ph.primitive_symmetry, symmetry_adapted=True
 )
 print(ids)
 ```
@@ -68,11 +73,16 @@ The output is
  [ 0  1  2  3  4  5  6  7  8  9 10 11]]
 ```
 
-At (0.1, 0.2, 0.5), the 12 bands form six pairs. For each band,
-`get_degenerate_ids_by_symmetry` gives the smallest index among the bands of the
-irreducible subspace of the band. At (0.1, 0.2, 0), every irreducible subspace
-is one-dimensional. The reason for the difference is given in
-{ref}`symmodes_many_qpoints`.
+At (0.1, 0.2, 0.5), the 12 bands form six pairs. For each band, the degenerate
+ids give the smallest index among the bands of the irreducible subspace of the
+band. At (0.1, 0.2, 0), every irreducible subspace is one-dimensional. The
+reason for the difference is given in {ref}`symmodes_many_qpoints`.
+`diagonalize_dynamical_matrices_by_symmetry` also returns the eigenvalues
+{math}`\omega^2` and the eigenvectors of the bands. The bands are in ascending
+order of {math}`\omega^2`, and the bands of one irreducible subspace are
+consecutive. With `symmetry_adapted=True`, the eigenvectors are those of
+`SymmetryAdaptedModes`. The default is `symmetry_adapted=False`, which will
+change to `True` in v5 ({ref}`symmodes_many_qpoints`).
 
 `SymmetryAdaptedModes` has these attributes and methods:
 
@@ -85,7 +95,7 @@ is one-dimensional. The reason for the difference is given in
 | `operations`                     | `LittleGroupOperation` of the little group, unitary ones first ({ref}`symmodes_little_group_operations`) |
 | `get_representation_matrices(i)` | Matrices of the unitary operations for irreducible subspace {math}`i`   |
 
-`SymmetryAdaptedModes` and `get_degenerate_ids_by_symmetry` take the option
+`SymmetryAdaptedModes` and `diagonalize_dynamical_matrices_by_symmetry` take the option
 `with_time_reversal`, which is `True` by default. With `False`, the antiunitary
 operations, the elements of {math}`\mathcal{A}_{\mathbf{q}}`
 ({ref}`symmodes_notation`), are not used.
@@ -427,8 +437,9 @@ and are
    differ slightly, and {math}`\lambda_{\mu,n}` is their mean.
 5. The bases {math}`U^D_{\mu,n}` of one type are rotated so that they give the
    same matrices.
-   `SymmetryAdaptedModes` runs this step, and `get_degenerate_ids_by_symmetry`
-   does not ({ref}`symmodes_many_qpoints`). {math}`U^D_{\mu,1}` is kept, and
+   `SymmetryAdaptedModes` runs this step, and
+   `diagonalize_dynamical_matrices_by_symmetry` does not
+   ({ref}`symmodes_many_qpoints`). {math}`U^D_{\mu,1}` is kept, and
    each {math}`U^D_{\mu,n}` with {math}`n\ge2` is replaced by
    {math}`U^D_{\mu,n}Q`, where the unitary {math}`d_\mu\times d_\mu` matrix
    {math}`Q` satisfies
@@ -585,12 +596,16 @@ eigenspaces with different eigenvalues.
 (symmodes_many_qpoints)=
 ## Irreducible subspaces on many q-points
 
-`get_degenerate_ids_by_symmetry` puts the bands at many q-points, such as the
-q-points of a mesh, into groups. A group is in general the bands of one
-irreducible subspace. The exception is given at the end of this section. For
-each band, the function returns the smallest band index in the group of the
+`diagonalize_dynamical_matrices_by_symmetry` diagonalizes the dynamical
+matrices {math}`D^{\mathrm{C}}(\mathbf{q})` at many q-points, such as the
+q-points of a mesh, and puts the bands into groups. A group is in general the
+bands of one irreducible subspace. The exception is given at the end of this
+section. The function returns the eigenvalues {math}`\omega^2`, the
+eigenvectors, and for each band the smallest band index in the group of the
 band. This is the same form as the result of `get_degenerate_ids` in
-`phonopy.phonon.degeneracy`, which forms the groups from the frequencies.
+`phonopy.phonon.degeneracy`, which forms the groups from the frequencies. As
+there, the bands are in ascending order of {math}`\omega^2`, and the bands of
+one group are consecutive.
 
 On a mesh, {math}`\mathcal{G}_{\mathbf{q}}` has only the identity at many
 q-points. At such a q-point, {math}`\mathcal{A}_{\mathbf{q}}` is either empty or
@@ -628,8 +643,9 @@ one-dimensional. In a crystal with inversion, the inversion is
 has only the identity, and {math}`h=0`. Every irreducible subspace is then
 one-dimensional.
 
-`get_degenerate_ids_by_symmetry` uses this result, and `SymmetryAdaptedModes`
-does not. `SymmetryAdaptedModes` finds each pair of bands of the half-integer
+`diagonalize_dynamical_matrices_by_symmetry` uses this result, and
+`SymmetryAdaptedModes` does not. `SymmetryAdaptedModes` finds each pair of bands
+of the half-integer
 case as one eigenspace of {math}`X` with dimension two
 ({ref}`symmodes_commuting_matrices`). When {math}`\mathcal{G}_{\mathbf{q}}` has
 more operations than the identity, the module does not use the result of
@@ -640,8 +656,8 @@ by Eq. {eq}`symmodes_group_average`, and the eigenspaces of {math}`X` give the
 irreducible subspaces ({ref}`symmodes_commuting_matrices`).
 
 At a q-point where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity and
-time reversal does not pair the bands, `get_degenerate_ids_by_symmetry`
-diagonalizes no matrix. The function finds the
+time reversal does not pair the bands, the function does not run the method of
+`SymmetryAdaptedModes`. The function finds the
 little group of every q-point by Eqs. {eq}`phirreps_little_group` and
 {eq}`phirreps_little_group_anti` of {ref}`phonon_irreps`, for all q-points at
 once. It then divides the q-points
@@ -650,22 +666,31 @@ into two kinds.
 1. At a q-point where {math}`\mathcal{G}_{\mathbf{q}}` has only the identity, and
    either {math}`\mathcal{A}_{\mathbf{q}}` is empty or {math}`\tilde q\cdot h`
    is an integer, every irreducible subspace is one-dimensional, as stated
-   above. The result there is
-   {math}`0,1,\ldots,3n_a-1` whatever eigenvectors are given.
+   above. The eigenvalues and the eigenvectors there are those of the
+   eigensolver, and the result for the groups is {math}`0,1,\ldots,3n_a-1`.
 2. At the other q-points, steps 1 to 4 and step 6 of
    {ref}`symmodes_decomposition` are run, and the matrices of all these
    q-points are diagonalized together. Step 5 is not run. It rotates
    eigenvectors only inside an irreducible subspace, so it does not change the
    irreducible subspaces.
 
-The band indices in the result refer to the eigenvectors given by the parameter
-`eigenvectors`. Without them, the eigenvectors of
-{math}`D^{\mathrm{C}}(\mathbf{q})` from the eigensolver are used, with the bands
-in ascending order of frequency. These eigenvectors are in general not those of
-`SymmetryAdaptedModes`, so each band is assigned to the irreducible subspaces of
-`SymmetryAdaptedModes` by weights. Let {math}`\mathbf{f}_i` be the eigenvectors
-of `SymmetryAdaptedModes` and {math}`\mathbf{e}_j` the given eigenvector of band
-{math}`j`, normalized to one. The weight of band {math}`j` in irreducible
+At the q-points of the second kind, the result depends on the option
+`symmetry_adapted`. With `symmetry_adapted=True`, the eigenvalues, the
+eigenvectors and the groups are those of `SymmetryAdaptedModes`, and every group
+is one irreducible subspace. The eigenvalues and the eigenvectors are then those
+of {math}`D_{\mathrm{sym}}` of step 1 instead of
+{math}`D^{\mathrm{C}}(\mathbf{q})`. The two matrices are equal when
+{math}`D^{\mathrm{C}}(\mathbf{q})` is unchanged by the operations of the little
+group, as for force constants with the symmetry of the crystal.
+
+The default is `symmetry_adapted=False`, which will change to `True` in v5. The
+eigenvectors of {math}`D^{\mathrm{C}}(\mathbf{q})` from the eigensolver are
+then used, with the bands in ascending order of frequency. These eigenvectors are
+in general not those of `SymmetryAdaptedModes`, so each band is assigned to the
+irreducible subspaces of `SymmetryAdaptedModes` by weights. Let
+{math}`\mathbf{f}_i` be the eigenvectors of `SymmetryAdaptedModes` and
+{math}`\mathbf{e}_j` the eigenvector of band {math}`j` from the eigensolver,
+normalized to one. The weight of band {math}`j` in irreducible
 subspace {math}`k` is
 
 ```{math}
@@ -681,8 +706,8 @@ group. Bands connected through other bands are also in the same group. For
 example, when band 1 shares an irreducible subspace with band 2, and band 2
 shares another with band 3, the three bands are in one group.
 
-A band has a weight in two irreducible subspaces when the given eigenvectors mix
-the two subspaces. This happens when the eigenvalues {math}`\omega^2` of the two
+A band has a weight in two irreducible subspaces when the eigenvectors from the
+eigensolver mix the two subspaces. This happens when the eigenvalues {math}`\omega^2` of the two
 subspaces agree to round-off. The eigensolver can then return any mixture of the
 eigenvectors of the two subspaces, and a group then contains the bands of more
 than one irreducible subspace of `SymmetryAdaptedModes`. The three acoustic
@@ -690,13 +715,24 @@ modes at {math}`\Gamma` of ZnO at the top of this page are an example, because
 their {math}`\omega^2` from the eigensolver are zero up to numerical noise.
 `SymmetryAdaptedModes` finds a one-dimensional and a two-dimensional irreducible
 subspace, and with the eigenvectors of the eigensolver the three bands form one
-group.
+group. With `symmetry_adapted=True`, the two irreducible subspaces are two
+groups.
 
-The eigenvectors must be those at exactly the given q-points. An eigenvector
-labelled {math}`\mathbf{q}+\mathbf{G}` differs from the one labelled
-{math}`\mathbf{q}` by the factor {math}`V(\mathbf{G})` ({ref}`symmodes_notation`).
-This factor differs from atom to atom, so the weights
-computed with such an eigenvector are wrong.
+The groups found from the weights need not consist of consecutive bands. When
+three bands of one frequency belong to two groups, the eigensolver can return
+them in the order of the groups A, B, A. The bands are then reordered to A, A, B,
+and the eigenvalues and the eigenvectors are reordered with them. Two bands of
+different groups change their order only when one of them lies between two
+bands of the group of the other. These bands have the same {math}`\omega^2` to
+round-off, so the bands stay in ascending order of {math}`\omega^2` to
+round-off.
+
+The dynamical matrices must be those at exactly the given q-points. The
+dynamical matrix labelled {math}`\mathbf{q}+\mathbf{G}` differs from the one
+labelled {math}`\mathbf{q}` by the factor {math}`V(\mathbf{G})`
+({ref}`symmodes_notation`). This factor differs from atom to atom, so the
+operations of the little group of {math}`\mathbf{q}` in general do not leave
+such a matrix unchanged.
 
 % (symmodes_irreducible_eigenspaces)=
 % ## Appendix: Irreducibility of the eigenspaces of X
