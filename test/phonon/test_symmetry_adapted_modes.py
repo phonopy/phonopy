@@ -16,12 +16,9 @@ from phonopy.harmonic.dynamical_matrix import (
     get_dynamical_matrices_at_qpoints,
 )
 from phonopy.interface.vasp import read_vasp
-from phonopy.phonon import symmetry_adapted_modes
 from phonopy.phonon.symmetry_adapted_modes import (
-    OVERLAP_TOLERANCE,
     RANDOM_SEED,
     SymmetryAdaptedModes,
-    _get_band_order,
     _get_random_hermitian_matrix,
     _get_symmetrized_lattice,
     _get_symmetrized_positions,
@@ -398,8 +395,8 @@ def _assert_sets_are_consecutive(ids_at_q: np.ndarray, sets: list[list[int]]):
     assert all(ids_at_q[band_set[0]] == band_set[0] for band_set in sets)
 
 
-def test_diagonalize_dynamical_matrices_by_symmetry_adapted(case):
-    """Test symmetry_adapted=True against SymmetryAdaptedModes.
+def test_diagonalize_dynamical_matrices_by_symmetry(case):
+    """Test diagonalize_dynamical_matrices_by_symmetry against SymmetryAdaptedModes.
 
     The sets correspond one to one to those of SymmetryAdaptedModes, also
     for the acoustic modes at Gamma.  The eigenvectors are those of D_sym,
@@ -411,7 +408,7 @@ def test_diagonalize_dynamical_matrices_by_symmetry_adapted(case):
     qpoints = list(qpoints) + _EXTRA_QPOINTS
     dms = _get_dynamical_matrices(phonon, qpoints)
     eigvals, eigvecs, ids = diagonalize_dynamical_matrices_by_symmetry(
-        dms, qpoints, phonon.primitive, phonon.primitive_symmetry, symmetry_adapted=True
+        dms, qpoints, phonon.primitive, phonon.primitive_symmetry
     )
     ref_eigvals, _ = diagonalize_dynamical_matrices(dms)
     np.testing.assert_allclose(eigvals, ref_eigvals, atol=1e-8)
@@ -427,113 +424,3 @@ def test_diagonalize_dynamical_matrices_by_symmetry_adapted(case):
         for band_set, expected_set in zip(sets, modes.degenerate_sets, strict=True):
             weight = overlaps[np.ix_(expected_set, band_set)].sum()
             assert weight == pytest.approx(len(band_set), abs=1e-8), f"q={q}"
-
-
-def test_diagonalize_dynamical_matrices_by_symmetry_eigensolver(case):
-    """Test symmetry_adapted=False against SymmetryAdaptedModes.
-
-    The eigenvalues are those of diagonalize_dynamical_matrices in another
-    order.  Every set of SymmetryAdaptedModes lies in one set of the result
-    up to a mixing below OVERLAP_TOLERANCE, and a set of the result joins
-    sets of SymmetryAdaptedModes only when their frequencies agree within
-    1e-4 THz, as the acoustic modes at Gamma, which the eigensolver mixes.
-
-    """
-    phonon, qpoints = case
-    qpoints = list(qpoints) + _EXTRA_QPOINTS
-    dms = _get_dynamical_matrices(phonon, qpoints)
-    eigvals, eigvecs, ids = diagonalize_dynamical_matrices_by_symmetry(
-        dms,
-        qpoints,
-        phonon.primitive,
-        phonon.primitive_symmetry,
-        symmetry_adapted=False,
-    )
-    ref_eigvals, _ = diagonalize_dynamical_matrices(dms)
-    for q, dm, vals, vecs, ids_at_q, ref_vals in zip(
-        qpoints, dms, eigvals, eigvecs, ids, ref_eigvals, strict=True
-    ):
-        np.testing.assert_array_equal(np.sort(vals), np.sort(ref_vals))
-        np.testing.assert_allclose(dm @ vecs, vecs * vals, atol=1e-8)
-        sets = _get_sets_of_ids(ids_at_q)
-        _assert_sets_are_consecutive(ids_at_q, sets)
-        modes = _get_modes(phonon, q)
-        overlaps = np.abs(modes.eigenvectors.conj().T @ vecs) ** 2
-        joined: list[list[float]] = [[] for _ in sets]
-        for expected_set in modes.degenerate_sets:
-            weights = np.array(
-                [overlaps[np.ix_(expected_set, s)].sum() for s in sets]
-            ) / len(expected_set)
-            inside = int(np.argmax(weights))
-            assert weights[inside] > 1 - OVERLAP_TOLERANCE, f"q={q}"
-            joined[inside].append(modes.frequencies[expected_set[0]])
-        for freqs in joined:
-            assert max(freqs) - min(freqs) < 1e-4, f"q={q}"
-
-
-def test_interleaved_sets_are_reordered(monkeypatch):
-    """Test the bands of interleaved sets are put next to each other.
-
-    The bands of P222_1 at (0.2, 0.3, 0.5) form pairs.  The eigensolver is
-    made to return them in the order 0, 2, 1, 3, 4, 6, 5, 7, ..., so that
-    the pairs are interleaved.  The result has to be that of the order of
-    the eigensolver.
-
-    """
-    spgtype, dim, pmat, _ = next(c for c in CASES if c[0] == "P222_1")
-    phonon = _get_phonon(spgtype, dim, pmat)
-    qpoints = [[0.2, 0.3, 0.5]]
-    dms = _get_dynamical_matrices(phonon, qpoints)
-    expected = diagonalize_dynamical_matrices_by_symmetry(
-        dms,
-        qpoints,
-        phonon.primitive,
-        phonon.primitive_symmetry,
-        symmetry_adapted=False,
-    )
-    num_band = dms.shape[1]
-    interleaved = np.arange(num_band)
-    for start in range(0, num_band - 3, 4):
-        interleaved[[start + 1, start + 2]] = [start + 2, start + 1]
-    original = symmetry_adapted_modes.diagonalize_dynamical_matrices
-    calls = []
-
-    def diagonalize_interleaved(matrices, *args, **kwargs):
-        vals, vecs = original(matrices, *args, **kwargs)
-        if matrices is dms:
-            calls.append(1)
-            vals, vecs = vals[:, interleaved], vecs[:, :, interleaved]
-        return vals, vecs
-
-    monkeypatch.setattr(
-        "phonopy.phonon.symmetry_adapted_modes.diagonalize_dynamical_matrices",
-        diagonalize_interleaved,
-    )
-    result = diagonalize_dynamical_matrices_by_symmetry(
-        dms,
-        qpoints,
-        phonon.primitive,
-        phonon.primitive_symmetry,
-        symmetry_adapted=False,
-    )
-    assert calls == [1]
-    np.testing.assert_array_equal(expected[2], [np.arange(num_band) // 2 * 2])
-    for value, expected_value in zip(result, expected, strict=True):
-        np.testing.assert_array_equal(value, expected_value)
-
-
-@pytest.mark.parametrize(
-    "ids,band_order,reordered_ids",
-    [
-        ([0, 1, 2], [0, 1, 2], [0, 1, 2]),
-        ([0, 1, 1, 3, 4], [0, 1, 2, 3, 4], [0, 1, 1, 3, 4]),
-        ([0, 1, 0], [0, 2, 1], [0, 0, 2]),
-        ([0, 0, 2, 3, 2, 5], [0, 1, 2, 4, 3, 5], [0, 0, 2, 2, 4, 5]),
-        ([0, 1, 0, 3, 1, 5], [0, 2, 1, 4, 3, 5], [0, 0, 2, 2, 4, 5]),
-    ],
-)
-def test_get_band_order(ids, band_order, reordered_ids):
-    """Test the order that makes every degenerate set consecutive."""
-    order, new_ids = _get_band_order(np.array(ids, dtype="int64"))
-    np.testing.assert_array_equal(order, band_order)
-    np.testing.assert_array_equal(new_ids, reordered_ids)

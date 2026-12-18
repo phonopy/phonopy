@@ -60,7 +60,7 @@ print(modes.degenerate_sets)
 qpoints = [[0.1, 0.2, 0.5], [0.1, 0.2, 0]]
 dms = get_dynamical_matrices_at_qpoints(ph.dynamical_matrix, qpoints)
 eigvals, eigvecs, ids = diagonalize_dynamical_matrices_by_symmetry(
-    dms, qpoints, ph.primitive, ph.primitive_symmetry, symmetry_adapted=True
+    dms, qpoints, ph.primitive, ph.primitive_symmetry
 )
 print(ids)
 ```
@@ -80,9 +80,7 @@ reason for the difference is given in {ref}`symmodes_many_qpoints`.
 `diagonalize_dynamical_matrices_by_symmetry` also returns the eigenvalues
 {math}`\omega^2` and the eigenvectors of the bands. The bands are in ascending
 order of {math}`\omega^2`, and the bands of one irreducible subspace are
-consecutive. With `symmetry_adapted=True`, the eigenvectors are those of
-`SymmetryAdaptedModes`. The default is `symmetry_adapted=False`, which will
-change to `True` in v5 ({ref}`symmodes_many_qpoints`).
+consecutive.
 
 `SymmetryAdaptedModes` has these attributes and methods:
 
@@ -598,9 +596,9 @@ eigenspaces with different eigenvalues.
 
 `diagonalize_dynamical_matrices_by_symmetry` diagonalizes the dynamical
 matrices {math}`D^{\mathrm{C}}(\mathbf{q})` at many q-points, such as the
-q-points of a mesh, and puts the bands into groups. A group is in general the
-bands of one irreducible subspace. The exception is given at the end of this
-section. The function returns the eigenvalues {math}`\omega^2`, the
+q-points of a mesh, and puts the bands into groups. A group is the bands of one
+irreducible subspace, except in the case that the module does not detect
+({ref}`symmodes_decomposition`). The function returns the eigenvalues {math}`\omega^2`, the
 eigenvectors, and for each band the smallest band index in the group of the
 band. This is the same form as the result of `get_degenerate_ids` in
 `phonopy.phonon.degeneracy`, which forms the groups from the frequencies. As
@@ -674,58 +672,22 @@ into two kinds.
    eigenvectors only inside an irreducible subspace, so it does not change the
    irreducible subspaces.
 
-At the q-points of the second kind, the result depends on the option
-`symmetry_adapted`. With `symmetry_adapted=True`, the eigenvalues, the
-eigenvectors and the groups are those of `SymmetryAdaptedModes`, and every group
-is one irreducible subspace. The eigenvalues and the eigenvectors are then those
-of {math}`D_{\mathrm{sym}}` of step 1 instead of
-{math}`D^{\mathrm{C}}(\mathbf{q})`. The two matrices are equal when
-{math}`D^{\mathrm{C}}(\mathbf{q})` is unchanged by the operations of the little
-group, as for force constants with the symmetry of the crystal.
+At the q-points of the second kind, the eigenvalues, the eigenvectors and the
+groups are those of `SymmetryAdaptedModes`, and step 6 puts the bands of each
+group next to each other. The eigenvalues and the eigenvectors are those of
+{math}`D_{\mathrm{sym}}` of step 1 instead of {math}`D^{\mathrm{C}}(\mathbf{q})`.
+The two matrices are equal when {math}`D^{\mathrm{C}}(\mathbf{q})` is unchanged
+by the operations of the little group, as for force constants with the symmetry
+of the crystal.
 
-The default is `symmetry_adapted=False`, which will change to `True` in v5. The
-eigenvectors of {math}`D^{\mathrm{C}}(\mathbf{q})` from the eigensolver are
-then used, with the bands in ascending order of frequency. These eigenvectors are
-in general not those of `SymmetryAdaptedModes`, so each band is assigned to the
-irreducible subspaces of `SymmetryAdaptedModes` by weights. Let
-{math}`\mathbf{f}_i` be the eigenvectors of `SymmetryAdaptedModes` and
-{math}`\mathbf{e}_j` the eigenvector of band {math}`j` from the eigensolver,
-normalized to one. The weight of band {math}`j` in irreducible
-subspace {math}`k` is
-
-```{math}
-w_{kj}=\sum_{i\in k}\bigl|\mathbf{f}_i^\dagger\mathbf{e}_j\bigr|^2,
-```
-
-where {math}`i` runs over the eigenvectors {math}`\mathbf{f}_i` that span
-subspace {math}`k`, and the weights of one band sum to one over the irreducible
-subspaces. Band {math}`j` is put in irreducible subspace {math}`k` when
-{math}`w_{kj}>0.01`, and it is always put in the irreducible subspace of its
-largest weight. Two bands put in one common irreducible subspace are in the same
-group. Bands connected through other bands are also in the same group. For
-example, when band 1 shares an irreducible subspace with band 2, and band 2
-shares another with band 3, the three bands are in one group.
-
-A band has a weight in two irreducible subspaces when the eigenvectors from the
-eigensolver mix the two subspaces. This happens when the eigenvalues {math}`\omega^2` of the two
-subspaces agree to round-off. The eigensolver can then return any mixture of the
-eigenvectors of the two subspaces, and a group then contains the bands of more
-than one irreducible subspace of `SymmetryAdaptedModes`. The three acoustic
+The groups are not found from the eigenvectors of the eigensolver. When the
+eigenvalues {math}`\omega^2` of two irreducible subspaces agree to round-off,
+the eigensolver can return any mixture of the eigenvectors of the two subspaces,
+and such eigenvectors do not tell the two subspaces apart. The three acoustic
 modes at {math}`\Gamma` of ZnO at the top of this page are an example, because
 their {math}`\omega^2` from the eigensolver are zero up to numerical noise.
-`SymmetryAdaptedModes` finds a one-dimensional and a two-dimensional irreducible
-subspace, and with the eigenvectors of the eigensolver the three bands form one
-group. With `symmetry_adapted=True`, the two irreducible subspaces are two
-groups.
-
-The groups found from the weights need not consist of consecutive bands. When
-three bands of one frequency belong to two groups, the eigensolver can return
-them in the order of the groups A, B, A. The bands are then reordered to A, A, B,
-and the eigenvalues and the eigenvectors are reordered with them. Two bands of
-different groups change their order only when one of them lies between two
-bands of the group of the other. These bands have the same {math}`\omega^2` to
-round-off, so the bands stay in ascending order of {math}`\omega^2` to
-round-off.
+`diagonalize_dynamical_matrices_by_symmetry` gives them as a one-dimensional and
+a two-dimensional irreducible subspace, as `SymmetryAdaptedModes` does.
 
 The dynamical matrices must be those at exactly the given q-points. The
 dynamical matrix labelled {math}`\mathbf{q}+\mathbf{G}` differs from the one
