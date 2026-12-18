@@ -54,7 +54,7 @@ MAX_RANDOM_MATRICES = 3
 _IrreducibleDecomposition: TypeAlias = tuple[
     list[NDArray[np.cdouble]], list[tuple[list[int], NDArray[np.cdouble]]]
 ]
-"""(subspaces, irrep_types) of SymmetryAdaptedModes._get_irreducible_decomposition."""
+"""(subspaces, irrep_types) of _get_irreducible_decomposition."""
 
 
 @dataclass(frozen=True)
@@ -598,6 +598,37 @@ def _get_symmetrized_positions(
     return pos_sum / len(rotations)
 
 
+@dataclass(frozen=True)
+class _Modes:
+    """Result of SymmetryAdaptedModes at one q-point.
+
+    Attributes
+    ----------
+    eigenvalues : ndarray
+        Eigenvalues of D_sym of the bands, in ascending order.
+        shape=(num_band,), dtype=double
+    eigenvectors : ndarray
+        Column i is the eigenvector of band i.
+        shape=(num_band, num_band), dtype=cdouble
+    degenerate_sets : list[list[int]]
+        Band indices of each degenerate set.
+    characters : ndarray
+        Characters of the unitary operations for each degenerate set.
+        shape=(num_sets, num_unitary_operations), dtype=cdouble
+
+    """
+
+    eigenvalues: NDArray[np.double]
+    eigenvectors: NDArray[np.cdouble]
+    degenerate_sets: list[list[int]]
+    characters: NDArray[np.cdouble]
+
+
+def _get_num_unitary(operations: list[LittleGroupOperation]) -> int:
+    """Return the number of unitary operations, which precede the others."""
+    return sum(not op.is_antiunitary for op in operations)
+
+
 class SymmetryAdaptedModes:
     """Phonon modes at q decomposed by the little group of q.
 
@@ -658,50 +689,29 @@ class SymmetryAdaptedModes:
         factor: float | None = None,
     ):
         """Init method."""
-        q = np.array(qpoint, dtype="double")
-        operations = get_little_group_operations(
-            q, dynamical_matrix.primitive, primitive_symmetry, with_time_reversal
-        )
-        dynamical_matrix.run(q)
-        dm = dynamical_matrix.dynamical_matrix
-        assert dm is not None
-        self._set_input(q, operations, dm, factor)
-        _run_modes([self], align=True)
-
-    @classmethod
-    def _from_dynamical_matrix_at_q(
-        cls,
-        qpoint: NDArray[np.double],
-        operations: list[LittleGroupOperation],
-        dynamical_matrix_at_q: NDArray[np.cdouble],
-        factor: float | None,
-    ) -> SymmetryAdaptedModes:
-        """Return an instance whose modes are computed later by _run_modes."""
-        modes = cls.__new__(cls)
-        modes._set_input(qpoint, operations, dynamical_matrix_at_q, factor)
-        return modes
-
-    def _set_input(
-        self,
-        qpoint: NDArray[np.double],
-        operations: list[LittleGroupOperation],
-        dynamical_matrix_at_q: NDArray[np.cdouble],
-        factor: float | None,
-    ) -> None:
-        self._qpoint = qpoint
+        self._qpoint = np.array(qpoint, dtype="double")
         if factor is None:
             self._factor = get_physical_units().DefaultToTHz
         else:
             self._factor = factor
-        self._operations = operations
-        self._num_unitary = sum(not op.is_antiunitary for op in self._operations)
-        self._dynamical_matrix = np.array(dynamical_matrix_at_q, dtype="cdouble")
-
-        self._eigenvalues: NDArray[np.double]
-        self._frequencies: NDArray[np.double]
-        self._eigenvectors: NDArray[np.cdouble]
-        self._degenerate_sets: list[list[int]]
-        self._characters: NDArray[np.cdouble]
+        self._operations = get_little_group_operations(
+            self._qpoint,
+            dynamical_matrix.primitive,
+            primitive_symmetry,
+            with_time_reversal,
+        )
+        self._num_unitary = _get_num_unitary(self._operations)
+        dynamical_matrix.run(self._qpoint)
+        dm = dynamical_matrix.dynamical_matrix
+        assert dm is not None
+        self._dynamical_matrix = np.array(dm, dtype="cdouble")
+        self._modes = _run_modes(
+            [self._operations], [self._dynamical_matrix], [self._qpoint], align=True
+        )[0]
+        eigenvalues = self._modes.eigenvalues
+        self._frequencies = (
+            np.sqrt(np.abs(eigenvalues)) * np.sign(eigenvalues) * self._factor
+        )
 
     @property
     def qpoint(self) -> NDArray[np.double]:
@@ -721,17 +731,17 @@ class SymmetryAdaptedModes:
     @property
     def eigenvectors(self) -> NDArray[np.cdouble]:
         """Return eigenvectors."""
-        return self._eigenvectors
+        return self._modes.eigenvectors
 
     @property
     def degenerate_sets(self) -> list[list[int]]:
         """Return degenerate sets."""
-        return self._degenerate_sets
+        return self._modes.degenerate_sets
 
     @property
     def characters(self) -> NDArray[np.cdouble]:
         """Return characters of unitary operations."""
-        return self._characters
+        return self._modes.characters
 
     def get_representation_matrices(self, set_index: int) -> NDArray[np.cdouble]:
         """Return representation matrices of unitary operations for a set.
@@ -746,7 +756,7 @@ class SymmetryAdaptedModes:
             shape=(num_unitary_operations, dim, dim), dtype=cdouble
 
         """
-        vecs = self._eigenvectors[:, self._degenerate_sets[set_index]]
+        vecs = self._modes.eigenvectors[:, self._modes.degenerate_sets[set_index]]
         return np.array(
             [
                 vecs.conj().T @ op.transform_vectors(vecs)
@@ -755,481 +765,512 @@ class SymmetryAdaptedModes:
             dtype="cdouble",
         )
 
-    def _symmetrize_random_and_dynamical_matrices(
-        self, random_matrix: NDArray[np.cdouble]
-    ) -> tuple[NDArray[np.cdouble], NDArray[np.cdouble]]:
-        """Return X and D_sym of step 1 of the class docstring.
 
-        random_matrix is (Y + Y^dagger) / 2 of _get_random_hermitian_matrix.
+def _symmetrize(
+    operations: list[LittleGroupOperation], mat: NDArray[np.cdouble]
+) -> NDArray[np.cdouble]:
+    """Return <M>, the average of M over the little group.
 
-        """
-        x, dm_sym = self._symmetrize(np.array([random_matrix, self._dynamical_matrix]))
-        return x, dm_sym
+    <M> = (sum over operations of T M T^dagger, with M replaced by
+    conj(M) for antiunitary ones) / (number of operations), made
+    Hermitian by (<M> + <M>^dagger) / 2.
 
-    def _get_irreducible_decomposition(
-        self, x_vals: NDArray[np.double], x_vecs: NDArray[np.cdouble]
-    ) -> _IrreducibleDecomposition | None:
-        """Run steps 2 and 3 of the class docstring.
+    Parameters
+    ----------
+    operations : list of LittleGroupOperation
+        Operations of the little group, unitary ones first.
+    mat : ndarray
+        Matrix, or a stack of them along the leading axes, each of which
+        is averaged.
+        shape=(..., num_band, num_band), dtype=cdouble
 
-        The subspaces U_k of _get_eigenspaces_of_x are grouped into
-        types by _group_by_characters only when every U_k is irreducible by
-        _is_irreducible.  Nothing is kept in the instance.
+    """
+    mat_sym = np.zeros_like(mat)
+    for op in operations:
+        mat_sym += op.transform_matrix(mat)
+    mat_sym /= len(operations)
+    return (mat_sym + mat_sym.conj().swapaxes(-1, -2)) / 2
 
-        Parameters
-        ----------
-        x_vals : ndarray
-            Eigenvalues of X in ascending order.
-            shape=(num_band,), dtype=double
-        x_vecs : ndarray
-            Eigenvectors of X in columns.
-            shape=(num_band, num_band), dtype=cdouble
 
-        Returns
-        -------
-        tuple (subspaces, irrep_types) or None
-            subspaces from _get_eigenspaces_of_x and irrep_types from
-            _group_by_characters.  None when a subspace is not irreducible.
+def _get_eigenspaces_of_x(
+    x_vals: NDArray[np.double], x_vecs: NDArray[np.cdouble]
+) -> list[NDArray[np.cdouble]]:
+    """Return orthonormal bases U_k of the eigenspaces of X.
 
-        """
-        subspaces = self._get_eigenspaces_of_x(x_vals, x_vecs)
-        characters = self._get_characters(subspaces)
-        if self._is_irreducible(subspaces, characters):
-            decomposition = (subspaces, self._group_by_characters(characters))
-        else:
-            decomposition = None
-        return decomposition
+    X = <(Y + Y^dagger) / 2>, with Y the complex Gaussian random matrix of
+    _get_random_hermitian_matrix, is diagonalized by the caller.  X
+    commutes with every T(S), so for
+    X u = lambda u also X (T u) = lambda (T u): each eigenspace of X is
+    closed under the operations.  By Schur's lemma a commuting matrix is
+    X = sum over irreps mu of X_mu (x) I_(d_mu), so for a generic X each
+    eigenspace is one irreducible component of one irrep mu (or of one
+    pair of irreps joined by time reversal, since X also commutes with
+    the antiunitary operations).  An irrep can appear several times, and
+    each appearance is a separate irreducible component.  Two components
+    share an eigenspace only when eigenvalues of X coincide, which has
+    probability zero for a random Y.  The
+    dynamical matrix is not used here because its eigenvalues can
+    coincide or nearly coincide for physical reasons.
 
-    def _set_modes(
-        self,
-        irrep_types: list[tuple[list[int], NDArray[np.cdouble]]],
-        bases: list[NDArray[np.cdouble]],
-        eigenpairs: list[tuple[NDArray[np.double], NDArray[np.cdouble]]],
-        align: bool,
-    ) -> None:
-        """Run the rest of step 4 and steps 5 and 6 of the class docstring.
+    Neighbouring eigenvalues of X with lambda_(i+1) - lambda_i <=
+    SUBSPACE_TOLERANCE * max(max|lambda|, 1) are put in the same
+    subspace.  Within one irreducible component the eigenvalues are equal
+    to round-off; between components they are separated by the typical
+    spacing of the eigenvalues of a random matrix.
 
-        Within a type mu, the eigenvalues of B_mu^dagger D_sym B_mu are taken
-        in consecutive chunks of d_mu, where d_mu is the number of columns of
-        B_mu divided by the number m_mu of subspaces of the type.  The
-        eigenvalue of a set is the mean of its chunk, and frequencies are
-        sgn(w2) sqrt(|w2|) * factor.  Step 5 is run only with align=True.
+    Parameters
+    ----------
+    x_vals : ndarray
+        Eigenvalues of X in ascending order, so that degenerate ones are
+        adjacent.
+        shape=(num_band,), dtype=double
+    x_vecs : ndarray
+        Eigenvectors of X in columns.
+        shape=(num_band, num_band), dtype=cdouble
 
-        Parameters
-        ----------
-        irrep_types : list of tuple
-            Those of _get_irreducible_decomposition.
-        bases : list of ndarray
-            B_mu of step 4 for each type mu.
-            Each has shape=(num_band, m_mu d_mu), dtype=cdouble.
-        eigenpairs : list of tuple (eigenvalues, eigenvectors)
-            Those of B_mu^dagger D_sym B_mu for each type mu.
-        align : bool
-            Run step 5.
+    Returns
+    -------
+    list of ndarray
+        Orthonormal bases U_k, one per group of eigenvalues, in ascending
+        order of the eigenvalues.  U_k is the block of consecutive columns
+        of x_vecs for its group, so that the d_k of all U_k sum to
+        num_band.  Each U_k is invariant under the operations.  It is
+        irreducible except by chance, and this is checked by
+        _is_irreducible.
+        Each has shape=(num_band, d_k), dtype=cdouble.
 
-        """
-        eigvals: list[float] = []
-        eigvecs: list[NDArray[np.cdouble]] = []
-        chars: list[NDArray[np.cdouble]] = []
-        # Indices in eigvecs of the sets of each type with two or more sets
-        sets_of_types: list[list[int]] = []
-        for (members, type_chars), basis, (vals, vecs_in_basis) in zip(
-            irrep_types, bases, eigenpairs, strict=True
-        ):
-            dim = basis.shape[1] // len(members)
-            vecs = basis @ vecs_in_basis
-            if len(members) > 1:
-                sets_of_types.append(
-                    list(range(len(eigvecs), len(eigvecs) + len(members)))
+    """
+    n = len(x_vals)
+    vals, vecs = x_vals, x_vecs
+    tolerance = SUBSPACE_TOLERANCE * max(np.abs(vals).max(), 1.0)
+    # A new subspace starts at column i when vals[i] is apart from vals[i - 1]
+    starts = [i for i in range(1, n) if vals[i] - vals[i - 1] > tolerance]
+    # Columns bounds[k]:bounds[k + 1] of vecs span the k-th subspace
+    bounds = [0] + starts + [n]
+    return [vecs[:, bounds[k] : bounds[k + 1]] for k in range(len(bounds) - 1)]
+
+
+def _get_characters(
+    operations: list[LittleGroupOperation],
+    num_unitary: int,
+    subspaces: list[NDArray[np.cdouble]],
+) -> NDArray[np.cdouble]:
+    """Return chi_k(S) = Tr(U_k^dagger T(S) U_k) for the unitary S.
+
+    Each operation is applied once to the bases side by side,
+    U = (U_1, U_2, ...), and chi_k(S) = Tr(U_k^dagger (T(S) U)_k), where
+    (T(S) U)_k are the columns of T(S) U that belong to U_k.  num_subspaces
+    is the number of the subspaces U_k.
+
+    Parameters
+    ----------
+    operations : list of LittleGroupOperation
+        Operations of the little group, unitary ones first.
+    num_unitary : int
+        Number of unitary operations in ``operations``.
+    subspaces : list of ndarray
+        Orthonormal bases U_k of the invariant subspaces, in the order
+        returned by _get_eigenspaces_of_x.  Each has
+        shape=(num_band, d_k), dtype=cdouble.
+
+    Returns
+    -------
+    ndarray
+        chi_k(S) in row k, in the order of ``subspaces``, and in the order
+        of operations along the columns.
+        shape=(num_subspaces, num_unitary_operations), dtype=cdouble
+
+    """
+    unitary_ops = operations[:num_unitary]
+    bases = np.hstack(subspaces)
+    # Columns bounds[k]:bounds[k + 1] of bases are U_k
+    bounds = np.cumsum([0] + [basis.shape[1] for basis in subspaces])
+    characters = np.empty((len(subspaces), len(unitary_ops)), dtype="cdouble")
+    for s, op in enumerate(unitary_ops):
+        transformed = op.transform_vectors(bases)
+        for k in range(len(subspaces)):
+            cols = slice(bounds[k], bounds[k + 1])
+            characters[k, s] = np.vdot(bases[:, cols], transformed[:, cols])
+    return characters
+
+
+def _is_irreducible(
+    operations: list[LittleGroupOperation],
+    num_unitary: int,
+    subspaces: list[NDArray[np.cdouble]],
+    characters: NDArray[np.cdouble],
+) -> bool:
+    """Return whether every invariant subspace U_k is irreducible.
+
+    U_k is irreducible if and only if n_V = 1 for V = U_k, where n_V is
+    defined around Eq. phirreps_irreducibility in doc/phonon-irreps.md.
+    With the number |G_q| of unitary operations, n^G_V of
+    Eq. phirreps_irreducibility_sums is
+
+        n^G_V = sum over S in G_q of |chi_k(S)|^2 / |G_q|,
+
+    and n^A_V of the same equation is given by _get_antiunitary_sum.
+
+    - When A_q is empty, n_V = n^G_V.
+    - When A_q is not empty, n_V = (n^G_V + n^A_V) / 2
+      (Eq. phirreps_irreducibility).  n^G_V = 1 means
+      that U_k is irreducible under G_q alone, and then it is
+      irreducible under G_q and A_q together.  n^A_V is therefore
+      computed only for the subspaces with n^G_V other than 1.
+
+    n^G_V and n_V are compared with 1 by IRREDUCIBILITY_TOLERANCE.
+
+    Parameters
+    ----------
+    operations : list of LittleGroupOperation
+        Operations of the little group, unitary ones first.
+    num_unitary : int
+        Number of unitary operations in ``operations``.
+    subspaces : list of ndarray
+        Orthonormal bases U_k from _get_eigenspaces_of_x.
+    characters : ndarray
+        chi_k(S) in row k, from _get_characters.
+        shape=(num_subspaces, num_unitary_operations), dtype=cdouble
+
+    """
+    tolerance = IRREDUCIBILITY_TOLERANCE
+    unitary_sums = (np.abs(characters) ** 2).sum(axis=1) / num_unitary
+    if num_unitary == len(operations):
+        is_irreducible = all(abs(n_g - 1) < tolerance for n_g in unitary_sums)
+    else:
+        is_irreducible = True
+        for basis, n_g in zip(subspaces, unitary_sums, strict=True):
+            if abs(n_g - 1) >= tolerance:
+                n_v = (n_g + _get_antiunitary_sum(operations, num_unitary, basis)) / 2
+                if abs(n_v - 1) >= tolerance:
+                    is_irreducible = False
+                    break
+    return is_irreducible
+
+
+def _get_antiunitary_sum(
+    operations: list[LittleGroupOperation],
+    num_unitary: int,
+    basis: NDArray[np.cdouble],
+) -> float:
+    """Return n^A_V of Eq. phirreps_irreducibility_sums for V = basis.
+
+        n^A_V = sum over S Theta in A_q of
+                tr(Gamma_V(S Theta) conj(Gamma_V(S Theta))) / |G_q|
+
+    with Gamma_V(S Theta) = V^dagger T(S Theta) conj(V)
+    (Eq. phirreps_gamma_u_anti in doc/phonon-irreps.md), where
+    transform_vectors of an antiunitary operation gives
+    T(S Theta) conj(V).
+
+    Parameters
+    ----------
+    operations : list of LittleGroupOperation
+        Operations of the little group, unitary ones first.
+    num_unitary : int
+        Number of unitary operations in ``operations``.
+    basis : ndarray
+        Orthonormal basis V of an invariant subspace.
+        shape=(num_band, d), dtype=cdouble
+
+    """
+    antiunitary_sum = 0.0
+    for op in operations[num_unitary:]:
+        gamma = basis.conj().T @ op.transform_vectors(basis)
+        antiunitary_sum += np.einsum("ij,ji->", gamma, gamma.conj()).real
+    return antiunitary_sum / num_unitary
+
+
+def _group_by_characters(
+    characters: NDArray[np.cdouble],
+) -> list[tuple[list[int], NDArray[np.cdouble]]]:
+    """Group the subspaces by their characters of the unitary operations.
+
+    Subspaces k and k' belong to the same type when
+    max over the unitary S of |chi_k(S) - chi_k'(S)| < CHARACTER_TOLERANCE.
+    The identity E is one of the unitary operations, and chi_k(E) = d_k,
+    so subspaces of the same type have the same dimension.
+
+    The subspaces are irreducible under the unitary and antiunitary
+    operations (_is_irreducible), and then equal characters of the unitary
+    operations mean equivalent representations (doc/phonon-irreps.md).
+
+    Every pair of subspaces is compared first.  The first subspace of
+    each type is one that no earlier subspace has the same characters
+    as, and the members of the type are the subspaces with its
+    characters.  When "the same characters" is not transitive within
+    the tolerance, a subspace can be counted in two types or in none,
+    and this is detected.
+
+    Parameters
+    ----------
+    characters : ndarray
+        chi_k(S) in row k, from _get_characters, in the order of the
+        subspaces returned by _get_eigenspaces_of_x.
+        shape=(num_subspaces, num_unitary_operations), dtype=cdouble
+
+    Returns
+    -------
+    list of tuple (members, type_characters)
+        One tuple per type mu, in the order in which the first subspace of
+        each type appears.
+
+        members : list of int
+            Indices k of the subspaces that belong to the type, in
+            increasing order.  The first one, members[0], is the subspace
+            whose characters define the type.
+        type_characters : ndarray
+            chi_(members[0])(S) for the unitary operations S, in the order
+            of the operations.
+            shape=(num_unitary_operations,), dtype=cdouble
+
+    Raises
+    ------
+    RuntimeError
+        When a subspace is counted in two types or in none.
+
+    """
+    num_subspaces = len(characters)
+    is_same = (
+        np.abs(characters[:, None, :] - characters[None, :, :]).max(axis=2)
+        < CHARACTER_TOLERANCE
+    )
+    representatives = [k for k in range(num_subspaces) if not is_same[k, :k].any()]
+    irrep_types = [
+        (np.flatnonzero(is_same[r]).tolist(), characters[r]) for r in representatives
+    ]
+    counted = sorted(k for members, _ in irrep_types for k in members)
+    if counted != list(range(num_subspaces)):
+        raise RuntimeError(
+            "Subspaces could not be grouped by their characters within "
+            f"CHARACTER_TOLERANCE={CHARACTER_TOLERANCE}."
+        )
+    return irrep_types
+
+
+def _get_irreducible_decomposition(
+    operations: list[LittleGroupOperation],
+    num_unitary: int,
+    x_vals: NDArray[np.double],
+    x_vecs: NDArray[np.cdouble],
+) -> _IrreducibleDecomposition | None:
+    """Run steps 2 and 3 of the class docstring.
+
+    The subspaces U_k of _get_eigenspaces_of_x are grouped into
+    types by _group_by_characters only when every U_k is irreducible by
+    _is_irreducible.
+
+    Parameters
+    ----------
+    operations : list of LittleGroupOperation
+        Operations of the little group, unitary ones first.
+    num_unitary : int
+        Number of unitary operations in ``operations``.
+    x_vals : ndarray
+        Eigenvalues of X in ascending order.
+        shape=(num_band,), dtype=double
+    x_vecs : ndarray
+        Eigenvectors of X in columns.
+        shape=(num_band, num_band), dtype=cdouble
+
+    Returns
+    -------
+    tuple (subspaces, irrep_types) or None
+        subspaces from _get_eigenspaces_of_x and irrep_types from
+        _group_by_characters.  None when a subspace is not irreducible.
+
+    """
+    subspaces = _get_eigenspaces_of_x(x_vals, x_vecs)
+    characters = _get_characters(operations, num_unitary, subspaces)
+    if _is_irreducible(operations, num_unitary, subspaces, characters):
+        decomposition = (subspaces, _group_by_characters(characters))
+    else:
+        decomposition = None
+    return decomposition
+
+
+def _get_modes(
+    operations: list[LittleGroupOperation],
+    num_unitary: int,
+    irrep_types: list[tuple[list[int], NDArray[np.cdouble]]],
+    bases: list[NDArray[np.cdouble]],
+    eigenpairs: list[tuple[NDArray[np.double], NDArray[np.cdouble]]],
+    align: bool,
+) -> _Modes:
+    """Run the rest of step 4 and steps 5 and 6 of the class docstring.
+
+    Within a type mu, the eigenvalues of B_mu^dagger D_sym B_mu are taken
+    in consecutive chunks of d_mu, where d_mu is the number of columns of
+    B_mu divided by the number m_mu of subspaces of the type.  The
+    eigenvalue of a set is the mean of its chunk.  Step 5 is run only with
+    align=True.
+
+    Parameters
+    ----------
+    operations : list of LittleGroupOperation
+        Operations of the little group, unitary ones first.
+    num_unitary : int
+        Number of unitary operations in ``operations``.
+    irrep_types : list of tuple
+        Those of _get_irreducible_decomposition.
+    bases : list of ndarray
+        B_mu of step 4 for each type mu.
+        Each has shape=(num_band, m_mu d_mu), dtype=cdouble.
+    eigenpairs : list of tuple (eigenvalues, eigenvectors)
+        Those of B_mu^dagger D_sym B_mu for each type mu.
+    align : bool
+        Run step 5.
+
+    """
+    eigvals: list[float] = []
+    eigvecs: list[NDArray[np.cdouble]] = []
+    chars: list[NDArray[np.cdouble]] = []
+    # Indices in eigvecs of the sets of each type with two or more sets
+    sets_of_types: list[list[int]] = []
+    for (members, type_chars), basis, (vals, vecs_in_basis) in zip(
+        irrep_types, bases, eigenpairs, strict=True
+    ):
+        dim = basis.shape[1] // len(members)
+        vecs = basis @ vecs_in_basis
+        if len(members) > 1:
+            sets_of_types.append(list(range(len(eigvecs), len(eigvecs) + len(members))))
+        for k in range(len(members)):
+            chunk = slice(k * dim, (k + 1) * dim)
+            eigvals.append(vals[chunk].mean())
+            eigvecs.append(vecs[:, chunk])
+            chars.append(type_chars)
+
+    # Step 5
+    if align:
+        to_align = [i for indices in sets_of_types for i in indices]
+        matrices = _get_representation_matrices(
+            operations, [eigvecs[i] for i in to_align]
+        )
+        gammas = dict(zip(to_align, matrices, strict=True))
+        for reference, *others in sets_of_types:
+            for i in others:
+                eigvecs[i] = _align(
+                    eigvecs[i], gammas[i], gammas[reference], num_unitary
                 )
-            for k in range(len(members)):
-                chunk = slice(k * dim, (k + 1) * dim)
-                eigvals.append(vals[chunk].mean())
-                eigvecs.append(vecs[:, chunk])
-                chars.append(type_chars)
 
-        # Step 5
-        if align:
-            to_align = [i for indices in sets_of_types for i in indices]
-            matrices = self._get_representation_matrices([eigvecs[i] for i in to_align])
-            gammas = dict(zip(to_align, matrices, strict=True))
-            for reference, *others in sets_of_types:
-                for i in others:
-                    eigvecs[i] = self._align(
-                        eigvecs[i], gammas[i], gammas[reference], self._num_unitary
-                    )
+    # Step 6
+    order = np.argsort(eigvals, kind="stable")
+    degenerate_sets = []
+    vals_band = []
+    start = 0
+    for k in order:
+        dim = eigvecs[k].shape[1]
+        degenerate_sets.append(list(range(start, start + dim)))
+        vals_band += [eigvals[k]] * dim
+        start += dim
+    return _Modes(
+        eigenvalues=np.array(vals_band, dtype="double"),
+        eigenvectors=np.hstack([eigvecs[k] for k in order]),
+        degenerate_sets=degenerate_sets,
+        characters=np.array([chars[k] for k in order], dtype="cdouble"),
+    )
 
-        # Step 6
-        order = np.argsort(eigvals, kind="stable")
-        self._eigenvectors = np.hstack([eigvecs[k] for k in order])
-        self._characters = np.array([chars[k] for k in order], dtype="cdouble")
-        self._degenerate_sets = []
-        vals_band = []
-        start = 0
-        for k in order:
-            dim = eigvecs[k].shape[1]
-            self._degenerate_sets.append(list(range(start, start + dim)))
-            vals_band += [eigvals[k]] * dim
-            start += dim
-        self._eigenvalues = np.array(vals_band, dtype="double")
-        self._frequencies = (
-            np.sqrt(np.abs(self._eigenvalues))
-            * np.sign(self._eigenvalues)
-            * self._factor
-        )
 
-    def _get_representation_matrices(
-        self, sets: list[NDArray[np.cdouble]]
-    ) -> list[NDArray[np.cdouble]]:
-        """Return Gamma_E(g) = E^dagger T(g) E^(*) of sets for all operations g.
+def _get_representation_matrices(
+    operations: list[LittleGroupOperation], sets: list[NDArray[np.cdouble]]
+) -> list[NDArray[np.cdouble]]:
+    """Return Gamma_E(g) = E^dagger T(g) E^(*) of sets for all operations g.
 
-        E^(*) is conj(E) for antiunitary g.  With the sets side by side in
-        E = (E_1, E_2, ...), each operation is applied once, and Gamma_(E_c)(g)
-        is E_c^dagger times the columns of T(g) E^(*) that belong to E_c.  Only
-        these diagonal blocks of E^dagger T(g) E^(*) are computed.
+    E^(*) is conj(E) for antiunitary g.  With the sets side by side in
+    E = (E_1, E_2, ...), each operation is applied once, and Gamma_(E_c)(g)
+    is E_c^dagger times the columns of T(g) E^(*) that belong to E_c.  Only
+    these diagonal blocks of E^dagger T(g) E^(*) are computed.
 
-        Parameters
-        ----------
-        sets : list of ndarray
-            Eigenvectors E_c of degenerate sets.  Each has
-            shape=(num_band, dim_c), dtype=cdouble.
+    Parameters
+    ----------
+    operations : list of LittleGroupOperation
+        Operations of the little group, unitary ones first.
+    sets : list of ndarray
+        Eigenvectors E_c of degenerate sets.  Each has
+        shape=(num_band, dim_c), dtype=cdouble.
 
-        Returns
-        -------
-        list of ndarray
-            Gamma_(E_c)(g) for each set, in the order of ``sets``.  Each has
-            shape=(num_operations, dim_c, dim_c), dtype=cdouble.
+    Returns
+    -------
+    list of ndarray
+        Gamma_(E_c)(g) for each set, in the order of ``sets``.  Each has
+        shape=(num_operations, dim_c, dim_c), dtype=cdouble.
 
-        """
-        if not sets:
-            return []
-        vecs = np.hstack(sets)
-        # Columns bounds[c]:bounds[c + 1] of vecs are E_c
-        bounds = np.cumsum([0] + [e.shape[1] for e in sets])
-        gammas = [
-            np.empty((len(self._operations), e.shape[1], e.shape[1]), dtype="cdouble")
-            for e in sets
-        ]
-        for i, op in enumerate(self._operations):
-            rotated = op.transform_vectors(vecs)
-            for c, gamma in enumerate(gammas):
-                block = slice(bounds[c], bounds[c + 1])
-                gamma[i] = vecs[:, block].conj().T @ rotated[:, block]
-        return gammas
+    """
+    if not sets:
+        return []
+    vecs = np.hstack(sets)
+    # Columns bounds[c]:bounds[c + 1] of vecs are E_c
+    bounds = np.cumsum([0] + [e.shape[1] for e in sets])
+    gammas = [
+        np.empty((len(operations), e.shape[1], e.shape[1]), dtype="cdouble")
+        for e in sets
+    ]
+    for i, op in enumerate(operations):
+        rotated = op.transform_vectors(vecs)
+        for c, gamma in enumerate(gammas):
+            block = slice(bounds[c], bounds[c + 1])
+            gamma[i] = vecs[:, block].conj().T @ rotated[:, block]
+    return gammas
 
-    @staticmethod
-    def _align(
-        vecs: NDArray[np.cdouble],
-        gammas_vecs: NDArray[np.cdouble],
-        gammas_ref: NDArray[np.cdouble],
-        num_unitary: int,
-    ) -> NDArray[np.cdouble]:
-        """Rotate a degenerate set to transform like a reference set.
 
-        With Gamma_E(g) = E^dagger T(g) E^(*) over all operations g (E^(*) is
-        conj(E) for antiunitary g), the average
+def _align(
+    vecs: NDArray[np.cdouble],
+    gammas_vecs: NDArray[np.cdouble],
+    gammas_ref: NDArray[np.cdouble],
+    num_unitary: int,
+) -> NDArray[np.cdouble]:
+    """Rotate a degenerate set to transform like a reference set.
 
-            J = sum over unitary g of Gamma_vecs(g) R Gamma_reference(g)^dagger
-                + sum over antiunitary g of
-                  Gamma_vecs(g) conj(R) Gamma_reference(g)^dagger
+    With Gamma_E(g) = E^dagger T(g) E^(*) over all operations g (E^(*) is
+    conj(E) for antiunitary g), the average
 
-        of a matrix R satisfies Gamma_vecs(g) J^(*) = J Gamma_reference(g),
-        and by Schur's lemma it is a multiple of a unitary matrix.  R is a
-        complex Gaussian random matrix drawn with RANDOM_SEED, as Y of
-        _get_random_hermitian_matrix.  J is zero only for R in a set of
-        measure zero.  With J = W S V^dagger, vecs W V^dagger transforms by
-        Gamma_reference.
+        J = sum over unitary g of Gamma_vecs(g) R Gamma_reference(g)^dagger
+            + sum over antiunitary g of
+              Gamma_vecs(g) conj(R) Gamma_reference(g)^dagger
 
-        Parameters
-        ----------
-        vecs : ndarray
-            Eigenvectors of the set to rotate.
-            shape=(num_band, dim), dtype=cdouble
-        gammas_vecs : ndarray
-            Gamma_vecs(g) from _get_representation_matrices.
-            shape=(num_operations, dim, dim), dtype=cdouble
-        gammas_ref : ndarray
-            Gamma_reference(g) of the first set of the same type, from
-            _get_representation_matrices.
-            shape=(num_operations, dim, dim), dtype=cdouble
-        num_unitary : int
-            Number of unitary operations, which precede the antiunitary ones.
+    of a matrix R satisfies Gamma_vecs(g) J^(*) = J Gamma_reference(g),
+    and by Schur's lemma it is a multiple of a unitary matrix.  R is a
+    complex Gaussian random matrix drawn with RANDOM_SEED, as Y of
+    _get_random_hermitian_matrix.  J is zero only for R in a set of
+    measure zero.  With J = W S V^dagger, vecs W V^dagger transforms by
+    Gamma_reference.
 
-        Returns
-        -------
-        ndarray
-            shape=(num_band, dim), dtype=cdouble
+    Parameters
+    ----------
+    vecs : ndarray
+        Eigenvectors of the set to rotate.
+        shape=(num_band, dim), dtype=cdouble
+    gammas_vecs : ndarray
+        Gamma_vecs(g) from _get_representation_matrices.
+        shape=(num_operations, dim, dim), dtype=cdouble
+    gammas_ref : ndarray
+        Gamma_reference(g) of the first set of the same type, from
+        _get_representation_matrices.
+        shape=(num_operations, dim, dim), dtype=cdouble
+    num_unitary : int
+        Number of unitary operations, which precede the antiunitary ones.
 
-        """
-        dim = vecs.shape[1]
-        rng = np.random.default_rng(RANDOM_SEED)
-        r = rng.standard_normal((dim, dim)) + 1j * rng.standard_normal((dim, dim))
-        unitary = slice(None, num_unitary)
-        antiunitary = slice(num_unitary, None)
-        j = np.einsum(
-            "gia,ab,gjb->ij", gammas_vecs[unitary], r, gammas_ref[unitary].conj()
-        ) + np.einsum(
-            "gia,ab,gjb->ij",
-            gammas_vecs[antiunitary],
-            r.conj(),
-            gammas_ref[antiunitary].conj(),
-        )
-        w, _, vh = np.linalg.svd(j)
-        return vecs @ (w @ vh)
+    Returns
+    -------
+    ndarray
+        shape=(num_band, dim), dtype=cdouble
 
-    def _symmetrize(self, mat: NDArray[np.cdouble]) -> NDArray[np.cdouble]:
-        """Return <M>, the average of M over the little group.
-
-        <M> = (sum over operations of T M T^dagger, with M replaced by
-        conj(M) for antiunitary ones) / (number of operations), made
-        Hermitian by (<M> + <M>^dagger) / 2.
-
-        Parameters
-        ----------
-        mat : ndarray
-            Matrix, or a stack of them along the leading axes, each of which
-            is averaged.
-            shape=(..., num_band, num_band), dtype=cdouble
-
-        """
-        mat_sym = np.zeros_like(mat)
-        for op in self._operations:
-            mat_sym += op.transform_matrix(mat)
-        mat_sym /= len(self._operations)
-        return (mat_sym + mat_sym.conj().swapaxes(-1, -2)) / 2
-
-    def _get_eigenspaces_of_x(
-        self, x_vals: NDArray[np.double], x_vecs: NDArray[np.cdouble]
-    ) -> list[NDArray[np.cdouble]]:
-        """Return orthonormal bases U_k of the eigenspaces of X.
-
-        X = <(Y + Y^dagger) / 2>, with Y the complex Gaussian random matrix of
-        _get_random_hermitian_matrix, is diagonalized by the caller.  X
-        commutes with every T(S), so for
-        X u = lambda u also X (T u) = lambda (T u): each eigenspace of X is
-        closed under the operations.  By Schur's lemma a commuting matrix is
-        X = sum over irreps mu of X_mu (x) I_(d_mu), so for a generic X each
-        eigenspace is one irreducible component of one irrep mu (or of one
-        pair of irreps joined by time reversal, since X also commutes with
-        the antiunitary operations).  An irrep can appear several times, and
-        each appearance is a separate irreducible component.  Two components
-        share an eigenspace only when eigenvalues of X coincide, which has
-        probability zero for a random Y.  The
-        dynamical matrix is not used here because its eigenvalues can
-        coincide or nearly coincide for physical reasons.
-
-        Neighbouring eigenvalues of X with lambda_(i+1) - lambda_i <=
-        SUBSPACE_TOLERANCE * max(max|lambda|, 1) are put in the same
-        subspace.  Within one irreducible component the eigenvalues are equal
-        to round-off; between components they are separated by the typical
-        spacing of the eigenvalues of a random matrix.
-
-        Parameters
-        ----------
-        x_vals : ndarray
-            Eigenvalues of X in ascending order, so that degenerate ones are
-            adjacent.
-            shape=(num_band,), dtype=double
-        x_vecs : ndarray
-            Eigenvectors of X in columns.
-            shape=(num_band, num_band), dtype=cdouble
-
-        Returns
-        -------
-        list of ndarray
-            Orthonormal bases U_k, one per group of eigenvalues, in ascending
-            order of the eigenvalues.  U_k is the block of consecutive columns
-            of x_vecs for its group, so that the d_k of all U_k sum to
-            num_band.  Each U_k is invariant under the operations.  It is
-            irreducible except by chance, and this is checked by
-            _is_irreducible.
-            Each has shape=(num_band, d_k), dtype=cdouble.
-
-        """
-        n = len(x_vals)
-        vals, vecs = x_vals, x_vecs
-        tolerance = SUBSPACE_TOLERANCE * max(np.abs(vals).max(), 1.0)
-        # A new subspace starts at column i when vals[i] is apart from vals[i - 1]
-        starts = [i for i in range(1, n) if vals[i] - vals[i - 1] > tolerance]
-        # Columns bounds[k]:bounds[k + 1] of vecs span the k-th subspace
-        bounds = [0] + starts + [n]
-        return [vecs[:, bounds[k] : bounds[k + 1]] for k in range(len(bounds) - 1)]
-
-    def _get_characters(
-        self, subspaces: list[NDArray[np.cdouble]]
-    ) -> NDArray[np.cdouble]:
-        """Return chi_k(S) = Tr(U_k^dagger T(S) U_k) for the unitary S.
-
-        Each operation is applied once to the bases side by side,
-        U = (U_1, U_2, ...), and chi_k(S) = Tr(U_k^dagger (T(S) U)_k), where
-        (T(S) U)_k are the columns of T(S) U that belong to U_k.  num_subspaces
-        is the number of the subspaces U_k.
-
-        Parameters
-        ----------
-        subspaces : list of ndarray
-            Orthonormal bases U_k of the invariant subspaces, in the order
-            returned by _get_eigenspaces_of_x.  Each has
-            shape=(num_band, d_k), dtype=cdouble.
-
-        Returns
-        -------
-        ndarray
-            chi_k(S) in row k, in the order of ``subspaces``, and in the order
-            of self._operations along the columns.
-            shape=(num_subspaces, num_unitary_operations), dtype=cdouble
-
-        """
-        unitary_ops = self._operations[: self._num_unitary]
-        bases = np.hstack(subspaces)
-        # Columns bounds[k]:bounds[k + 1] of bases are U_k
-        bounds = np.cumsum([0] + [basis.shape[1] for basis in subspaces])
-        characters = np.empty((len(subspaces), len(unitary_ops)), dtype="cdouble")
-        for s, op in enumerate(unitary_ops):
-            transformed = op.transform_vectors(bases)
-            for k in range(len(subspaces)):
-                cols = slice(bounds[k], bounds[k + 1])
-                characters[k, s] = np.vdot(bases[:, cols], transformed[:, cols])
-        return characters
-
-    def _is_irreducible(
-        self,
-        subspaces: list[NDArray[np.cdouble]],
-        characters: NDArray[np.cdouble],
-    ) -> bool:
-        """Return whether every invariant subspace U_k is irreducible.
-
-        U_k is irreducible if and only if n_V = 1 for V = U_k, where n_V is
-        defined around Eq. phirreps_irreducibility in doc/phonon-irreps.md.
-        With the number |G_q| of unitary operations, n^G_V of
-        Eq. phirreps_irreducibility_sums is
-
-            n^G_V = sum over S in G_q of |chi_k(S)|^2 / |G_q|,
-
-        and n^A_V of the same equation is given by _get_antiunitary_sum.
-
-        - When A_q is empty, n_V = n^G_V.
-        - When A_q is not empty, n_V = (n^G_V + n^A_V) / 2
-          (Eq. phirreps_irreducibility).  n^G_V = 1 means
-          that U_k is irreducible under G_q alone, and then it is
-          irreducible under G_q and A_q together.  n^A_V is therefore
-          computed only for the subspaces with n^G_V other than 1.
-
-        n^G_V and n_V are compared with 1 by IRREDUCIBILITY_TOLERANCE.
-
-        Parameters
-        ----------
-        subspaces : list of ndarray
-            Orthonormal bases U_k from _get_eigenspaces_of_x.
-        characters : ndarray
-            chi_k(S) in row k, from _get_characters.
-            shape=(num_subspaces, num_unitary_operations), dtype=cdouble
-
-        """
-        num_unitary = self._num_unitary
-        tolerance = IRREDUCIBILITY_TOLERANCE
-        unitary_sums = (np.abs(characters) ** 2).sum(axis=1) / num_unitary
-        if num_unitary == len(self._operations):
-            is_irreducible = all(abs(n_g - 1) < tolerance for n_g in unitary_sums)
-        else:
-            is_irreducible = True
-            for basis, n_g in zip(subspaces, unitary_sums, strict=True):
-                if abs(n_g - 1) >= tolerance:
-                    n_v = (n_g + self._get_antiunitary_sum(basis)) / 2
-                    if abs(n_v - 1) >= tolerance:
-                        is_irreducible = False
-                        break
-        return is_irreducible
-
-    def _get_antiunitary_sum(self, basis: NDArray[np.cdouble]) -> float:
-        """Return n^A_V of Eq. phirreps_irreducibility_sums for V = basis.
-
-            n^A_V = sum over S Theta in A_q of
-                    tr(Gamma_V(S Theta) conj(Gamma_V(S Theta))) / |G_q|
-
-        with Gamma_V(S Theta) = V^dagger T(S Theta) conj(V)
-        (Eq. phirreps_gamma_u_anti in doc/phonon-irreps.md), where
-        transform_vectors of an antiunitary operation gives
-        T(S Theta) conj(V).
-
-        Parameters
-        ----------
-        basis : ndarray
-            Orthonormal basis V of an invariant subspace.
-            shape=(num_band, d), dtype=cdouble
-
-        """
-        antiunitary_sum = 0.0
-        for op in self._operations[self._num_unitary :]:
-            gamma = basis.conj().T @ op.transform_vectors(basis)
-            antiunitary_sum += np.einsum("ij,ji->", gamma, gamma.conj()).real
-        return antiunitary_sum / self._num_unitary
-
-    def _group_by_characters(
-        self, characters: NDArray[np.cdouble]
-    ) -> list[tuple[list[int], NDArray[np.cdouble]]]:
-        """Group the subspaces by their characters of the unitary operations.
-
-        Subspaces k and k' belong to the same type when
-        max over the unitary S of |chi_k(S) - chi_k'(S)| < CHARACTER_TOLERANCE.
-        The identity E is one of the unitary operations, and chi_k(E) = d_k,
-        so subspaces of the same type have the same dimension.
-
-        The subspaces are irreducible under the unitary and antiunitary
-        operations (_is_irreducible), and then equal characters of the unitary
-        operations mean equivalent representations (doc/phonon-irreps.md).
-
-        Every pair of subspaces is compared first.  The first subspace of
-        each type is one that no earlier subspace has the same characters
-        as, and the members of the type are the subspaces with its
-        characters.  When "the same characters" is not transitive within
-        the tolerance, a subspace can be counted in two types or in none,
-        and this is detected.
-
-        Parameters
-        ----------
-        characters : ndarray
-            chi_k(S) in row k, from _get_characters, in the order of the
-            subspaces returned by _get_eigenspaces_of_x.
-            shape=(num_subspaces, num_unitary_operations), dtype=cdouble
-
-        Returns
-        -------
-        list of tuple (members, type_characters)
-            One tuple per type mu, in the order in which the first subspace of
-            each type appears.
-
-            members : list of int
-                Indices k of the subspaces that belong to the type, in
-                increasing order.  The first one, members[0], is the subspace
-                whose characters define the type.
-            type_characters : ndarray
-                chi_(members[0])(S) for the unitary operations S, in the order
-                of self._operations.
-                shape=(num_unitary_operations,), dtype=cdouble
-
-        Raises
-        ------
-        RuntimeError
-            When a subspace is counted in two types or in none.
-
-        """
-        num_subspaces = len(characters)
-        is_same = (
-            np.abs(characters[:, None, :] - characters[None, :, :]).max(axis=2)
-            < CHARACTER_TOLERANCE
-        )
-        representatives = [k for k in range(num_subspaces) if not is_same[k, :k].any()]
-        irrep_types = [
-            (np.flatnonzero(is_same[r]).tolist(), characters[r])
-            for r in representatives
-        ]
-        counted = sorted(k for members, _ in irrep_types for k in members)
-        if counted != list(range(num_subspaces)):
-            raise RuntimeError(
-                "Subspaces could not be grouped by their characters within "
-                f"CHARACTER_TOLERANCE={CHARACTER_TOLERANCE}."
-            )
-        return irrep_types
+    """
+    dim = vecs.shape[1]
+    rng = np.random.default_rng(RANDOM_SEED)
+    r = rng.standard_normal((dim, dim)) + 1j * rng.standard_normal((dim, dim))
+    unitary = slice(None, num_unitary)
+    antiunitary = slice(num_unitary, None)
+    j = np.einsum(
+        "gia,ab,gjb->ij", gammas_vecs[unitary], r, gammas_ref[unitary].conj()
+    ) + np.einsum(
+        "gia,ab,gjb->ij",
+        gammas_vecs[antiunitary],
+        r.conj(),
+        gammas_ref[antiunitary].conj(),
+    )
+    w, _, vh = np.linalg.svd(j)
+    return vecs @ (w @ vh)
 
 
 def _get_random_hermitian_matrix(
@@ -1254,32 +1295,46 @@ def _get_random_hermitian_matrix(
     return (y + y.conj().T) / 2
 
 
-def _run_modes(modes_list: list[SymmetryAdaptedModes], align: bool) -> None:
-    """Compute the modes of SymmetryAdaptedModes instances together.
+def _run_modes(
+    operations_list: list[list[LittleGroupOperation]],
+    dynamical_matrices: Sequence[NDArray[np.cdouble]] | NDArray[np.cdouble],
+    qpoints: Sequence[NDArray[np.double]] | NDArray[np.double],
+    align: bool,
+) -> list[_Modes]:
+    """Return the modes of SymmetryAdaptedModes at q-points computed together.
 
-    The steps of the class docstring are run for all the instances stage by
-    stage.  The matrices of all the instances are diagonalized by a few calls
+    The steps of the class docstring are run for all the q-points stage by
+    stage.  The matrices of all the q-points are diagonalized by a few calls
     of the solver of phonors, and BLAS is called only between these calls,
     not in a loop that also calls the solver.
 
-    Y of step 1 is drawn with RANDOM_SEED.  For the instances with a
+    Y of step 1 is drawn with RANDOM_SEED.  For the q-points with a
     subspace that is not irreducible, steps 1-3 are run again with Y drawn
     with RANDOM_SEED + 1, RANDOM_SEED + 2, ..., up to MAX_RANDOM_MATRICES
     matrices Y in all.  A random Y gives a reducible subspace only by
     chance, so a failure with every Y means that the operations do not form
     a group to round-off.
 
-    Each instance uses the first Y that gives it irreducible subspaces, so
-    its result does not depend on the other instances computed with it.
+    Each q-point uses the first Y that gives it irreducible subspaces, so
+    its result does not depend on the other q-points computed with it.
 
     Parameters
     ----------
-    modes_list : list of SymmetryAdaptedModes
-        Instances from SymmetryAdaptedModes._from_dynamical_matrix_at_q, or
-        one being initialized.  They have the same number of bands, and the
-        list is not empty.
+    operations_list : list of list of LittleGroupOperation
+        Operations of the little group of each q-point, unitary ones first.
+    dynamical_matrices : sequence of ndarray
+        C-type dynamical matrix at each q-point.  They have the same number
+        of bands, and there is at least one.
+        Each has shape=(num_band, num_band), dtype=cdouble.
+    qpoints : sequence of ndarray
+        q-points, used only in the error message.
     align : bool
         Run step 5.
+
+    Returns
+    -------
+    list of _Modes
+        Modes at each q-point.
 
     Raises
     ------
@@ -1287,10 +1342,12 @@ def _run_modes(modes_list: list[SymmetryAdaptedModes], align: bool) -> None:
         When a subspace is not irreducible with any of the matrices Y.
 
     """
-    num_band = len(modes_list[0]._dynamical_matrix)
-    decompositions: list[_IrreducibleDecomposition | None] = [None] * len(modes_list)
+    num_qpoints = len(operations_list)
+    num_band = len(dynamical_matrices[0])
+    num_unitaries = [_get_num_unitary(operations) for operations in operations_list]
+    decompositions: list[_IrreducibleDecomposition | None] = [None] * num_qpoints
     # D_sym does not depend on Y, and the one of the last attempt is kept.
-    dm_syms: list[NDArray[np.cdouble] | None] = [None] * len(modes_list)
+    dm_syms: list[NDArray[np.cdouble] | None] = [None] * num_qpoints
 
     # Steps 1-3
     for attempt in range(MAX_RANDOM_MATRICES):
@@ -1298,22 +1355,21 @@ def _run_modes(modes_list: list[SymmetryAdaptedModes], align: bool) -> None:
         if not undecomposed:
             break
         random_matrix = _get_random_hermitian_matrix(num_band, RANDOM_SEED + attempt)
-        # X = <(Y + Y^dagger) / 2> for each instance
+        # X = <(Y + Y^dagger) / 2> for each q-point
         random_matrix_syms = []
         for i in undecomposed:
-            modes = modes_list[i]
-            random_matrix_sym, dm_syms[i] = (
-                modes._symmetrize_random_and_dynamical_matrices(random_matrix)
+            random_matrix_sym, dm_syms[i] = _symmetrize(
+                operations_list[i], np.array([random_matrix, dynamical_matrices[i]])
             )
             random_matrix_syms.append(random_matrix_sym)
         x_eigenpairs = _eigh(random_matrix_syms)
         for i, (x_vals, x_vecs) in zip(undecomposed, x_eigenpairs, strict=True):
-            decompositions[i] = modes_list[i]._get_irreducible_decomposition(
-                x_vals, x_vecs
+            decompositions[i] = _get_irreducible_decomposition(
+                operations_list[i], num_unitaries[i], x_vals, x_vecs
             )
     failed_qpoints = [
-        modes.qpoint.tolist()
-        for modes, decomposition in zip(modes_list, decompositions, strict=True)
+        np.array(q).tolist()
+        for q, decomposition in zip(qpoints, decompositions, strict=True)
         if decomposition is None
     ]
     if failed_qpoints:
@@ -1339,14 +1395,23 @@ def _run_modes(modes_list: list[SymmetryAdaptedModes], align: bool) -> None:
     eigenpairs = _eigh([block for blocks in blocks_list for block in blocks])
 
     # Rest of step 4 and steps 5 and 6
+    modes_list = []
     start = 0
-    for modes, irrep_types, bases in zip(
-        modes_list, irrep_types_list, bases_list, strict=True
+    for operations, num_unitary, irrep_types, bases in zip(
+        operations_list, num_unitaries, irrep_types_list, bases_list, strict=True
     ):
-        modes._set_modes(
-            irrep_types, bases, eigenpairs[start : start + len(bases)], align
+        modes_list.append(
+            _get_modes(
+                operations,
+                num_unitary,
+                irrep_types,
+                bases,
+                eigenpairs[start : start + len(bases)],
+                align,
+            )
         )
         start += len(bases)
+    return modes_list
 
 
 def diagonalize_dynamical_matrices_by_symmetry(
@@ -1422,22 +1487,22 @@ def diagonalize_dynamical_matrices_by_symmetry(
         assert vecs is not None
         eigenvalues[trivial] = vals
         eigenvectors[trivial] = vecs
-    modes_list = [
-        SymmetryAdaptedModes._from_dynamical_matrix_at_q(
-            _qpoints[i],
+    if len(nontrivial) > 0:
+        operations_list = [
             _get_little_group_operations(
                 _qpoints[i], data, is_unitary[i], is_antiunitary[i]
-            ),
-            dynamical_matrices[i],
-            None,
+            )
+            for i in nontrivial
+        ]
+        modes_list = _run_modes(
+            operations_list,
+            dynamical_matrices[nontrivial],
+            _qpoints[nontrivial],
+            align=False,
         )
-        for i in nontrivial
-    ]
-    if modes_list:
-        _run_modes(modes_list, align=False)
-    for i, modes in zip(nontrivial, modes_list, strict=True):
-        eigenvalues[i] = modes._eigenvalues
-        eigenvectors[i] = modes.eigenvectors
-        for band_set in modes.degenerate_sets:
-            degenerate_ids[i, band_set] = band_set[0]
+        for i, modes in zip(nontrivial, modes_list, strict=True):
+            eigenvalues[i] = modes.eigenvalues
+            eigenvectors[i] = modes.eigenvectors
+            for band_set in modes.degenerate_sets:
+                degenerate_ids[i, band_set] = band_set[0]
     return eigenvalues, eigenvectors, degenerate_ids
