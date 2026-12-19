@@ -55,6 +55,7 @@ def load(
     symprec: float = 1e-5,
     log_level: int = 0,
     lang: Literal["C", "Rust"] = "Rust",
+    is_symmetry_adapted: bool = False,
 ) -> Phonopy:
     """Create a ``Phonopy`` instance from parameters and/or input files.
 
@@ -209,6 +210,8 @@ def load(
         Backend implementation for compute-heavy kernels. ``"C"`` uses
         the existing C extension; ``"Rust"`` selects the experimental
         phonors backend. Default is ``"Rust"``.
+    is_symmetry_adapted : bool, optional
+        See ``is_symmetry_adapted`` of ``Phonopy``. Default is False.
 
     """
     lang = resolve_lang(lang)
@@ -289,6 +292,7 @@ def load(
         log_level=log_level,
         lang=lang,
         site_mixture_scheme=_site_mixture_scheme,
+        is_symmetry_adapted=is_symmetry_adapted,
     )
 
     units = get_calculator_physical_units(_calculator)

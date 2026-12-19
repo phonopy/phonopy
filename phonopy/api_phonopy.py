@@ -155,6 +155,7 @@ class Phonopy:
         log_level: int = 0,
         lang: Literal["C", "Rust"] = "Rust",
         site_mixture_scheme: Literal["merge", "split"] = "merge",
+        is_symmetry_adapted: bool = False,
     ):
         """Init method.
 
@@ -216,6 +217,15 @@ class Phonopy:
             weighted species. With ``"merge"``, co-located atoms are merged
             into one site, and the input atoms are kept in ``unmerged_*``.
             Default is ``"merge"``.
+        is_symmetry_adapted : bool, optional
+            Diagonalize the dynamical matrices by symmetry, so that the
+            bands are ordered by frequency and, within frequencies equal to
+            round-off, grouped by the degenerate sets found by symmetry.
+            The sets are given in ``Mesh.degenerate_ids``.  For now this is
+            used only by the mesh sampling without ``use_iter_mesh``.  Not
+            used, with a warning, when
+            ``symmetry_adapted_modes.is_symmetry_adapted_available`` returns
+            False.  Default is False.
 
         """
         lang = resolve_lang(lang)
@@ -237,6 +247,7 @@ class Phonopy:
             self._hermitianize_dynamical_matrix = hermitianize_dynamical_matrix
         self._calculator = calculator
         self._lang: Literal["C", "Rust"] = lang
+        self._is_symmetry_adapted = is_symmetry_adapted
 
         self._unit_conversion_factor = get_calculator_physical_units(
             interface_mode=self._calculator
@@ -452,6 +463,15 @@ class Phonopy:
 
         """
         return self._lang
+
+    @property
+    def is_symmetry_adapted(self) -> bool:
+        """Return whether the dynamical matrices are diagonalized by symmetry.
+
+        See ``is_symmetry_adapted`` of ``Phonopy.__init__``.
+
+        """
+        return self._is_symmetry_adapted
 
     @property
     def dataset(self) -> DisplacementDataset | None:
@@ -1820,7 +1840,8 @@ class Phonopy:
             Use ``IterMesh`` instead of ``Mesh`` so that phonon
             properties are not stored on the instance, saving memory.
             Used with ``ThermalDisplacements`` and
-            ``ThermalDisplacementMatrices``. Default is False.
+            ``ThermalDisplacementMatrices``. ``is_symmetry_adapted`` of
+            ``Phonopy`` is not used with ``IterMesh``. Default is False.
 
         """
         if self._dynamical_matrix is None:
@@ -1864,6 +1885,7 @@ class Phonopy:
                 primitive_symmetry=self._primitive_symmetry,
                 factor=self._unit_conversion_factor,
                 lang=self._lang,
+                is_symmetry_adapted=self._is_symmetry_adapted,
             )
 
     def run_mesh(
@@ -3869,6 +3891,7 @@ class Phonopy:
             log_level=_log_level,
             lang=self._lang,
             site_mixture_scheme=self._site_mixture_scheme,
+            is_symmetry_adapted=self._is_symmetry_adapted,
         )
         ph._gv_delta_q = self._gv_delta_q  # REMOVE-AT-V5
         ph._hermitianize_dynamical_matrix = (  # REMOVE-AT-V5
