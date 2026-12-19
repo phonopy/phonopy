@@ -18,11 +18,13 @@ from phonopy.harmonic.dynamical_matrix import (
 )
 from phonopy.interface.vasp import read_vasp
 from phonopy.phonon.symmetry_adapted_modes import (
+    QPOINT_TOLERANCE,
     RANDOM_SEED,
     SymmetryAdaptedModes,
     _align,
     _get_characters,
     _get_little_group_of_nac_q_direction,
+    _get_little_groups_of_qpoints,
     _get_num_unitary,
     _get_random_hermitian_matrix,
     _get_space_group_data,
@@ -682,3 +684,37 @@ def test_diagonalize_dynamical_matrices_by_symmetry_with_nac_q_direction(
         *args, lang=lang
     )
     np.testing.assert_array_equal(ids[1], ids_without_direction[1])
+
+
+@_requires_phonors
+@pytest.mark.parametrize("with_time_reversal", [True, False])
+def test_get_little_groups_of_qpoints_rust_and_python(case, with_time_reversal):
+    """Test phonors.get_little_groups_of_qpoints against the NumPy path.
+
+    The q-points are those of the case, the extra ones, a 6x6x6 grid, and
+    the grid moved in each component by 0.5 and 2 times QPOINT_TOLERANCE
+    with random signs, away from the tolerance itself where round-off could
+    decide.
+
+    """
+    phonon, qpoints = case
+    grid = np.array(list(itertools.product(range(6), repeat=3)), dtype="double") / 6
+    rng = np.random.default_rng(0)
+    signs = rng.choice([-1.0, 1.0], size=(2,) + grid.shape)
+    all_qpoints = np.vstack(
+        [
+            qpoints,
+            _EXTRA_QPOINTS,
+            grid,
+            grid + 0.5 * QPOINT_TOLERANCE * signs[0],
+            grid + 2 * QPOINT_TOLERANCE * signs[1],
+        ]
+    )
+    data = _get_space_group_data(phonon.primitive, phonon.primitive_symmetry)
+    args = (all_qpoints, data.inverse_rotations, with_time_reversal)
+    is_unitary_py, is_antiunitary_py = _get_little_groups_of_qpoints(*args, lang="C")
+    is_unitary_rs, is_antiunitary_rs = _get_little_groups_of_qpoints(*args, lang="Rust")
+    assert is_unitary_py.sum(axis=1).max() > 1
+    assert (~is_unitary_py).any()
+    np.testing.assert_array_equal(is_unitary_rs, is_unitary_py)
+    np.testing.assert_array_equal(is_antiunitary_rs, is_antiunitary_py)
