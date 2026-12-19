@@ -22,8 +22,10 @@ from phonopy.phonon.symmetry_adapted_modes import (
     SymmetryAdaptedModes,
     _align,
     _get_characters,
+    _get_little_group_of_nac_q_direction,
     _get_num_unitary,
     _get_random_hermitian_matrix,
+    _get_space_group_data,
     _get_symmetrized_lattice,
     _get_symmetrized_positions,
     _is_irreducible,
@@ -589,3 +591,94 @@ def test_rust_path_with_every_seed_reducible_raises(case, monkeypatch):
         diagonalize_dynamical_matrices_by_symmetry(
             dms, qpoints, phonon.primitive, phonon.primitive_symmetry, lang="Rust"
         )
+
+
+_NAC_Q_DIRECTIONS = [[1, 0, 0], [0, 0, 1], [1, 1, 0], [1, 2, 3]]
+
+
+@pytest.fixture(params=["ph_nacl", "ph_nacl_wang", "ph_sno2"])
+def ph_nac(request) -> Phonopy:
+    """Return Phonopy instances with NAC by Gonze-Lee and Wang."""
+    return request.getfixturevalue(request.param)
+
+
+def _get_dynamical_matrices_with_nac(
+    phonon: Phonopy, qpoints, nac_q_direction
+) -> np.ndarray:
+    assert phonon.dynamical_matrix is not None
+    return get_dynamical_matrices_at_qpoints(
+        phonon.dynamical_matrix,
+        np.array(qpoints, dtype="double"),
+        nac_q_direction=np.array(nac_q_direction, dtype="double"),
+    )
+
+
+@pytest.mark.parametrize("nac_q_direction", _NAC_Q_DIRECTIONS)
+def test_little_group_of_nac_q_direction(ph_nac, nac_q_direction):
+    """Test the little group of the q-point direction at Gamma with NAC.
+
+    S belongs to it when d R^-1 = d, and S Theta when d R^-1 = -d, and its
+    operations leave the dynamical matrix with the NAC term along d
+    invariant.
+
+    """
+    data = _get_space_group_data(ph_nac.primitive, ph_nac.primitive_symmetry)
+    direction = np.array(nac_q_direction, dtype="double")
+    is_unitary, is_antiunitary = _get_little_group_of_nac_q_direction(
+        direction, data.inverse_rotations, True
+    )
+    rotated = direction @ data.inverse_rotations
+    np.testing.assert_array_equal(
+        is_unitary, np.isclose(rotated, direction, rtol=0, atol=1e-8).all(axis=1)
+    )
+    np.testing.assert_array_equal(
+        is_antiunitary, np.isclose(rotated, -direction, rtol=0, atol=1e-8).all(axis=1)
+    )
+    assert not is_unitary.all()
+    operations = get_little_group_operations(
+        [0, 0, 0], ph_nac.primitive, ph_nac.primitive_symmetry
+    )
+    assert len(operations) == 2 * len(data.rotations)
+    members = np.concatenate([is_unitary, is_antiunitary])
+    dm = _get_dynamical_matrices_with_nac(ph_nac, [[0, 0, 0]], nac_q_direction)[0]
+    scale = np.abs(dm).max()
+    deviations = np.array(
+        [np.abs(op.transform_matrix(dm) - dm).max() / scale for op in operations]
+    )
+    assert (deviations[members] < 1e-8).all()
+
+
+@pytest.mark.parametrize("lang", ["C", pytest.param("Rust", marks=_requires_phonors)])
+@pytest.mark.parametrize("nac_q_direction", _NAC_Q_DIRECTIONS)
+def test_diagonalize_dynamical_matrices_by_symmetry_with_nac_q_direction(
+    ph_nac, nac_q_direction, lang
+):
+    """Test diagonalize_dynamical_matrices_by_symmetry with nac_q_direction.
+
+    At Gamma, the eigenvalues are those of the dynamical matrix with the NAC
+    term along the direction, which the operations outside the little group
+    of the direction would average over directions, and the eigenvalues of
+    each set agree.
+    At the other q-point, the ids are those without nac_q_direction.
+
+    """
+    qpoints = [[0, 0, 0], [0, 0, 0.5]]
+    dms = _get_dynamical_matrices_with_nac(ph_nac, qpoints, nac_q_direction)
+    args = (dms, qpoints, ph_nac.primitive, ph_nac.primitive_symmetry)
+    vals, vecs, ids = diagonalize_dynamical_matrices_by_symmetry(
+        *args, nac_q_direction=nac_q_direction, lang=lang
+    )
+    scale = np.abs(vals).max()
+    np.testing.assert_allclose(vals, np.linalg.eigvalsh(dms), atol=1e-8 * scale)
+    for dm, vals_at_q, vecs_at_q, ids_at_q in zip(dms, vals, vecs, ids, strict=True):
+        np.testing.assert_allclose(
+            dm @ vecs_at_q, vecs_at_q * vals_at_q, atol=1e-7 * scale
+        )
+        sets = _get_sets_of_ids(ids_at_q)
+        _assert_sets_are_consecutive(ids_at_q, sets)
+        for band_set in sets:
+            assert np.ptp(vals_at_q[band_set]) < 1e-8 * scale
+    _, _, ids_without_direction = diagonalize_dynamical_matrices_by_symmetry(
+        *args, lang=lang
+    )
+    np.testing.assert_array_equal(ids[1], ids_without_direction[1])
