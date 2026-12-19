@@ -703,7 +703,9 @@ def test_get_little_groups_of_qpoints_rust_and_python(case, with_time_reversal):
     )
     data = _get_space_group_data(phonon.primitive, phonon.primitive_symmetry)
     args = (all_qpoints, data.inverse_rotations, with_time_reversal)
-    is_unitary_py, is_antiunitary_py = _get_little_groups_of_qpoints(*args, lang="Python")
+    is_unitary_py, is_antiunitary_py = _get_little_groups_of_qpoints(
+        *args, lang="Python"
+    )
     is_unitary_rs, is_antiunitary_rs = _get_little_groups_of_qpoints(*args, lang="Rust")
     assert is_unitary_py.sum(axis=1).max() > 1
     assert (~is_unitary_py).any()
