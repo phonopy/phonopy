@@ -221,9 +221,9 @@ class Phonopy:
             Diagonalize the dynamical matrices by symmetry, so that the
             bands are ordered by frequency and, within frequencies equal to
             round-off, grouped by the degenerate sets found by symmetry.
-            The sets are given in ``Mesh.degenerate_ids``.  For now this is
-            used only by the mesh sampling without ``use_iter_mesh``.  Not
-            used, with a warning, when
+            The sets are given in ``degenerate_ids`` of ``Mesh``,
+            ``QpointsPhonon`` and ``BandStructure``; ``IterMesh`` does not use
+            it.  Not used, with a warning, when
             ``symmetry_adapted_modes.is_symmetry_adapted_available`` returns
             False.  Default is False.
 
@@ -1608,6 +1608,8 @@ class Phonopy:
             labels=labels,
             is_legacy_plot=is_legacy_plot,
             factor=self._unit_conversion_factor,
+            primitive_symmetry=self._primitive_symmetry,
+            is_symmetry_adapted=self._is_symmetry_adapted,
         )
         return self._band_structure
 
@@ -2079,6 +2081,8 @@ class Phonopy:
             with_dynamical_matrices=with_dynamical_matrices,
             factor=self._unit_conversion_factor,
             lang=self._lang,
+            primitive_symmetry=self._primitive_symmetry,
+            is_symmetry_adapted=self._is_symmetry_adapted,
         )
         return self._qpoints
 

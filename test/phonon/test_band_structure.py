@@ -20,10 +20,16 @@ try:
 except ImportError:
     from yaml import Loader
 
+import phonopy
 from phonopy import Phonopy
 from phonopy.file_IO import get_io_module_to_decompress
-from phonopy.phonon.band_structure import get_band_qpoints
+from phonopy.phonon.band_structure import (
+    BandStructure,
+    _get_reordered_degenerate_ids,
+    get_band_qpoints,
+)
 
+cwd = pathlib.Path(__file__).parent.parent
 cwd_called = pathlib.Path.cwd()
 
 
@@ -337,3 +343,88 @@ def _ls():
     current_dir = pathlib.Path(".")
     for file in current_dir.iterdir():
         print(file.name)
+
+
+@pytest.mark.parametrize("is_band_connection", [False, True])
+def test_BandStructure_is_symmetry_adapted(ph_nacl: Phonopy, is_band_connection):
+    """Test BandStructure with is_symmetry_adapted.
+
+    The second path goes from X through Gamma's line to q = G = [1, 0, 1],
+    where D has the NAC term along the path, so the LO mode stays split
+    from the TO modes as at Gamma.  With band connection, the bands are
+    reordered, and only the sorted frequencies are compared.
+
+    """
+    ph = ph_nacl
+    paths = get_band_qpoints(
+        [
+            [[0, 0, 0], [0.5, 0, 0.5]],
+            [[0.5, 0, 0.5], [1, 0, 1]],
+            [[0.5, 0.25, 0.75], [0.5, 0.5, 0.5]],
+        ],
+        npoints=11,
+    )
+    kwargs = {
+        "with_eigenvectors": True,
+        "is_band_connection": is_band_connection,
+        "factor": ph.unit_conversion_factor,
+    }
+    band_structure = BandStructure(
+        paths,
+        ph.dynamical_matrix,
+        primitive_symmetry=ph.primitive_symmetry,
+        is_symmetry_adapted=True,
+        **kwargs,
+    )
+    band_structure_ref = BandStructure(paths, ph.dynamical_matrix, **kwargs)
+    assert band_structure_ref.degenerate_ids is None
+    degenerate_ids = band_structure.degenerate_ids
+    assert degenerate_ids is not None
+    for freqs, freqs_ref, ids in zip(
+        band_structure.frequencies,
+        band_structure_ref.frequencies,
+        degenerate_ids,
+        strict=True,
+    ):
+        if is_band_connection:
+            np.testing.assert_allclose(
+                np.sort(freqs, axis=1), np.sort(freqs_ref, axis=1), atol=1e-6
+            )
+        else:
+            np.testing.assert_allclose(freqs, freqs_ref, atol=1e-6)
+        for freqs_q, ids_q in zip(freqs, ids, strict=True):
+            np.testing.assert_array_equal(ids_q[ids_q], ids_q)
+            assert (ids_q <= np.arange(len(ids_q))).all()
+            np.testing.assert_allclose(freqs_q, freqs_q[ids_q], atol=1e-5)
+    freqs_at_G = band_structure.frequencies[1][-1]
+    ids_at_G = degenerate_ids[1][-1]
+    num_set_members = [np.count_nonzero(ids_at_G == i) for i in ids_at_G]
+    lo_band = np.argmax(freqs_at_G)
+    assert num_set_members[lo_band] == 1
+    assert freqs_at_G[lo_band] > 7
+
+
+def test_get_reordered_degenerate_ids():
+    """Test the degenerate ids of reordered bands."""
+    ids = np.array([0, 0, 2, 3, 3, 3], dtype="int64")
+    band_order = [2, 0, 3, 1, 5, 4]
+    np.testing.assert_array_equal(
+        _get_reordered_degenerate_ids(ids, band_order), [0, 1, 2, 1, 2, 2]
+    )
+
+
+def test_Phonopy_run_band_structure_is_symmetry_adapted():
+    """Test that run_band_structure uses is_symmetry_adapted of Phonopy."""
+    ph = phonopy.load(
+        cwd / "phonopy_disp_NaCl.yaml",
+        force_sets_filename=cwd / "FORCE_SETS_NaCl",
+        born_filename=cwd / "BORN_NaCl",
+        is_compact_fc=False,
+        is_symmetry_adapted=True,
+        log_level=0,
+    )
+    ph.run_band_structure(get_band_qpoints([[[0, 0, 0], [0.5, 0, 0.5]]], npoints=5))
+    assert ph.band_structure is not None
+    ids = ph.band_structure.degenerate_ids
+    assert ids is not None
+    np.testing.assert_array_equal(ids[0][1], [0, 0, 2, 3, 3, 5])
