@@ -11,7 +11,7 @@ from typing import Literal, TypedDict
 import numpy as np
 from numpy.typing import NDArray
 
-from phonopy._lang import have_phonors, log_dispatch, resolve_lang
+from phonopy._lang import log_dispatch, resolve_lang
 from phonopy.harmonic.dynmat_to_fc import DynmatToForceConstants
 from phonopy.structure.atoms import PhonopyAtoms
 from phonopy.structure.brillouin_zone import BrillouinZone
@@ -1357,7 +1357,7 @@ def get_dynamical_matrices_at_qpoints_py(
 def diagonalize_dynamical_matrices(
     dynmat: NDArray[np.cdouble],
     with_eigenvectors: bool = True,
-    lang: Literal["C", "Rust"] | None = None,
+    lang: Literal["C", "Python", "Rust"] = "Rust",  # REMOVE-AT-V5 "C"
 ) -> tuple[NDArray[np.double], NDArray[np.cdouble] | None]:
     """Diagonalize a batch of Hermitian dynamical matrices.
 
@@ -1368,9 +1368,9 @@ def diagonalize_dynamical_matrices(
     The ``sqrt`` / sign / unit conversion to phonon frequencies is left to
     the caller.
 
-    When ``phonors`` is available the batched Rust kernel
-    ``phonors.eigvalsh_batch`` is used (single-threaded per matrix, parallel
-    over q-points); otherwise NumPy is used.
+    With lang="Rust", the batched Rust kernel ``phonors.eigvalsh_batch``
+    is used (single-threaded per matrix, parallel over q-points);
+    otherwise NumPy is used.
 
     Parameters
     ----------
@@ -1379,11 +1379,11 @@ def diagonalize_dynamical_matrices(
         shape=(n_qpoints, num_band, num_band), dtype='cdouble', order='C'
     with_eigenvectors : bool, optional
         Return eigenvectors in addition to eigenvalues. Default is True.
-    lang : {"C", "Rust"}, optional
-        Backend override.  ``"Rust"`` selects ``phonors.eigvalsh_batch``
-        (falling back to NumPy when ``phonors`` is absent); ``"C"`` forces
-        the NumPy path.  When None (default), the Rust kernel is used if
-        ``phonors`` is importable.
+    lang : {"C", "Python", "Rust"}, optional
+        ``"Rust"`` selects ``phonors.eigvalsh_batch`` and ``"Python"``
+        the NumPy path.  ``"C"`` also selects the NumPy path, as there is
+        no C implementation; it is kept for compatibility.  Default is
+        ``"Rust"``.
 
     Returns
     -------
@@ -1394,8 +1394,7 @@ def diagonalize_dynamical_matrices(
         when ``with_eigenvectors`` is True; otherwise None.
 
     """
-    use_rust = have_phonors() if lang != "C" else False
-    if use_rust:
+    if lang == "Rust":
         return _diagonalize_dynamical_matrices_rust(dynmat, with_eigenvectors)
     return _diagonalize_dynamical_matrices_np(dynmat, with_eigenvectors)
 
