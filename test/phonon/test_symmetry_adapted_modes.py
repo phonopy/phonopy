@@ -11,18 +11,19 @@ import pytest
 
 import phonopy
 from phonopy import Phonopy
-from phonopy._lang import have_phonors
 from phonopy.harmonic.dynamical_matrix import (
     diagonalize_dynamical_matrices,
     get_dynamical_matrices_at_qpoints,
 )
 from phonopy.interface.vasp import read_vasp
 from phonopy.phonon.symmetry_adapted_modes import (
+    QPOINT_TOLERANCE,
     RANDOM_SEED,
     SymmetryAdaptedModes,
     _align,
     _get_characters,
     _get_little_group_of_nac_q_direction,
+    _get_little_groups_of_qpoints,
     _get_num_unitary,
     _get_random_hermitian_matrix,
     _get_space_group_data,
@@ -402,10 +403,6 @@ def _get_sets_of_ids(ids_at_q: np.ndarray) -> list[list[int]]:
 # (0.2, 0.3, 0.5) of P222_1
 _EXTRA_QPOINTS = [[0.2, 0.3, 0.5], [0.5, 0.3, 0.37], [0.2, 0.5, 0.37], [0.2, 0.3, 0.37]]
 
-_requires_phonors = pytest.mark.skipif(
-    not have_phonors(), reason="phonors is not installed"
-)
-
 
 def _assert_sets_are_consecutive(ids_at_q: np.ndarray, sets: list[list[int]]):
     assert [band for band_set in sets for band in band_set] == list(
@@ -414,7 +411,7 @@ def _assert_sets_are_consecutive(ids_at_q: np.ndarray, sets: list[list[int]]):
     assert all(ids_at_q[band_set[0]] == band_set[0] for band_set in sets)
 
 
-@pytest.mark.parametrize("lang", ["C", pytest.param("Rust", marks=_requires_phonors)])
+@pytest.mark.parametrize("lang", ["Python", "Rust"])
 def test_diagonalize_dynamical_matrices_by_symmetry(case, lang):
     """Test diagonalize_dynamical_matrices_by_symmetry against SymmetryAdaptedModes.
 
@@ -505,7 +502,6 @@ def _assert_ids_agree_up_to_ties(
         assert sorted(dims) == sorted(expected_dims)
 
 
-@_requires_phonors
 @pytest.mark.parametrize("with_time_reversal", [True, False])
 def test_diagonalize_dynamical_matrices_by_symmetry_rust_and_python(
     case, with_time_reversal
@@ -523,7 +519,7 @@ def test_diagonalize_dynamical_matrices_by_symmetry_rust_and_python(
     dms = _get_dynamical_matrices(phonon, qpoints)
     args = (dms, qpoints, phonon.primitive, phonon.primitive_symmetry)
     vals_py, vecs_py, ids_py = diagonalize_dynamical_matrices_by_symmetry(
-        *args, with_time_reversal=with_time_reversal, lang="C"
+        *args, with_time_reversal=with_time_reversal, lang="Python"
     )
     vals_rs, vecs_rs, ids_rs = diagonalize_dynamical_matrices_by_symmetry(
         *args, with_time_reversal=with_time_reversal, lang="Rust"
@@ -541,7 +537,6 @@ def test_diagonalize_dynamical_matrices_by_symmetry_rust_and_python(
             np.testing.assert_allclose(p_rs, p_py, atol=1e-8, err_msg=f"q={q}")
 
 
-@_requires_phonors
 def test_rust_path_retries_reducible_subspaces(case, monkeypatch):
     """Test the phonors path reruns the q-points with reducible subspaces.
 
@@ -578,7 +573,6 @@ def test_rust_path_retries_reducible_subspaces(case, monkeypatch):
         )
 
 
-@_requires_phonors
 def test_rust_path_with_every_seed_reducible_raises(case, monkeypatch):
     """Test RuntimeError on the phonors path when every Y gives reducible ones."""
     phonon, qpoints = case
@@ -648,7 +642,7 @@ def test_little_group_of_nac_q_direction(ph_nac, nac_q_direction):
     assert (deviations[members] < 1e-8).all()
 
 
-@pytest.mark.parametrize("lang", ["C", pytest.param("Rust", marks=_requires_phonors)])
+@pytest.mark.parametrize("lang", ["Python", "Rust"])
 @pytest.mark.parametrize("nac_q_direction", _NAC_Q_DIRECTIONS)
 def test_diagonalize_dynamical_matrices_by_symmetry_with_nac_q_direction(
     ph_nac, nac_q_direction, lang
@@ -682,3 +676,38 @@ def test_diagonalize_dynamical_matrices_by_symmetry_with_nac_q_direction(
         *args, lang=lang
     )
     np.testing.assert_array_equal(ids[1], ids_without_direction[1])
+
+
+@pytest.mark.parametrize("with_time_reversal", [True, False])
+def test_get_little_groups_of_qpoints_rust_and_python(case, with_time_reversal):
+    """Test phonors.get_little_groups_of_qpoints against the NumPy path.
+
+    The q-points are those of the case, the extra ones, a 6x6x6 grid, and
+    the grid moved in each component by 0.5 and 2 times QPOINT_TOLERANCE
+    with random signs, away from the tolerance itself where round-off could
+    decide.
+
+    """
+    phonon, qpoints = case
+    grid = np.array(list(itertools.product(range(6), repeat=3)), dtype="double") / 6
+    rng = np.random.default_rng(0)
+    signs = rng.choice([-1.0, 1.0], size=(2,) + grid.shape)
+    all_qpoints = np.vstack(
+        [
+            qpoints,
+            _EXTRA_QPOINTS,
+            grid,
+            grid + 0.5 * QPOINT_TOLERANCE * signs[0],
+            grid + 2 * QPOINT_TOLERANCE * signs[1],
+        ]
+    )
+    data = _get_space_group_data(phonon.primitive, phonon.primitive_symmetry)
+    args = (all_qpoints, data.inverse_rotations, with_time_reversal)
+    is_unitary_py, is_antiunitary_py = _get_little_groups_of_qpoints(
+        *args, lang="Python"
+    )
+    is_unitary_rs, is_antiunitary_rs = _get_little_groups_of_qpoints(*args, lang="Rust")
+    assert is_unitary_py.sum(axis=1).max() > 1
+    assert (~is_unitary_py).any()
+    np.testing.assert_array_equal(is_unitary_rs, is_unitary_py)
+    np.testing.assert_array_equal(is_antiunitary_rs, is_antiunitary_py)

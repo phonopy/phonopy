@@ -8,7 +8,6 @@ import pytest
 from numpy.typing import NDArray
 
 from phonopy import Phonopy
-from phonopy._lang import have_phonors
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     DynamicalMatrixGL,
@@ -1172,7 +1171,6 @@ _PARITY_QPOINTS = np.array(
 )
 
 
-@pytest.mark.skipif(not have_phonors(), reason="phonors is not installed")
 @pytest.mark.parametrize("ph_fixture", ["ph_nacl", "ph_si"])
 def test_diagonalize_dynamical_matrices_phonors_vs_numpy(
     ph_fixture: str, request: pytest.FixtureRequest
@@ -1187,7 +1185,7 @@ def test_diagonalize_dynamical_matrices_phonors_vs_numpy(
     dynmat = get_dynamical_matrices_at_qpoints(ph.dynamical_matrix, _PARITY_QPOINTS)
 
     w_np, v_np = diagonalize_dynamical_matrices(
-        dynmat, with_eigenvectors=True, lang="C"
+        dynmat, with_eigenvectors=True, lang="Python"
     )
     w_rs, v_rs = diagonalize_dynamical_matrices(
         dynmat, with_eigenvectors=True, lang="Rust"
@@ -1207,7 +1205,6 @@ def test_diagonalize_dynamical_matrices_phonors_vs_numpy(
     np.testing.assert_allclose(w_np, w_rs_vals, atol=1e-8)
 
 
-@pytest.mark.skipif(not have_phonors(), reason="phonors is not installed")
 def test_diagonalize_dynamical_matrices_non_destructive(ph_nacl: Phonopy):
     """The phonors path must not modify its input dynamical matrices."""
     dynmat = get_dynamical_matrices_at_qpoints(
