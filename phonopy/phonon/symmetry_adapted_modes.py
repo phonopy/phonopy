@@ -29,11 +29,12 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TypeAlias
+from typing import Literal, TypeAlias
 
 import numpy as np
 from numpy.typing import NDArray
 
+from phonopy._lang import have_phonors
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     diagonalize_dynamical_matrices,
@@ -521,19 +522,22 @@ def _sqrtm(mat: NDArray[np.double], inv: bool = False) -> NDArray[np.double]:
 
 def _eigh(
     mats: list[NDArray[np.cdouble]],
+    lang: Literal["C", "Rust"] | None = None,
 ) -> list[tuple[NDArray[np.double], NDArray[np.cdouble]]]:
     """Return eigenvalues and eigenvectors of Hermitian matrices.
 
     Matrices of the same size are diagonalized together by one call of
     ``diagonalize_dynamical_matrices``, which uses the solver of phonors when
-    it is available.  As by numpy.linalg.eigh, the eigenvalues are in
-    ascending order and the eigenvectors are in columns.
+    it is available and lang is not "C".  As by numpy.linalg.eigh, the
+    eigenvalues are in ascending order and the eigenvectors are in columns.
 
     Parameters
     ----------
     mats : list of ndarray
         Hermitian matrices.  Each has shape=(n, n), dtype=cdouble, where n
         may differ between the matrices.
+    lang : {"C", "Rust"} or None, optional
+        Passed to ``diagonalize_dynamical_matrices``.
 
     Returns
     -------
@@ -545,7 +549,7 @@ def _eigh(
     for size in sorted({len(mat) for mat in mats}):
         indices = [i for i, mat in enumerate(mats) if len(mat) == size]
         vals, vecs = diagonalize_dynamical_matrices(
-            np.array([mats[i] for i in indices], dtype="cdouble")
+            np.array([mats[i] for i in indices], dtype="cdouble"), lang=lang
         )
         assert vecs is not None
         for i, vals_i, vecs_i in zip(indices, vals, vecs, strict=True):
@@ -1295,11 +1299,112 @@ def _get_random_hermitian_matrix(
     return (y + y.conj().T) / 2
 
 
+def _get_irreducibility_error(
+    failed_qpoints: Sequence[NDArray[np.double]] | NDArray[np.double],
+) -> RuntimeError:
+    """Return the error for q-points without irreducible subspaces."""
+    return RuntimeError(
+        "Irreducible subspaces were not found at q-points "
+        f"{[np.array(q).tolist() for q in failed_qpoints]} with "
+        f"{MAX_RANDOM_MATRICES} random matrices.  The symmetry operations may "
+        "not form a group to round-off."
+    )
+
+
+def _run_symmetry_adapted_modes_rust(
+    qpoints: NDArray[np.double],
+    dynamical_matrices: NDArray[np.cdouble],
+    is_unitary: NDArray[np.bool_],
+    is_antiunitary: NDArray[np.bool_],
+    data: _SpaceGroupData,
+) -> tuple[NDArray[np.double], NDArray[np.cdouble], NDArray[np.int64]]:
+    """Return the modes of _run_modes with align=False by phonors.
+
+    phonors.run_symmetry_adapted_modes runs steps 1-4 and 6 of the class
+    docstring of SymmetryAdaptedModes for each q-point with one matrix Y,
+    in parallel over the q-points, and reports whether the subspaces were
+    irreducible.  The retry with another Y is done here, by the rule of
+    _run_modes: the q-points whose subspaces were not irreducible are run
+    again with Y drawn with RANDOM_SEED + 1, RANDOM_SEED + 2, ..., up to
+    MAX_RANDOM_MATRICES matrices Y in all.
+
+    Parameters
+    ----------
+    qpoints : ndarray
+        shape=(num_qpoints, 3), dtype=double
+    dynamical_matrices : ndarray
+        C-type dynamical matrix at each q-point.
+        shape=(num_qpoints, num_band, num_band), dtype=cdouble
+    is_unitary, is_antiunitary : ndarray
+        Rows of _get_little_group_masks for the q-points.
+        shape=(num_qpoints, num_operations), dtype=bool
+    data : _SpaceGroupData
+        Space group of the primitive cell.
+
+    Returns
+    -------
+    eigenvalues : ndarray
+        shape=(num_qpoints, num_band), dtype=double
+    eigenvectors : ndarray
+        shape=(num_qpoints, num_band, num_band), dtype=cdouble
+    degenerate_ids : ndarray
+        shape=(num_qpoints, num_band), dtype=int64
+
+    Raises
+    ------
+    RuntimeError
+        When a subspace is not irreducible with any of the matrices Y.
+
+    """
+    import phonors  # type: ignore[import-untyped]
+
+    num_qpoints, num_band = dynamical_matrices.shape[:2]
+    eigenvalues = np.zeros((num_qpoints, num_band), dtype="double")
+    eigenvectors = np.zeros((num_qpoints, num_band, num_band), dtype="cdouble")
+    degenerate_ids = np.zeros((num_qpoints, num_band), dtype="int64")
+    remaining = np.arange(num_qpoints)
+    for attempt in range(MAX_RANDOM_MATRICES):
+        if len(remaining) == 0:
+            break
+        vals = np.zeros((len(remaining), num_band), dtype="double")
+        vecs = np.zeros((len(remaining), num_band, num_band), dtype="cdouble")
+        ids = np.zeros((len(remaining), num_band), dtype="int64")
+        is_irreducible = np.zeros(len(remaining), dtype=bool)
+        phonors.run_symmetry_adapted_modes(
+            vals,
+            vecs,
+            ids,
+            is_irreducible,
+            np.ascontiguousarray(qpoints[remaining], dtype="double"),
+            np.ascontiguousarray(dynamical_matrices[remaining], dtype="cdouble"),
+            _get_random_hermitian_matrix(num_band, RANDOM_SEED + attempt),
+            np.ascontiguousarray(is_unitary[remaining], dtype=bool),
+            np.ascontiguousarray(is_antiunitary[remaining], dtype=bool),
+            np.ascontiguousarray(data.rotations_cartesian, dtype="double"),
+            np.ascontiguousarray(data.inverse_rotations, dtype="double"),
+            np.ascontiguousarray(data.translations, dtype="double"),
+            np.ascontiguousarray(data.permutations, dtype="int64"),
+            np.ascontiguousarray(data.positions, dtype="double"),
+            SUBSPACE_TOLERANCE,
+            CHARACTER_TOLERANCE,
+            IRREDUCIBILITY_TOLERANCE,
+        )
+        done = remaining[is_irreducible]
+        eigenvalues[done] = vals[is_irreducible]
+        eigenvectors[done] = vecs[is_irreducible]
+        degenerate_ids[done] = ids[is_irreducible]
+        remaining = remaining[~is_irreducible]
+    if len(remaining) > 0:
+        raise _get_irreducibility_error(qpoints[remaining])
+    return eigenvalues, eigenvectors, degenerate_ids
+
+
 def _run_modes(
     operations_list: list[list[LittleGroupOperation]],
     dynamical_matrices: Sequence[NDArray[np.cdouble]] | NDArray[np.cdouble],
     qpoints: Sequence[NDArray[np.double]] | NDArray[np.double],
     align: bool,
+    lang: Literal["C", "Rust"] | None = None,
 ) -> list[_Modes]:
     """Return the modes of SymmetryAdaptedModes at q-points computed together.
 
@@ -1330,6 +1435,8 @@ def _run_modes(
         q-points, used only in the error message.
     align : bool
         Run step 5.
+    lang : {"C", "Rust"} or None, optional
+        Passed to _eigh.
 
     Returns
     -------
@@ -1362,22 +1469,18 @@ def _run_modes(
                 operations_list[i], np.array([random_matrix, dynamical_matrices[i]])
             )
             random_matrix_syms.append(random_matrix_sym)
-        x_eigenpairs = _eigh(random_matrix_syms)
+        x_eigenpairs = _eigh(random_matrix_syms, lang=lang)
         for i, (x_vals, x_vecs) in zip(undecomposed, x_eigenpairs, strict=True):
             decompositions[i] = _get_irreducible_decomposition(
                 operations_list[i], num_unitaries[i], x_vals, x_vecs
             )
     failed_qpoints = [
-        np.array(q).tolist()
+        q
         for q, decomposition in zip(qpoints, decompositions, strict=True)
         if decomposition is None
     ]
     if failed_qpoints:
-        raise RuntimeError(
-            f"Irreducible subspaces were not found at q-points {failed_qpoints} "
-            f"with {MAX_RANDOM_MATRICES} random matrices.  The symmetry "
-            "operations may not form a group to round-off."
-        )
+        raise _get_irreducibility_error(failed_qpoints)
 
     # Step 4
     irrep_types_list = []
@@ -1392,7 +1495,7 @@ def _run_modes(
         irrep_types_list.append(irrep_types)
         bases_list.append(bases)
         blocks_list.append([basis.conj().T @ kept_dm_sym @ basis for basis in bases])
-    eigenpairs = _eigh([block for blocks in blocks_list for block in blocks])
+    eigenpairs = _eigh([block for blocks in blocks_list for block in blocks], lang=lang)
 
     # Rest of step 4 and steps 5 and 6
     modes_list = []
@@ -1420,6 +1523,7 @@ def diagonalize_dynamical_matrices_by_symmetry(
     primitive: PhonopyAtoms,
     primitive_symmetry: Symmetry,
     with_time_reversal: bool = True,
+    lang: Literal["C", "Rust"] | None = None,
 ) -> tuple[NDArray[np.double], NDArray[np.cdouble], NDArray[np.int64]]:
     """Diagonalize dynamical matrices and give the degenerate sets by symmetry.
 
@@ -1432,7 +1536,9 @@ def diagonalize_dynamical_matrices_by_symmetry(
     of SymmetryAdaptedModes are run for all of them together, and the
     eigenvalues, eigenvectors and sets are those of SymmetryAdaptedModes,
     i.e., of D_sym of step 1.  Bands of different sets are told apart also
-    when their eigenvalues agree to round-off.
+    when their eigenvalues agree to round-off.  The steps are run by
+    phonors.run_symmetry_adapted_modes when phonors is used, and by
+    _run_modes otherwise.
 
     Parameters
     ----------
@@ -1450,6 +1556,10 @@ def diagonalize_dynamical_matrices_by_symmetry(
         Symmetry of the primitive cell.
     with_time_reversal : bool, optional
         Include antiunitary operations.  Default is True.
+    lang : {"C", "Rust"} or None, optional
+        With "C", phonors is not used, and the steps and the eigensolver
+        run in Python and NumPy.  Otherwise phonors is used when it is
+        importable.  Default is None.
 
     Returns
     -------
@@ -1483,11 +1593,26 @@ def diagonalize_dynamical_matrices_by_symmetry(
     eigenvectors = np.zeros((len(_qpoints), num_band, num_band), dtype="cdouble")
     degenerate_ids = np.tile(np.arange(num_band, dtype="int64"), (len(_qpoints), 1))
     if len(trivial) > 0:
-        vals, vecs = diagonalize_dynamical_matrices(dynamical_matrices[trivial])
+        vals, vecs = diagonalize_dynamical_matrices(
+            dynamical_matrices[trivial], lang=lang
+        )
         assert vecs is not None
         eigenvalues[trivial] = vals
         eigenvectors[trivial] = vecs
-    if len(nontrivial) > 0:
+    use_rust = have_phonors() and lang != "C"
+    if len(nontrivial) > 0 and use_rust:
+        (
+            eigenvalues[nontrivial],
+            eigenvectors[nontrivial],
+            degenerate_ids[nontrivial],
+        ) = _run_symmetry_adapted_modes_rust(
+            _qpoints[nontrivial],
+            dynamical_matrices[nontrivial],
+            is_unitary[nontrivial],
+            is_antiunitary[nontrivial],
+            data,
+        )
+    elif len(nontrivial) > 0:
         operations_list = [
             _get_little_group_operations(
                 _qpoints[i], data, is_unitary[i], is_antiunitary[i]
@@ -1499,6 +1624,7 @@ def diagonalize_dynamical_matrices_by_symmetry(
             dynamical_matrices[nontrivial],
             _qpoints[nontrivial],
             align=False,
+            lang=lang,
         )
         for i, modes in zip(nontrivial, modes_list, strict=True):
             eigenvalues[i] = modes.eigenvalues

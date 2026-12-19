@@ -11,6 +11,7 @@ import pytest
 
 import phonopy
 from phonopy import Phonopy
+from phonopy._lang import have_phonors
 from phonopy.harmonic.dynamical_matrix import (
     diagonalize_dynamical_matrices,
     get_dynamical_matrices_at_qpoints,
@@ -399,6 +400,10 @@ def _get_sets_of_ids(ids_at_q: np.ndarray) -> list[list[int]]:
 # (0.2, 0.3, 0.5) of P222_1
 _EXTRA_QPOINTS = [[0.2, 0.3, 0.5], [0.5, 0.3, 0.37], [0.2, 0.5, 0.37], [0.2, 0.3, 0.37]]
 
+_requires_phonors = pytest.mark.skipif(
+    not have_phonors(), reason="phonors is not installed"
+)
+
 
 def _assert_sets_are_consecutive(ids_at_q: np.ndarray, sets: list[list[int]]):
     assert [band for band_set in sets for band in band_set] == list(
@@ -407,20 +412,27 @@ def _assert_sets_are_consecutive(ids_at_q: np.ndarray, sets: list[list[int]]):
     assert all(ids_at_q[band_set[0]] == band_set[0] for band_set in sets)
 
 
-def test_diagonalize_dynamical_matrices_by_symmetry(case):
+@pytest.mark.parametrize("lang", ["C", pytest.param("Rust", marks=_requires_phonors)])
+def test_diagonalize_dynamical_matrices_by_symmetry(case, lang):
     """Test diagonalize_dynamical_matrices_by_symmetry against SymmetryAdaptedModes.
 
-    The sets correspond one to one to those of SymmetryAdaptedModes, also
-    for the acoustic modes at Gamma.  The eigenvectors are those of D_sym,
-    so they agree with the eigenvectors of the dynamical matrix to
-    round-off of the force constants.
+    The sets have the dimensions of those of SymmetryAdaptedModes, and each
+    set lies in the span of the sets of SymmetryAdaptedModes of one type
+    (equal characters), so that bands of different irreps stay apart also
+    for the acoustic modes at Gamma.  A set is not compared with one set of
+    SymmetryAdaptedModes, because the round-off differs between lang and
+    SymmetryAdaptedModes: it decides the order of sets whose eigenvalues
+    agree to round-off, and how sets of the same type with such eigenvalues
+    are mixed, e.g., the two acoustic sets of irrep B at Gamma of P2.  The
+    eigenvectors are those of D_sym, so they agree with the eigenvectors of
+    the dynamical matrix to round-off of the force constants.
 
     """
     phonon, qpoints = case
     qpoints = list(qpoints) + _EXTRA_QPOINTS
     dms = _get_dynamical_matrices(phonon, qpoints)
     eigvals, eigvecs, ids = diagonalize_dynamical_matrices_by_symmetry(
-        dms, qpoints, phonon.primitive, phonon.primitive_symmetry
+        dms, qpoints, phonon.primitive, phonon.primitive_symmetry, lang=lang
     )
     ref_eigvals, _ = diagonalize_dynamical_matrices(dms)
     np.testing.assert_allclose(eigvals, ref_eigvals, atol=1e-8)
@@ -431,8 +443,149 @@ def test_diagonalize_dynamical_matrices_by_symmetry(case):
         sets = _get_sets_of_ids(ids_at_q)
         _assert_sets_are_consecutive(ids_at_q, sets)
         modes = _get_modes(phonon, q)
-        assert [len(s) for s in sets] == [len(s) for s in modes.degenerate_sets]
+        assert sorted(len(s) for s in sets) == sorted(
+            len(s) for s in modes.degenerate_sets
+        ), f"q={q}"
         overlaps = np.abs(modes.eigenvectors.conj().T @ vecs) ** 2
-        for band_set, expected_set in zip(sets, modes.degenerate_sets, strict=True):
-            weight = overlaps[np.ix_(expected_set, band_set)].sum()
-            assert weight == pytest.approx(len(band_set), abs=1e-8), f"q={q}"
+        for band_set in sets:
+            weights = np.array(
+                [
+                    overlaps[np.ix_(expected_set, band_set)].sum()
+                    for expected_set in modes.degenerate_sets
+                ]
+            )
+            inside = np.flatnonzero(weights > 1e-8)
+            assert weights[inside].sum() == pytest.approx(len(band_set), abs=1e-8)
+            chars = modes.characters[inside]
+            assert np.abs(chars - chars[0]).max() < 1e-5, f"q={q}"
+
+
+def _get_groups_of_equal_eigenvalues(vals: np.ndarray) -> list[tuple[int, int]]:
+    """Return (start, end) of the groups of bands of equal eigenvalue.
+
+    Neighbouring eigenvalues closer than 1e-10 * max(max|vals|, 1) are in
+    one group.
+
+    """
+    tolerance = 1e-10 * max(np.abs(vals).max(), 1.0)
+    bounds = [0] + [i for i in range(1, len(vals)) if vals[i] - vals[i - 1] > tolerance]
+    bounds.append(len(vals))
+    return list(itertools.pairwise(bounds))
+
+
+def _get_projectors_of_equal_eigenvalues(
+    vals: np.ndarray, vecs: np.ndarray
+) -> list[np.ndarray]:
+    """Return the projectors onto groups of bands of equal eigenvalue."""
+    return [
+        vecs[:, start:end] @ vecs[:, start:end].conj().T
+        for start, end in _get_groups_of_equal_eigenvalues(vals)
+    ]
+
+
+def _assert_ids_agree_up_to_ties(
+    ids_at_q: np.ndarray, expected_ids_at_q: np.ndarray, vals: np.ndarray
+):
+    """Assert that two degenerate ids at a q-point agree up to ties.
+
+    A set starts at the first band of each group of equal eigenvalue in
+    both, and the dimensions of the sets in a group agree.  The order of
+    the sets in a group depends on round-off, e.g., the 1-dim and 2-dim
+    acoustic sets at Gamma of P4_1 with time reversal.  Where a group has
+    one set, this is the equality of the ids.
+
+    """
+    for start, end in _get_groups_of_equal_eigenvalues(vals):
+        assert ids_at_q[start] == start
+        assert expected_ids_at_q[start] == start
+        dims = np.unique(ids_at_q[start:end], return_counts=True)[1]
+        expected_dims = np.unique(expected_ids_at_q[start:end], return_counts=True)[1]
+        assert sorted(dims) == sorted(expected_dims)
+
+
+@_requires_phonors
+@pytest.mark.parametrize("with_time_reversal", [True, False])
+def test_diagonalize_dynamical_matrices_by_symmetry_rust_and_python(
+    case, with_time_reversal
+):
+    """Test the phonors path against the Python path.
+
+    The eigenvalues agree to round-off.  The basis inside a set and the
+    order of sets whose eigenvalues agree to round-off depend on round-off,
+    so the ids are compared up to that order, and the eigenvectors through
+    the projectors onto the groups of bands of equal eigenvalue.
+
+    """
+    phonon, qpoints = case
+    qpoints = list(qpoints) + _EXTRA_QPOINTS
+    dms = _get_dynamical_matrices(phonon, qpoints)
+    args = (dms, qpoints, phonon.primitive, phonon.primitive_symmetry)
+    vals_py, vecs_py, ids_py = diagonalize_dynamical_matrices_by_symmetry(
+        *args, with_time_reversal=with_time_reversal, lang="C"
+    )
+    vals_rs, vecs_rs, ids_rs = diagonalize_dynamical_matrices_by_symmetry(
+        *args, with_time_reversal=with_time_reversal, lang="Rust"
+    )
+    np.testing.assert_allclose(vals_rs, vals_py, atol=1e-12)
+    for q, v_py, e_py, e_rs, i_py, i_rs in zip(
+        qpoints, vals_py, vecs_py, vecs_rs, ids_py, ids_rs, strict=True
+    ):
+        _assert_ids_agree_up_to_ties(i_rs, i_py, v_py)
+        for p_py, p_rs in zip(
+            _get_projectors_of_equal_eigenvalues(v_py, e_py),
+            _get_projectors_of_equal_eigenvalues(v_py, e_rs),
+            strict=True,
+        ):
+            np.testing.assert_allclose(p_rs, p_py, atol=1e-8, err_msg=f"q={q}")
+
+
+@_requires_phonors
+def test_rust_path_retries_reducible_subspaces(case, monkeypatch):
+    """Test the phonors path reruns the q-points with reducible subspaces.
+
+    With the identity as Y for RANDOM_SEED, every subspace at every
+    q-point whose little group is not trivial is reducible, so phonors is
+    called again with RANDOM_SEED + 1.  The order of sets of the same
+    eigenvalue to round-off, such as the acoustic sets at Gamma, depends on
+    Y, so the dimensions of the sets are compared in sorted order.
+
+    """
+    phonon, qpoints = case
+    dms = _get_dynamical_matrices(phonon, qpoints)
+    args = (dms, qpoints, phonon.primitive, phonon.primitive_symmetry)
+    expected_vals, _, expected_ids = diagonalize_dynamical_matrices_by_symmetry(
+        *args, lang="Rust"
+    )
+    seeds = []
+    get_matrix = _identity_for_seeds({RANDOM_SEED})
+
+    def get_matrix_recording_seeds(num_band, seed=RANDOM_SEED):
+        seeds.append(seed)
+        return get_matrix(num_band, seed)
+
+    monkeypatch.setattr(
+        "phonopy.phonon.symmetry_adapted_modes._get_random_hermitian_matrix",
+        get_matrix_recording_seeds,
+    )
+    vals, _, ids = diagonalize_dynamical_matrices_by_symmetry(*args, lang="Rust")
+    assert seeds == [RANDOM_SEED, RANDOM_SEED + 1]
+    np.testing.assert_allclose(vals, expected_vals, atol=1e-10)
+    for ids_at_q, expected_ids_at_q in zip(ids, expected_ids, strict=True):
+        assert sorted(len(s) for s in _get_sets_of_ids(ids_at_q)) == sorted(
+            len(s) for s in _get_sets_of_ids(expected_ids_at_q)
+        )
+
+
+@_requires_phonors
+def test_rust_path_with_every_seed_reducible_raises(case, monkeypatch):
+    """Test RuntimeError on the phonors path when every Y gives reducible ones."""
+    phonon, qpoints = case
+    dms = _get_dynamical_matrices(phonon, qpoints)
+    monkeypatch.setattr(
+        "phonopy.phonon.symmetry_adapted_modes._get_random_hermitian_matrix",
+        _identity_for_seeds(set(range(RANDOM_SEED, RANDOM_SEED + 100))),
+    )
+    with pytest.raises(RuntimeError, match="Irreducible subspaces were not found"):
+        diagonalize_dynamical_matrices_by_symmetry(
+            dms, qpoints, phonon.primitive, phonon.primitive_symmetry, lang="Rust"
+        )
