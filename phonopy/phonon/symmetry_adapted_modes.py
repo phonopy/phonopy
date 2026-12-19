@@ -27,6 +27,7 @@ in doc/symmetry-adapted-modes.md and doc/phonon-irreps.md.  In short:
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal, TypeAlias
@@ -36,8 +37,11 @@ from numpy.typing import NDArray
 
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
+    DynamicalMatrixGL,
     DynamicalMatrixNAC,
+    DynamicalMatrixWang,
     diagonalize_dynamical_matrices,
+    get_dynamical_matrices_at_qpoints,
 )
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.atoms import PhonopyAtoms
@@ -207,6 +211,36 @@ class LittleGroupOperation:
             inverse[None, None, :, None],
             cart[None, None, None, :],
         ].reshape(mat.shape)
+
+
+def is_symmetry_adapted_available(
+    dynamical_matrix: DynamicalMatrix,
+    primitive_symmetry: Symmetry,
+) -> bool:
+    """Return whether diagonalize_dynamical_matrices_by_symmetry can be used.
+
+    It cannot be used with the NAC method of Wang, nor with a primitive cell
+    whose symmetry operations outnumber its rotations.  A warning is given
+    then.
+
+    """
+    num_ops = len(primitive_symmetry.symmetry_operations["rotations"])
+    num_rotations = len(primitive_symmetry.pointgroup_operations)
+    message = None
+    if isinstance(dynamical_matrix, DynamicalMatrixWang):
+        message = (
+            "is_symmetry_adapted is not used with the NAC method of Wang. "
+            "Use the method of Gonze and Lee."
+        )
+    elif num_ops != num_rotations:
+        message = (
+            "is_symmetry_adapted is not used: the primitive cell has "
+            f"{num_ops} symmetry operations for {num_rotations} rotations, "
+            "so it is not primitive."
+        )
+    if message is not None:
+        warnings.warn(message, RuntimeWarning, stacklevel=3)
+    return message is None
 
 
 def get_little_group_operations(
@@ -1714,3 +1748,70 @@ def diagonalize_dynamical_matrices_by_symmetry(
             for band_set in modes.degenerate_sets:
                 degenerate_ids[i, band_set] = band_set[0]
     return eigenvalues, eigenvectors, degenerate_ids
+
+
+def get_phonons_at_qpoints_by_symmetry(
+    dm: DynamicalMatrix | DynamicalMatrixWang | DynamicalMatrixGL,
+    qpoints: NDArray[np.double],
+    frequency_factor_to_THz: float,
+    primitive_symmetry: Symmetry,
+    nac_q_direction: NDArray[np.double] | None = None,
+    lang: Literal["C", "Rust"] | None = None,
+) -> tuple[NDArray[np.double], NDArray[np.cdouble], NDArray[np.int64]]:
+    """Return frequencies, eigenvectors and degenerate ids at q-points.
+
+    Counterpart of ``get_phonons_at_qpoints``.  The dynamical matrices built
+    by ``get_dynamical_matrices_at_qpoints`` are diagonalized by
+    ``diagonalize_dynamical_matrices_by_symmetry`` with time reversal, and
+    the eigenvalues are converted to frequencies by sqrt(|eigenvalue|) *
+    sign(eigenvalue) * frequency_factor_to_THz.
+
+    Parameters
+    ----------
+    dm : DynamicalMatrix
+        DynamicalMatrix instance of the primitive cell ``dm.primitive``.
+    qpoints : ndarray
+        q-points in reduced coordinates.  shape=(n_qpoints, 3)
+    frequency_factor_to_THz : float
+        Factor that converts sqrt of eigenvalues to frequencies in THz.
+    primitive_symmetry : Symmetry
+        Symmetry of ``dm.primitive``.
+    nac_q_direction : ndarray, optional
+        Passed to both ``get_dynamical_matrices_at_qpoints`` and
+        ``diagonalize_dynamical_matrices_by_symmetry``.  Default is None.
+    lang : {"C", "Rust"}, optional
+        Backend of building the dynamical matrices; ``dm.lang`` when None
+        (default).  They are diagonalized by phonors, as there is no C
+        implementation.
+
+    Returns
+    -------
+    frequencies : ndarray
+        Frequencies in THz.  Imaginary frequencies are given as negative
+        values.  shape=(n_qpoints, num_band), dtype='double'
+    eigenvectors : ndarray
+        Eigenvectors in columns.
+        shape=(n_qpoints, num_band, num_band), dtype='cdouble'
+    degenerate_ids : ndarray
+        Each band has the smallest band index of its set.
+        shape=(n_qpoints, num_band), dtype='int64'
+
+    """
+    dynamical_matrices = get_dynamical_matrices_at_qpoints(
+        dm, qpoints, nac_q_direction=nac_q_direction, lang=lang
+    )
+    eigenvalues, eigenvectors, degenerate_ids = (
+        diagonalize_dynamical_matrices_by_symmetry(
+            dynamical_matrices,
+            qpoints,
+            dm.primitive,
+            primitive_symmetry,
+            with_time_reversal=True,
+            nac_q_direction=nac_q_direction,
+            lang="Rust",
+        )
+    )
+    frequencies = (
+        np.sqrt(np.abs(eigenvalues)) * np.sign(eigenvalues) * frequency_factor_to_THz
+    )
+    return frequencies, eigenvectors, degenerate_ids

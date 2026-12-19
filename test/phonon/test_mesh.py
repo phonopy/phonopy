@@ -14,7 +14,9 @@ import h5py
 import numpy as np
 import pytest
 
+import phonopy
 from phonopy import Phonopy
+from phonopy.harmonic.dynamical_matrix import get_dynamical_matrices_at_qpoints
 from phonopy.phonon.mesh import (
     IterMesh,
     Mesh,
@@ -22,6 +24,8 @@ from phonopy.phonon.mesh import (
     MeshSymmetryFallbackWarning,
 )
 from phonopy.structure.atoms import PhonopyAtoms
+
+cwd = pathlib.Path(__file__).parent.parent
 
 freqs_full_fcsym_ref = [
     0.000000,
@@ -376,3 +380,125 @@ def test_mesh_no_fallback_on_uniform_tuple(agno2_cell: PhonopyAtoms):
         warnings.simplefilter("error", MeshSymmetryFallbackWarning)
         ph.init_mesh(mesh=[4, 4, 4])
     np.testing.assert_array_equal(ph.mesh.mesh_numbers, [4, 4, 4])
+
+
+def _get_mesh(
+    ph: Phonopy,
+    mesh_numbers: list[int],
+    is_gamma_center: bool,
+    is_symmetry_adapted: bool,
+) -> Mesh:
+    return Mesh(
+        ph.dynamical_matrix,
+        mesh_numbers,
+        is_gamma_center=is_gamma_center,
+        with_eigenvectors=True,
+        primitive_symmetry=ph.primitive_symmetry,
+        factor=ph.unit_conversion_factor,
+        is_symmetry_adapted=is_symmetry_adapted,
+    )
+
+
+@pytest.mark.parametrize("ph_name", ["ph_nacl", "ph_sno2", "ph_si"])
+@pytest.mark.parametrize(
+    "mesh_numbers,is_gamma_center", [([7, 7, 7], True), ([6, 6, 6], False)]
+)
+def test_Mesh_is_symmetry_adapted(
+    ph_name: str,
+    mesh_numbers: list[int],
+    is_gamma_center: bool,
+    request: pytest.FixtureRequest,
+):
+    """Test Mesh with is_symmetry_adapted against Mesh without it.
+
+    The frequencies agree, the eigenvectors diagonalize the dynamical
+    matrices, and degenerate_ids gives consecutive sets of equal
+    frequencies.  With Gamma in the mesh, some sets have two or more bands.
+
+    """
+    ph: Phonopy = request.getfixturevalue(ph_name)
+    mesh_ref = _get_mesh(ph, mesh_numbers, is_gamma_center, False)
+    assert mesh_ref.degenerate_ids is None
+    mesh = _get_mesh(ph, mesh_numbers, is_gamma_center, True)
+    ids = mesh.degenerate_ids
+    assert ids is not None
+    np.testing.assert_allclose(mesh.frequencies, mesh_ref.frequencies, atol=1e-6)
+
+    dynmats = get_dynamical_matrices_at_qpoints(ph.dynamical_matrix, mesh.qpoints)
+    eigvals = np.linalg.eigvalsh(dynmats)
+    vecs = mesh.eigenvectors
+    assert vecs is not None
+    reconstructed = np.einsum("qij,qj,qkj->qik", vecs, eigvals, vecs.conj())
+    np.testing.assert_allclose(
+        reconstructed, dynmats, atol=1e-8 * np.abs(dynmats).max()
+    )
+
+    bands = np.arange(ids.shape[1])
+    for ids_at_q, freqs_at_q in zip(ids, mesh.frequencies, strict=True):
+        assert ids_at_q[0] == 0
+        assert np.all((ids_at_q[1:] == bands[1:]) | (ids_at_q[1:] == ids_at_q[:-1]))
+        np.testing.assert_allclose(freqs_at_q, freqs_at_q[ids_at_q], atol=1e-6)
+    if is_gamma_center:
+        assert (ids != bands).any()
+
+
+def test_Mesh_is_symmetry_adapted_wang(ph_nacl_wang: Phonopy):
+    """Test that is_symmetry_adapted is not used with the NAC method of Wang."""
+    mesh_ref = _get_mesh(ph_nacl_wang, [7, 7, 7], True, False)
+    with pytest.warns(RuntimeWarning, match="NAC method of Wang"):
+        mesh = _get_mesh(ph_nacl_wang, [7, 7, 7], True, True)
+    assert mesh.degenerate_ids is None
+    np.testing.assert_array_equal(mesh.frequencies, mesh_ref.frequencies)
+
+
+@pytest.mark.parametrize("primitive_matrix", ["P", [[1, 0, 0], [0, 1, 0], [0, 0, 2]]])
+def test_Mesh_is_symmetry_adapted_non_primitive(primitive_matrix):
+    """Test that is_symmetry_adapted is not used for a non-primitive cell.
+
+    The conventional cell of NaCl keeps the point group, and the cell
+    doubled along c does not; both have pure translations.
+
+    """
+    ph = phonopy.load(
+        cwd / "phonopy_disp_NaCl.yaml",
+        force_sets_filename=cwd / "FORCE_SETS_NaCl",
+        primitive_matrix=primitive_matrix,
+        is_compact_fc=False,
+    )
+    mesh_ref = _get_mesh(ph, [4, 4, 4], True, False)
+    with pytest.warns(RuntimeWarning, match="is_symmetry_adapted is not used"):
+        mesh = _get_mesh(ph, [4, 4, 4], True, True)
+    assert mesh.degenerate_ids is None
+    np.testing.assert_array_equal(mesh.frequencies, mesh_ref.frequencies)
+
+
+def test_Mesh_is_symmetry_adapted_without_primitive_symmetry(ph_nacl: Phonopy):
+    """Test ValueError without primitive_symmetry."""
+    with pytest.raises(ValueError):
+        Mesh(ph_nacl.dynamical_matrix, [4, 4, 4], is_symmetry_adapted=True)
+
+
+def test_Phonopy_is_symmetry_adapted():
+    """Test is_symmetry_adapted of Phonopy.
+
+    It is given to phonopy.load, kept by copy, used by run_mesh, and not
+    used with use_iter_mesh.
+
+    """
+    ph = phonopy.load(
+        cwd / "phonopy_disp_NaCl.yaml",
+        force_sets_filename=cwd / "FORCE_SETS_NaCl",
+        born_filename=cwd / "BORN_NaCl",
+        is_compact_fc=False,
+        is_symmetry_adapted=True,
+    )
+    assert ph.is_symmetry_adapted
+    assert ph.copy().is_symmetry_adapted
+    ph.run_mesh([7, 7, 7], is_gamma_center=True)
+    ids = ph.mesh.degenerate_ids
+    assert ids is not None
+    assert (ids != np.arange(ids.shape[1])).any()
+
+    ph.init_mesh([4, 4, 4], use_iter_mesh=True)
+    assert isinstance(ph.mesh, IterMesh)
+    assert len([freqs for freqs, _ in ph.mesh]) == len(ph.mesh.qpoints)

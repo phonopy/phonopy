@@ -14,6 +14,7 @@ from phonopy import Phonopy
 from phonopy.harmonic.dynamical_matrix import (
     diagonalize_dynamical_matrices,
     get_dynamical_matrices_at_qpoints,
+    get_phonons_at_qpoints,
 )
 from phonopy.interface.vasp import read_vasp
 from phonopy.phonon.symmetry_adapted_modes import (
@@ -32,6 +33,7 @@ from phonopy.phonon.symmetry_adapted_modes import (
     _is_irreducible,
     diagonalize_dynamical_matrices_by_symmetry,
     get_little_group_operations,
+    get_phonons_at_qpoints_by_symmetry,
 )
 
 data_dir = pathlib.Path(__file__).parent
@@ -711,3 +713,36 @@ def test_get_little_groups_of_qpoints_rust_and_python(case, with_time_reversal):
     assert (~is_unitary_py).any()
     np.testing.assert_array_equal(is_unitary_rs, is_unitary_py)
     np.testing.assert_array_equal(is_antiunitary_rs, is_antiunitary_py)
+
+
+@pytest.mark.parametrize("nac_q_direction", [None, [1.0, 0.0, 0.0]])
+def test_get_phonons_at_qpoints_by_symmetry(ph_nacl: Phonopy, nac_q_direction):
+    """Test get_phonons_at_qpoints_by_symmetry.
+
+    The frequencies agree with get_phonons_at_qpoints, and the eigenvectors
+    and ids are those of diagonalize_dynamical_matrices_by_symmetry.
+
+    """
+    qpoints = np.array(
+        [[0, 0, 0], [0.1, 0.1, 0.1], [0.5, 0.5, 0.5], [0.2, 0.3, 0.0]], dtype="double"
+    )
+    direction = None if nac_q_direction is None else np.array(nac_q_direction)
+    dm = ph_nacl.dynamical_matrix
+    factor = ph_nacl.unit_conversion_factor
+    freqs, vecs, ids = get_phonons_at_qpoints_by_symmetry(
+        dm, qpoints, factor, ph_nacl.primitive_symmetry, nac_q_direction=direction
+    )
+    freqs_ref, _ = get_phonons_at_qpoints(
+        dm, qpoints, factor, nac_q_direction=direction, with_eigenvectors=False
+    )
+    np.testing.assert_allclose(freqs, freqs_ref, atol=1e-6)
+    dms = get_dynamical_matrices_at_qpoints(dm, qpoints, nac_q_direction=direction)
+    _, vecs_ref, ids_ref = diagonalize_dynamical_matrices_by_symmetry(
+        dms,
+        qpoints,
+        ph_nacl.primitive,
+        ph_nacl.primitive_symmetry,
+        nac_q_direction=direction,
+    )
+    np.testing.assert_array_equal(ids, ids_ref)
+    np.testing.assert_array_equal(vecs, vecs_ref)

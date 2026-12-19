@@ -19,6 +19,10 @@ from phonopy.harmonic.dynamical_matrix import (
 )
 from phonopy.phonon.grid import BZGrid, get_ir_grid_points, length2mesh
 from phonopy.phonon.group_velocity import GroupVelocity
+from phonopy.phonon.symmetry_adapted_modes import (
+    get_phonons_at_qpoints_by_symmetry,
+    is_symmetry_adapted_available,
+)
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.cells import Primitive
 from phonopy.structure.symmetry import Symmetry
@@ -512,6 +516,12 @@ class Mesh(MeshBase):
         Phonon group velocities at ir-grid points.
         shape=(ir-grid points, bands, 3)
         dtype='double'
+    degenerate_ids: ndarray or None
+        Degenerate sets found by symmetry at ir-grid points: each band has
+        the smallest band index of its set.  None when is_symmetry_adapted
+        is not used (see ``Mesh.__init__``).
+        shape=(ir-grid points, bands)
+        dtype='int64'
     More attributes from MeshBase should be watched.
 
     """
@@ -533,8 +543,24 @@ class Mesh(MeshBase):
         primitive_symmetry: Symmetry | None = None,
         factor: float | None = None,
         lang: Literal["C", "Rust"] | None = None,
+        is_symmetry_adapted: bool = False,
     ) -> None:
-        """Init method."""
+        """Init method.
+
+        With ``is_symmetry_adapted``, the dynamical matrices are
+        diagonalized by ``diagonalize_dynamical_matrices_by_symmetry``,
+        which needs ``primitive_symmetry``.  The bands are then ordered by
+        frequency and, within frequencies equal to round-off, grouped by
+        the degenerate sets found by symmetry, given in ``degenerate_ids``.
+        Time-reversal symmetry is used for the sets whatever
+        ``is_time_reversal`` is, which is only for the ir-grid points.
+
+        ``is_symmetry_adapted`` is not used, with a warning, when
+        ``is_symmetry_adapted_available`` returns False.
+
+        """
+        if is_symmetry_adapted and primitive_symmetry is None:
+            raise ValueError("is_symmetry_adapted needs primitive_symmetry.")
         super().__init__(
             dynamical_matrix,
             mesh,
@@ -551,6 +577,13 @@ class Mesh(MeshBase):
 
         self._group_velocity = group_velocity
         self._group_velocities: NDArray[np.double] | None = None
+        self._is_symmetry_adapted = False
+        if is_symmetry_adapted:
+            assert primitive_symmetry is not None
+            self._is_symmetry_adapted = is_symmetry_adapted_available(
+                dynamical_matrix, primitive_symmetry
+            )
+        self._degenerate_ids: NDArray[np.int64] | None = None
 
     def __iter__(self) -> Mesh:
         """Define iterator over q-points.
@@ -615,6 +648,18 @@ class Mesh(MeshBase):
         if self._frequencies is None:
             self.run()
         return self._group_velocities
+
+    @property
+    def degenerate_ids(self) -> NDArray[np.int64] | None:
+        """Return degenerate sets found by symmetry, or None.
+
+        Each band has the smallest band index of its set.  None when
+        is_symmetry_adapted is not used.
+
+        """
+        if self._frequencies is None:
+            self.run()
+        return self._degenerate_ids
 
     def write_hdf5(
         self,
@@ -700,10 +745,23 @@ class Mesh(MeshBase):
         The dynamical matrices at all the q-points are built at once when a
         parallel kernel is available: the Rust backend is always parallel, and
         the C backend is parallel when it is built with OpenMP.  Otherwise
-        they are built one q-point at a time.
+        they are built one q-point at a time.  With is_symmetry_adapted, they
+        are built at once and diagonalized by symmetry; the phonors path is
+        used whatever lang is, as there is no C implementation.
 
         """
-        if self._lang == "Rust" or c_use_openmp():
+        if self._is_symmetry_adapted:
+            assert self._primitive_symmetry is not None
+            frequencies, eigenvectors, self._degenerate_ids = (
+                get_phonons_at_qpoints_by_symmetry(
+                    self._dynamical_matrix,
+                    self._qpoints,
+                    self._factor,
+                    self._primitive_symmetry,
+                    lang=self._lang,
+                )
+            )
+        elif self._lang == "Rust" or c_use_openmp():
             frequencies, eigenvectors = get_phonons_at_qpoints(
                 self._dynamical_matrix,
                 self._qpoints,
