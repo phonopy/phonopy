@@ -16,8 +16,13 @@ from numpy.typing import NDArray
 
 from phonopy.harmonic.dynamical_matrix import DynamicalMatrix, DynamicalMatrixNAC
 from phonopy.phonon.group_velocity import GroupVelocity
+from phonopy.phonon.symmetry_adapted_modes import (
+    diagonalize_dynamical_matrices_by_symmetry,
+    is_symmetry_adapted_available,
+)
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.atoms import PhonopyAtoms
+from phonopy.structure.symmetry import Symmetry
 
 
 class BandStructureDict(TypedDict):
@@ -244,6 +249,12 @@ class BandStructure:
         Each ndarray corresponding to each q-path has
             dtype='double'
             shape=(qpoints, bands, 3)
+    degenerate_ids: list of ndarray or None
+        Degenerate sets found by symmetry: each band has the smallest band
+        index of its set.  None when is_symmetry_adapted is not used.
+        Each ndarray corresponding to each q-path has
+            dtype='int64'
+            shape=(qpoints, bands)
     path_connections : List of bool, optional
         This gives whether each path is connected to the next path or not,
         i.e., if False, there is a jump of q-points. Number of elements is
@@ -277,6 +288,8 @@ class BandStructure:
         labels: Sequence[str] | None = None,
         is_legacy_plot: bool = False,
         factor: float | None = None,
+        primitive_symmetry: Symmetry | None = None,
+        is_symmetry_adapted: bool = False,
     ):
         """Init method.
 
@@ -307,8 +320,21 @@ class BandStructure:
             to (2 - np.array(path_connections)).sum().
         is_legacy_plot: bool, optional
             This makes the old style band structure plot. Default is False.
+        primitive_symmetry : Symmetry, optional
+            Symmetry of the primitive cell, needed with
+            ``is_symmetry_adapted``.  Default is None.
+        is_symmetry_adapted : bool, optional
+            Diagonalize the dynamical matrices on each path by
+            ``diagonalize_dynamical_matrices_by_symmetry`` and give the
+            degenerate sets in ``degenerate_ids``.  With band connection,
+            the ids follow the reordered bands, so that a set need not be
+            consecutive.  Not used, with a warning, when
+            ``is_symmetry_adapted_available`` returns False.  Default is
+            False.
 
         """
+        if is_symmetry_adapted and primitive_symmetry is None:
+            raise ValueError("is_symmetry_adapted needs primitive_symmetry.")
         self._dynamical_matrix = dynamical_matrix
         self._cell = dynamical_matrix.primitive
         self._rec_lattice = np.array(
@@ -352,6 +378,14 @@ class BandStructure:
         self._eigenvectors: list[NDArray[np.cdouble]] | None = None
         self._frequencies: list[NDArray[np.double]]
         self._group_velocities: list[NDArray[np.double]] | None = None
+        self._primitive_symmetry = primitive_symmetry
+        self._is_symmetry_adapted = False
+        if is_symmetry_adapted:
+            assert primitive_symmetry is not None
+            self._is_symmetry_adapted = is_symmetry_adapted_available(
+                dynamical_matrix, primitive_symmetry
+            )
+        self._degenerate_ids: list[NDArray[np.int64]] | None = None
         self._set_band()
 
     @property
@@ -388,6 +422,16 @@ class BandStructure:
 
         """
         return self._group_velocities
+
+    @property
+    def degenerate_ids(self) -> list[NDArray[np.int64]] | None:
+        """Return degenerate sets found by symmetry on each path, or None.
+
+        Each band has the smallest band index of its set.  None when
+        is_symmetry_adapted is not used.
+
+        """
+        return self._degenerate_ids
 
     @property
     def labels(self) -> list[str] | None:
@@ -708,6 +752,7 @@ class BandStructure:
         eigvecs = []
         group_velocities = []
         distances = []
+        degenerate_ids = []
 
         for path in self._paths:
             self._set_initial_point(path[0])
@@ -717,6 +762,7 @@ class BandStructure:
                 eigvals_on_path,
                 eigvecs_on_path,
                 gv_on_path,
+                ids_on_path,
             ) = self._solve_dm_on_path(path)
 
             eigvals.append(np.array(eigvals_on_path, dtype="double"))
@@ -724,6 +770,8 @@ class BandStructure:
                 eigvecs.append(np.array(eigvecs_on_path, dtype="cdouble"))
             if self._group_velocity is not None:
                 group_velocities.append(np.array(gv_on_path, dtype="double"))
+            if self._is_symmetry_adapted:
+                degenerate_ids.append(np.array(ids_on_path, dtype="int64"))
             distances.append(np.array(distances_on_path, dtype="double"))
             self._special_points.append(self._distance)
 
@@ -732,6 +780,8 @@ class BandStructure:
             self._eigenvectors = eigvecs
         if self._group_velocity is not None:
             self._group_velocities = group_velocities
+        if self._is_symmetry_adapted:
+            self._degenerate_ids = degenerate_ids
         self._distances = distances
 
         self._set_frequencies()
@@ -743,13 +793,14 @@ class BandStructure:
         list[NDArray[np.double]],
         list[NDArray[np.cdouble]],
         list[NDArray[np.double]],
+        list[NDArray[np.int64]],
     ]:
         distances_on_path: list[float] = []
         eigvals_on_path: list[NDArray[np.double]] = []
         eigvecs_on_path: list[NDArray[np.cdouble]] = []
         gv_on_path: list[NDArray[np.double]] = []
+        ids_on_path: list[NDArray[np.int64]] = []
         prev_eigvecs: NDArray[np.cdouble] | None = None
-        eigvecs: NDArray[np.cdouble] = np.empty(0, dtype=np.cdouble)
         band_order: Sequence[int] = range(0)
         gv: NDArray[np.double] | None = None
         q_direction: NDArray[np.double] | None = None
@@ -767,7 +818,8 @@ class BandStructure:
             if dist_from_Gamma < DynamicalMatrixNAC.Q_DIRECTION_TOLERANCE:
                 q_direction = path[0] - path[-1]
 
-        for i, q in enumerate(path):
+        dynamical_matrices = []
+        for q in path:
             self._shift_point(q)
             distances_on_path.append(self._distance)
 
@@ -775,15 +827,16 @@ class BandStructure:
                 self._dynamical_matrix.run(q, q_direction=q_direction)
             else:
                 self._dynamical_matrix.run(q)
-            dm = self._dynamical_matrix.dynamical_matrix
+            dynamical_matrices.append(self._dynamical_matrix.dynamical_matrix)
 
-            if self._with_eigenvectors:
-                eigvals, eigvecs = np.linalg.eigh(dm)  # type: ignore
-                eigvals = eigvals.real
-            else:
-                eigvals = np.linalg.eigvalsh(dm).real  # type: ignore
+        eigvals_list, eigvecs_list, ids_list = self._diagonalize_on_path(
+            np.array(dynamical_matrices, dtype="cdouble"), path, q_direction
+        )
 
+        for i, eigvals in enumerate(eigvals_list):
+            eigvecs = eigvecs_list[i] if eigvecs_list is not None else None
             if self._is_band_connection:
+                assert eigvecs is not None
                 if i == 0:
                     band_order = range(len(eigvals))
                 else:
@@ -793,6 +846,10 @@ class BandStructure:
                     )
                 eigvals_on_path.append(eigvals[band_order])
                 eigvecs_on_path.append((eigvecs.T)[band_order].T)
+                if ids_list is not None:
+                    ids_on_path.append(
+                        _get_reordered_degenerate_ids(ids_list[i], band_order)
+                    )
 
                 if self._group_velocity is not None:
                     assert gv is not None
@@ -801,12 +858,65 @@ class BandStructure:
             else:
                 eigvals_on_path.append(eigvals)
                 if self._with_eigenvectors:
+                    assert eigvecs is not None
                     eigvecs_on_path.append(eigvecs)
+                if ids_list is not None:
+                    ids_on_path.append(ids_list[i])
                 if self._group_velocity is not None:
                     assert gv is not None
                     gv_on_path.append(gv[i])
 
-        return distances_on_path, eigvals_on_path, eigvecs_on_path, gv_on_path
+        return (
+            distances_on_path,
+            eigvals_on_path,
+            eigvecs_on_path,
+            gv_on_path,
+            ids_on_path,
+        )
+
+    def _diagonalize_on_path(
+        self,
+        dynamical_matrices: NDArray[np.cdouble],
+        path: NDArray[np.double],
+        q_direction: NDArray[np.double] | None,
+    ) -> tuple[
+        list[NDArray[np.double]],
+        list[NDArray[np.cdouble]] | None,
+        NDArray[np.int64] | None,
+    ]:
+        """Return eigenvalues, eigenvectors and degenerate ids on a path.
+
+        Without is_symmetry_adapted, each dynamical matrix is diagonalized by
+        numpy.linalg.eigh (eigvalsh without eigenvectors), and the ids are
+        None.
+
+        """
+        eigvecs_list: list[NDArray[np.cdouble]] | None
+        ids: NDArray[np.int64] | None = None
+        if self._is_symmetry_adapted:
+            assert self._primitive_symmetry is not None
+            vals, vecs, ids = diagonalize_dynamical_matrices_by_symmetry(
+                dynamical_matrices,
+                path,
+                self._cell,
+                self._primitive_symmetry,
+                with_time_reversal=True,
+                nac_q_direction=q_direction,
+                lang="Rust",
+            )
+            eigvals_list = list(vals)
+            eigvecs_list = list(vecs)
+        elif self._with_eigenvectors:
+            eigvals_list = []
+            eigvecs_list = []
+            for dm in dynamical_matrices:
+                eigvals, eigvecs = np.linalg.eigh(dm)
+                eigvals_list.append(eigvals.real)
+                eigvecs_list.append(eigvecs)
+        else:
+            eigvals_list = [np.linalg.eigvalsh(dm).real for dm in dynamical_matrices]
+            eigvecs_list = None
+        return eigvals_list, eigvecs_list, ids
 
     def _set_frequencies(self) -> None:
         frequencies = []
@@ -840,6 +950,38 @@ def estimate_band_connection(
     band_order = [connection_order[x] for x in prev_band_order]
 
     return band_order
+
+
+def _get_reordered_degenerate_ids(
+    degenerate_ids: NDArray[np.int64], band_order: Sequence[int]
+) -> NDArray[np.int64]:
+    """Return degenerate ids of the bands reordered by band_order.
+
+    Band j of the new order is band band_order[j] of the old one, and its
+    id is the smallest new index among the bands of its set.
+
+    Parameters
+    ----------
+    degenerate_ids : ndarray
+        Degenerate ids of the bands in the old order: each band has the
+        smallest band index of its set.
+        shape=(bands,), dtype='int64'
+    band_order : Sequence[int]
+        Old band indices in the new order.
+        shape=(bands,)
+
+    Returns
+    -------
+    ndarray
+        Degenerate ids of the bands in the new order.  A set need not be
+        consecutive.
+        shape=(bands,), dtype='int64'
+
+    """
+    old_ids = degenerate_ids[list(band_order)]
+    return np.array(
+        [np.flatnonzero(old_ids == set_id)[0] for set_id in old_ids], dtype="int64"
+    )
 
 
 def get_band_qpoints_and_path_connections(

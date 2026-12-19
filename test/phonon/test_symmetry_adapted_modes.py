@@ -746,3 +746,38 @@ def test_get_phonons_at_qpoints_by_symmetry(ph_nacl: Phonopy, nac_q_direction):
     )
     np.testing.assert_array_equal(ids, ids_ref)
     np.testing.assert_array_equal(vecs, vecs_ref)
+
+
+@pytest.mark.parametrize("lang", ["Python", "Rust"])
+def test_diagonalize_dynamical_matrices_by_symmetry_nac_q_direction_at_G(
+    ph_nacl: Phonopy, lang
+):
+    """Test that q = G is treated as Gamma with nac_q_direction.
+
+    With the direction, D at q = G has the NAC term along it, so that the LO
+    mode is split from the TO modes as at Gamma.  Only the optical modes are
+    compared, with a loose tolerance: at q = G, D is not exactly symmetric
+    (the acoustic modes are off by up to about 5e-2 THz and the TO modes
+    by up to about 2e-4 THz), while the LO-TO splitting is about 2.8 THz.
+
+    """
+    ph = ph_nacl
+    qpoints = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 1], [0, -1, 1]], dtype="double")
+    direction = [1, 0, 0]
+    dms = get_dynamical_matrices_at_qpoints(
+        ph.dynamical_matrix, qpoints, nac_q_direction=direction
+    )
+    vals, _, ids = diagonalize_dynamical_matrices_by_symmetry(
+        dms,
+        qpoints,
+        ph.primitive,
+        ph.primitive_symmetry,
+        nac_q_direction=direction,
+        lang=lang,
+    )
+    vals_ref = np.linalg.eigvalsh(dms)
+    factor = ph.unit_conversion_factor
+    np.testing.assert_allclose(
+        np.sqrt(vals[:, 3:]) * factor, np.sqrt(vals_ref[:, 3:]) * factor, atol=1e-3
+    )
+    np.testing.assert_array_equal(ids[:, 3:], [[3, 3, 5]] * len(qpoints))

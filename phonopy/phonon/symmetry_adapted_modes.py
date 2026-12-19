@@ -1651,11 +1651,13 @@ def diagonalize_dynamical_matrices_by_symmetry(
     nac_q_direction : array_like or None, optional
         q-point direction d from Gamma-point in fractional coordinates of
         reciprocal basis vectors, with which the dynamical matrices at
-        Gamma were built by DynamicalMatrixNAC.  At the q-points whose norm
-        in Cartesian coordinates is below
+        Gamma were built by DynamicalMatrixNAC.  At the q-points equivalent
+        to Gamma, i.e., whose distance from the nearest reciprocal lattice
+        point in Cartesian coordinates is below
         DynamicalMatrixNAC.Q_DIRECTION_TOLERANCE, the little group is that
         of q -> Gamma along d: S with d R^-1 = d, and S Theta with
-        d R^-1 = -d.  A direction shorter than that tolerance is ignored,
+        d R^-1 = -d.  This includes q = G, where the NAC term along d is
+        also added.  A direction shorter than that tolerance is ignored,
         as by DynamicalMatrixNAC.  Default is None.
         shape=(3,)
     lang : {"Python", "Rust"}, optional
@@ -1692,7 +1694,11 @@ def diagonalize_dynamical_matrices_by_symmetry(
         nac_q_direction is not None
         and np.linalg.norm(reciprocal_lattice @ nac_q_direction) >= tolerance
     ):
-        at_gamma = np.linalg.norm(_qpoints @ reciprocal_lattice.T, axis=1) < tolerance
+        qpoints_from_gamma = _qpoints - np.rint(_qpoints)
+        at_gamma = (
+            np.linalg.norm(qpoints_from_gamma @ reciprocal_lattice.T, axis=1)
+            < tolerance
+        )
         is_unitary[at_gamma], is_antiunitary[at_gamma] = (
             _get_little_group_of_nac_q_direction(
                 np.array(nac_q_direction, dtype="double"),
