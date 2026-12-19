@@ -265,6 +265,27 @@ def compare_thermal_expansion_eos(
     print("Wrote thermal_expansion_compare.dat and thermal_expansion_compare.png")
 
 
+def _provenance(args: Namespace) -> list[str]:
+    """Return the settings for the output headers that the result lacks.
+
+    The force-constant settings are recorded only when the phonon free
+    energy is computed from force constants. With --phonon-free-energies
+    the file that supplied it is recorded instead.
+
+    """
+    provenance = [f"dataset={args.filename}"]
+    if args.phonon_free_energies is None:
+        provenance.append(f"fc_calculator={args.fc_calculator}")
+        provenance.append(
+            f"exclude_gamma_acoustic={str(args.exclude_gamma_acoustic).lower()}"
+        )
+    else:
+        provenance.append(f"phonon_free_energies={args.phonon_free_energies}")
+        if args.use_mlp_internal_energies:
+            provenance.append("use_mlp_internal_energies=true")
+    return provenance
+
+
 def get_options() -> Namespace:
     """Parse command-line options."""
     parser = ArgumentParser(
@@ -555,24 +576,20 @@ def main() -> None:
             f"(--smooth-lattice {result.lattice_smoothing})."
         )
 
-    provenance = [
-        f"dataset={args.filename}",
-        f"fc_calculator={args.fc_calculator}",
-    ]
-    provenance.append(
-        f"exclude_gamma_acoustic={str(args.exclude_gamma_acoustic).lower()}"
-    )
+    provenance = _provenance(args)
     anisotropic_output.write_lattice_parameters_temperature(
         result, provenance=provenance
     )
     anisotropic_output.write_axial_thermal_expansion(result, provenance=provenance)
     anisotropic_output.write_volume_temperature(result, provenance=provenance)
+    anisotropic_output.write_free_energy_temperature(result, provenance=provenance)
     fig = anisotropic_plot.plot_anisotropic_qha(result)
     fig.savefig(f"anisotropic_qha.{args.plot_format}")
     plt.close(fig)
     print(
         "Wrote lattice_parameters-temperature.dat, axial_thermal_expansion.dat, "
-        f"volume-temperature.dat and anisotropic_qha.{args.plot_format}"
+        "volume-temperature.dat, free_energy-temperature.dat and "
+        f"anisotropic_qha.{args.plot_format}"
     )
 
     # Only a smoothed run has a fit to show against the minima.

@@ -84,6 +84,9 @@ to a model where analyses return self-contained result objects and
   `REMOVE-AT-V<N>`, where N is the major version of the removal, for
   example `REMOVE-AT-V5`. `grep -rn REMOVE-AT-V5 phonopy test` then
   lists all the places to change for v5.0.
+- A default value that changes in a major version has a comment with
+  the marker `CHANGE-AT-V<N>` and the new value, for example
+  `# CHANGE-AT-V5: default True`.
 - Example: `Phonopy.copy` is deprecated in v4.x in favor of
   `Phonopy.replicate`, which constructs a new instance from the same
   init parameters without carrying over internal state.

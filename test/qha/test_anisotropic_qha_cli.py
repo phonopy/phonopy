@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import pathlib
+import sys
 
 import numpy as np
 import pytest
@@ -678,3 +679,55 @@ def test_internal_energies_from_the_free_energies(tmp_path: pathlib.Path) -> Non
         internal_energies_from_the_potential(read, str(full)),
         terms["reference_energies"],
     )
+
+
+@pytest.mark.parametrize(
+    "options,expected",
+    [
+        (
+            [],
+            [
+                "dataset=ds.hdf5",
+                "fc_calculator=symfc",
+                "exclude_gamma_acoustic=true",
+            ],
+        ),
+        (
+            ["--fc-calculator", "traditional", "--no-exclude-gamma-acoustic"],
+            [
+                "dataset=ds.hdf5",
+                "fc_calculator=traditional",
+                "exclude_gamma_acoustic=false",
+            ],
+        ),
+        (
+            ["--phonon-free-energies", "fph.hdf5"],
+            ["dataset=ds.hdf5", "phonon_free_energies=fph.hdf5"],
+        ),
+        (
+            ["--phonon-free-energies", "fph.hdf5", "--use-mlp-internal-energies"],
+            [
+                "dataset=ds.hdf5",
+                "phonon_free_energies=fph.hdf5",
+                "use_mlp_internal_energies=true",
+            ],
+        ),
+    ],
+)
+def test_provenance_records_the_settings_of_the_route(
+    options: list[str], expected: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The header names the settings that produced the phonon free energy.
+
+    With --phonon-free-energies no force constants are built and no mesh is
+    sampled, so the force-constant settings are left out and the file that
+    supplied the free energies is named instead.
+
+    """
+    from phonopy.cui.phonopy_anisotropic_qha_script import (
+        _provenance,
+        get_options,
+    )
+
+    monkeypatch.setattr(sys, "argv", ["phonopy-anisotropic-qha", "ds.hdf5", *options])
+    assert _provenance(get_options()) == expected

@@ -11,12 +11,22 @@ import pytest
 
 import phonopy
 from phonopy import Phonopy
+from phonopy.harmonic.dynamical_matrix import (
+    diagonalize_dynamical_matrices,
+    get_dynamical_matrices_at_qpoints,
+)
 from phonopy.interface.vasp import read_vasp
 from phonopy.phonon.symmetry_adapted_modes import (
+    RANDOM_SEED,
     SymmetryAdaptedModes,
+    _align,
+    _get_characters,
+    _get_num_unitary,
+    _get_random_hermitian_matrix,
     _get_symmetrized_lattice,
     _get_symmetrized_positions,
-    get_degenerate_ids_by_symmetry,
+    _is_irreducible,
+    diagonalize_dynamical_matrices_by_symmetry,
     get_little_group_operations,
 )
 
@@ -115,12 +125,12 @@ def test_operations_rotate_complex_displacements(case):
     for q in qpoints:
         q = np.array(q, dtype="double")
         for op in get_little_group_operations(q, primitive, symmetry):
-            eta = -1 if op.is_antiunitary else 1
+            sign = -1 if op.is_antiunitary else 1
             e_src = (e.conj() if op.is_antiunitary else e).reshape(num_atom, 3)
             te = op.transform_vectors(e).reshape(num_atom, 3)
             # x[j', n]: positions of atom j' in cell n, shape (num_atom, 27, 3)
             x = positions[:, None, :] + cells[None, :, :]
-            u = e_src[:, None, :] * np.exp(2j * np.pi * eta * (x @ q))[:, :, None]
+            u = e_src[:, None, :] * np.exp(2j * np.pi * sign * (x @ q))[:, :, None]
             u_rot = u @ op.rotation_cartesian.T
             images = x @ op.rotation.T + op.translation
             x_dst = positions[op.permutation][:, None, :]
@@ -166,6 +176,97 @@ def test_sets_are_irreducible(case):
             ratio = np.vdot(chars, chars).real / order
             assert int(np.rint(ratio)) in (1, 2, 4)
             assert abs(ratio - np.rint(ratio)) < 1e-6
+
+
+def _is_irreducible_at(
+    modes: SymmetryAdaptedModes, subspaces: list[np.ndarray]
+) -> bool:
+    """Return _is_irreducible for subspaces under the operations of modes."""
+    operations = modes.operations
+    num_unitary = _get_num_unitary(operations)
+    characters = _get_characters(operations, num_unitary, subspaces)
+    return _is_irreducible(operations, num_unitary, subspaces, characters)
+
+
+def test_is_irreducible_rejects_reducible_subspace(case):
+    """Test the whole space of the bands, which is reducible, is rejected."""
+    phonon, qpoints = case
+    for q in qpoints:
+        modes = _get_modes(phonon, q)
+        whole = [np.eye(len(modes.frequencies), dtype="cdouble")]
+        assert not _is_irreducible_at(modes, whole)
+
+
+def test_is_irreducible_rejects_non_invariant_subspace(case):
+    """Test one column of a degenerate set, which is not invariant, is rejected."""
+    phonon, qpoints = case
+    num_tested = 0
+    for q in qpoints:
+        modes = _get_modes(phonon, q)
+        for band_set in modes.degenerate_sets:
+            if len(band_set) > 1:
+                column = [modes.eigenvectors[:, band_set[:1]]]
+                assert not _is_irreducible_at(modes, column)
+                num_tested += 1
+    if num_tested == 0:
+        pytest.skip("No degenerate set of two or more bands.")
+
+
+def _identity_for_seeds(seeds):
+    """Return _get_random_hermitian_matrix giving the identity for seeds.
+
+    X of the identity is the identity, whose only eigenspace is the whole
+    space of the bands, so the subspace is reducible.
+
+    """
+
+    def get_matrix(num_band, seed=RANDOM_SEED):
+        if seed in seeds:
+            return np.eye(num_band, dtype="cdouble")
+        return _get_random_hermitian_matrix(num_band, seed)
+
+    return get_matrix
+
+
+def _frequencies_and_dims_of_sets(modes: SymmetryAdaptedModes):
+    """Return (frequency rounded to 1e-4 THz, dimension) of each set, sorted.
+
+    The order of sets of the same frequency to round-off, such as the
+    acoustic sets at Gamma, depends on the matrix Y.
+
+    """
+    return sorted(
+        (round(float(modes.frequencies[band_set[0]]), 4), len(band_set))
+        for band_set in modes.degenerate_sets
+    )
+
+
+def test_reducible_subspace_is_retried_with_another_seed(case, monkeypatch):
+    """Test a reducible subspace with the first Y is fixed by the next Y."""
+    phonon, qpoints = case
+    expected = _get_modes(phonon, qpoints[0])
+    monkeypatch.setattr(
+        "phonopy.phonon.symmetry_adapted_modes._get_random_hermitian_matrix",
+        _identity_for_seeds({RANDOM_SEED}),
+    )
+    modes = _get_modes(phonon, qpoints[0])
+    assert _frequencies_and_dims_of_sets(modes) == _frequencies_and_dims_of_sets(
+        expected
+    )
+    # Frequencies of the acoustic modes at Gamma, square roots of eigenvalues
+    # of the order of round-off, differ by about 1e-7 between the matrices Y.
+    np.testing.assert_allclose(modes.frequencies, expected.frequencies, atol=1e-5)
+
+
+def test_reducible_subspace_with_every_seed_raises(case, monkeypatch):
+    """Test RuntimeError when the subspace is reducible with every Y."""
+    phonon, qpoints = case
+    monkeypatch.setattr(
+        "phonopy.phonon.symmetry_adapted_modes._get_random_hermitian_matrix",
+        _identity_for_seeds(set(range(RANDOM_SEED, RANDOM_SEED + 100))),
+    )
+    with pytest.raises(RuntimeError, match="Irreducible subspaces were not found"):
+        _get_modes(phonon, qpoints[0])
 
 
 def test_characters_match_irreps_at_gamma(case):
@@ -259,9 +360,7 @@ def test_align_finds_rotation_of_any_phase(dim, phase):
         dtype="cdouble",
     )
     num_unitary = len(unitary)
-    q = SymmetryAdaptedModes._align(
-        np.eye(dim, dtype="cdouble"), gammas_vecs, gammas_ref, num_unitary
-    )
+    q = _align(np.eye(dim, dtype="cdouble"), gammas_vecs, gammas_ref, num_unitary)
     np.testing.assert_allclose(q.conj().T @ q, np.eye(dim), atol=1e-12)
     for i, (gamma_vecs, gamma_ref) in enumerate(
         zip(gammas_vecs, gammas_ref, strict=True)
@@ -283,32 +382,57 @@ def test_result_is_reproducible(case):
         assert m1.degenerate_sets == m2.degenerate_sets
 
 
-def test_degenerate_ids_by_symmetry(case):
-    """Test degenerate ids agree with the sets of SymmetryAdaptedModes.
+def _get_dynamical_matrices(phonon: Phonopy, qpoints) -> np.ndarray:
+    assert phonon.dynamical_matrix is not None
+    return get_dynamical_matrices_at_qpoints(
+        phonon.dynamical_matrix, np.array(qpoints, dtype="double")
+    )
 
-    The eigenvectors of SymmetryAdaptedModes are given, so that the band
-    indices of both refer to the same basis.  The general points on zone
-    faces include points whose unitary little group has only the identity
-    and whose antiunitary operation pairs all bands, e.g., (0.2, 0.3, 0.5)
-    of P222_1.
+
+def _get_sets_of_ids(ids_at_q: np.ndarray) -> list[list[int]]:
+    """Return the bands of each set of degenerate ids, sets in order of ids."""
+    return [np.flatnonzero(ids_at_q == root).tolist() for root in np.unique(ids_at_q)]
+
+
+# General points on zone faces, whose unitary little group can have only the
+# identity and whose antiunitary operation can pair all bands, e.g.,
+# (0.2, 0.3, 0.5) of P222_1
+_EXTRA_QPOINTS = [[0.2, 0.3, 0.5], [0.5, 0.3, 0.37], [0.2, 0.5, 0.37], [0.2, 0.3, 0.37]]
+
+
+def _assert_sets_are_consecutive(ids_at_q: np.ndarray, sets: list[list[int]]):
+    assert [band for band_set in sets for band in band_set] == list(
+        range(len(ids_at_q))
+    )
+    assert all(ids_at_q[band_set[0]] == band_set[0] for band_set in sets)
+
+
+def test_diagonalize_dynamical_matrices_by_symmetry(case):
+    """Test diagonalize_dynamical_matrices_by_symmetry against SymmetryAdaptedModes.
+
+    The sets correspond one to one to those of SymmetryAdaptedModes, also
+    for the acoustic modes at Gamma.  The eigenvectors are those of D_sym,
+    so they agree with the eigenvectors of the dynamical matrix to
+    round-off of the force constants.
 
     """
     phonon, qpoints = case
-    qpoints = list(qpoints) + [
-        [0.2, 0.3, 0.5],
-        [0.5, 0.3, 0.37],
-        [0.2, 0.5, 0.37],
-        [0.2, 0.3, 0.37],
-    ]
-    modes_list = [_get_modes(phonon, q) for q in qpoints]
-    ids = get_degenerate_ids_by_symmetry(
-        phonon.dynamical_matrix,
-        qpoints,
-        phonon.primitive_symmetry,
-        eigenvectors=np.array([modes.eigenvectors for modes in modes_list]),
+    qpoints = list(qpoints) + _EXTRA_QPOINTS
+    dms = _get_dynamical_matrices(phonon, qpoints)
+    eigvals, eigvecs, ids = diagonalize_dynamical_matrices_by_symmetry(
+        dms, qpoints, phonon.primitive, phonon.primitive_symmetry
     )
-    for q, modes, ids_at_q in zip(qpoints, modes_list, ids, strict=True):
-        expected = np.empty(len(ids_at_q), dtype="int64")
-        for band_set in modes.degenerate_sets:
-            expected[band_set] = band_set[0]
-        np.testing.assert_array_equal(ids_at_q, expected, err_msg=f"q={q}")
+    ref_eigvals, _ = diagonalize_dynamical_matrices(dms)
+    np.testing.assert_allclose(eigvals, ref_eigvals, atol=1e-8)
+    for q, dm, vals, vecs, ids_at_q in zip(
+        qpoints, dms, eigvals, eigvecs, ids, strict=True
+    ):
+        np.testing.assert_allclose(dm @ vecs, vecs * vals, atol=1e-7)
+        sets = _get_sets_of_ids(ids_at_q)
+        _assert_sets_are_consecutive(ids_at_q, sets)
+        modes = _get_modes(phonon, q)
+        assert [len(s) for s in sets] == [len(s) for s in modes.degenerate_sets]
+        overlaps = np.abs(modes.eigenvectors.conj().T @ vecs) ** 2
+        for band_set, expected_set in zip(sets, modes.degenerate_sets, strict=True):
+            weight = overlaps[np.ix_(expected_set, band_set)].sum()
+            assert weight == pytest.approx(len(band_set), abs=1e-8), f"q={q}"
