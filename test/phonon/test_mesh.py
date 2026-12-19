@@ -451,9 +451,7 @@ def test_Mesh_is_symmetry_adapted_wang(ph_nacl_wang: Phonopy):
     np.testing.assert_array_equal(mesh.frequencies, mesh_ref.frequencies)
 
 
-@pytest.mark.parametrize(
-    "primitive_matrix", ["P", [[1, 0, 0], [0, 1, 0], [0, 0, 2]]]
-)
+@pytest.mark.parametrize("primitive_matrix", ["P", [[1, 0, 0], [0, 1, 0], [0, 0, 2]]])
 def test_Mesh_is_symmetry_adapted_non_primitive(primitive_matrix):
     """Test that is_symmetry_adapted is not used for a non-primitive cell.
 
