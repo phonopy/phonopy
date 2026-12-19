@@ -132,16 +132,19 @@ def _check_no_files():
 
 
 @pytest.mark.parametrize(
-    "nac_q_direction,gamma_ids",
-    [(None, [0, 0, 0, 3, 3, 3]), ([1, 0, 0], [0, 1, 1, 3, 3, 5])],
+    "nac_q_direction,gamma_acoustic_set_sizes,gamma_optical_ids",
+    [(None, [3], [3, 3, 3]), ([1, 0, 0], [1, 2], [3, 3, 5])],
 )
 def test_QpointsPhonon_is_symmetry_adapted(
-    ph_nacl: Phonopy, nac_q_direction, gamma_ids
+    ph_nacl: Phonopy, nac_q_direction, gamma_acoustic_set_sizes, gamma_optical_ids
 ):
     """Test QpointsPhonon with is_symmetry_adapted.
 
     The frequencies agree with those without it, and at Gamma the sets
-    follow the NAC direction: TO and LO modes are split with it.
+    follow the NAC direction: TO and LO modes are split with it, and so are
+    the acoustic modes.  For the acoustic modes only the sizes of the sets
+    are compared, because their frequencies at Gamma are zero to round-off
+    and the order of the sets depends on it.
 
     """
     ph = ph_nacl
@@ -165,7 +168,12 @@ def test_QpointsPhonon_is_symmetry_adapted(
     )
     ids = qpoints_phonon.degenerate_ids
     assert ids is not None
-    np.testing.assert_array_equal(ids[0], gamma_ids)
+    acoustic_ids = ids[0][:3]
+    assert (
+        sorted(np.count_nonzero(acoustic_ids == i) for i in np.unique(acoustic_ids))
+        == gamma_acoustic_set_sizes
+    )
+    np.testing.assert_array_equal(ids[0][3:], gamma_optical_ids)
     for freqs_q, ids_q in zip(qpoints_phonon.frequencies, ids, strict=True):
         np.testing.assert_allclose(freqs_q, freqs_q[ids_q], atol=1e-5)
 
