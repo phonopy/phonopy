@@ -1777,8 +1777,8 @@ complex conjugate. The factor is therefore <span class="math notranslate nohighl
 <span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span> is an integer, and <span class="math notranslate nohighlight">\(-1\)</span> when
 <span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span> is a half-integer. For <span class="math notranslate nohighlight">\(+1\)</span>, case (a), every
 irreducible subspace is one-dimensional. For <span class="math notranslate nohighlight">\(-1\)</span>, case (b), the bands
-form pairs. Case (c) does not occur. <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code> uses this
-test (<a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>).</p>
+form pairs. Case (c) does not occur. <code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code>
+uses this test (<a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>).</p>
 <p>In a crystal with inversion, the inversion satisfies the condition for
 <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> at every q-point. At a q-point where
 <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity, the inversion is
@@ -1802,17 +1802,24 @@ is the value of case (b). The last column of
 <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a> therefore does not tell these reducible
 subspaces from irreducible ones.</p>
 <p>For an invariant subspace with an orthonormal basis <span class="math notranslate nohighlight">\(V\)</span>
-(<span class="math notranslate nohighlight">\(3n_a\times d_V\)</span>), the number <span class="math notranslate nohighlight">\(n_V\)</span> is defined by</p>
-<div class="math notranslate nohighlight" id="equation-phirreps-irreducibility">
-<span class="eqno">(31)<a class="headerlink" href="#equation-phirreps-irreducibility" title="Link to this equation">#</a></span>\[n_V=\frac{1}{|\mathcal{G}_{\mathbf{q}}|+|\mathcal{A}_{\mathbf{q}}|}
-\Bigl(\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
-\bigl|\operatorname{tr}\Gamma_V(\mathrm{S}_{\mathbf{q}})\bigr|^2
-+\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
+(<span class="math notranslate nohighlight">\(3n_a\times d_V\)</span>), two sums over the operations are written</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-irreducibility-sums">
+<span class="eqno">(31)<a class="headerlink" href="#equation-phirreps-irreducibility-sums" title="Link to this equation">#</a></span>\[n^{\mathcal{G}}_V=\frac{1}{|\mathcal{G}_{\mathbf{q}}|}
+\sum_{\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}}
+\bigl|\operatorname{tr}\Gamma_V(\mathrm{S}_{\mathbf{q}})\bigr|^2,
+\qquad
+n^{\mathcal{A}}_V=\frac{1}{|\mathcal{G}_{\mathbf{q}}|}
+\sum_{\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}}
 \operatorname{tr}\bigl(\Gamma_V(\mathrm{S}^\star\Theta)\,
-\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)\Bigr)\]</div>
+\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)\]</div>
 <p>with <span class="math notranslate nohighlight">\(\Gamma_V\)</span> of Eqs. <a class="reference internal" href="#equation-phirreps-gamma-u">(26)</a> and
-<a class="reference internal" href="#equation-phirreps-gamma-u-anti">(28)</a>. The subspace is
-irreducible if and only if <span class="math notranslate nohighlight">\(n_V=1\)</span>.</p>
+<a class="reference internal" href="#equation-phirreps-gamma-u-anti">(28)</a>. When <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not
+empty, <span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|\)</span>, and the
+number <span class="math notranslate nohighlight">\(n_V\)</span> is defined by</p>
+<div class="math notranslate nohighlight" id="equation-phirreps-irreducibility">
+<span class="eqno">(32)<a class="headerlink" href="#equation-phirreps-irreducibility" title="Link to this equation">#</a></span>\[n_V=\frac{1}{2}\bigl(n^{\mathcal{G}}_V+n^{\mathcal{A}}_V\bigr).\]</div>
+<p>When <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is empty, <span class="math notranslate nohighlight">\(n_V=n^{\mathcal{G}}_V\)</span>.
+The subspace is irreducible if and only if <span class="math notranslate nohighlight">\(n_V=1\)</span>.</p>
 <p><span class="math notranslate nohighlight">\(n_V\)</span> is the dimension of the real vector space of the
 <span class="math notranslate nohighlight">\(d_V\times d_V\)</span> Hermitian matrices <span class="math notranslate nohighlight">\(M_V\)</span> that satisfy</p>
 <div class="math notranslate nohighlight">
@@ -1826,7 +1833,7 @@ it also satisfies the conditions and is not a multiple of the identity, so
 <span class="math notranslate nohighlight">\(n_V\ge2\)</span>. If the subspace is irreducible, each eigenspace of an
 <span class="math notranslate nohighlight">\(M_V\)</span> is invariant and is therefore the whole subspace, so <span class="math notranslate nohighlight">\(M_V\)</span> is
 a multiple of the identity and <span class="math notranslate nohighlight">\(n_V=1\)</span>.</p>
-<p>The trace in Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(31)</a> comes from a projection. The
+<p>The traces in Eq. <a class="reference internal" href="#equation-phirreps-irreducibility-sums">(31)</a> come from a projection. The
 average of the two actions on <span class="math notranslate nohighlight">\(M_V\)</span> in the equation above, over all
 <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span> and
 <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\in\mathcal{A}_{\mathbf{q}}\)</span>, is a projection onto
@@ -1841,19 +1848,19 @@ map
 <span class="math notranslate nohighlight">\(M_V\mapsto\Gamma_V(\mathrm{S}^\star\Theta)M_V^*\Gamma_V(\mathrm{S}^\star\Theta)^\dagger\)</span>
 has the trace
 <span class="math notranslate nohighlight">\(\operatorname{tr}\bigl(\Gamma_V(\mathrm{S}^\star\Theta)\Gamma_V(\mathrm{S}^\star\Theta)^*\bigr)\)</span>.
-The average of these traces is Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(31)</a>.</p>
-<p>When <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not empty,
-<span class="math notranslate nohighlight">\(|\mathcal{A}_{\mathbf{q}}|=|\mathcal{G}_{\mathbf{q}}|\)</span>. The two sums in
-Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(31)</a>, each divided by
-<span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>, are listed in
+The average of these traces over all the operations of
+<span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is
+<span class="math notranslate nohighlight">\(n_V\)</span>.</p>
+<p>The values of <span class="math notranslate nohighlight">\(n^{\mathcal{G}}_V\)</span>, <span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V\)</span> and
+<span class="math notranslate nohighlight">\(n_V\)</span> for the three cases of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a> are listed in
 <a class="reference internal" href="#phirreps-irreducibility-table"><span class="std std-numref">Table 3</span></a>.</p>
 <div class="pst-scrollable-table-container"><table class="table" id="phirreps-irreducibility-table">
-<caption><span class="caption-number">Table 3 </span><span class="caption-text">The two sums in Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(31)</a>, each divided by <span class="math notranslate nohighlight">\(|\mathcal{G}_{\mathbf{q}}|\)</span>, when <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not empty</span><a class="headerlink" href="#phirreps-irreducibility-table" title="Link to this table">#</a></caption>
+<caption><span class="caption-number">Table 3 </span><span class="caption-text"><span class="math notranslate nohighlight">\(n^{\mathcal{G}}_V\)</span>, <span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V\)</span> and <span class="math notranslate nohighlight">\(n_V\)</span> of the irreducible subspaces of the three cases of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>, when <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is not empty</span><a class="headerlink" href="#phirreps-irreducibility-table" title="Link to this table">#</a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Subspace</p></th>
-<th class="head"><p>First sum</p></th>
-<th class="head"><p>Second sum</p></th>
-<th class="head"><p><span class="math notranslate nohighlight">\(n_V\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(n^{\mathcal{G}}_V\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(n_V=(n^{\mathcal{G}}_V+n^{\mathcal{A}}_V)/2\)</span></p></th>
 </tr>
 </thead>
 <tbody>
@@ -1872,31 +1879,42 @@ Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(31)<
 <td><p>0</p></td>
 <td><p>1</p></td>
 </tr>
-<tr class="row-odd"><td><p>Two of case (a), of different types</p></td>
-<td><p>2</p></td>
-<td><p>2</p></td>
-<td><p>2</p></td>
-</tr>
-<tr class="row-even"><td><p>Two of case (a), of the same type</p></td>
-<td><p>4</p></td>
-<td><p>2</p></td>
-<td><p>3</p></td>
-</tr>
 </tbody>
 </table>
 </div>
-<p>The first sum is
+<p><span class="math notranslate nohighlight">\(n^{\mathcal{G}}_V\)</span> is
 <span class="math notranslate nohighlight">\(\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert\)</span> of the last
-column of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>. For the two reducible subspaces it is
-equal to that of cases (c) and (b) of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>,
-and the second sum differs. The second sum is the
-sum of Herring’s test, taken over the whole subspace instead of over an
-irreducible representation of <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>.</p>
-<p>When <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is empty,
-Eq. <a class="reference internal" href="#equation-phirreps-irreducibility">(31)</a> has only the first sum, and <span class="math notranslate nohighlight">\(n_V\)</span> is
-<span class="math notranslate nohighlight">\(\sum\lvert\chi\rvert^2/\lvert\mathcal{G}_{\mathbf{q}}\rvert\)</span>. The module
-does not compute <span class="math notranslate nohighlight">\(n_V\)</span>. <code class="docutils literal notranslate"><span class="pre">test_sets_are_irreducible</span></code> checks only the last
-column of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>, so it would not detect the two
+column of <a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>. The two reducible subspaces at the
+beginning of this section have the same <span class="math notranslate nohighlight">\(n^{\mathcal{G}}_V\)</span> as cases (c)
+and (b), and they differ in <span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V\)</span>. Each of the two
+subspaces of case (a) that span them has <span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V=1\)</span>.
+<span class="math notranslate nohighlight">\(\Gamma_V(\mathrm{S}^\star\Theta)\)</span> is block diagonal with one block for
+each of the two, so <span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V\)</span> of the subspace that they span is
+the sum of the two, 2. The subspace spanned by two of different types therefore
+has <span class="math notranslate nohighlight">\(n^{\mathcal{G}}_V=2\)</span>, <span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V=2\)</span> and
+<span class="math notranslate nohighlight">\(n_V=2\)</span>. The subspace spanned by two of the same type has
+<span class="math notranslate nohighlight">\(n^{\mathcal{G}}_V=4\)</span>, <span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V=2\)</span> and <span class="math notranslate nohighlight">\(n_V=3\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V\)</span> is the left side of Herring’s test,
+Eq. <a class="reference internal" href="#equation-phirreps-herring">(29)</a>, taken over the whole subspace instead of over an
+irreducible representation of <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>. The subspace is
+invariant, so <span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)V^*=V\,\Gamma_V(\mathrm{S}^\star\Theta)\)</span>
+by the definition of <span class="math notranslate nohighlight">\(\Gamma_V(\mathrm{S}^\star\Theta)\)</span> above
+Eq. <a class="reference internal" href="#equation-phirreps-gamma-u-anti">(28)</a>. Its complex conjugate gives
+<span class="math notranslate nohighlight">\(T(\mathrm{S}^\star\Theta)^*V=V^*\,\Gamma_V(\mathrm{S}^\star\Theta)^*\)</span>,
+and therefore</p>
+<div class="math notranslate nohighlight">
+\[T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*\,V
+=T(\mathrm{S}^\star\Theta)\,V^*\,\Gamma_V(\mathrm{S}^\star\Theta)^*
+=V\,\Gamma_V(\mathrm{S}^\star\Theta)\,\Gamma_V(\mathrm{S}^\star\Theta)^*.\]</div>
+<p>Multiplying by <span class="math notranslate nohighlight">\(V^\dagger\)</span> from the left shows that the trace in
+<span class="math notranslate nohighlight">\(n^{\mathcal{A}}_V\)</span> is
+<span class="math notranslate nohighlight">\(\operatorname{tr}\bigl(V^\dagger T(\mathrm{S}^\star\Theta)\,T(\mathrm{S}^\star\Theta)^*V\bigr)=\chi_V\bigl((\mathrm{S}^\star\Theta)^2\bigr)\)</span>,
+the trace that Eq. <a class="reference internal" href="#equation-phirreps-herring">(29)</a> sums.</p>
+<p>The module computes <span class="math notranslate nohighlight">\(n_V\)</span> for every subspace that it finds in step 2 of
+<a class="reference internal" href="symmetry-adapted-modes.html#symmodes-decomposition"><span class="std std-ref">Decomposition into irreducible subspaces</span></a>. When <span class="math notranslate nohighlight">\(n_V\ne1\)</span> for one of them, the module
+runs steps 1 to 3 again with another random matrix.
+<code class="docutils literal notranslate"><span class="pre">test_sets_are_irreducible</span></code> checks only the last column of
+<a class="reference internal" href="#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>, so the test alone would not detect the two
 reducible subspaces above.</p>
 </section>
 </section>
@@ -1997,8 +2015,8 @@ multipliers of all products, and then derive the test for any
 it by hand for three q-points of ZnO and for the q-points where
 <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity
 (<a class="reference internal" href="#phirreps-antiunitary"><span class="std std-ref">evaluating Herring’s test</span></a>). On the page
-<a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>, <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code> uses the test
-only at the q-points where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the
+<a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>, <code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code> uses
+the test only at the q-points where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the
 identity, and only to skip the calculation when every band is a set of its own.
 Otherwise, the irreducible invariant subspaces are found without the test, with
 the eigenspaces of a random matrix averaged over the little group. Their Sec. 5 starts from the question whether

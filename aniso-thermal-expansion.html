@@ -1360,7 +1360,10 @@ frequencies are positive, as phonopy did before this option existed. See
 <p>The command rebuilds one Phonopy per grid point, with force constants from the
 stored displacements and forces, runs <code class="docutils literal notranslate"><span class="pre">run_anisotropic_qha</span></code>, and writes
 <code class="docutils literal notranslate"><span class="pre">lattice_parameters-temperature.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">axial_thermal_expansion.dat</span></code>,
-<code class="docutils literal notranslate"><span class="pre">volume-temperature.dat</span></code> and <code class="docutils literal notranslate"><span class="pre">anisotropic_qha.png</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">volume-temperature.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">free_energy-temperature.dat</span></code> and
+<code class="docutils literal notranslate"><span class="pre">anisotropic_qha.png</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">free_energy-temperature.dat</span></code> holds the free energy at the minimum of the
+fitted surface, in eV per primitive cell, one row per temperature.</p>
 <p>With exactly two free lattice DOF it also writes the <code class="docutils literal notranslate"><span class="pre">F(a,</span> <span class="pre">c)</span></code> contour maps.
 <code class="docutils literal notranslate"><span class="pre">--decompose-contours</span></code> adds the <span class="math notranslate nohighlight">\(U\)</span> / <span class="math notranslate nohighlight">\(F_\mathrm{ph}\)</span> /
 <span class="math notranslate nohighlight">\(F_\mathrm{el}\)</span> / total panels, which say which term makes the valley
@@ -1445,6 +1448,7 @@ grid.</p>
 <span class="n">anisotropic_output</span><span class="o">.</span><span class="n">write_lattice_parameters_temperature</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 <span class="n">anisotropic_output</span><span class="o">.</span><span class="n">write_axial_thermal_expansion</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 <span class="n">anisotropic_output</span><span class="o">.</span><span class="n">write_volume_temperature</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<span class="n">anisotropic_output</span><span class="o">.</span><span class="n">write_free_energy_temperature</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 
 <span class="n">fig</span> <span class="o">=</span> <span class="n">anisotropic_plot</span><span class="o">.</span><span class="n">plot_anisotropic_qha</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"anisotropic_qha.png"</span><span class="p">)</span>

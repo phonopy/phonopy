@@ -525,6 +525,9 @@ deprecated API is removed has a comment with the marker
 <code class="docutils literal notranslate"><span class="pre">REMOVE-AT-V&lt;N&gt;</span></code>, where N is the major version of the removal, for
 example <code class="docutils literal notranslate"><span class="pre">REMOVE-AT-V5</span></code>. <code class="docutils literal notranslate"><span class="pre">grep</span> <span class="pre">-rn</span> <span class="pre">REMOVE-AT-V5</span> <span class="pre">phonopy</span> <span class="pre">test</span></code> then
 lists all the places to change for v5.0.</p></li>
+<li><p>A default value that changes in a major version has a comment with
+the marker <code class="docutils literal notranslate"><span class="pre">CHANGE-AT-V&lt;N&gt;</span></code> and the new value, for example
+<code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">CHANGE-AT-V5:</span> <span class="pre">default</span> <span class="pre">True</span></code>.</p></li>
 <li><p>Example: <code class="docutils literal notranslate"><span class="pre">Phonopy.copy</span></code> is deprecated in v4.x in favor of
 <code class="docutils literal notranslate"><span class="pre">Phonopy.replicate</span></code>, which constructs a new instance from the same
 init parameters without carrying over internal state.</p></li>

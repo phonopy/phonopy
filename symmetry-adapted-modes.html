@@ -451,12 +451,14 @@ returns the phonon frequencies, the eigenvectors and the band indices of each
 irreducible subspace (<a class="reference internal" href="#symmodes-decomposition"><span class="std std-ref">Decomposition into irreducible subspaces</span></a>). The bands of one
 irreducible subspace have the same frequency. The irreducible subspaces are
 found from the symmetry of the q-point, including time reversal, and not from
-how close the frequencies are. The function <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code> of
-the same module gives only which bands belong to one irreducible subspace, at
-many q-points such as the q-points of a mesh. It does this with less
-computation than <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> run at each q-point. It diagonalizes no
-matrix at a q-point where every irreducible subspace is one-dimensional, and it
-diagonalizes the matrices of the other q-points together (<a class="reference internal" href="#symmodes-many-qpoints"><span class="std std-ref">Irreducible subspaces on many q-points</span></a>).</p>
+how close the frequencies are. The function
+<code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code> of the same module diagonalizes the
+dynamical matrices at many q-points, such as the q-points of a mesh, and gives
+which bands belong to one irreducible subspace. It does this with less
+computation than <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> run at each q-point. It runs the method
+of <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> only at the q-points where some irreducible subspace
+has more than one dimension, and for these q-points together
+(<a class="reference internal" href="#symmodes-many-qpoints"><span class="std std-ref">Irreducible subspaces on many q-points</span></a>).</p>
 <p>The method is based on the group theory given in <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>.
 That page derives how the space-group operations and time reversal act on the
 eigenvectors, defines the little group of q and the matrices that represent its
@@ -479,12 +481,13 @@ called with <code class="docutils literal notranslate"><span class="pre">symmetr
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">#</a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">example/ZnO</span></code>, the following script prints the band indices of each
-irreducible subspace at one q-point with <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code>, and the output
-of <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code> at two q-points.</p>
+irreducible subspace at one q-point with <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code>, and the
+degenerate ids of <code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code> at two q-points.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">phonopy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.harmonic.dynamical_matrix</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_dynamical_matrices_at_qpoints</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.phonon.symmetry_adapted_modes</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">SymmetryAdaptedModes</span><span class="p">,</span>
-    <span class="n">get_degenerate_ids_by_symmetry</span><span class="p">,</span>
+    <span class="n">diagonalize_dynamical_matrices_by_symmetry</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="n">ph</span> <span class="o">=</span> <span class="n">phonopy</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"phonopy_disp.yaml"</span><span class="p">)</span>
@@ -492,8 +495,10 @@ of <code class="docutils literal notranslate"><span class="pre">get_degenerate_i
     <span class="n">ph</span><span class="o">.</span><span class="n">dynamical_matrix</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">ph</span><span class="o">.</span><span class="n">primitive_symmetry</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">modes</span><span class="o">.</span><span class="n">degenerate_sets</span><span class="p">)</span>
-<span class="n">ids</span> <span class="o">=</span> <span class="n">get_degenerate_ids_by_symmetry</span><span class="p">(</span>
-    <span class="n">ph</span><span class="o">.</span><span class="n">dynamical_matrix</span><span class="p">,</span> <span class="p">[[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">ph</span><span class="o">.</span><span class="n">primitive_symmetry</span>
+<span class="n">qpoints</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]</span>
+<span class="n">dms</span> <span class="o">=</span> <span class="n">get_dynamical_matrices_at_qpoints</span><span class="p">(</span><span class="n">ph</span><span class="o">.</span><span class="n">dynamical_matrix</span><span class="p">,</span> <span class="n">qpoints</span><span class="p">)</span>
+<span class="n">eigvals</span><span class="p">,</span> <span class="n">eigvecs</span><span class="p">,</span> <span class="n">ids</span> <span class="o">=</span> <span class="n">diagonalize_dynamical_matrices_by_symmetry</span><span class="p">(</span>
+    <span class="n">dms</span><span class="p">,</span> <span class="n">qpoints</span><span class="p">,</span> <span class="n">ph</span><span class="o">.</span><span class="n">primitive</span><span class="p">,</span> <span class="n">ph</span><span class="o">.</span><span class="n">primitive_symmetry</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
 </pre></div>
@@ -504,11 +509,14 @@ of <code class="docutils literal notranslate"><span class="pre">get_degenerate_i
  <span class="p">[</span> <span class="mi">0</span>  <span class="mi">1</span>  <span class="mi">2</span>  <span class="mi">3</span>  <span class="mi">4</span>  <span class="mi">5</span>  <span class="mi">6</span>  <span class="mi">7</span>  <span class="mi">8</span>  <span class="mi">9</span> <span class="mi">10</span> <span class="mi">11</span><span class="p">]]</span>
 </pre></div>
 </div>
-<p>At (0.1, 0.2, 0.5), the 12 bands form six pairs. For each band,
-<code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code> gives the smallest index among the bands of the
-irreducible subspace of the band. At (0.1, 0.2, 0), every irreducible subspace
-is one-dimensional. The reason for the difference is given in
-<a class="reference internal" href="#symmodes-many-qpoints"><span class="std std-ref">Irreducible subspaces on many q-points</span></a>.</p>
+<p>At (0.1, 0.2, 0.5), the 12 bands form six pairs. For each band, the degenerate
+ids give the smallest index among the bands of the irreducible subspace of the
+band. At (0.1, 0.2, 0), every irreducible subspace is one-dimensional. The
+reason for the difference is given in <a class="reference internal" href="#symmodes-many-qpoints"><span class="std std-ref">Irreducible subspaces on many q-points</span></a>.
+<code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code> also returns the eigenvalues
+<span class="math notranslate nohighlight">\(\omega^2\)</span> and the eigenvectors of the bands. The bands are in ascending
+order of <span class="math notranslate nohighlight">\(\omega^2\)</span>, and the bands of one irreducible subspace are
+consecutive.</p>
 <p><code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> has these attributes and methods:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -538,7 +546,7 @@ is one-dimensional. The reason for the difference is given in
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> and <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code> take the option
+<p><code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> and <code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code> take the option
 <code class="docutils literal notranslate"><span class="pre">with_time_reversal</span></code>, which is <code class="docutils literal notranslate"><span class="pre">True</span></code> by default. With <code class="docutils literal notranslate"><span class="pre">False</span></code>, the antiunitary
 operations, the elements of <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span>
 (<a class="reference internal" href="#symmodes-notation"><span class="std std-ref">Notation</span></a>), are not used.
@@ -803,16 +811,24 @@ same way, <span class="math notranslate nohighlight">\(D_{\mathrm{sym}}=\langle 
 tolerance are grouped, and each group of eigenvectors spans one subspace
 <span class="math notranslate nohighlight">\(U^X_k\)</span> (<span class="math notranslate nohighlight">\(3n_a\times d_k\)</span>). <span class="math notranslate nohighlight">\(X\)</span> commutes with the
 operations, so each <span class="math notranslate nohighlight">\(U^X_k\)</span> is invariant under them. For a random
-<span class="math notranslate nohighlight">\(Y\)</span>, each <span class="math notranslate nohighlight">\(U^X_k\)</span> is irreducible
-(<a class="reference internal" href="#symmodes-commuting-matrices"><span class="std std-ref">Form of a matrix that commutes with the operations</span></a>).</p></li>
+<span class="math notranslate nohighlight">\(Y\)</span>, each <span class="math notranslate nohighlight">\(U^X_k\)</span> is irreducible except by chance
+(<a class="reference internal" href="#symmodes-commuting-matrices"><span class="std std-ref">Form of a matrix that commutes with the operations</span></a>), and step 3 checks it.</p></li>
 <li><p>The character of subspace <span class="math notranslate nohighlight">\(k\)</span> is computed for
 <span class="math notranslate nohighlight">\(\mathrm{S}_{\mathbf{q}}\in\mathcal{G}_{\mathbf{q}}\)</span>,
 <span class="math notranslate nohighlight">\(\chi_k(\mathrm{S}_{\mathbf{q}})=\operatorname{Tr}\Gamma_{U^X_k}(\mathrm{S}_{\mathbf{q}})\)</span>,
-where <span class="math notranslate nohighlight">\(\Gamma_{U^X_k}\)</span> is given by Eq. <a class="reference internal" href="#equation-symmodes-gamma-u">(2)</a>.
-Subspaces with the same dimension and the same characters to a tolerance
-are collected into one type <span class="math notranslate nohighlight">\(\mu\)</span>, which has <span class="math notranslate nohighlight">\(m_\mu\)</span> subspaces
-of dimension <span class="math notranslate nohighlight">\(d_\mu\)</span>. The characters are those of the representative
-operations that spglib returns.</p></li>
+where <span class="math notranslate nohighlight">\(\Gamma_{U^X_k}\)</span> is given by Eq. <a class="reference internal" href="#equation-symmodes-gamma-u">(2)</a>. Each
+<span class="math notranslate nohighlight">\(U^X_k\)</span> is checked to be irreducible by <span class="math notranslate nohighlight">\(n_V=1\)</span>, where
+<span class="math notranslate nohighlight">\(n_V\)</span> is defined around Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-irreducibility">(32)</a> and is
+taken with <span class="math notranslate nohighlight">\(V=U^X_k\)</span> (<a class="reference internal" href="phonon-irreps.html#phirreps-irreducibility-test"><span class="std std-ref">Test of irreducibility</span></a>). When
+<span class="math notranslate nohighlight">\(n_V\ne1\)</span> for one of the subspaces, steps 1 to 3 are run again with
+<span class="math notranslate nohighlight">\(Y\)</span> drawn with another seed. When this fails for every <span class="math notranslate nohighlight">\(Y\)</span>
+tried, the module stops with an error. Subspaces with the same dimension
+and the same characters to a tolerance are then collected into one type
+<span class="math notranslate nohighlight">\(\mu\)</span>, which has <span class="math notranslate nohighlight">\(m_\mu\)</span> subspaces of dimension <span class="math notranslate nohighlight">\(d_\mu\)</span>.
+The subspaces are irreducible, so two of them with the same characters
+carry equivalent representations (<a class="reference internal" href="phonon-irreps.html#phirreps-three-cases"><span class="std std-ref">Three kinds of irreducible invariant subspaces</span></a>). The
+characters are those of the representative operations that spglib
+returns.</p></li>
 <li><p><span class="math notranslate nohighlight">\(D_{\mathrm{sym}}\)</span> is diagonalized type by type. When
 <span class="math notranslate nohighlight">\(m_\mu&gt;1\)</span>, the eigenspaces <span class="math notranslate nohighlight">\(U^X_k\)</span> of <span class="math notranslate nohighlight">\(X\)</span> that have type
 <span class="math notranslate nohighlight">\(\mu\)</span> are in general not eigenspaces of <span class="math notranslate nohighlight">\(D_{\mathrm{sym}}\)</span>.
@@ -845,8 +861,9 @@ differ slightly, and <span class="math notranslate nohighlight">\(\lambda_{\mu,n
 </li>
 <li><p>The bases <span class="math notranslate nohighlight">\(U^D_{\mu,n}\)</span> of one type are rotated so that they give the
 same matrices.
-<code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> runs this step, and <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code>
-does not (<a class="reference internal" href="#symmodes-many-qpoints"><span class="std std-ref">Irreducible subspaces on many q-points</span></a>). <span class="math notranslate nohighlight">\(U^D_{\mu,1}\)</span> is kept, and
+<code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> runs this step, and
+<code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code> does not
+(<a class="reference internal" href="#symmodes-many-qpoints"><span class="std std-ref">Irreducible subspaces on many q-points</span></a>). <span class="math notranslate nohighlight">\(U^D_{\mu,1}\)</span> is kept, and
 each <span class="math notranslate nohighlight">\(U^D_{\mu,n}\)</span> with <span class="math notranslate nohighlight">\(n\ge2\)</span> is replaced by
 <span class="math notranslate nohighlight">\(U^D_{\mu,n}Q\)</span>, where the unitary <span class="math notranslate nohighlight">\(d_\mu\times d_\mu\)</span> matrix
 <span class="math notranslate nohighlight">\(Q\)</span> satisfies</p>
@@ -974,26 +991,29 @@ equal for every <span class="math notranslate nohighlight">\(Y\)</span>, and two
 (c) of <a class="reference internal" href="phonon-irreps.html#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>. Each eigenspace of <span class="math notranslate nohighlight">\(X\)</span> is still
 irreducible under <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> and
 <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> together, except by chance. This is not proven
-here. For the structures in <code class="docutils literal notranslate"><span class="pre">test/phonon/test_symmetry_adapted_modes.py</span></code>,
-<code class="docutils literal notranslate"><span class="pre">test_sets_are_irreducible</span></code> checks that the subspaces spanned by the
-<span class="math notranslate nohighlight">\(U^D_{\mu,n}\)</span> satisfy the last column of <a class="reference internal" href="phonon-irreps.html#phirreps-corep-table"><span class="std std-numref">Table 1</span></a>,
-as irreducible subspaces do. Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-irreducibility">(31)</a> of
-<a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a> tests irreducibility itself
+here, and step 3 checks it for every eigenspace with
+Eq. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-irreducibility">(32)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>
 (<a class="reference internal" href="phonon-irreps.html#phirreps-irreducibility-test"><span class="std std-ref">Test of irreducibility</span></a>). For an invariant subspace with an
 orthonormal basis <span class="math notranslate nohighlight">\(V\)</span>, the number <span class="math notranslate nohighlight">\(n_V\)</span> of that equation is the
 dimension of a space of Hermitian matrices <span class="math notranslate nohighlight">\(M_V\)</span>. These matrices are the
 matrices <span class="math notranslate nohighlight">\(V^\dagger XV\)</span> that <span class="math notranslate nohighlight">\(X\)</span> of step 1 gives for different
-<span class="math notranslate nohighlight">\(Y\)</span>.</p>
+<span class="math notranslate nohighlight">\(Y\)</span>. When <span class="math notranslate nohighlight">\(n_V=1\)</span>, <span class="math notranslate nohighlight">\(V^\dagger XV\)</span> is a multiple of the
+identity for every <span class="math notranslate nohighlight">\(Y\)</span>, so that no <span class="math notranslate nohighlight">\(X\)</span> splits <span class="math notranslate nohighlight">\(V\)</span> into
+eigenspaces with different eigenvalues.</p>
 </section>
 </section>
 <section id="symmodes-many-qpoints">
 <span id="irreducible-subspaces-on-many-q-points"></span><h2>Irreducible subspaces on many q-points<a class="headerlink" href="#symmodes-many-qpoints" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code> puts the bands at many q-points, such as the
-q-points of a mesh, into groups. A group is in general the bands of one
-irreducible subspace. The exception is given at the end of this section. For
-each band, the function returns the smallest band index in the group of the
+<p><code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code> diagonalizes the dynamical
+matrices <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span> at many q-points, such as the
+q-points of a mesh, and puts the bands into groups. A group is the bands of one
+irreducible subspace, except in the case that the module does not detect
+(<a class="reference internal" href="#symmodes-decomposition"><span class="std std-ref">Decomposition into irreducible subspaces</span></a>). The function returns the eigenvalues <span class="math notranslate nohighlight">\(\omega^2\)</span>, the
+eigenvectors, and for each band the smallest band index in the group of the
 band. This is the same form as the result of <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids</span></code> in
-<code class="docutils literal notranslate"><span class="pre">phonopy.phonon.degeneracy</span></code>, which forms the groups from the frequencies.</p>
+<code class="docutils literal notranslate"><span class="pre">phonopy.phonon.degeneracy</span></code>, which forms the groups from the frequencies. As
+there, the bands are in ascending order of <span class="math notranslate nohighlight">\(\omega^2\)</span>, and the bands of
+one group are consecutive.</p>
 <p>On a mesh, <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity at many
 q-points. At such a q-point, <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is either empty or
 has one element <span class="math notranslate nohighlight">\(\mathrm{S}^\star\Theta\)</span>. When
@@ -1025,8 +1045,9 @@ one-dimensional. In a crystal with inversion, the inversion is
 <span class="math notranslate nohighlight">\(\mathrm{S}^\star\)</span> at every q-point where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span>
 has only the identity, and <span class="math notranslate nohighlight">\(h=0\)</span>. Every irreducible subspace is then
 one-dimensional.</p>
-<p><code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code> uses this result, and <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code>
-does not. <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> finds each pair of bands of the half-integer
+<p><code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code> uses this result, and
+<code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> does not. <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> finds each pair of bands
+of the half-integer
 case as one eigenspace of <span class="math notranslate nohighlight">\(X\)</span> with dimension two
 (<a class="reference internal" href="#symmodes-commuting-matrices"><span class="std std-ref">Form of a matrix that commutes with the operations</span></a>). When <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has
 more operations than the identity, the module does not use the result of
@@ -1036,8 +1057,8 @@ more operations than the identity, the module does not use the result of
 by Eq. <a class="reference internal" href="#equation-symmodes-group-average">(1)</a>, and the eigenspaces of <span class="math notranslate nohighlight">\(X\)</span> give the
 irreducible subspaces (<a class="reference internal" href="#symmodes-commuting-matrices"><span class="std std-ref">Form of a matrix that commutes with the operations</span></a>).</p>
 <p>At a q-point where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity and
-time reversal does not pair the bands, <code class="docutils literal notranslate"><span class="pre">get_degenerate_ids_by_symmetry</span></code>
-diagonalizes no matrix. The function finds the
+time reversal does not pair the bands, the function does not run the method of
+<code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code>. The function finds the
 little group of every q-point by Eqs. <a class="reference internal" href="phonon-irreps.html#equation-phirreps-little-group">(13)</a> and
 <a class="reference internal" href="phonon-irreps.html#equation-phirreps-little-group-anti">(14)</a> of <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a>, for all q-points at
 once. It then divides the q-points
@@ -1046,48 +1067,35 @@ into two kinds.</p>
 <li><p>At a q-point where <span class="math notranslate nohighlight">\(\mathcal{G}_{\mathbf{q}}\)</span> has only the identity, and
 either <span class="math notranslate nohighlight">\(\mathcal{A}_{\mathbf{q}}\)</span> is empty or <span class="math notranslate nohighlight">\(\tilde q\cdot h\)</span>
 is an integer, every irreducible subspace is one-dimensional, as stated
-above. The result there is
-<span class="math notranslate nohighlight">\(0,1,\ldots,3n_a-1\)</span> whatever eigenvectors are given.</p></li>
+above. The eigenvalues and the eigenvectors there are those of the
+eigensolver, and the result for the groups is <span class="math notranslate nohighlight">\(0,1,\ldots,3n_a-1\)</span>.</p></li>
 <li><p>At the other q-points, steps 1 to 4 and step 6 of
 <a class="reference internal" href="#symmodes-decomposition"><span class="std std-ref">Decomposition into irreducible subspaces</span></a> are run, and the matrices of all these
 q-points are diagonalized together. Step 5 is not run. It rotates
 eigenvectors only inside an irreducible subspace, so it does not change the
 irreducible subspaces.</p></li>
 </ol>
-<p>The band indices in the result refer to the eigenvectors given by the parameter
-<code class="docutils literal notranslate"><span class="pre">eigenvectors</span></code>. Without them, the eigenvectors of
-<span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span> from the eigensolver are used, with the bands
-in ascending order of frequency. These eigenvectors are in general not those of
-<code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code>, so each band is assigned to the irreducible subspaces of
-<code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> by weights. Let <span class="math notranslate nohighlight">\(\mathbf{f}_i\)</span> be the eigenvectors
-of <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> and <span class="math notranslate nohighlight">\(\mathbf{e}_j\)</span> the given eigenvector of band
-<span class="math notranslate nohighlight">\(j\)</span>, normalized to one. The weight of band <span class="math notranslate nohighlight">\(j\)</span> in irreducible
-subspace <span class="math notranslate nohighlight">\(k\)</span> is</p>
-<div class="math notranslate nohighlight">
-\[w_{kj}=\sum_{i\in k}\bigl|\mathbf{f}_i^\dagger\mathbf{e}_j\bigr|^2,\]</div>
-<p>where <span class="math notranslate nohighlight">\(i\)</span> runs over the eigenvectors <span class="math notranslate nohighlight">\(\mathbf{f}_i\)</span> that span
-subspace <span class="math notranslate nohighlight">\(k\)</span>, and the weights of one band sum to one over the irreducible
-subspaces. Band <span class="math notranslate nohighlight">\(j\)</span> is put in irreducible subspace <span class="math notranslate nohighlight">\(k\)</span> when
-<span class="math notranslate nohighlight">\(w_{kj}&gt;0.01\)</span>, and it is always put in the irreducible subspace of its
-largest weight. Two bands put in one common irreducible subspace are in the same
-group. Bands connected through other bands are also in the same group. For
-example, when band 1 shares an irreducible subspace with band 2, and band 2
-shares another with band 3, the three bands are in one group.</p>
-<p>A band has a weight in two irreducible subspaces when the given eigenvectors mix
-the two subspaces. This happens when the eigenvalues <span class="math notranslate nohighlight">\(\omega^2\)</span> of the two
-subspaces agree to round-off. The eigensolver can then return any mixture of the
-eigenvectors of the two subspaces, and a group then contains the bands of more
-than one irreducible subspace of <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code>. The three acoustic
+<p>At the q-points of the second kind, the eigenvalues, the eigenvectors and the
+groups are those of <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code>, and step 6 puts the bands of each
+group next to each other. The eigenvalues and the eigenvectors are those of
+<span class="math notranslate nohighlight">\(D_{\mathrm{sym}}\)</span> of step 1 instead of <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span>.
+The two matrices are equal when <span class="math notranslate nohighlight">\(D^{\mathrm{C}}(\mathbf{q})\)</span> is unchanged
+by the operations of the little group, as for force constants with the symmetry
+of the crystal.</p>
+<p>The groups are not found from the eigenvectors of the eigensolver. When the
+eigenvalues <span class="math notranslate nohighlight">\(\omega^2\)</span> of two irreducible subspaces agree to round-off,
+the eigensolver can return any mixture of the eigenvectors of the two subspaces,
+and such eigenvectors do not tell the two subspaces apart. The three acoustic
 modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> of ZnO at the top of this page are an example, because
 their <span class="math notranslate nohighlight">\(\omega^2\)</span> from the eigensolver are zero up to numerical noise.
-<code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> finds a one-dimensional and a two-dimensional irreducible
-subspace, and with the eigenvectors of the eigensolver the three bands form one
-group.</p>
-<p>The eigenvectors must be those at exactly the given q-points. An eigenvector
-labelled <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span> differs from the one labelled
-<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> by the factor <span class="math notranslate nohighlight">\(V(\mathbf{G})\)</span> (<a class="reference internal" href="#symmodes-notation"><span class="std std-ref">Notation</span></a>).
-This factor differs from atom to atom, so the weights
-computed with such an eigenvector are wrong.</p>
+<code class="docutils literal notranslate"><span class="pre">diagonalize_dynamical_matrices_by_symmetry</span></code> gives them as a one-dimensional and
+a two-dimensional irreducible subspace, as <code class="docutils literal notranslate"><span class="pre">SymmetryAdaptedModes</span></code> does.</p>
+<p>The dynamical matrices must be those at exactly the given q-points. The
+dynamical matrix labelled <span class="math notranslate nohighlight">\(\mathbf{q}+\mathbf{G}\)</span> differs from the one
+labelled <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> by the factor <span class="math notranslate nohighlight">\(V(\mathbf{G})\)</span>
+(<a class="reference internal" href="#symmodes-notation"><span class="std std-ref">Notation</span></a>). This factor differs from atom to atom, so the
+operations of the little group of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> in general do not leave
+such a matrix unchanged.</p>
 </section>
 <section id="symmodes-aligning-sets">
 <span id="appendix-aligning-the-irreducible-subspaces-of-one-type"></span><h2>Appendix: Aligning the irreducible subspaces of one type<a class="headerlink" href="#symmodes-aligning-sets" title="Link to this heading">#</a></h2>

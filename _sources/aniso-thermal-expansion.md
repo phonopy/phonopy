@@ -592,7 +592,11 @@ frequencies are positive, as phonopy did before this option existed. See
 The command rebuilds one Phonopy per grid point, with force constants from the
 stored displacements and forces, runs `run_anisotropic_qha`, and writes
 `lattice_parameters-temperature.dat`, `axial_thermal_expansion.dat`,
-`volume-temperature.dat` and `anisotropic_qha.png`.
+`volume-temperature.dat`, `free_energy-temperature.dat` and
+`anisotropic_qha.png`.
+
+`free_energy-temperature.dat` holds the free energy at the minimum of the
+fitted surface, in eV per primitive cell, one row per temperature.
 
 With exactly two free lattice DOF it also writes the `F(a, c)` contour maps.
 `--decompose-contours` adds the {math}`U` / {math}`F_\mathrm{ph}` /
@@ -686,6 +690,7 @@ result = run_anisotropic_qha(
 anisotropic_output.write_lattice_parameters_temperature(result)
 anisotropic_output.write_axial_thermal_expansion(result)
 anisotropic_output.write_volume_temperature(result)
+anisotropic_output.write_free_energy_temperature(result)
 
 fig = anisotropic_plot.plot_anisotropic_qha(result)
 fig.savefig("anisotropic_qha.png")
