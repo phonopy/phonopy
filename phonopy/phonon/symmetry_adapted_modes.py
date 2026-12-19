@@ -37,6 +37,7 @@ from numpy.typing import NDArray
 from phonopy._lang import have_phonors
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
+    DynamicalMatrixNAC,
     diagonalize_dynamical_matrices,
 )
 from phonopy.physical_units import get_physical_units
@@ -46,6 +47,7 @@ from phonopy.structure.symmetry import Symmetry
 from phonopy.utils import similarity_transformation
 
 QPOINT_TOLERANCE = 1e-5
+NAC_Q_DIRECTION_LENGTH = 0.01
 SUBSPACE_TOLERANCE = 1e-8
 CHARACTER_TOLERANCE = 1e-5
 IRREDUCIBILITY_TOLERANCE = 1e-5
@@ -247,8 +249,8 @@ def get_little_group_operations(
     """
     q = np.array(qpoint, dtype="double")
     data = _get_space_group_data(primitive, primitive_symmetry)
-    is_unitary, is_antiunitary = _get_little_group_masks(
-        q[None], data, with_time_reversal
+    is_unitary, is_antiunitary = _get_little_groups_of_qpoints(
+        q[None], data.inverse_rotations, with_time_reversal
     )
     return _get_little_group_operations(q, data, is_unitary[0], is_antiunitary[0])
 
@@ -329,13 +331,31 @@ def _get_space_group_data(
     )
 
 
-def _get_little_group_masks(
-    qpoints: NDArray[np.double], data: _SpaceGroupData, with_time_reversal: bool
+def _get_little_groups_of_qpoints(
+    qpoints: NDArray[np.double],
+    inverse_rotations: NDArray[np.double],
+    with_time_reversal: bool,
 ) -> tuple[NDArray[np.bool_], NDArray[np.bool_]]:
-    """Return which operations belong to the little group of each q-point.
+    """Return the little group of each q-point.
 
-    S belongs to it when q R^-1 - q is an integer vector, and S Theta when
-    -q R^-1 - q is.
+    The little group is given by which operations S_s = {R_s|t_s} of the
+    space group belong to it: S_s when is_unitary[i, s] is True, and
+    S_s Theta when is_antiunitary[i, s] is True.  S belongs to it when
+    q R^-1 - q is an integer vector, and S Theta when -q R^-1 - q is.  With
+    one operation for each rotation, the unitary part gives the little
+    co-group of q.
+
+    Parameters
+    ----------
+    qpoints : ndarray
+        q-points in reduced coordinates of the reciprocal basis vectors.
+        shape=(num_qpoints, 3), dtype=double
+    inverse_rotations : ndarray
+        R_s^-1 of the operations of the space group, as
+        _SpaceGroupData.inverse_rotations.
+        shape=(num_ops, 3, 3), dtype=double
+    with_time_reversal : bool
+        Include antiunitary operations.
 
     Returns
     -------
@@ -348,10 +368,10 @@ def _get_little_group_masks(
         shape=(num_qpoints, num_ops), dtype=bool
 
     """
-    num_ops = len(data.inverse_rotations)
+    num_ops = len(inverse_rotations)
     # q_dst[i, s] = qpoints[i] R_s^-1 by one matrix product
     q_dst = (
-        qpoints @ data.inverse_rotations.transpose(1, 0, 2).reshape(3, num_ops * 3)
+        qpoints @ inverse_rotations.transpose(1, 0, 2).reshape(3, num_ops * 3)
     ).reshape(-1, num_ops, 3)
     diff = q_dst - qpoints[:, None, :]
     is_unitary = (np.abs(diff - np.rint(diff)) <= QPOINT_TOLERANCE).all(axis=2)
@@ -361,6 +381,19 @@ def _get_little_group_masks(
     else:
         is_antiunitary = np.zeros_like(is_unitary)
     return is_unitary, is_antiunitary
+
+
+def _get_little_group_of_nac_q_direction(
+    nac_q_direction: NDArray[np.double],
+    inverse_rotations: NDArray[np.double],
+    with_time_reversal: bool,
+) -> tuple[NDArray[np.bool_], NDArray[np.bool_]]:
+    """Return the little group of q -> Gamma along nac_q_direction."""
+    qpoint = nac_q_direction / np.abs(nac_q_direction).max() * NAC_Q_DIRECTION_LENGTH
+    is_unitary, is_antiunitary = _get_little_groups_of_qpoints(
+        qpoint[None], inverse_rotations, with_time_reversal
+    )
+    return is_unitary[0], is_antiunitary[0]
 
 
 def _has_trivial_little_group(
@@ -382,7 +415,7 @@ def _has_trivial_little_group(
     qpoints : ndarray
         shape=(num_qpoints, 3), dtype=double
     is_unitary, is_antiunitary : ndarray
-        Masks from _get_little_group_masks.
+        Little groups of the q-points given by _get_little_groups_of_qpoints.
         shape=(num_qpoints, num_ops), dtype=bool
 
     Returns
@@ -409,12 +442,13 @@ def _get_little_group_operations(
     is_unitary: NDArray[np.bool_],
     is_antiunitary: NDArray[np.bool_],
 ) -> list[LittleGroupOperation]:
-    """Return the operations of get_little_group_operations from their masks.
+    """Return the operations of the little group of qpoint.
 
-    is_unitary and is_antiunitary are the rows of _get_little_group_masks
-    for qpoint.  In the loop, sign is +1 for S and -1 for S Theta, and
-    q_dst = sign q R^-1 = q + G, so the phase is G . x_j - q_dst . t of
-    LittleGroupOperation.phases.
+    is_unitary and is_antiunitary give the little group of qpoint in the
+    form of a row of _get_little_groups_of_qpoints, and the operations are
+    those of get_little_group_operations.  In the loop, sign is +1 for S and
+    -1 for S Theta, and q_dst = sign q R^-1 = q + G, so the phase is
+    G . x_j - q_dst . t of LittleGroupOperation.phases.
 
     """
     ops = []
@@ -1336,7 +1370,8 @@ def _run_symmetry_adapted_modes_rust(
         C-type dynamical matrix at each q-point.
         shape=(num_qpoints, num_band, num_band), dtype=cdouble
     is_unitary, is_antiunitary : ndarray
-        Rows of _get_little_group_masks for the q-points.
+        Little groups of the q-points in the form of
+        _get_little_groups_of_qpoints.
         shape=(num_qpoints, num_operations), dtype=bool
     data : _SpaceGroupData
         Space group of the primitive cell.
@@ -1523,6 +1558,7 @@ def diagonalize_dynamical_matrices_by_symmetry(
     primitive: PhonopyAtoms,
     primitive_symmetry: Symmetry,
     with_time_reversal: bool = True,
+    nac_q_direction: Sequence[float] | NDArray[np.double] | None = None,
     lang: Literal["C", "Rust"] | None = None,
 ) -> tuple[NDArray[np.double], NDArray[np.cdouble], NDArray[np.int64]]:
     """Diagonalize dynamical matrices and give the degenerate sets by symmetry.
@@ -1556,6 +1592,16 @@ def diagonalize_dynamical_matrices_by_symmetry(
         Symmetry of the primitive cell.
     with_time_reversal : bool, optional
         Include antiunitary operations.  Default is True.
+    nac_q_direction : array_like or None, optional
+        q-point direction d from Gamma-point in fractional coordinates of
+        reciprocal basis vectors, with which the dynamical matrices at
+        Gamma were built by DynamicalMatrixNAC.  At the q-points whose norm
+        in Cartesian coordinates is below
+        DynamicalMatrixNAC.Q_DIRECTION_TOLERANCE, the little group is that
+        of q -> Gamma along d: S with d R^-1 = d, and S Theta with
+        d R^-1 = -d.  A direction shorter than that tolerance is ignored,
+        as by DynamicalMatrixNAC.  Default is None.
+        shape=(3,)
     lang : {"C", "Rust"} or None, optional
         With "C", phonors is not used, and the steps and the eigensolver
         run in Python and NumPy.  Otherwise phonors is used when it is
@@ -1582,9 +1628,23 @@ def diagonalize_dynamical_matrices_by_symmetry(
             "number of bands."
         )
     data = _get_space_group_data(primitive, primitive_symmetry)
-    is_unitary, is_antiunitary = _get_little_group_masks(
-        _qpoints, data, with_time_reversal
+    is_unitary, is_antiunitary = _get_little_groups_of_qpoints(
+        _qpoints, data.inverse_rotations, with_time_reversal
     )
+    reciprocal_lattice = np.linalg.inv(primitive.cell)
+    tolerance = DynamicalMatrixNAC.Q_DIRECTION_TOLERANCE
+    if (
+        nac_q_direction is not None
+        and np.linalg.norm(reciprocal_lattice @ nac_q_direction) >= tolerance
+    ):
+        at_gamma = np.linalg.norm(_qpoints @ reciprocal_lattice.T, axis=1) < tolerance
+        is_unitary[at_gamma], is_antiunitary[at_gamma] = (
+            _get_little_group_of_nac_q_direction(
+                np.array(nac_q_direction, dtype="double"),
+                data.inverse_rotations,
+                with_time_reversal,
+            )
+        )
     is_trivial = _has_trivial_little_group(_qpoints, data, is_unitary, is_antiunitary)
     trivial = np.flatnonzero(is_trivial)
     nontrivial = np.flatnonzero(~is_trivial)
