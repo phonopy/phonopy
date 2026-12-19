@@ -460,10 +460,8 @@ def test_diagonalize_dynamical_matrices_by_symmetry(case, lang):
             assert np.abs(chars - chars[0]).max() < 1e-5, f"q={q}"
 
 
-def _get_projectors_of_equal_eigenvalues(
-    vals: np.ndarray, vecs: np.ndarray
-) -> list[np.ndarray]:
-    """Return the projectors onto groups of bands of equal eigenvalue.
+def _get_groups_of_equal_eigenvalues(vals: np.ndarray) -> list[tuple[int, int]]:
+    """Return (start, end) of the groups of bands of equal eigenvalue.
 
     Neighbouring eigenvalues closer than 1e-10 * max(max|vals|, 1) are in
     one group.
@@ -472,10 +470,37 @@ def _get_projectors_of_equal_eigenvalues(
     tolerance = 1e-10 * max(np.abs(vals).max(), 1.0)
     bounds = [0] + [i for i in range(1, len(vals)) if vals[i] - vals[i - 1] > tolerance]
     bounds.append(len(vals))
+    return list(itertools.pairwise(bounds))
+
+
+def _get_projectors_of_equal_eigenvalues(
+    vals: np.ndarray, vecs: np.ndarray
+) -> list[np.ndarray]:
+    """Return the projectors onto groups of bands of equal eigenvalue."""
     return [
         vecs[:, start:end] @ vecs[:, start:end].conj().T
-        for start, end in itertools.pairwise(bounds)
+        for start, end in _get_groups_of_equal_eigenvalues(vals)
     ]
+
+
+def _assert_ids_agree_up_to_ties(
+    ids_at_q: np.ndarray, expected_ids_at_q: np.ndarray, vals: np.ndarray
+):
+    """Assert that two degenerate ids at a q-point agree up to ties.
+
+    A set starts at the first band of each group of equal eigenvalue in
+    both, and the dimensions of the sets in a group agree.  The order of
+    the sets in a group depends on round-off, e.g., the 1-dim and 2-dim
+    acoustic sets at Gamma of P4_1 with time reversal.  Where a group has
+    one set, this is the equality of the ids.
+
+    """
+    for start, end in _get_groups_of_equal_eigenvalues(vals):
+        assert ids_at_q[start] == start
+        assert expected_ids_at_q[start] == start
+        dims = np.unique(ids_at_q[start:end], return_counts=True)[1]
+        expected_dims = np.unique(expected_ids_at_q[start:end], return_counts=True)[1]
+        assert sorted(dims) == sorted(expected_dims)
 
 
 @_requires_phonors
@@ -485,10 +510,10 @@ def test_diagonalize_dynamical_matrices_by_symmetry_rust_and_python(
 ):
     """Test the phonors path against the Python path.
 
-    The ids are equal and the eigenvalues agree to round-off.  The basis
-    inside a set and the order of sets whose eigenvalues agree to round-off
-    depend on round-off, so the eigenvectors are compared through the
-    projectors onto the groups of bands of equal eigenvalue.
+    The eigenvalues agree to round-off.  The basis inside a set and the
+    order of sets whose eigenvalues agree to round-off depend on round-off,
+    so the ids are compared up to that order, and the eigenvectors through
+    the projectors onto the groups of bands of equal eigenvalue.
 
     """
     phonon, qpoints = case
@@ -501,9 +526,11 @@ def test_diagonalize_dynamical_matrices_by_symmetry_rust_and_python(
     vals_rs, vecs_rs, ids_rs = diagonalize_dynamical_matrices_by_symmetry(
         *args, with_time_reversal=with_time_reversal, lang="Rust"
     )
-    np.testing.assert_array_equal(ids_rs, ids_py)
     np.testing.assert_allclose(vals_rs, vals_py, atol=1e-12)
-    for q, v_py, e_py, e_rs in zip(qpoints, vals_py, vecs_py, vecs_rs, strict=True):
+    for q, v_py, e_py, e_rs, i_py, i_rs in zip(
+        qpoints, vals_py, vecs_py, vecs_rs, ids_py, ids_rs, strict=True
+    ):
+        _assert_ids_agree_up_to_ties(i_rs, i_py, v_py)
         for p_py, p_rs in zip(
             _get_projectors_of_equal_eigenvalues(v_py, e_py),
             _get_projectors_of_equal_eigenvalues(v_py, e_rs),
