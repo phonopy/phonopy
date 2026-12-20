@@ -2597,7 +2597,7 @@ class Phonopy:
         pretend_real: bool = False,
         band_indices: Sequence[Sequence[int]] | None = None,
         classical: bool = False,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> ThermalProperties:
         """Run calculation of thermal properties at constant volume.
 
@@ -2793,7 +2793,7 @@ class Phonopy:
         direction: Sequence[float] | NDArray[np.double] | None = None,
         freq_min: float | None = None,
         freq_max: float | None = None,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> ThermalDisplacements:
         """Run thermal displacements calculation.
 
@@ -2919,7 +2919,7 @@ class Phonopy:
         temperatures: Sequence[float] | NDArray[np.double] | None = None,
         freq_min: float | None = None,
         freq_max: float | None = None,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> ThermalDisplacementMatrices:
         """Run thermal displacement matrices calculation.
 

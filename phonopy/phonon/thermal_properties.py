@@ -116,7 +116,7 @@ class ThermalPropertiesBase:
         pretend_real: bool = False,
         band_indices: Sequence[Sequence[int]] | None = None,
         classical: bool = False,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
         lang: Literal["C", "Rust"] = "Rust",
     ) -> None:
         """Init method.
@@ -284,7 +284,7 @@ class ThermalProperties(ThermalPropertiesBase):
         pretend_real: bool = False,
         band_indices: Sequence[Sequence[int]] | None = None,
         classical: bool = False,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
         lang: Literal["C", "Rust"] = "Rust",
     ) -> None:
         """Init method.

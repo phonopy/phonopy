@@ -167,7 +167,7 @@ def compare_thermal_expansion_eos(
     mesh: float,
     positions: Sequence[int],
     verbose: bool = False,
-    exclude_gamma_acoustic: bool = False,
+    exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
 ) -> None:
     """Compare thermal expansion: anisotropic 2D fit vs Vinet volume-path QHA.
 
@@ -362,7 +362,7 @@ def get_options() -> Namespace:
     parser.add_argument(
         "--symmetrize-tetrahedra",
         action=BooleanOptionalAction,
-        default=False,
+        default=False,  # CHANGE-AT-V5: default True
         help="average the tetrahedron weights of F_el over the point group, so "
         "that the sum over irreducible k-points equals the sum over all of "
         "them (default: %(default)s)",

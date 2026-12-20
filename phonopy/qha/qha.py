@@ -194,10 +194,10 @@ def run_qha(
     eos: str = "vinet",
     lattice_fit_degree: int = 2,
     verbose: bool = False,
-    exclude_gamma_acoustic: bool = False,
+    exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     electronic_window: float | None = None,
     electronic_spacing: float = 0.0005,
-    symmetrize_tetrahedra: bool = False,
+    symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
 ) -> QHAResult:
     """Run a quasi-harmonic approximation calculation.
 

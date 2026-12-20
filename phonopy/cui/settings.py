@@ -85,7 +85,7 @@ class Settings:
         self.displacement_distance_max: float | None = None
         self.displacement_distance_sampling: Literal["supercell", "atom"] = "supercell"
         self.dm_decimals: int | None = None
-        self.exclude_gamma_acoustic: bool = False
+        self.exclude_gamma_acoustic: bool = False  # CHANGE-AT-V5: default True
         self.calculator: str | None = None
         self.create_displacements: bool = False
         self.fc_calculator: str | None = None

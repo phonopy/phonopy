@@ -105,7 +105,7 @@ class TetrahedronDOSAccumulator:
         sampling_points: NDArray[np.double] | Sequence[float] | None = None,
         num_sampling_points: int = 100,
         lang: Literal["C", "Rust"] = "Rust",
-        symmetrize_tetrahedra: bool = False,
+        symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
         """Init method.
 
