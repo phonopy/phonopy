@@ -2,32 +2,30 @@
 
 # Migrating toward phonopy v5
 
-Phonopy is moving to a model where each analysis returns a
-self-contained *result object* and the `Phonopy` instance holds only
-the calculation inputs (cells, symmetry, force constants, NAC
-parameters). See {ref}`development` for the architectural background
-and the deprecation policy.
+Phonopy v5.0 will change parts of the Python API, the commands and some
+default values. This page lists the planned changes, so that scripts
+and calculations can be updated on v4.x before v5.0 is released. The
+changes are of two kinds:
 
-As part of this migration, a group of legacy `Phonopy` methods has
-been deprecated. They still work in the v4.x series but emit
-`DeprecationWarning`. Most of them are scheduled for removal in v5.0.
-The `get_*_dict()` methods and the `PhonopyQHA` class are kept until
-v6.0. This page lists each deprecated method and its replacement so
-that existing scripts can be updated ahead of the removal.
+- Deprecated features. They still work in v4.x and give a warning. Most
+  of them will be removed in v5.0. The `get_*_dict()` methods and the
+  `PhonopyQHA` class will be removed in v6.0.
+- Changed defaults. Some options that are off in v4.x will be on in
+  v5.0. The section of each option says how to get the v5.0 result now
+  and how to keep the v4.x result.
 
-The replacements are available now: every `run_*` method returns its
-result object, and the corresponding property on `Phonopy` exposes the
-same object. You can migrate today on v4.x without waiting for v5.0.
+Many of the deprecated `Phonopy` methods are replaced by result
+objects. Each analysis returns a self-contained result object, and the
+`Phonopy` instance holds only the inputs of the calculation (cells,
+symmetry, force constants, NAC parameters). Every `run_*` method
+already returns its result object in v4.x, and the property of
+`Phonopy` with the same name gives the same object. The background and
+the deprecation policy are described in {ref}`development`.
 
 ```{note}
-v5.0 has not been released yet. This page is provisional: the set of
-deprecated methods, their recommended replacements, and the removal
-timing may still change before v5.0. The replacement APIs are already
-available in v4.x and are intended to be stable, but some of their
-method and attribute names may still be adjusted before v5.0. Treat
-the v5.0 removal schedule as a plan rather than a guarantee, and always
-check the {ref}`changelog` of the version you upgrade to for the final
-names and list.
+v5.0 has not been released yet, and the plans on this page can still
+change before the release. Check the {ref}`changelog` of the version
+you upgrade to for the final list.
 ```
 
 ```{contents}
@@ -35,13 +33,13 @@ names and list.
 :local:
 ```
 
-## Result accessors: `get_*_dict()` to result-object properties
+## Deprecated methods: `get_*_dict()`
 
-Each `get_*_dict()` method returned a plain dictionary. The
-replacement is the result object returned by the matching `run_*`
-method (also reachable through the property of the same name); its
-attributes replace the former dict keys. These methods are kept until
-v6.0.
+Each `get_*_dict()` method returns a dictionary. The replacement is the
+result object that the matching `run_*` method returns, which the
+property of the same name also gives. The attributes of the result
+object replace the keys of the dictionary. These methods will be
+removed in v6.0.
 
 | Deprecated method | Replacement (result object): attributes |
 |-------------------|------------------------------------------|
@@ -90,10 +88,11 @@ tp = ph.run_thermal_properties()  # returns a ThermalProperties
 free_energy = tp.free_energy
 ```
 
-## Single-q one-off evaluators: use `run_qpoints`
+## Deprecated methods for one q-point: use `run_qpoints`
 
-The single-q convenience methods are replaced by `run_qpoints`, which
-returns a `QpointsPhonon` result object indexed by q-point.
+The methods that calculate the phonons at one q-point are replaced by
+`run_qpoints`. It returns a `QpointsPhonon` result object, whose arrays
+are indexed by q-point.
 
 | Deprecated method | Replacement |
 |-------------------|-------------|
@@ -114,18 +113,20 @@ frequencies = ph.get_frequencies(q)
 frequencies = ph.run_qpoints([q]).frequencies[0]
 ```
 
-## Other deprecated analysis methods
+## Other deprecated methods and parameters of `Phonopy`
 
-| Deprecated method | Replacement |
-|-------------------|-------------|
+| Deprecated | Replacement |
+|------------|-------------|
 | `get_modulated_supercells()` | `run_modulations()`, then `modulation.modulated_supercells` |
 | `get_modulations_and_supercell()` | `modulation.modulations`, `modulation.supercell` |
 | `set_irreps(...)` | `run_irreps(...)` |
 | `get_moment()` | `run_moment().moment` (or the `moment` property) |
 | `get_dynamic_structure_factor()` | `run_dynamic_structure_factor()`: `qpoints`, `dynamic_structure_factors` |
 | `get_Debye_frequency()` | `total_dos.debye_frequency` |
-| `set_Debye_frequency()` | `run_total_dos()`, then `total_dos.run_debye_frequency(num_atoms)` and read `total_dos.debye_frequency` |
+| `set_Debye_frequency()` | `run_total_dos()`, then `total_dos.run_debye_frequency()` and read `total_dos.debye_frequency` |
 | `produce_force_constants(forces=...)` | set the `forces` setter, then call `produce_force_constants()` |
+| `run_modulations(..., delta_q=...)` | `run_modulations(..., degeneracy_lifting_direction=...)`, in reduced coordinates of the reciprocal lattice |
+| `generate_displacements(..., is_trigonal=...)` | none; the parameter was for development |
 
 ## Deprecated class: `PhonopyQHA` to `run_qha`
 
@@ -197,9 +198,9 @@ on the legacy implementation until a successor is provided.
 | `Phonopy.copy()` | `Phonopy.replicate()` |
 
 `copy()` and `replicate()` both build a new instance from the same
-init parameters; neither carries over internal state such as force
-constants or NAC parameters. `copy()` is deprecated already in v4.x to
-extend the notice period.
+init parameters. The force constants, the NAC parameters and the other
+internal state are not copied to the new instance by either method.
+`copy()` is deprecated already in v4.x to extend the notice period.
 
 ## Deprecated parameter: `group_velocity_delta_q`
 
@@ -241,12 +242,29 @@ obtain the dynamical matrix without Hermitianization, pass
 `hermitianize=False` to
 `phonopy.harmonic.dynamical_matrix.get_dynamical_matrix`.
 
-## Deprecated: command option names with underscores
+## Deprecated command options
 
 Command option names are written with dashes, for example
 `--band-points`. Option names with underscores, such as `--band_points`,
 are still accepted with a warning in v4.x, and will not be accepted in
 v5.0. Setting tags such as `BAND_POINTS` are not affected.
+
+The `--trigonal` option and the `TRIGONAL` tag were for development.
+They will be removed in v5.0, and there is no replacement.
+
+The `--rust` option does nothing in v4.x, because the Rust backend is
+the default. It will be removed in v5.0. Remove it from the command.
+
+## Deprecated command: `phonopy-load`
+
+The `phonopy-load` command runs the same calculation as `phonopy`, and
+prints a warning that it is deprecated. In v5.0, `phonopy-load` will
+only print that it was removed, and stop with exit status 1. Run
+`phonopy` with the same arguments instead:
+
+```bash
+% phonopy phonopy_params.yaml --band auto
+```
 
 ## Moved modules: electronic states and free energies
 
@@ -296,12 +314,47 @@ free_energy = properties.free_energy
 entropy = properties.entropy
 ```
 
-## Removed: the `factor` argument
+## Other deprecated functions and parameters
 
-The `factor` argument of `Phonopy(...)` and `phonopy.load(...)` has
-already been removed (it raised an error in recent v4.x). Set the
-frequency unit conversion factor through the `unit_conversion_factor`
-setter instead.
+These functions, parameters and modules are used mainly by code that
+builds on the modules of phonopy. They will be removed in v5.0.
+
+| Deprecated | Replacement |
+|------------|-------------|
+| `phonopy.units` (module) | `phonopy.physical_units.get_physical_units()` |
+| `phonopy.structure.atoms.Atoms` | `PhonopyAtoms` |
+| `symbol_map`, `atom_data` and `isotope_data` of `phonopy.structure.atoms` | `phonopy.structure.atomic_data.get_atomic_data()` |
+| `phonopy.structure.cells.isclose(a, b, with_arbitrary_order=True)` | `phonopy.structure.cells.get_atom_order(a, b) is not None` |
+| `CalculatorPhysicalUnits` used as a dictionary (`[]`, `get`, `keys`, `items`) | the attributes of `CalculatorPhysicalUnits` |
+| a dictionary given as `physical_units` of `PhonopyYaml` | a `CalculatorPhysicalUnits` |
+| `phonopy.interface.calculator.get_default_physical_units` | `phonopy.interface.calculator.get_calculator_physical_units` |
+| `natom` given as a positional argument of `phonopy.file_IO.parse_FORCE_SETS` | `parse_FORCE_SETS(natom=...)` |
+| `to_type2` of `parse_FORCE_SETS` and `parse_FORCE_SETS_from_strings` in `phonopy.file_IO` | `phonopy.structure.dataset.get_displacements_and_forces` |
+| `keyword` of `phonopy.file_IO.is_file_phonopy_yaml` | `yaml_dict_keys` |
+| `is_vasp5=False` of `phonopy.interface.vasp.get_vasp_structure_lines` | `is_vasp4=True` |
+| `direct=False` of `phonopy.interface.vasp.get_vasp_structure_lines` | none |
+| `DynamicalMatrix.is_nac()` | `isinstance(dynamical_matrix, DynamicalMatrixNAC)` |
+| `phonopy.harmonic.dynmat_to_fc.ph2fc` | `Phonopy.ph2ph` |
+| `dynamical_matrices`, `commensurate_points`, `eigenvalues` and `eigenvectors` of `DynmatToForceConstants(...)` | the attributes `dynamical_matrices` and `commensurate_points`, and the method `create_dynamical_matrices` |
+| `get_force_constants`, `get_commensurate_points`, `get_dynamical_matrices` and `set_dynamical_matrices` of `DynmatToForceConstants` | the attributes `force_constants`, `commensurate_points` and `dynamical_matrices` |
+| `phonopy.harmonic.force_constants.set_tensor_symmetry_PJ` | `symmetrize_force_constants_by_space_group` |
+| `phonopy.phonon.grid.get_mock_symmetry_dataset` | `GridMatrix.grid_symmetry_dataset` |
+| `phonopy.phonon.tetrahedron_method.get_tetrahedra_relative_grid_address` | `get_tetrahedra_relative_gr_grid_address` |
+| `phonopy.phonon.random_displacements.bose_einstein_dist` | `phonopy.phonon.thermal_properties.bose_einstein_dist` |
+| `t_min`, `t_max` and `t_step` of `ThermalProperties.run` | `ThermalProperties.set_temperature_range` |
+| `perturbation` of `GroupVelocity.run` | `degeneracy_lifting_direction` |
+| `rotations_cartesian` and `reciprocal_operations` of `VelocityMatrix(...)` | project the group velocities by `phonopy.phonon.group_velocity.get_little_group_projector` |
+| `perturbation` and `degeneracy_lifting_direction` of `VelocityMatrix.run` | give `frequencies` and `eigenvectors` in the basis of choice |
+| `VelocityMatrix.group_velocities` | `GroupVelocity`, or the diagonal of `velocity_matrices` projected by `get_little_group_projector` |
+
+% REMOVE-AT-V5: delete this section.
+
+## Removed in v4.2.0: the `factor` argument
+
+The `factor` argument of `Phonopy(...)` and `phonopy.load(...)` was
+removed in v4.2.0, and giving it raises a `TypeError`. Set the
+frequency unit conversion factor by the `unit_conversion_factor` setter
+instead.
 
 **Removed:**
 
@@ -388,10 +441,9 @@ command:
 ```
 
 From Python, pass `symmetrize_tetrahedra=True` to
-`phonopy.electron.tetrahedron.compute_thermal_properties_by_tetrahedron` or
-to `run_qha`. To
-keep the v4.x result after v5.0, use `--no-symmetrize-tetrahedra` or
-`symmetrize_tetrahedra=False`.
+`phonopy.electron.tetrahedron.compute_thermal_properties_by_tetrahedron`
+or to `run_qha`. To keep the v4.x result after v5.0, use
+`--no-symmetrize-tetrahedra` or `symmetrize_tetrahedra=False`.
 
 ## Changed default: degenerate bands found by symmetry
 
@@ -438,21 +490,29 @@ From Python, pass `is_symmetry_adapted=True` to `Phonopy` or to
 `--no-symmetry-adapted`, `SYMMETRY_ADAPTED = .FALSE.` or
 `is_symmetry_adapted=False`.
 
-## Surfacing the warnings in existing code
+## Finding deprecated calls in existing code
 
-Python hides `DeprecationWarning` by default in many contexts. To see
-which deprecated calls a script makes before they are removed, run it
-with warnings made visible:
+Python shows a `DeprecationWarning` of phonopy when the deprecated call
+is in the script that is run, and hides it when the call is in a module
+that the script imports. To see the deprecated calls in the imported
+modules too, run the script with the warnings shown:
 
 ```bash
 python -W default::DeprecationWarning your_script.py
 ```
 
-In a test suite, configure pytest to error on the phonopy
-deprecations, for example:
+pytest lists the `DeprecationWarning`s in its summary at the end of a
+run. To make each deprecated call fail its test, turn the warnings into
+errors:
 
 ```ini
 [pytest]
 filterwarnings =
-    error::DeprecationWarning:phonopy
+    error::DeprecationWarning
 ```
+
+This also turns the deprecation warnings of other packages into
+errors. A filter on the module `phonopy`, such as
+`error::DeprecationWarning:phonopy`, does not select the warnings of
+phonopy, because phonopy gives each warning as a warning of the code
+that calls phonopy.

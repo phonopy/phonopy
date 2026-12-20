@@ -2277,13 +2277,13 @@ class Phonopy:
 
         .. deprecated::
             After ``run_total_dos()``, call
-            ``total_dos.run_debye_frequency(num_atoms)`` instead.
+            ``total_dos.run_debye_frequency()`` instead.
 
         """
         # REMOVE-AT-V5
         warnings.warn(
             "set_Debye_frequency() is deprecated. After run_total_dos(), call "
-            "total_dos.run_debye_frequency(num_atoms) and read "
+            "total_dos.run_debye_frequency() and read "
             "total_dos.debye_frequency.",
             DeprecationWarning,
             stacklevel=2,

@@ -2208,10 +2208,14 @@ def main(**argparse_control: bool | PhonopyMockArgs):
     mode: Literal["init", "run", "collect", "symmetry"] | None = argparse_control.get(
         "mode"
     )
-    deprecated_command = argparse_control.get("deprecated_command")
-    if deprecated_command is not None:
+    deprecated_command = argparse_control.get("deprecated_command")  # REMOVE-AT-V5
+    if deprecated_command is not None:  # REMOVE-AT-V5
         print("")
-        print(f"WARNING: '{deprecated_command}' is deprecated. Use 'phonopy' instead.")
+        print(
+            f"WARNING: '{deprecated_command}' is deprecated. It will stop working "
+            "in phonopy v5.0."
+        )
+        print("Run 'phonopy' with the same arguments instead. It works the same.")
         print("")
 
     if "args" in argparse_control:  # For pytest

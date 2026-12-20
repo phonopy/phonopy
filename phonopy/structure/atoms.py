@@ -53,7 +53,7 @@ def Atoms(*args, **kwargs) -> PhonopyAtoms:
     """
     # REMOVE-AT-V5
     warnings.warn(
-        "phonopy.atoms.Atoms is deprecated. Please use PhonopyAtoms instead of Atoms.",
+        "phonopy.structure.atoms.Atoms is deprecated. Use PhonopyAtoms instead.",
         DeprecationWarning,
         stacklevel=2,
     )
@@ -1251,7 +1251,7 @@ def __getattr__(name):
     if name in ("symbol_map", "atom_data", "isotope_data"):
         warnings.warn(
             "symbol_map, atom_data, and isotope_data are deprecated. "
-            "Use phonopy.atomic_data.get_atomic_data() dataclass instead.",
+            "Use phonopy.structure.atomic_data.get_atomic_data() instead.",
             DeprecationWarning,
             stacklevel=2,
         )
