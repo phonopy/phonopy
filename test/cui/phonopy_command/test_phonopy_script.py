@@ -1912,6 +1912,7 @@ def test_phonopy_run_mode_accepts_pypolymlp_displacements(
 
 def test_phonopy_load_deprecation_warning(capsys: pytest.CaptureFixture[str]):
     """Phonopy-load prints a deprecation message pointing to phonopy."""
+    # REMOVE-AT-V5: phonopy-load prints a message and exits with status 1.
     with tempfile.TemporaryDirectory() as temp_dir:
         original_cwd = pathlib.Path.cwd()
         os.chdir(temp_dir)
@@ -1927,6 +1928,8 @@ def test_phonopy_load_deprecation_warning(capsys: pytest.CaptureFixture[str]):
             assert excinfo.value.code == 0
             captured = capsys.readouterr()
             assert "phonopy-load' is deprecated" in captured.out
+            assert "It will stop working in phonopy v5.0." in captured.out
+            assert "Run 'phonopy' with the same arguments" in captured.out
 
             for created_filename in ("phonopy.yaml",):
                 file_path = pathlib.Path(created_filename)

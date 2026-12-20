@@ -134,7 +134,7 @@ def get_symmetrized_tetrahedra_relative_grid_address(
 
 def get_tetrahedra_relative_gr_grid_address(
     bz_grid: BZGrid,
-    symmetrize_tetrahedra: bool = False,
+    symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     lang: Literal["C", "Python", "Rust"] = "Rust",
 ) -> NDArray[np.int64]:
     """Return the tetrahedra around a grid point in GR-grid coordinates.
@@ -176,7 +176,7 @@ def get_integration_weights(
     bzgp2irgp_map: NDArray[np.int64] | None = None,
     function: Literal["I", "J"] = "I",
     lang: Literal["C", "Rust"] = "Rust",
-    symmetrize_tetrahedra: bool = False,
+    symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
 ) -> NDArray[np.double]:
     """Return tetrahedron method integration weights.
 

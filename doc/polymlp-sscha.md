@@ -850,7 +850,7 @@ write_force_constants_to_hdf5(
 )
 ```
 
-`phonopy-load` reads `force_constants.hdf5` from the directory it runs in, and
+`phonopy` reads `force_constants.hdf5` from the directory it runs in, and
 takes it over the force constants it would otherwise fit from a displacement-
 force dataset. So the cell can be given as `train/merged.yaml`, whose dataset
 is left unused, and the SSCHA force constants are the ones the phonons come
@@ -1002,11 +1002,11 @@ structures show by how much:
 
 ```bash
 % # in sscha-300K, beside the force_constants.hdf5 of Script 4
-% phonopy-load ../train/merged.yaml --band auto --band-points 101
+% phonopy ../train/merged.yaml --band auto --band-points 101
 % mv band.yaml band-sscha.yaml
 
 % # in the directory of step 1
-% phonopy-load phonopy_params.yaml --band auto --band-points 101
+% phonopy phonopy_params.yaml --band auto --band-points 101
 % mv band.yaml band-harmonic.yaml
 
 % phonopy-bandplot band-harmonic.yaml sscha-300K/band-sscha.yaml --legend

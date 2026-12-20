@@ -79,11 +79,13 @@ to a model where analyses return self-contained result objects and
 - The deprecation window is at most two major versions, e.g.,
   deprecated in v5.x and removed in v6.0. A deprecation may start
   earlier (already in v4.x) to extend the notice period.
-- Every place in the code and the tests that has to change when a
-  deprecated API is removed has a comment with the marker
+- Every place in the code, the tests and the documentation that has to
+  change when a deprecated API is removed has a comment with the marker
   `REMOVE-AT-V<N>`, where N is the major version of the removal, for
-  example `REMOVE-AT-V5`. `grep -rn REMOVE-AT-V5 phonopy test` then
-  lists all the places to change for v5.0.
+  example `REMOVE-AT-V5`. In the documentation, the comment is a MyST
+  comment line, such as `% REMOVE-AT-V5: delete this section.`
+  `grep -rn REMOVE-AT-V5 phonopy test doc` then lists all the places to
+  change for v5.0.
 - A default value that changes in a major version has a comment with
   the marker `CHANGE-AT-V<N>` and the new value, for example
   `# CHANGE-AT-V5: default True`.

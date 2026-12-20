@@ -44,7 +44,7 @@ class PhonopyVaspEfeMockArgs:
     tstep: float = 10.0
     quiet: bool = False
     k_point_sum: bool = False
-    symmetrize_tetrahedra: bool = False
+    symmetrize_tetrahedra: bool = False  # CHANGE-AT-V5: default True
     electronic_window: float | None = None
     electronic_spacing: float = 0.0005
     write_electronic_states: bool = False
@@ -281,7 +281,7 @@ def _free_energy_of_one_volume(
     electronic_states: ElectronicStates,
     temperatures: NDArray[np.double],
     by_sum: bool = False,
-    symmetrize_tetrahedra: bool = False,
+    symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     window: float | None = None,
     energy_spacing: float = 0.0005,
 ) -> tuple[NDArray[np.double], str, str]:

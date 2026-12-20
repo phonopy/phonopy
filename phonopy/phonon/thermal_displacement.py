@@ -34,7 +34,7 @@ class ThermalMotion:
         iter_mesh: IterMesh | Mesh,
         freq_min: float | None = None,
         freq_max: float | None = None,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
         """Init method."""
         self._iter_mesh = iter_mesh
@@ -287,7 +287,7 @@ class ThermalDisplacements(ThermalMotion):
         projection_direction: NDArray[np.double] | Sequence[float] | None = None,
         freq_min: float | None = None,
         freq_max: float | None = None,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
         """Init method.
 
@@ -401,7 +401,7 @@ class ThermalDisplacementMatrices(ThermalMotion):
         freq_min: float | None = None,
         freq_max: float | None = None,
         lattice: NDArray[np.double] | None = None,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
         """Init method.
 

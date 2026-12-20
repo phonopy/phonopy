@@ -116,7 +116,7 @@ class ThermalPropertiesBase:
         pretend_real: bool = False,
         band_indices: Sequence[Sequence[int]] | None = None,
         classical: bool = False,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
         lang: Literal["C", "Rust"] = "Rust",
     ) -> None:
         """Init method.
@@ -284,7 +284,7 @@ class ThermalProperties(ThermalPropertiesBase):
         pretend_real: bool = False,
         band_indices: Sequence[Sequence[int]] | None = None,
         classical: bool = False,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
         lang: Literal["C", "Rust"] = "Rust",
     ) -> None:
         """Init method.
@@ -534,9 +534,8 @@ class ThermalProperties(ThermalPropertiesBase):
         # REMOVE-AT-V5
         if t_step is not None or t_max is not None or t_min is not None:
             warnings.warn(
-                "keywords for this method are depreciated. "
-                "Use 'set_temperature_range' or "
-                "'set_temperature_range' method instead.",
+                "The t_min, t_max and t_step keywords of ThermalProperties.run "
+                "are deprecated. Use the set_temperature_range method instead.",
                 DeprecationWarning,
                 stacklevel=2,
             )

@@ -382,7 +382,7 @@ class DynmatToForceConstants:
         """Return numerical matrices of dynamical matrices."""
         # REMOVE-AT-V5
         warnings.warn(
-            "Use attribute, dynamical_matrix.", DeprecationWarning, stacklevel=2
+            "Use attribute, dynamical_matrices.", DeprecationWarning, stacklevel=2
         )
         return self.dynamical_matrices
 
@@ -390,7 +390,7 @@ class DynmatToForceConstants:
         """Set numerical matrices of dynamical matrices."""
         # REMOVE-AT-V5
         warnings.warn(
-            "Use attribute, dynamical_matrix.", DeprecationWarning, stacklevel=2
+            "Use attribute, dynamical_matrices.", DeprecationWarning, stacklevel=2
         )
         self.dynamical_matrices = dynmat
 
