@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import sys
 import tempfile
 from collections.abc import Sequence
 
@@ -77,6 +78,44 @@ def test_phonopy_gruneisen_mesh():
                 assert file_path.exists()
                 file_path.unlink()
 
+            _check_no_files()
+
+        finally:
+            os.chdir(original_cwd)
+
+
+@pytest.mark.parametrize("mesh_option,warns", [("--mesh", False), ("--mp", True)])
+def test_phonopy_gruneisen_mp_warning(
+    mesh_option: str,
+    warns: bool,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """--mp works as --mesh and is shown as deprecated."""
+    # REMOVE-AT-V5
+    with tempfile.TemporaryDirectory() as temp_dir:
+        original_cwd = pathlib.Path.cwd()
+        os.chdir(temp_dir)
+
+        try:
+            dirnames = [
+                str(cwd / "NaCl-gruneisen" / f"NaCl-{vol}")
+                for vol in ("1.00", "0.995", "1.005")
+            ]
+            argv = ["phonopy-gruneisen", *dirnames, "-c", "POSCAR-unitcell"]
+            argv += ["--pa", "0 1/2 1/2 1/2 0 1/2 1/2 1/2 0", "--dim", "2 2 2"]
+            argv += [mesh_option, "10 10 10"]
+            monkeypatch.setattr(sys, "argv", argv)
+            with pytest.raises(SystemExit) as excinfo:
+                main()
+            assert excinfo.value.code == 0
+            out = " ".join(capsys.readouterr().out.split())
+            text = "WARNING: --mp is deprecated and will be removed in phonopy v5.0."
+            assert (text in out) is warns
+
+            file_path = pathlib.Path("gruneisen_mesh.yaml")
+            assert file_path.exists()
+            file_path.unlink()
             _check_no_files()
 
         finally:

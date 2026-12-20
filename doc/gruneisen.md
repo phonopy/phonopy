@@ -78,7 +78,7 @@ The following command options can be used for all interface modes. They work
 similarly to those for `phonopy` script.
 
 - `--dim`
-- `--mp`, `--mesh`
+- `--mesh`
 - `--band`
 - `--pa`, `--primitive_axis`
 - `--readfc`

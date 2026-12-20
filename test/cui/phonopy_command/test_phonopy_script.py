@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import itertools
 import os
 import pathlib
@@ -19,6 +20,7 @@ import yaml
 import phonopy
 from phonopy.cui.phonopy_argparse import (
     PhonopyMockArgs,
+    add_deprecated_alias,
     get_collect_parser,
     get_init_parser,
     get_run_parser,
@@ -1575,9 +1577,13 @@ def test_run_parser_accepts_displacement_distance_flags():
     )
     assert args.rd_number_estimation_factor == pytest.approx(3.0)
 
-    # --amin is the same option under its random-displacement name.
+    # REMOVE-AT-V5: --amin is a deprecated name of --amplitude.
     args = parser.parse_args(["phonopy_disp.yaml", "--amin", "0.05"])
     assert args.displacement_distance == pytest.approx(0.05)
+    assert args.deprecated_aliases == ["--amin"]
+    args = parser.parse_args(["phonopy_disp.yaml", "--amplitude", "0.05"])
+    assert args.displacement_distance == pytest.approx(0.05)
+    assert not hasattr(args, "deprecated_aliases")
 
 
 @pytest.mark.parametrize("log_level,expected", [(1, True), (0, False)])
@@ -1745,7 +1751,7 @@ def test_parsers_accept_amax_per_atom():
     init_parser, _ = get_init_parser()  # REMOVE-AT-V5
     args = init_parser.parse_args(
         ["-c", "POSCAR", "--dim", "2", "2", "2"]
-        + ["--rd", "100", "--amin", "0.03", "--amax", "1.5", "--amax-per-atom"]
+        + ["--rd", "100", "--amplitude", "0.03", "--amax", "1.5", "--amax-per-atom"]
     )
     assert args.displacement_distance_per_atom is True
     assert args.displacement_distance_max == pytest.approx(1.5)
@@ -1911,17 +1917,31 @@ def test_phonopy_run_mode_accepts_pypolymlp_displacements(
 
 
 @pytest.mark.parametrize(
-    "extra_conf,warning_text",
+    "extra_conf,warning_text,extra_files",
     [
-        ("", None),
-        ("USE_LEGACY_BACKEND = .TRUE.\n", "WARNING: The legacy C-extension backend"),
-        ("TRIGONAL = .TRUE.\n", "WARNING: TRIGONAL (--trigonal) is deprecated"),
+        ("", None, ()),
+        ("MESH = 2 2 2\n", None, ("mesh.yaml",)),
+        (
+            "USE_LEGACY_BACKEND = .TRUE.\n",
+            "WARNING: The legacy C-extension backend",
+            (),
+        ),
+        ("TRIGONAL = .TRUE.\n", "WARNING: TRIGONAL (--trigonal) is deprecated", ()),
+        (
+            "BAND_INDICES = 1 2 3\n",
+            "WARNING: BAND_INDICES (--band-indices) is deprecated",
+            (),
+        ),
+        ("MP = 2 2 2\n", "WARNING: MP (--mp) is deprecated", ("mesh.yaml",)),
     ],
 )
 def test_deprecated_settings_warning(
-    extra_conf: str, warning_text: str | None, capsys: pytest.CaptureFixture[str]
+    extra_conf: str,
+    warning_text: str | None,
+    extra_files: tuple[str, ...],
+    capsys: pytest.CaptureFixture[str],
 ):
-    """Deprecated settings are shown as warnings in the log."""
+    """Deprecated tags are shown as warnings in the log."""
     # REMOVE-AT-V5
     with tempfile.TemporaryDirectory() as temp_dir:
         original_cwd = pathlib.Path.cwd()
@@ -1939,13 +1959,13 @@ def test_deprecated_settings_warning(
             assert excinfo.value.code == 0
             out = " ".join(capsys.readouterr().out.split())
             if warning_text is None:
-                assert "WARNING: The legacy C-extension backend" not in out
-                assert "WARNING: TRIGONAL" not in out
+                assert "is deprecated" not in out
             else:
                 assert warning_text in out
                 assert "will be removed in phonopy v5.0." in out
 
-            for created_filename in ("phonopy.yaml", "band.yaml", "band.conf"):
+            created = ("phonopy.yaml", "band.yaml", "band.conf", *extra_files)
+            for created_filename in created:
                 file_path = pathlib.Path(created_filename)
                 assert file_path.exists(), f"{created_filename} was not created"
                 file_path.unlink()
@@ -1955,32 +1975,83 @@ def test_deprecated_settings_warning(
             os.chdir(original_cwd)
 
 
-def test_rust_option_warning(
-    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    "options,warning_text,extra_files",
+    [
+        (["--mesh", "2", "2", "2"], None, ("mesh.yaml",)),
+        (["--rust"], "WARNING: --rust is deprecated", ()),
+        (["--temperature", "300"], "WARNING: --temperature is deprecated", ()),
+        (["--amin", "0.02"], "WARNING: --amin is deprecated", ()),
+        (["--mp", "2", "2", "2"], "WARNING: MP (--mp) is deprecated", ("mesh.yaml",)),
+        (
+            ["--band-indices", "1", "2"],
+            "WARNING: BAND_INDICES (--band-indices) is deprecated",
+            (),
+        ),
+    ],
+)
+def test_deprecated_option_warning(
+    options: list[str],
+    warning_text: str | None,
+    extra_files: tuple[str, ...],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ):
-    """--rust is shown as a warning in the log."""
+    """Deprecated options and option names are shown as warnings in the log."""
     # REMOVE-AT-V5
     with tempfile.TemporaryDirectory() as temp_dir:
         original_cwd = pathlib.Path.cwd()
         os.chdir(temp_dir)
         try:
             filename = cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz"
-            monkeypatch.setattr(sys, "argv", ["phonopy", str(filename), "--rust"])
+            monkeypatch.setattr(sys, "argv", ["phonopy", str(filename), *options])
             with pytest.raises(SystemExit) as excinfo:
                 main(load_phonopy_yaml=True, mode="run")
             assert excinfo.value.code == 0
             out = " ".join(capsys.readouterr().out.split())
-            assert (
-                "WARNING: --rust is deprecated and will be removed in phonopy v5.0."
-                in out
-            )
+            if warning_text is None:
+                assert "is deprecated" not in out
+            else:
+                assert warning_text in out
+                assert "will be removed in phonopy v5.0." in out
 
-            file_path = pathlib.Path("phonopy.yaml")
-            assert file_path.exists()
-            file_path.unlink()
+            for created_filename in ("phonopy.yaml", *extra_files):
+                file_path = pathlib.Path(created_filename)
+                assert file_path.exists(), f"{created_filename} was not created"
+                file_path.unlink()
             _check_no_files()
         finally:
             os.chdir(original_cwd)
+
+
+def test_add_deprecated_alias():
+    """A deprecated name stores the value of the option and is recorded.
+
+    A flag with nargs=0 stores const, and the default of the option with the
+    current name is kept when the deprecated name is not given.
+
+    """
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--flag", dest="flag", action="store_true", default=None)
+    add_deprecated_alias(parser, "--old-flag", dest="flag", nargs=0, const=True)
+    parser.add_argument("--value", dest="value", type=float, default=1.0)
+    add_deprecated_alias(parser, "--old-value", dest="value", type=float)
+
+    args = parser.parse_args([])
+    assert args.flag is None
+    assert args.value == pytest.approx(1.0)
+    assert not hasattr(args, "deprecated_aliases")
+
+    args = parser.parse_args(["--flag", "--value", "2"])
+    assert args.flag is True
+    assert args.value == pytest.approx(2.0)
+    assert not hasattr(args, "deprecated_aliases")
+
+    args = parser.parse_args(["--old-flag", "--old-value", "3"])
+    assert args.flag is True
+    assert args.value == pytest.approx(3.0)
+    assert args.deprecated_aliases == ["--old-flag", "--old-value"]
+    assert "--old-flag" not in parser.format_help()
 
 
 def test_phonopy_load_deprecation_warning(capsys: pytest.CaptureFixture[str]):

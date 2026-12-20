@@ -748,6 +748,7 @@ class ConfParser(Generic[TSettings]):
             if conf_key == "mass":
                 self._set_parameter("mass", [float(x) for x in confs["mass"].split()])
 
+            # REMOVE-AT-V5: "mp" (the warning is printed by phonopy_script).
             if conf_key in ["mesh_numbers", "mp", "mesh"]:
                 vals = [x for x in confs[conf_key].split()]
                 if len(vals) == 1:
@@ -1469,18 +1470,9 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
             if args.rd_temperature is not None:
                 self._confs["random_displacement_temperature"] = args.rd_temperature
 
+        # REMOVE-AT-V5: the warning is printed by phonopy_script.
         if "temperature" in arg_list:
             if args.temperature is not None:
-                print(
-                    "*****************************************************************"
-                )
-                print(
-                    "--temperature option is deprecated. Use --rd-temperature instead."
-                )
-                print(
-                    "*****************************************************************"
-                )
-                print()
                 self._confs["random_displacement_temperature"] = args.temperature
 
         if "include_fc" in arg_list:

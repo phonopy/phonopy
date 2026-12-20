@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import datetime
 import os
 import pathlib
@@ -1310,7 +1311,7 @@ def _run_thermal_properties(
         t_step=settings.temperature_step,
         cutoff_frequency=settings.cutoff_frequency,
         pretend_real=settings.pretend_real,
-        band_indices=settings.band_indices,
+        band_indices=settings.band_indices,  # REMOVE-AT-V5
         classical=settings.classical,
         exclude_gamma_acoustic=settings.exclude_gamma_acoustic,
     )
@@ -1890,14 +1891,21 @@ def _get_fc_calculator_params(settings) -> tuple[str | None, str | None]:
     return fc_calculator, fc_calculator_options
 
 
-def _show_deprecated_settings(settings: PhonopySettings) -> None:
+def _show_deprecated_settings(
+    settings: PhonopySettings,
+    confs: dict,
+    args: argparse.Namespace | PhonopyMockArgs,
+) -> None:
     """Show warnings for deprecated settings given by options or tags.
 
     They are printed, because the command does not show DeprecationWarning
-    by default.
+    by default. A deprecated tag is found in ``confs``, which keeps the tags
+    as written in the configuration file, and a deprecated option name in
+    ``args.deprecated_aliases`` (see ``add_deprecated_alias``).
 
     """
     # REMOVE-AT-V5
+    aliases = getattr(args, "deprecated_aliases", None) or []
     messages = []
     if settings.use_legacy_backend:
         messages.append(
@@ -1911,6 +1919,27 @@ def _show_deprecated_settings(settings: PhonopySettings) -> None:
             "WARNING: TRIGONAL (--trigonal) is deprecated and will be removed in "
             "phonopy v5.0. It was for development, and there is no replacement. "
             "Remove it from the input."
+        )
+    if settings.band_indices is not None:
+        messages.append(
+            "WARNING: BAND_INDICES (--band-indices) is deprecated and will be "
+            "removed in phonopy v5.0. To select bands for the thermal properties, "
+            "use the band_indices parameter of Phonopy.run_thermal_properties."
+        )
+    if getattr(args, "temperature", None) is not None:
+        messages.append(
+            "WARNING: --temperature is deprecated and will be removed in phonopy "
+            "v5.0. Use --rd-temperature instead. It works the same."
+        )
+    if "mp" in confs or "--mp" in aliases:
+        messages.append(
+            "WARNING: MP (--mp) is deprecated and will be removed in phonopy v5.0. "
+            "Use MESH (--mesh) instead. It works the same."
+        )
+    if "--amin" in aliases:
+        messages.append(
+            "WARNING: --amin is deprecated and will be removed in phonopy v5.0. "
+            "Use --amplitude instead. It works the same."
         )
     for message in messages:
         print(textwrap.fill(message, width=_LOG_WIDTH))
@@ -2430,7 +2459,7 @@ def main(**argparse_control: bool | PhonopyMockArgs):
             )
         if log_level == 1:
             print("")
-        _show_deprecated_settings(settings)
+        _show_deprecated_settings(settings, confs, args)
 
     ##################################
     # Non-analytical term correction #
