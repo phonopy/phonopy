@@ -178,3 +178,128 @@ def test_symmetry_adapted(conf: str, options: list[str], expected: bool, tmp_pat
     args = parser.parse_args(options)
     settings = PhonopyConfParser(filename=conf_filename, args=args).settings
     assert settings.is_symmetry_adapted is expected
+
+
+@pytest.mark.parametrize(
+    "conf,options,attr",
+    [
+        ("RANDOM_SEED = 5\n", ["--random-seed", "0"], "random_seed"),
+        ("CUTOFF_FREQUENCY = 0.5\n", ["--cutoff-frequency", "0"], "cutoff_frequency"),
+        ("CUTOFF_RADIUS = 5\n", ["--cutoff-radius", "0"], "cutoff_radius"),
+        ("DM_DECIMALS = 5\n", ["--dm-decimals", "0"], "dm_decimals"),
+        ("FC_DECIMALS = 5\n", ["--fc-decimals", "0"], "fc_decimals"),
+        (
+            "MOMENT = .TRUE.\nMOMENT_ORDER = 2\n",
+            ["--moment-order", "0"],
+            "moment_order",
+        ),
+        ("SSCHA_ITERATIONS = 5\n", ["--sscha", "0"], "sscha_iterations"),
+        (
+            "TDISPMAT_CIF = 300\n",
+            ["--tdm-cif", "0"],
+            "thermal_displacement_matrix_temperature",
+        ),
+        ("TMAX = 500\n", ["--tmax", "0"], "max_temperature"),
+        ("TMIN = 300\n", ["--tmin", "0"], "min_temperature"),
+        ("TSTEP = 20\n", ["--tstep", "0"], "temperature_step"),
+    ],
+)
+def test_option_value_zero(conf: str, options: list[str], attr: str, tmp_path):
+    """Value 0 of an option is used and takes priority over the tag."""
+    conf_filename = tmp_path / "phonopy.conf"
+    conf_filename.write_text(conf)
+    parser, _ = get_run_parser()  # REMOVE-AT-V5
+    args = parser.parse_args(options)
+    settings = PhonopyConfParser(filename=conf_filename, args=args).settings
+    assert getattr(settings, attr) == 0
+
+
+_positive_tags = [
+    ("FPITCH", "--freq-pitch", "frequency_pitch"),
+    ("FREQUENCY_CONVERSION_FACTOR", "--factor", "frequency_conversion_factor"),
+    ("GV_DELTA_Q", "--gv-delta-q", "group_velocity_delta_q"),
+    ("SYMMETRY_TOLERANCE", "--tolerance", "symmetry_tolerance"),
+]
+
+
+@pytest.mark.parametrize("tag,option,attr", _positive_tags)
+@pytest.mark.parametrize("value", ["0", "-1"])
+@pytest.mark.parametrize("given_by", ["tag", "option"])
+def test_positive_value_invalid(
+    tag: str,
+    option: str,
+    attr: str,
+    value: str,
+    given_by: str,
+    tmp_path,
+    capsys: pytest.CaptureFixture,
+):
+    """A value that is not positive stops with a message naming tag and option."""
+    conf_filename = tmp_path / "phonopy.conf"
+    if given_by == "tag":
+        conf_filename.write_text(f"{tag} = {value}\n")
+        options = []
+    else:
+        conf_filename.write_text("")
+        options = [f"{option}={value}"]
+    parser, _ = get_run_parser()  # REMOVE-AT-V5
+    args = parser.parse_args(options)
+    with pytest.raises(SystemExit) as excinfo:
+        PhonopyConfParser(filename=conf_filename, args=args)
+    assert excinfo.value.code == 1
+    out = capsys.readouterr().out
+    assert f"{tag} ({option}) has to be positive, but {float(value)} was given." in out
+
+
+@pytest.mark.parametrize("tag,option,attr", _positive_tags)
+def test_positive_value(tag: str, option: str, attr: str, tmp_path):
+    """A positive value is read from the tag, and the option takes priority."""
+    conf_filename = tmp_path / "phonopy.conf"
+    conf_filename.write_text(f"{tag} = 0.5\n")
+    parser, _ = get_run_parser()  # REMOVE-AT-V5
+    settings = PhonopyConfParser(
+        filename=conf_filename, args=parser.parse_args([])
+    ).settings
+    assert getattr(settings, attr) == 0.5
+    settings = PhonopyConfParser(
+        filename=conf_filename, args=parser.parse_args([option, "0.25"])
+    ).settings
+    assert getattr(settings, attr) == 0.25
+
+
+@pytest.mark.parametrize(
+    "conf,options,expected",
+    [
+        ("MESH = 4 4 4\n", [], [4, 4, 4]),
+        ("MESH = 4 4 4\n", ["--mesh", "8", "8", "8"], [8, 8, 8]),
+        ("MP = 4 4 4\n", [], [4, 4, 4]),  # REMOVE-AT-V5
+        ("MP = 4 4 4\n", ["--mesh", "8", "8", "8"], [8, 8, 8]),  # REMOVE-AT-V5
+    ],
+)
+def test_mesh_tag_and_option(
+    conf: str, options: list[str], expected: list[int], tmp_path
+):
+    """--mesh takes priority over MESH, and MP is read as MESH."""
+    conf_filename = tmp_path / "phonopy.conf"
+    conf_filename.write_text(conf)
+    parser, _ = get_run_parser()  # REMOVE-AT-V5
+    args = parser.parse_args(options)
+    settings = PhonopyConfParser(filename=conf_filename, args=args).settings
+    assert settings.mesh_numbers == expected
+
+
+def test_unknown_tag_ignored(tmp_path, capsys: pytest.CaptureFixture):
+    """An unknown tag is ignored without a message.
+
+    This pins the current behavior.  Whether to warn about unknown tags
+    is to be decided when the handling of tags is redesigned.
+
+    """
+    conf_filename = tmp_path / "phonopy.conf"
+    conf_filename.write_text("MESHH = 4 4 4\n")
+    parser, _ = get_run_parser()  # REMOVE-AT-V5
+    settings = PhonopyConfParser(
+        filename=conf_filename, args=parser.parse_args([])
+    ).settings
+    assert settings.mesh_numbers is None
+    assert capsys.readouterr().out == ""
