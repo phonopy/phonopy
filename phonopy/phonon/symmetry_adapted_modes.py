@@ -213,6 +213,29 @@ class LittleGroupOperation:
         ].reshape(mat.shape)
 
 
+def get_symmetry_adapted_unavailable_reason(
+    dynamical_matrix: DynamicalMatrix,
+    primitive_symmetry: Symmetry,
+) -> Literal["nac_wang", "not_primitive"] | None:
+    """Return why diagonalize_dynamical_matrices_by_symmetry cannot be used.
+
+    Returns
+    -------
+    "nac_wang" with the NAC method of Wang, "not_primitive" for a primitive
+    cell whose symmetry operations outnumber its rotations (some operations
+    are pure translations), and None when it can be used.
+
+    """
+    num_ops = len(primitive_symmetry.symmetry_operations["rotations"])
+    num_rotations = len(primitive_symmetry.pointgroup_operations)
+    reason: Literal["nac_wang", "not_primitive"] | None = None
+    if isinstance(dynamical_matrix, DynamicalMatrixWang):
+        reason = "nac_wang"
+    elif num_ops != num_rotations:
+        reason = "not_primitive"
+    return reason
+
+
 def is_symmetry_adapted_available(
     dynamical_matrix: DynamicalMatrix,
     primitive_symmetry: Symmetry,
@@ -221,18 +244,21 @@ def is_symmetry_adapted_available(
 
     It cannot be used with the NAC method of Wang, nor with a primitive cell
     whose symmetry operations outnumber its rotations.  A warning is given
-    then.
+    then.  See ``get_symmetry_adapted_unavailable_reason``.
 
     """
+    reason = get_symmetry_adapted_unavailable_reason(
+        dynamical_matrix, primitive_symmetry
+    )
     num_ops = len(primitive_symmetry.symmetry_operations["rotations"])
     num_rotations = len(primitive_symmetry.pointgroup_operations)
     message = None
-    if isinstance(dynamical_matrix, DynamicalMatrixWang):
+    if reason == "nac_wang":
         message = (
             "is_symmetry_adapted is not used with the NAC method of Wang. "
             "Use the method of Gonze and Lee."
         )
-    elif num_ops != num_rotations:
+    elif reason == "not_primitive":
         message = (
             "is_symmetry_adapted is not used: the primitive cell has "
             f"{num_ops} symmetry operations for {num_rotations} rotations, "

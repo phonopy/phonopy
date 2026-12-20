@@ -393,6 +393,51 @@ to `run_qha`. To
 keep the v4.x result after v5.0, use `--no-symmetrize-tetrahedra` or
 `symmetrize_tetrahedra=False`.
 
+## Changed default: degenerate bands found by symmetry
+
+Bands that are degenerate by symmetry should have the same frequency,
+but phonopy computes their frequencies with small numerical
+differences. The eigenvectors of such a degenerate set are those that
+the eigenvalue solver happens to return.
+
+The option `is_symmetry_adapted` finds the degenerate bands at each
+_q_-point from the symmetry of the _q_-point. With the option on, the
+bands of one degenerate set have the same frequency. The option is
+used for the band structure, the mesh sampling and the calculation at
+given _q_-points. It is described under
+{ref}`SYMMETRY_ADAPTED <symmetry_adapted_tag>`. It is off by default in
+v4.x and will be on by default in v5.0.
+
+With the option on, the results change in the following ways:
+
+- The frequencies of degenerate bands change by the size of the
+  numerical differences.
+- The eigenvectors of a degenerate set are another orthonormal basis of
+  the same space. Tests that compare these eigenvectors with reference
+  values made by v4.x will need new reference values, or the option
+  turned off.
+- With `BAND_CONNECTION = .TRUE.` ({ref}`band_connection_tag`), the
+  order of the bands in the band structure can change, because the
+  bands are connected by the overlap of the eigenvectors.
+- The calculation takes longer.
+
+Because of crystal symmetry, the option cannot be used with the NAC
+method of Wang, or with a cell given by `PRIMITIVE_AXES` as the
+primitive cell that is not primitive. The phonons are then calculated
+as with the option off.
+
+To get the v5.0 result now, add `--symmetry-adapted` to the command, or
+`SYMMETRY_ADAPTED = .TRUE.` to the configuration file:
+
+```bash
+% phonopy --band auto --symmetry-adapted
+```
+
+From Python, pass `is_symmetry_adapted=True` to `Phonopy` or to
+`phonopy.load`. To keep the v4.x result after v5.0, use
+`--no-symmetry-adapted`, `SYMMETRY_ADAPTED = .FALSE.` or
+`is_symmetry_adapted=False`.
+
 ## Surfacing the warnings in existing code
 
 Python hides `DeprecationWarning` by default in many contexts. To see

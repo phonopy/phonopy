@@ -105,6 +105,7 @@ class Settings:
         self.is_nac: bool = load_phonopy_yaml
         self.is_plusminus_displacement: Literal["auto"] | bool = "auto"
         self.is_symmetry: bool = True
+        self.is_symmetry_adapted: bool = False  # CHANGE-AT-V5: default True
         self.is_tetrahedron_method: bool = True
         self.is_time_reversal_symmetry: bool = True
         self.is_trigonal_displacement: bool | None = None  # REMOVE-AT-V5
@@ -263,6 +264,12 @@ class ConfParser(Generic[TSettings]):
             if args.irreps_symmetry_adapted is not None:
                 self._confs["irreps_symmetry_adapted"] = (
                     ".true." if args.irreps_symmetry_adapted else ".false."
+                )
+
+        if "is_symmetry_adapted" in arg_list:
+            if args.is_symmetry_adapted is not None:
+                self._confs["symmetry_adapted"] = (
+                    ".true." if args.is_symmetry_adapted else ".false."
                 )
 
         if "fc_calculator" in arg_list:
@@ -676,6 +683,13 @@ class ConfParser(Generic[TSettings]):
                 elif confs["irreps_symmetry_adapted"].lower() == ".false.":
                     self._set_parameter("irreps_symmetry_adapted", False)
 
+            # Diagonalize dynamical matrices by symmetry
+            if conf_key == "symmetry_adapted":
+                if confs["symmetry_adapted"].lower() == ".true.":
+                    self._set_parameter("symmetry_adapted", True)
+                elif confs["symmetry_adapted"].lower() == ".false.":
+                    self._set_parameter("symmetry_adapted", False)
+
             if conf_key == "fc_calculator":
                 self._set_parameter("fc_calculator", confs["fc_calculator"])
 
@@ -1009,6 +1023,10 @@ class ConfParser(Generic[TSettings]):
         # Determine degenerate bands of irreps from the little group of q
         if "irreps_symmetry_adapted" in params:
             settings.irreps_symmetry_adapted = params["irreps_symmetry_adapted"]
+
+        # Diagonalize dynamical matrices by symmetry
+        if "symmetry_adapted" in params:
+            settings.is_symmetry_adapted = params["symmetry_adapted"]
 
         # Force constants calculator
         if "fc_calculator" in params:

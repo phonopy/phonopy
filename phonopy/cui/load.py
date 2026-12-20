@@ -55,7 +55,7 @@ def load(
     symprec: float = 1e-5,
     log_level: int = 0,
     lang: Literal["C", "Rust"] = "Rust",
-    is_symmetry_adapted: bool = False,
+    is_symmetry_adapted: bool = False,  # CHANGE-AT-V5: default True
 ) -> Phonopy:
     """Create a ``Phonopy`` instance from parameters and/or input files.
 

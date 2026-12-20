@@ -34,6 +34,7 @@ from phonopy.phonon.symmetry_adapted_modes import (
     diagonalize_dynamical_matrices_by_symmetry,
     get_little_group_operations,
     get_phonons_at_qpoints_by_symmetry,
+    get_symmetry_adapted_unavailable_reason,
 )
 
 data_dir = pathlib.Path(__file__).parent
@@ -781,3 +782,35 @@ def test_diagonalize_dynamical_matrices_by_symmetry_nac_q_direction_at_G(
         np.sqrt(vals[:, 3:]) * factor, np.sqrt(vals_ref[:, 3:]) * factor, atol=1e-3
     )
     np.testing.assert_array_equal(ids[:, 3:], [[3, 3, 5]] * len(qpoints))
+
+
+def test_get_symmetry_adapted_unavailable_reason(
+    ph_nacl: Phonopy, ph_nacl_wang: Phonopy
+):
+    """Test the reasons that the symmetry-adapted diagonalization is not used."""
+    assert (
+        get_symmetry_adapted_unavailable_reason(
+            ph_nacl.dynamical_matrix, ph_nacl.primitive_symmetry
+        )
+        is None
+    )
+    assert (
+        get_symmetry_adapted_unavailable_reason(
+            ph_nacl_wang.dynamical_matrix, ph_nacl_wang.primitive_symmetry
+        )
+        == "nac_wang"
+    )
+    ph = phonopy.load(
+        data_dir.parent / "phonopy_disp_NaCl.yaml",
+        force_sets_filename=data_dir.parent / "FORCE_SETS_NaCl",
+        primitive_matrix="P",
+        is_nac=False,
+        is_compact_fc=False,
+        log_level=0,
+    )
+    assert (
+        get_symmetry_adapted_unavailable_reason(
+            ph.dynamical_matrix, ph.primitive_symmetry
+        )
+        == "not_primitive"
+    )

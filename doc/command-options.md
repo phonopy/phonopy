@@ -83,6 +83,9 @@ Some of command-line options are equivalent to respective setting tags:
 - `--show-irreps` (`SHOW_IRREPS`) [{ref}`show_irreps_tag`]
 - `--sigma` (`SIGMA`) [{ref}`sigma_tag`]
 - `--symfc` (`FC_CALCULATOR = SYMFC`) [{ref}`fc_calculator_symfc_tag`]
+- `--symmetry-adapted` (`SYMMETRY_ADAPTED = .TRUE.`),
+  `--no-symmetry-adapted` (`SYMMETRY_ADAPTED = .FALSE.`)
+  [{ref}`symmetry_adapted_tag`]
 - `-t` (`TPROP = .TRUE.`) [{ref}`thermal_properties_tag`]
 - `--td` (`TDISP = .TRUE.`) [{ref}`thermal_displacements_tag`]
 - `--tdm` (`TDISPMAT = .TRUE.`) [{ref}`thermal_displacement_matrices_tag`]
