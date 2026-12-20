@@ -1757,6 +1757,14 @@ def _start_phonopy(load_phonopy_yaml: bool = False, mode: str | None = None):
 
         if deprecated:  # REMOVE-AT-V5
             show_deprecated_option_warnings(deprecated)
+        if getattr(args, "use_rust", False):  # REMOVE-AT-V5
+            message = (
+                "WARNING: --rust is deprecated and will be removed in phonopy v5.0. "
+                "It has no effect, because the Rust backend is the default. Remove "
+                "--rust from the command."
+            )
+            print(textwrap.fill(message, width=_LOG_WIDTH))
+            print("")
 
     return args, log_level
 
@@ -1880,6 +1888,33 @@ def _get_fc_calculator_params(settings) -> tuple[str | None, str | None]:
         fc_calculator_options = settings.fc_calculator_options
 
     return fc_calculator, fc_calculator_options
+
+
+def _show_deprecated_settings(settings: PhonopySettings) -> None:
+    """Show warnings for deprecated settings given by options or tags.
+
+    They are printed, because the command does not show DeprecationWarning
+    by default.
+
+    """
+    # REMOVE-AT-V5
+    messages = []
+    if settings.use_legacy_backend:
+        messages.append(
+            "WARNING: The legacy C-extension backend (--legacy-backend, "
+            "USE_LEGACY_BACKEND) is deprecated, and the C extension will be "
+            "removed in phonopy v5.0. Remove the option to use the Rust backend, "
+            "the default."
+        )
+    if settings.is_trigonal_displacement is not None:
+        messages.append(
+            "WARNING: TRIGONAL (--trigonal) is deprecated and will be removed in "
+            "phonopy v5.0. It was for development, and there is no replacement. "
+            "Remove it from the input."
+        )
+    for message in messages:
+        print(textwrap.fill(message, width=_LOG_WIDTH))
+        print("")
 
 
 def _show_symmetry_adapted_unavailable(phonon: Phonopy) -> bool:
@@ -2395,6 +2430,7 @@ def main(**argparse_control: bool | PhonopyMockArgs):
             )
         if log_level == 1:
             print("")
+        _show_deprecated_settings(settings)
 
     ##################################
     # Non-analytical term correction #

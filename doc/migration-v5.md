@@ -266,6 +266,24 @@ only print that it was removed, and stop with exit status 1. Run
 % phonopy phonopy_params.yaml --band auto
 ```
 
+(migration_v5_c_extension)=
+
+## Deprecated: the C extension
+
+Since v4, the computations of phonopy run in `phonors`, the Rust
+backend. The C extension of phonopy is kept as a legacy backend, which
+is built only by hand. The C extension will be removed in v5.0, together
+with the ways to select it:
+
+- `lang="C"` of `Phonopy(...)` and `phonopy.load(...)`.
+- The `--legacy-backend` option and the `USE_LEGACY_BACKEND` tag.
+
+In v4.x, `lang="C"` gives a `DeprecationWarning`, and the `phonopy`
+command prints a warning for `--legacy-backend` and `USE_LEGACY_BACKEND`.
+Remove them to use the Rust backend, which is the default. The functions
+and classes of the lower-level modules that take `lang` will not accept
+`"C"` in v5.0 either. They give no warning in v4.x.
+
 ## Moved modules: electronic states and free energies
 
 | Deprecated module | Replacement |
