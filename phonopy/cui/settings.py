@@ -161,6 +161,23 @@ class ConfParser(Generic[TSettings]):
         print("Please check the setting tags and options.")
         sys.exit(1)
 
+    def _read_positive_float(self, conf_key: str, option: str) -> float:
+        """Return the value of a tag that has to be positive.
+
+        The value of the command option is also checked here, because it
+        is stored in confs under the same key.  A value that is not
+        positive stops the run with a message naming the tag and the
+        option.
+
+        """
+        val = float(self._confs[conf_key])
+        if not val > 0:
+            self.setting_error(
+                f"{conf_key.upper()} ({option}) has to be positive, "
+                f"but {val} was given."
+            )
+        return val
+
     def _read_file(self, filename: str | os.PathLike) -> None:
         """Read conf file."""
         with open(filename) as file:
@@ -226,7 +243,7 @@ class ConfParser(Generic[TSettings]):
                 self._confs["classical"] = ".false."
 
         if "cutoff_frequency" in arg_list:
-            if args.cutoff_frequency:
+            if args.cutoff_frequency is not None:
                 self._confs["cutoff_frequency"] = args.cutoff_frequency
 
         if "displacement_distance" in arg_list:
@@ -244,7 +261,7 @@ class ConfParser(Generic[TSettings]):
                 self._confs["displacement_distance_sampling"] = "atom"
 
         if "dynamical_matrix_decimals" in arg_list:
-            if args.dynamical_matrix_decimals:
+            if args.dynamical_matrix_decimals is not None:
                 self._confs["dm_decimals"] = args.dynamical_matrix_decimals
 
         if "calculator" in arg_list:
@@ -288,16 +305,16 @@ class ConfParser(Generic[TSettings]):
                 self._confs["fc_symmetry"] = ".false."
 
         if "force_constants_decimals" in arg_list:
-            if args.force_constants_decimals:
+            if args.force_constants_decimals is not None:
                 self._confs["fc_decimals"] = args.force_constants_decimals
 
         if "fpitch" in arg_list:
-            if args.fpitch:
+            if args.fpitch is not None:
                 self._confs["fpitch"] = args.fpitch
 
         if "frequency_conversion_factor" in arg_list:
             freq_factor = args.frequency_conversion_factor
-            if freq_factor:
+            if freq_factor is not None:
                 self._confs["frequency_conversion_factor"] = freq_factor
 
         if "frequency_scale_factor" in arg_list:
@@ -306,7 +323,7 @@ class ConfParser(Generic[TSettings]):
                 self._confs["frequency_scale_factor"] = freq_scale
 
         if "gv_delta_q" in arg_list:
-            if args.gv_delta_q:
+            if args.gv_delta_q is not None:
                 self._confs["gv_delta_q"] = args.gv_delta_q
 
         if "hdf5_compression" in arg_list:
@@ -422,7 +439,7 @@ class ConfParser(Generic[TSettings]):
 
         if "num_frequency_points" in arg_list:
             opt_num_freqs = args.num_frequency_points
-            if opt_num_freqs:
+            if opt_num_freqs is not None:
                 self._confs["num_frequency_points"] = opt_num_freqs
 
         # For backward compatibility
@@ -455,7 +472,7 @@ class ConfParser(Generic[TSettings]):
                 self._confs["random_displacements"] = nrand
 
         if "random_seed" in arg_list:
-            if args.random_seed:
+            if args.random_seed is not None:
                 seed = args.random_seed
                 if np.issubdtype(type(seed), np.integer) and seed >= 0 and seed < 2**32:
                     self._confs["random_seed"] = seed
@@ -499,20 +516,20 @@ class ConfParser(Generic[TSettings]):
                     self._confs["sigma"] = args.sigma
 
         if "symmetry_tolerance" in arg_list:
-            if args.symmetry_tolerance:
+            if args.symmetry_tolerance is not None:
                 symtol = args.symmetry_tolerance
                 self._confs["symmetry_tolerance"] = symtol
 
         if "tmax" in arg_list:
-            if args.tmax:
+            if args.tmax is not None:
                 self._confs["tmax"] = args.tmax
 
         if "tmin" in arg_list:
-            if args.tmin:
+            if args.tmin is not None:
                 self._confs["tmin"] = args.tmin
 
         if "tstep" in arg_list:
-            if args.tstep:
+            if args.tstep is not None:
                 self._confs["tstep"] = args.tstep
 
         from phonopy.interface.calculator import get_interface_mode
@@ -701,16 +718,19 @@ class ConfParser(Generic[TSettings]):
                 )
 
             if conf_key == "frequency_conversion_factor":
-                val = float(confs["frequency_conversion_factor"])
+                val = self._read_positive_float(
+                    "frequency_conversion_factor", "--factor"
+                )
                 self._set_parameter("frequency_conversion_factor", val)
 
             if conf_key == "fpitch":
-                val = float(confs["fpitch"])
+                val = self._read_positive_float("fpitch", "--freq-pitch")
                 self._set_parameter("fpitch", val)
 
             # Group velocity finite difference
             if conf_key == "gv_delta_q":
-                self._set_parameter("gv_delta_q", float(confs["gv_delta_q"]))
+                val = self._read_positive_float("gv_delta_q", "--gv-delta-q")
+                self._set_parameter("gv_delta_q", val)
 
             # Compression option for writing int hdf5
             if conf_key == "hdf5_compression":
@@ -896,7 +916,7 @@ class ConfParser(Generic[TSettings]):
                     self._set_parameter("is_symmetry", True)
 
             if conf_key == "symmetry_tolerance":
-                val = float(confs["symmetry_tolerance"])
+                val = self._read_positive_float("symmetry_tolerance", "--tolerance")
                 self._set_parameter("symmetry_tolerance", val)
 
             if conf_key == "tetrahedron":
@@ -927,7 +947,7 @@ class ConfParser(Generic[TSettings]):
                     self._set_parameter("is_trigonal_displacement", True)
 
             if conf_key == "tstep":
-                val = float(confs["tstep"])
+                val = self._read_positive_float("tstep", "--tstep")
                 self._set_parameter("tstep", val)
 
             if conf_key == "use_pypolymlp":
@@ -1373,7 +1393,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
 
         if "thermal_displacement_matrices_cif" in arg_list:
             opt_tdm_cif = args.thermal_displacement_matrices_cif
-            if opt_tdm_cif:
+            if opt_tdm_cif is not None:
                 self._confs["tdispmat_cif"] = opt_tdm_cif
 
         if "projection_direction" in arg_list:
@@ -1444,7 +1464,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
                 self._confs["band_connection"] = ".true."
 
         if "cutoff_radius" in arg_list:
-            if args.cutoff_radius:
+            if args.cutoff_radius is not None:
                 self._confs["cutoff_radius"] = args.cutoff_radius
 
         if "modulation" in arg_list:
@@ -1464,7 +1484,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
                 self._confs["moment"] = ".true."
 
         if "moment_order" in arg_list:
-            if args.moment_order:
+            if args.moment_order is not None:
                 self._confs["moment_order"] = args.moment_order
 
         if "rd_temperature" in arg_list:
@@ -1515,7 +1535,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
                     self._confs["dim"] = "1 1 1"
 
         if "sscha_iterations" in arg_list:
-            if args.sscha_iterations:
+            if args.sscha_iterations is not None:
                 self._confs["sscha_iterations"] = args.sscha_iterations
 
     def _parse_conf(self) -> None:
