@@ -201,7 +201,6 @@ def test_symmetry_adapted(conf: str, options: list[str], expected: bool, tmp_pat
         ),
         ("TMAX = 500\n", ["--tmax", "0"], "max_temperature"),
         ("TMIN = 300\n", ["--tmin", "0"], "min_temperature"),
-        ("TSTEP = 20\n", ["--tstep", "0"], "temperature_step"),
     ],
 )
 def test_option_value_zero(conf: str, options: list[str], attr: str, tmp_path):
@@ -219,6 +218,7 @@ _positive_tags = [
     ("FREQUENCY_CONVERSION_FACTOR", "--factor", "frequency_conversion_factor"),
     ("GV_DELTA_Q", "--gv-delta-q", "group_velocity_delta_q"),
     ("SYMMETRY_TOLERANCE", "--tolerance", "symmetry_tolerance"),
+    ("TSTEP", "--tstep", "temperature_step"),
 ]
 
 

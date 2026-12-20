@@ -947,7 +947,7 @@ class ConfParser(Generic[TSettings]):
                     self._set_parameter("is_trigonal_displacement", True)
 
             if conf_key == "tstep":
-                val = float(confs["tstep"])
+                val = self._read_positive_float("tstep", "--tstep")
                 self._set_parameter("tstep", val)
 
             if conf_key == "use_pypolymlp":
