@@ -2,6 +2,7 @@
 """Tests for generation of random displacements at finite temperatures."""
 
 import os
+import warnings
 
 import numpy as np
 import pytest
@@ -1703,3 +1704,76 @@ def test_bose_einstein_dist_deprecated():
     with pytest.warns(DeprecationWarning, match="thermal_properties"):
         value = bose_einstein_dist(1.0, 300.0)
     assert value == thermal_properties.bose_einstein_dist(1.0, 300.0)
+
+
+def _get_random_displacements_nacl(ph_nacl: Phonopy, **kwargs) -> RandomDisplacements:
+    return RandomDisplacements(
+        ph_nacl.supercell, ph_nacl.primitive, ph_nacl.force_constants, **kwargs
+    )
+
+
+def test_gamma_acoustic_given_amplitudes_with_zero_cutoff(ph_nacl: Phonopy):
+    """With cutoff 0, the acoustic modes at Gamma make huge displacements."""
+    rd = _get_random_displacements_nacl(ph_nacl, cutoff_frequency=0)
+    with pytest.warns(thermal_properties.GammaAcousticWarning, match="exclude them"):
+        rd.run(300, number_of_snapshots=2, random_seed=1)
+    assert rd.u is not None
+    assert np.linalg.norm(rd.u, axis=-1).max() > 10
+
+
+def test_gamma_acoustic_excluded(ph_nacl: Phonopy):
+    """exclude_gamma_acoustic removes the three acoustic modes at Gamma.
+
+    For NaCl 2x2x2, no other mode is below the default cutoff of 0.01 THz,
+    so the displacements with cutoff 0 are those with the default cutoff.
+
+    """
+    rd_ref = _get_random_displacements_nacl(ph_nacl)
+    rd_ref.run(300, number_of_snapshots=2, random_seed=1)
+    rd = _get_random_displacements_nacl(
+        ph_nacl, cutoff_frequency=0, exclude_gamma_acoustic=True
+    )
+    assert rd.exclude_gamma_acoustic
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", thermal_properties.GammaAcousticWarning)
+        rd.run(300, number_of_snapshots=2, random_seed=1)
+    assert rd.u is not None and rd_ref.u is not None
+    np.testing.assert_allclose(rd.u, rd_ref.u, atol=1e-12)
+    gamma = np.flatnonzero(np.abs(rd.qpoints).sum(axis=1) < 1e-8)
+    assert len(gamma) == 1
+    assert (~rd.integrated_modes[gamma[0]]).sum() == 3
+
+
+def test_gamma_acoustic_excluded_correlation_matrix(ph_nacl: Phonopy):
+    """exclude_gamma_acoustic also applies to the correlation matrix."""
+    rd_ref = _get_random_displacements_nacl(ph_nacl)
+    rd_ref.run_correlation_matrix(300)
+    rd = _get_random_displacements_nacl(
+        ph_nacl, cutoff_frequency=0, exclude_gamma_acoustic=True
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", thermal_properties.GammaAcousticWarning)
+        rd.run_correlation_matrix(300)
+    np.testing.assert_allclose(rd.uu, rd_ref.uu, atol=1e-10)
+    np.testing.assert_allclose(rd.uu_inv, rd_ref.uu_inv, atol=1e-6)
+    rd = _get_random_displacements_nacl(ph_nacl, cutoff_frequency=0)
+    with pytest.warns(thermal_properties.GammaAcousticWarning):
+        rd.run_correlation_matrix(300)
+
+
+def test_generate_displacements_exclude_gamma_acoustic(ph_nacl: Phonopy):
+    """generate_displacements passes exclude_gamma_acoustic on."""
+    # Use independent instances: generate_displacements replaces the dataset,
+    # which also invalidates force constants, so the session-scoped fixture
+    # must not be mutated.
+    displacements = []
+    for kwargs in ({}, {"cutoff_frequency": 0, "exclude_gamma_acoustic": True}):
+        ph = ph_nacl.replicate()
+        ph.force_constants = ph_nacl.force_constants
+        ph.generate_displacements(
+            number_of_snapshots=2, temperature=300, random_seed=1, **kwargs
+        )
+        assert ph.random_displacements is not None
+        assert ph.random_displacements.exclude_gamma_acoustic is bool(kwargs)
+        displacements.append(ph.displacements)
+    np.testing.assert_allclose(displacements[0], displacements[1], atol=1e-12)

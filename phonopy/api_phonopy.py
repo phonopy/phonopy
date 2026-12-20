@@ -926,6 +926,7 @@ class Phonopy:
         distance_sampling: Literal["supercell", "atom"] = "supercell",
         number_estimation_factor: float | None = None,
         sampling_matrix: Literal["symmetric", "eigenvector"] | None = None,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
         """Generate displacement dataset and store it in Phonopy.dataset.
 
@@ -997,6 +998,11 @@ class Phonopy:
             or ``'eigenvector'``; see
             :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.
             Default is None, corresponding to ``'symmetric'``.
+        exclude_gamma_acoustic : bool, optional
+            Finite-temperature generation only. Exclude the three acoustic
+            modes at Gamma, whatever ``cutoff_frequency`` is; see
+            :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.
+            Default is False.
 
         """
         if is_trigonal is not None:
@@ -1051,6 +1057,7 @@ class Phonopy:
                         cutoff_frequency=cutoff_frequency,
                         max_distance=max_distance,
                         sampling_matrix=sampling_matrix,
+                        exclude_gamma_acoustic=exclude_gamma_acoustic,
                     )
                 )
                 self.dataset = displacement_dataset
@@ -1079,6 +1086,7 @@ class Phonopy:
         cutoff_frequency: float | None,
         max_distance: float | None,
         sampling_matrix: Literal["symmetric", "eigenvector"] | None = None,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> tuple[Type2DisplacementDataset, RandomDisplacements]:
         """Build a type-2 dataset of random displacements at finite temperature.
 
@@ -1111,6 +1119,7 @@ class Phonopy:
             cutoff_frequency=cutoff_frequency,
             max_distance=max_distance,
             sampling_matrix=sampling_matrix,
+            exclude_gamma_acoustic=exclude_gamma_acoustic,
         )
         d = self.get_random_displacements_at_temperature(
             temperature,
@@ -3574,6 +3583,7 @@ class Phonopy:
         cutoff_frequency: float | None = None,
         max_distance: float | None = None,
         sampling_matrix: Literal["symmetric", "eigenvector"] | None = None,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
         """Initialize random displacements at finite temperature.
 
@@ -3596,6 +3606,11 @@ class Phonopy:
             Either ``'symmetric'`` or ``'eigenvector'``; see
             :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.
             Default is None, corresponding to ``'symmetric'``.
+        exclude_gamma_acoustic : bool, optional
+            Exclude the three acoustic modes at Gamma, whatever
+            ``cutoff_frequency`` is; see
+            :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.
+            Default is False.
 
         """
         if self._force_constants is None:
@@ -3612,6 +3627,7 @@ class Phonopy:
             factor=self._unit_conversion_factor,
             use_openmp=c_use_openmp(),
             sampling_matrix=sampling_matrix,
+            exclude_gamma_acoustic=exclude_gamma_acoustic,
         )
 
     def get_random_displacements_at_temperature(

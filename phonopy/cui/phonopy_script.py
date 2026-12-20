@@ -1031,6 +1031,7 @@ def _create_random_displacements_at_finite_temperature(
         random_seed=settings.random_seed,
         temperature=settings.random_displacement_temperature,
         cutoff_frequency=settings.cutoff_frequency,
+        exclude_gamma_acoustic=settings.exclude_gamma_acoustic,
     )
 
     if log_level:

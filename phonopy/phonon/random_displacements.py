@@ -16,6 +16,9 @@ from phonopy.harmonic.dynmat_to_fc import (
     get_commensurate_points_in_integers,
 )
 from phonopy.phonon.thermal_properties import (
+    GammaAcousticWarning,
+)
+from phonopy.phonon.thermal_properties import (
     bose_einstein_dist as _bose_einstein_dist,
 )
 from phonopy.physical_units import get_physical_units
@@ -52,7 +55,8 @@ class RandomDisplacements:
 
     Imaginary phonon modes are treated so as to have their absolute phonon
     frequencies |omega| and phonon modes having |omega| < cutoff_frequency
-    are ignored.
+    are ignored. With exclude_gamma_acoustic, the three modes at Gamma with
+    the smallest |omega| are also ignored.
 
     Attributes
     ----------
@@ -103,6 +107,7 @@ class RandomDisplacements:
         factor: float | None = None,
         use_openmp: bool = False,
         sampling_matrix: Literal["symmetric", "eigenvector"] | None = None,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ):
         """Init method.
 
@@ -146,6 +151,15 @@ class RandomDisplacements:
                 constants give nearby displacements.
             'eigenvector'
                 Use E.diag(sigma), the behaviour of phonopy 4.4 and earlier.
+        exclude_gamma_acoustic : bool, optional
+            Exclude the three modes at Gamma with the smallest absolute
+            frequencies, which are the acoustic modes. Their frequencies
+            should be zero, but the computed ones are small numbers. Without
+            this, such a mode is given an amplitude when its absolute
+            frequency is above cutoff_frequency, and the amplitude is
+            inversely proportional to the frequency, so that the
+            displacements can be very large; a GammaAcousticWarning is then
+            issued. Default is False.
 
         """
         if cutoff_frequency is None or cutoff_frequency < 0:
@@ -153,6 +167,10 @@ class RandomDisplacements:
         else:
             self._cutoff_frequency = cutoff_frequency
         self._max_distance = max_distance
+        self._exclude_gamma_acoustic = exclude_gamma_acoustic
+        # Absolute frequencies of the acoustic modes at Gamma that were given
+        # amplitudes by the last calculation, for the warning.
+        self._gamma_acoustic_included: NDArray[np.double] | None = None
 
         _physical_units = get_physical_units()
         if factor is None:
@@ -200,6 +218,7 @@ class RandomDisplacements:
         self._comm_points: NDArray[np.int64]
         self._ii: list[int]
         self._ij: list[int]
+        self._gamma_row: int
         self._setup_sampling_qpoints(supercell.cell, primitive.cell)
 
         self._n_patom = len(primitive)
@@ -309,6 +328,7 @@ class RandomDisplacements:
         N = len(self._comm_points)
 
         u_ii, self._conditions_ii = self._solve_ii(T, number_of_snapshots, normals_ii)
+        self._warn_gamma_acoustic_included()
         if self._ij:
             u_ij, self._conditions_ij = self._solve_ij(
                 T, number_of_snapshots, normals_ij
@@ -522,6 +542,31 @@ class RandomDisplacements:
         return self._comm_points[self._ii + self._ij] / float(N)
 
     @property
+    def exclude_gamma_acoustic(self) -> bool:
+        """Return whether the acoustic modes at Gamma are excluded."""
+        return self._exclude_gamma_acoustic
+
+    def _warn_gamma_acoustic_included(self) -> None:
+        """Warn when acoustic modes at Gamma were given amplitudes."""
+        included = self._gamma_acoustic_included
+        self._gamma_acoustic_included = None
+        if included is None or len(included) == 0:
+            return
+        warnings.warn(
+            f"{len(included)} acoustic mode(s) at Gamma, at "
+            + ", ".join(f"{f:.3e}" for f in included)
+            + " THz, are above the cutoff frequency of "
+            f"{self._cutoff_frequency:g} THz and were given random amplitudes. "
+            "Their frequencies are nearly zero, and the amplitudes are "
+            "inversely proportional to the frequencies, so that the "
+            "displacements can be very large. Set exclude_gamma_acoustic=True "
+            "(EXCLUDE_GAMMA_ACOUSTIC = .TRUE., --exclude-gamma-acoustic) to "
+            "exclude them.",
+            GammaAcousticWarning,
+            stacklevel=3,
+        )
+
+    @property
     def integrated_modes(self) -> NDArray[np.bool_]:
         """Return commensurate q-points where phonons are computed.."""
         if self._conditions_ii is None:
@@ -560,9 +605,8 @@ class RandomDisplacements:
         )
         masses = self._dynmat.supercell.masses
         d2f.commensurate_points = qpoints
-        freqs = np.sqrt(np.abs(eigvals)) * self._factor
-        conditions = freqs > self._cutoff_frequency
-        a, _ = self._get_sigma(eigvals, T)
+        a, conditions = self._get_sigma(eigvals, T, gamma_row=self._gamma_row)
+        self._warn_gamma_acoustic_included()
         a2 = a**2
         _a = np.where(conditions, a, 1)
         a2_inv = np.where(conditions, 1 / _a**2, 0)
@@ -703,6 +747,11 @@ class RandomDisplacements:
         smat = np.rint(np.dot(slat, np.linalg.inv(plat)).T).astype(int)
         self._comm_points = get_commensurate_points_in_integers(smat)
         self._ii, self._ij = categorize_commensurate_points(self._comm_points)
+        gamma_rows = [
+            row for row, i in enumerate(self._ii) if not self._comm_points[i].any()
+        ]
+        assert len(gamma_rows) == 1
+        self._gamma_row = gamma_rows[0]
 
     def _amplitudes(
         self,
@@ -736,7 +785,9 @@ class RandomDisplacements:
             dtype="double",
         )
 
-        sigmas, conditions = self._get_sigma(self._eigvals_ii, T)
+        sigmas, conditions = self._get_sigma(
+            self._eigvals_ii, T, gamma_row=self._gamma_row
+        )
         for norm_dist, sigma, eigvecs, phase in zip(
             normals, sigmas, self._eigvecs_ii, self._phase_ii, strict=True
         ):
@@ -799,11 +850,23 @@ class RandomDisplacements:
         return np.array(flat[:, self._s2ppl, :], dtype="double", order="C")
 
     def _get_sigma(
-        self, eigvals: NDArray[np.double], T: float
+        self, eigvals: NDArray[np.double], T: float, gamma_row: int | None = None
     ) -> tuple[NDArray[np.double], NDArray[np.bool_]]:
-        """Return sigma in sqrt(AMU).Angstrom unit."""
+        """Return sigma in sqrt(AMU).Angstrom unit and the modes given it.
+
+        gamma_row is the row of eigvals at Gamma, None when eigvals has no
+        Gamma.
+
+        """
         freqs = np.sqrt(np.abs(eigvals)) * self._factor
         conditions = freqs > self._cutoff_frequency
+        if gamma_row is not None:
+            acoustic = np.argsort(freqs[gamma_row])[:3]
+            if self._exclude_gamma_acoustic:
+                conditions[gamma_row, acoustic] = False
+            else:
+                included = acoustic[conditions[gamma_row, acoustic]]
+                self._gamma_acoustic_included = freqs[gamma_row, included]
         freqs = np.where(conditions, freqs, 1)
         if self._dist_func == "classical":
             sigma = np.sqrt(T * self._unit_conversion_classical) / freqs
