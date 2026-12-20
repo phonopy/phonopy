@@ -414,7 +414,9 @@ large displacements. Therefore, it is safer to use this feature with
 a force constants calculator (see {ref}`fc_calculator_tag`) that enforces
 acoustic sum rule. It is also possible to ignore phonons with frequencies below
 cutoff frequency specified by {ref}`cutoff_frequency_tags` tag. Phonon
-frequencies of imaginary modes are treated as their absolute values.
+frequencies of imaginary modes are treated as their absolute values. With
+{ref}`EXCLUDE_GAMMA_ACOUSTIC <exclude_gamma_acoustic_tag>`, the three acoustic
+modes at {math}`\Gamma` are ignored whatever the cutoff frequency is.
 
 (random_seed_tag)=
 
@@ -911,6 +913,18 @@ positive frequency therefore makes the thermal displacements meaningless. The
 two warnings described above are printed only for the thermal properties. With
 this tag, the three acoustic modes at {math}`\Gamma` are excluded from the sums
 of the thermal displacements by the same rule as from the thermal properties.
+
+This tag also applies to the random displacements at a temperature
+({ref}`random_displacement_temperature_tag`). There, a mode is given a random
+amplitude when its frequency is larger than `CUTOFF_FREQUENCY`, whose default
+is 0.01 THz for the random displacements. The amplitude of a mode increases as
+{math}`1/\nu` at temperatures where {math}`k_\text{B}T` is much larger than
+{math}`h\nu`. With `CUTOFF_FREQUENCY = 0`, an acoustic mode at {math}`\Gamma`
+with a small positive frequency is given a huge amplitude. For NaCl with a
+2x2x2 supercell at 300 K, the displacements were about {math}`10^5` Angstrom.
+With this tag, the three acoustic modes at {math}`\Gamma` are excluded whatever
+`CUTOFF_FREQUENCY` is. Without this tag, phonopy prints a warning when an
+acoustic mode at {math}`\Gamma` is given an amplitude.
 
 ```
 TDISPMAT = .TRUE.

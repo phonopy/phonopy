@@ -72,8 +72,8 @@ def bose_einstein_dist(
 class GammaAcousticWarning(UserWarning):
     """Issued about the acoustic modes at Gamma in the thermal-property sums.
 
-    Also issued for the sums of the thermal displacements, for the second
-    case only.
+    Also issued for the sums of the thermal displacements and for the random
+    displacements at a temperature, for the second case only.
 
     Two cases. The acoustic frequencies at Gamma are far from zero, which
     means the force constants do not satisfy translational invariance. Or
