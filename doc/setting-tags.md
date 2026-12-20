@@ -515,7 +515,9 @@ Mesh sampling tags are used commonly for calculations of thermal properties and
 density of states.
 
 (mesh_tag)=
-### `MESH`, `MP`, or `MESH_NUMBERS`
+### `MESH` or `MESH_NUMBERS`
+
+`MP` is a deprecated name of `MESH`, and it will be removed in v5.0.
 
 `MESH` numbers give uniform meshes in each axis. As the default behavior, the
 center of mesh is determined by the Monkhorst-Pack scheme, i.e., for odd number,

@@ -59,7 +59,7 @@ Some of command-line options are equivalent to respective setting tags:
 - `--moment` (`MOMENT = .TRUE.`) [{ref}`MOMENT <dos_moment_tag>`]
 - `--moment_order` (`MOMENT_ORDER`) [{ref}`MOMENT_ORDER <dos_moment_tag>`]
 - `--mesh-format` (`MESH_FORMAT`) [{ref}`mesh_format_tag`]
-- `--mp`, `--mesh` (`MP` or `MESH`) [{ref}`MESH <mesh_tag>`]
+- `--mesh` (`MESH`) [{ref}`MESH <mesh_tag>`]
 - `--nac` (`NAC = .TRUE.`) [{ref}`nac_tag`]
 - `--nac-method` (`NAC_METHOD`) [{ref}`nac_method_tag`]
 - `--noreadfc` (`READ_FORCE_CONSTANTS = .FALSE.`) [{ref}`read_force_constants_tag`]

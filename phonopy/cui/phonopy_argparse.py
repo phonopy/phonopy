@@ -42,6 +42,67 @@ class _SortedHelpFormatter(argparse.HelpFormatter):
         super().add_arguments(sorted(actions, key=sort_key))
 
 
+class DeprecatedAliasAction(argparse.Action):
+    """Store the value of an option given by a deprecated name.
+
+    The value is stored in ``dest`` in the same way as by the option with the
+    current name. The deprecated name that was used is appended to
+    ``namespace.deprecated_aliases``, so that the command can show a warning
+    after parsing. The parsed values alone do not tell which name was used.
+
+    With ``nargs=0``, ``const`` is stored, as by ``store_const`` or
+    ``store_true``.
+
+    """
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: str | Sequence | None,
+        option_string: str | None = None,
+    ) -> None:
+        """Store the value and record the deprecated name."""
+        setattr(namespace, self.dest, self.const if self.nargs == 0 else values)
+        used = list(getattr(namespace, "deprecated_aliases", None) or [])
+        used.append(option_string)
+        namespace.deprecated_aliases = used
+
+
+def add_deprecated_alias(
+    parser: argparse.ArgumentParser, *option_strings: str, dest: str, **kwargs
+) -> None:
+    """Add a deprecated name of an option.
+
+    The option is hidden from ``--help`` and stores its value in ``dest``,
+    which has to be the ``dest`` of the option with the current name. Its
+    default is ``argparse.SUPPRESS``, so that it does not overwrite the
+    default of that option. The names that were used are listed in
+    ``args.deprecated_aliases`` after parsing (see ``DeprecatedAliasAction``).
+
+    Parameters
+    ----------
+    parser : argparse.ArgumentParser
+        Parser to which the deprecated name is added.
+    option_strings : str
+        Deprecated names, e.g., ``"--mp"``.
+    dest : str
+        ``dest`` of the option with the current name.
+    kwargs
+        Passed to ``parser.add_argument``, e.g., ``nargs``, ``type`` and
+        ``const``. Give ``nargs=0`` and ``const=True`` for a flag.
+
+    """
+    parser.add_argument(
+        *option_strings,
+        dest=dest,
+        action=DeprecatedAliasAction,
+        default=argparse.SUPPRESS,
+        help=argparse.SUPPRESS,
+        **kwargs,
+    )
+
+
 # REMOVE-AT-V5
 def fix_deprecated_option_names(argv: list[str]) -> list[str]:
     """Replace underscore in command option name by hyphen.
@@ -244,7 +305,6 @@ def _add_displacement_options(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--amplitude",
-        "--amin",
         dest="displacement_distance",
         type=float,
         default=None,
@@ -253,6 +313,8 @@ def _add_displacement_options(parser: argparse.ArgumentParser) -> None:
             "in random displacements"
         ),
     )
+    # REMOVE-AT-V5
+    add_deprecated_alias(parser, "--amin", dest="displacement_distance", type=float)
     parser.add_argument(
         "--amax",
         dest="displacement_distance_max",
@@ -267,7 +329,7 @@ def _add_displacement_options(parser: argparse.ArgumentParser) -> None:
         default=None,
         help=(
             "With --amax, draw the random displacement distance per atom "
-            "instead of per supercell, uniformly over [--amin, --amax), so "
+            "instead of per supercell, uniformly over [--amplitude, --amax), so "
             "every supercell spans the whole amplitude range"
         ),
     )
@@ -461,13 +523,17 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
             "Number of points calculated on a band segment in the band structure mode"
         ),
     )
+    # REMOVE-AT-V5
     parser.add_argument(
         "--bi",
         "--band-indices",
         nargs="+",
         dest="band_indices",
         default=None,
-        help=("Band indices to be included to calculate thermal properties"),
+        help=(
+            "Band indices to be included to calculate thermal properties. "
+            "Deprecated and will be removed in v5.0."
+        ),
     )
     parser.add_argument(
         "--classical",
@@ -680,13 +746,14 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         help="Same as MODULATION tag",
     )
     parser.add_argument(
-        "--mp",
         "--mesh",
         nargs="+",
         dest="mesh_numbers",
         default=None,
-        help="Same behavior as MP tag",
+        help="Same behavior as MESH tag",
     )
+    # REMOVE-AT-V5
+    add_deprecated_alias(parser, "--mp", dest="mesh_numbers", nargs="+")
     parser.add_argument(
         "--mlp-params",
         dest="mlp_params",
@@ -941,13 +1008,17 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="Write cif with aniso_U for which temperature is specified",
     )
+    # REMOVE-AT-V5
     parser.add_argument(
         "--temperature",
         dest="temperature",
         type=float,
         default=None,
         metavar="TEMPERATURE",
-        help="(Deprecated) A temperature used to generate random displacements.",
+        help=(
+            "A temperature used to generate random displacements. Deprecated and "
+            "will be removed in v5.0. Use --rd-temperature."
+        ),
     )
     parser.add_argument(
         "--tmax",

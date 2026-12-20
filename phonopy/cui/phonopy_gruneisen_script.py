@@ -11,6 +11,7 @@ import numpy as np
 
 import phonopy
 from phonopy import PhonopyGruneisen
+from phonopy.cui.phonopy_argparse import add_deprecated_alias
 from phonopy.cui.settings import fracval
 from phonopy.interface.calculator import (
     add_arguments_of_calculators,
@@ -102,12 +103,13 @@ def get_options() -> argparse.Namespace:
         "--mass", dest="masses", default=default_vals.masses, help="Same as MASS tag"
     )
     parser.add_argument(
-        "--mp",
         "--mesh",
         dest="sampling_mesh",
         default=default_vals.sampling_mesh,
         help="Sampling mesh",
     )
+    # REMOVE-AT-V5
+    add_deprecated_alias(parser, "--mp", dest="sampling_mesh")
     parser.add_argument(
         "--nac",
         dest="is_nac",
@@ -262,6 +264,14 @@ def main(**argparse_control: PhonopyGruneisenMockArgs):
         args = argparse_control["args"]
     else:
         args = get_options()
+
+    # REMOVE-AT-V5
+    if "--mp" in (getattr(args, "deprecated_aliases", None) or []):
+        print(
+            "WARNING: --mp is deprecated and will be removed in phonopy v5.0. Use "
+            "--mesh instead. It works the same."
+        )
+        print("")
 
     if len(args.dirnames) != 3:
         sys.stderr.write(

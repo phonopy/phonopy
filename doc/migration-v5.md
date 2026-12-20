@@ -255,6 +255,30 @@ They will be removed in v5.0, and there is no replacement.
 The `--rust` option does nothing in v4.x, because the Rust backend is
 the default. It will be removed in v5.0. Remove it from the command.
 
+The following names of options and tags will be removed in v5.0. Each
+works the same as the name in the right column, which stays:
+
+| Deprecated            | Use instead                |
+| --------------------- | -------------------------- |
+| `MP` tag, `--mp`      | `MESH` tag, `--mesh`       |
+| `--amin`              | `--amplitude`              |
+| `--temperature`       | `--rd-temperature`         |
+
+The `--mp` option of the `phonopy-gruneisen` command is also deprecated.
+Use `--mesh` instead.
+
+The `BAND_INDICES` tag and the `--band-indices` (`--bi`) option will be
+removed in v5.0. They select the bands that are included in the thermal
+properties. To select bands, use the `band_indices` parameter of
+`Phonopy.run_thermal_properties` in Python. The band indices start at 0
+there, and at 1 in `BAND_INDICES`:
+
+```python
+ph.run_thermal_properties(band_indices=[[0, 1, 2]])
+```
+
+In v4.x, the `phonopy` command prints a warning for each of these names.
+
 ## Deprecated command: `phonopy-load`
 
 The `phonopy-load` command runs the same calculation as `phonopy`, and
