@@ -1724,8 +1724,8 @@ def _start_phonopy(load_phonopy_yaml: bool = False, mode: str | None = None):
         log_level = 2
     if args.quiet or getattr(args, "is_check_symmetry", False):
         log_level = 0
-    if args.loglevel is not None:
-        log_level = args.loglevel
+    if args.log_level is not None:
+        log_level = args.log_level
 
     if getattr(args, "is_graph_save", False):
         import matplotlib

@@ -749,6 +749,7 @@ class ConfParser(Generic[TSettings]):
                 self._set_parameter("mass", [float(x) for x in confs["mass"].split()])
 
             # REMOVE-AT-V5: "mp" (the warning is printed by phonopy_script).
+            # phono3py also reads MP here: tell phono3py before removing it.
             if conf_key in ["mesh_numbers", "mp", "mesh"]:
                 vals = [x for x in confs[conf_key].split()]
                 if len(vals) == 1:

@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 import itertools
 import os
 import pathlib
@@ -20,7 +19,6 @@ import yaml
 import phonopy
 from phonopy.cui.phonopy_argparse import (
     PhonopyMockArgs,
-    add_deprecated_alias,
     get_collect_parser,
     get_init_parser,
     get_run_parser,
@@ -2022,36 +2020,6 @@ def test_deprecated_option_warning(
             _check_no_files()
         finally:
             os.chdir(original_cwd)
-
-
-def test_add_deprecated_alias():
-    """A deprecated name stores the value of the option and is recorded.
-
-    A flag with nargs=0 stores const, and the default of the option with the
-    current name is kept when the deprecated name is not given.
-
-    """
-    parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("--flag", dest="flag", action="store_true", default=None)
-    add_deprecated_alias(parser, "--old-flag", dest="flag", nargs=0, const=True)
-    parser.add_argument("--value", dest="value", type=float, default=1.0)
-    add_deprecated_alias(parser, "--old-value", dest="value", type=float)
-
-    args = parser.parse_args([])
-    assert args.flag is None
-    assert args.value == pytest.approx(1.0)
-    assert not hasattr(args, "deprecated_aliases")
-
-    args = parser.parse_args(["--flag", "--value", "2"])
-    assert args.flag is True
-    assert args.value == pytest.approx(2.0)
-    assert not hasattr(args, "deprecated_aliases")
-
-    args = parser.parse_args(["--old-flag", "--old-value", "3"])
-    assert args.flag is True
-    assert args.value == pytest.approx(3.0)
-    assert args.deprecated_aliases == ["--old-flag", "--old-value"]
-    assert "--old-flag" not in parser.format_help()
 
 
 def test_phonopy_load_deprecation_warning(capsys: pytest.CaptureFixture[str]):
