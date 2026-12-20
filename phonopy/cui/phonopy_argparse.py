@@ -783,6 +783,13 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         help="Same as EXCLUDE_GAMMA_ACOUSTIC tag",
     )
     parser.add_argument(
+        "--symmetry-adapted",
+        dest="is_symmetry_adapted",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Same as SYMMETRY_ADAPTED tag",
+    )
+    parser.add_argument(
         "--pr",
         "--pretend-real",
         dest="pretend_real",

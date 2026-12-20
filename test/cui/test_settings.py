@@ -10,6 +10,7 @@ import pytest
 from phonopy.cui.phonopy_argparse import (
     fix_deprecated_option_names,  # REMOVE-AT-V5
     get_init_parser,
+    get_run_parser,
 )
 from phonopy.cui.settings import PhonopyConfParser, parse_magmom
 from phonopy.exception import MagmomValueError
@@ -155,3 +156,25 @@ def test_fix_deprecated_option_names():  # REMOVE-AT-V5
     argv = ["phonopy", "", "--band_points=101", "--band-labels", "", "POSCAR_1"]
     assert fix_deprecated_option_names(argv) == ["--band_points"]
     assert argv == ["phonopy", "", "--band-points=101", "--band-labels", "", "POSCAR_1"]
+
+
+@pytest.mark.parametrize(
+    "conf,options,expected",
+    [
+        ("", [], False),
+        ("SYMMETRY_ADAPTED = .TRUE.\n", [], True),
+        ("SYMMETRY_ADAPTED = .FALSE.\n", [], False),
+        ("", ["--symmetry-adapted"], True),
+        ("", ["--no-symmetry-adapted"], False),
+        ("SYMMETRY_ADAPTED = .TRUE.\n", ["--no-symmetry-adapted"], False),
+        ("SYMMETRY_ADAPTED = .FALSE.\n", ["--symmetry-adapted"], True),
+    ],
+)
+def test_symmetry_adapted(conf: str, options: list[str], expected: bool, tmp_path):
+    """SYMMETRY_ADAPTED tag and --(no-)symmetry-adapted, the option taking priority."""
+    conf_filename = tmp_path / "phonopy.conf"
+    conf_filename.write_text(conf)
+    parser, _ = get_run_parser()  # REMOVE-AT-V5
+    args = parser.parse_args(options)
+    settings = PhonopyConfParser(filename=conf_filename, args=args).settings
+    assert settings.is_symmetry_adapted is expected

@@ -7,6 +7,8 @@ import datetime
 import os
 import pathlib
 import sys
+import textwrap
+import warnings
 from typing import Literal
 
 import numpy as np
@@ -78,6 +80,9 @@ from phonopy.interface.pypolymlp import get_change_in_positions, relax_atomic_po
 from phonopy.interface.vasp import create_FORCE_CONSTANTS
 from phonopy.phonon.band_structure import get_band_qpoints, get_band_qpoints_by_seekpath
 from phonopy.phonon.mesh import Mesh
+from phonopy.phonon.symmetry_adapted_modes import (
+    get_symmetry_adapted_unavailable_reason,
+)
 from phonopy.physical_units import (
     CalculatorPhysicalUnits,
     get_calculator_physical_units,
@@ -481,6 +486,8 @@ def _print_settings(
             print("  Force constants symmetrization: on")
     if settings.symmetry_tolerance is not None:
         print("  Symmetry tolerance: %5.2e" % settings.symmetry_tolerance)
+    if settings.is_symmetry_adapted:
+        print("  Diagonalization by symmetry (SYMMETRY_ADAPTED): on")
     if run_mode == "mesh" or run_mode == "band_mesh":
         mesh = settings.mesh_numbers
         if isinstance(mesh, float):
@@ -1875,6 +1882,40 @@ def _get_fc_calculator_params(settings) -> tuple[str | None, str | None]:
     return fc_calculator, fc_calculator_options
 
 
+def _show_symmetry_adapted_unavailable(phonon: Phonopy) -> bool:
+    """Show why SYMMETRY_ADAPTED is not used, and return True in that case.
+
+    The solvers of Phonopy give the same warning with the names of the Python
+    API, so the caller silences those warnings when this returns True.
+
+    """
+    reason = None
+    if phonon.is_symmetry_adapted and phonon.dynamical_matrix is not None:
+        reason = get_symmetry_adapted_unavailable_reason(
+            phonon.dynamical_matrix, phonon.primitive_symmetry
+        )
+    message = None
+    if reason == "nac_wang":
+        message = (
+            "WARNING: SYMMETRY_ADAPTED is not used with NAC_METHOD = WANG. "
+            "To use it, use NAC_METHOD = GONZE, which is the default."
+        )
+    elif reason == "not_primitive":
+        num_ops = len(phonon.primitive_symmetry.symmetry_operations["rotations"])
+        num_rotations = len(phonon.primitive_symmetry.pointgroup_operations)
+        message = (
+            "WARNING: SYMMETRY_ADAPTED is not used, because the cell used as the "
+            f"primitive cell is not primitive. It has {num_ops} symmetry "
+            f"operations and {num_rotations} rotations, so some of the "
+            "operations are pure translations. To use SYMMETRY_ADAPTED, give "
+            "the primitive cell by PRIMITIVE_AXES (--pa)."
+        )
+    if message is not None:
+        print(textwrap.fill(message, width=_LOG_WIDTH))
+        print("")
+    return reason is not None
+
+
 def _show_symmetry_info_then_exit(
     settings: PhonopySettings, cell_info: PhonopyCellInfoResult, symprec: float
 ):
@@ -1950,6 +1991,7 @@ def _init_phonopy(
             log_level=log_level,
             lang=lang,
             site_mixture_scheme=_get_site_mixture_scheme(settings, cell_info),
+            is_symmetry_adapted=settings.is_symmetry_adapted,
         )
     else:  # Read FORCE_SETS, FORCE_CONSTANTS, or force_constants.hdf5
         # REMOVE-AT-V5
@@ -1970,6 +2012,7 @@ def _init_phonopy(
             log_level=log_level,
             lang=lang,
             site_mixture_scheme=_get_site_mixture_scheme(settings, cell_info),
+            is_symmetry_adapted=settings.is_symmetry_adapted,
         )
         if settings.frequency_conversion_factor is not None:
             phonon.unit_conversion_factor = settings.frequency_conversion_factor
@@ -2540,7 +2583,14 @@ def main(**argparse_control: bool | PhonopyMockArgs):
             print(f" - {mode}")
         print("-" * _LOG_WIDTH)
 
-    _run_calculation(phonon, settings, plot_conf, log_level)
+    with warnings.catch_warnings():
+        if _show_symmetry_adapted_unavailable(phonon):
+            warnings.filterwarnings(
+                "ignore",
+                message="is_symmetry_adapted is not used",
+                category=RuntimeWarning,
+            )
+        _run_calculation(phonon, settings, plot_conf, log_level)
 
     ########################
     # Phonopy finalization #

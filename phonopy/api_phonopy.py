@@ -155,7 +155,7 @@ class Phonopy:
         log_level: int = 0,
         lang: Literal["C", "Rust"] = "Rust",
         site_mixture_scheme: Literal["merge", "split"] = "merge",
-        is_symmetry_adapted: bool = False,
+        is_symmetry_adapted: bool = False,  # CHANGE-AT-V5: default True
     ):
         """Init method.
 

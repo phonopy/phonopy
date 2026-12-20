@@ -1210,6 +1210,31 @@ written in `mesh.yaml` can be different from possible order of product group of
 site-symmetry group and time reversal symmetry. Generally the difference becomes
 smaller when increasing the sampling mesh numbers.
 
+(symmetry_adapted_tag)=
+### `SYMMETRY_ADAPTED`
+
+When `SYMMETRY_ADAPTED = .TRUE.`, phonopy finds the degenerate bands at each
+_q_-point from the symmetry of the _q_-point. The bands of one degenerate set
+then have the same frequency. Without this tag, the frequencies of degenerate
+bands differ by small numerical errors, as for the three acoustic modes at
+{math}`\Gamma`.
+
+The default is `.FALSE.`. This tag is used for the band structure (`BAND`), the
+mesh sampling (`MESH`) and the calculation at given _q_-points (`QPOINTS`). The
+method is described in {ref}`symmetry_adapted_modes`.
+
+Because of crystal symmetry, this tag cannot be used in the following cases,
+and the phonons are calculated as with `SYMMETRY_ADAPTED = .FALSE.`:
+
+- `NAC_METHOD = WANG` ({ref}`nac_method_tag`).
+- The cell given by `PRIMITIVE_AXES` ({ref}`primitive_axes_tag`) as the
+  primitive cell is not primitive.
+
+```
+BAND = 0.5 0.5 0.5 0.0 0.0 0.0 0.5 0.5 0.0
+SYMMETRY_ADAPTED = .TRUE.
+```
+
 (fc_symmetry_tag)=
 ### `FC_SYMMETRY`
 
