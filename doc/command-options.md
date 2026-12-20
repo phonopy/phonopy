@@ -22,7 +22,7 @@ Some of command-line options are equivalent to respective setting tags:
 - `--band-points` (`BAND_POINTS`) [{ref}`band_points_tag`]
 - `--cutoff-freq` (`CUTOFF_FREQUENCY`) [{ref}`cutoff_frequency_tags`]
 - `-c`, `--cell` (`CELL_FILENAME`) [{ref}`cell_filename_tag`]
-- `-d` (`CREATE_DISPLACEMENTS = .TRUE.`) [{ref}`create_displacements_tag`]
+- `-d`, `--displacement` (`CREATE_DISPLACEMENTS = .TRUE.`) [{ref}`create_displacements_tag`]
 - `--dim` (`DIM`) [{ref}`dimension_tag`]
 - `--dos` (`DOS = .TRUE.`) [{ref}`dos_tag`]
 - `--eigvecs`, `--eigenvectors` (`EIGENVECTORS = .TRUE.`)
@@ -38,7 +38,7 @@ Some of command-line options are equivalent to respective setting tags:
 - `--fits-debye-model` (`DEBYE_MODEL = .TRUE.`) [{ref}`debye_model_tag`]
 - `--fmax` (`FMAX`) [{ref}`FMAX <dos_fmin_fmax_tags>`]
 - `--fmin` (`FMIN`) [{ref}`FMIN <dos_fmin_fmax_tags>`]
-- `--fpitch` (`FPITCH`) [{ref}`FPITCH <dos_fmin_fmax_tags>`]
+- `--fpitch`, `--freq-pitch` (`FPITCH`) [{ref}`FPITCH <dos_fmin_fmax_tags>`]
 - `--full-fc` (`FULL_FORCE_CONSTANTS`) [{ref}`full_force_constants_tag`]
 - `--gc`, `--gamma_center` (`GAMMA_CENTER`) [{ref}`gamma_center_tag`]
 - `--gv`, `--group_velocity` (`GROUP_VELOCITY = .TRUE.`)

@@ -11,7 +11,7 @@ import numpy as np
 
 import phonopy
 from phonopy import PhonopyGruneisen
-from phonopy.cui.phonopy_argparse import add_deprecated_alias
+from phonopy.cui.common_options import add_deprecated_alias
 from phonopy.cui.settings import fracval
 from phonopy.interface.calculator import (
     add_arguments_of_calculators,
