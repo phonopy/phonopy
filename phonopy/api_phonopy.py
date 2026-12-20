@@ -977,7 +977,9 @@ class Phonopy:
             None.
         cutoff_frequency : float or None, optional
             Finite-temperature generation only. Phonon modes whose absolute
-            frequencies are below this value are excluded. Default is None.
+            frequencies in THz are not larger than this value are excluded.
+            Default is None, which means 0 with ``exclude_gamma_acoustic``
+            and 0.01 without it.
         max_distance : float or None, optional
             Upper bound of the displacement distance. With ``temperature``,
             a displacement longer than this is renormalized to it; without
@@ -2635,8 +2637,9 @@ class Phonopy:
             Frequency in THz. Phonon modes whose frequencies are not larger
             than this value are excluded from the thermal properties. The
             ``zero_point_energy`` of the result is summed over the positive
-            frequencies and is not affected. Default is None, which means
-            zero.
+            frequencies and is not affected. Default is None, which means 0
+            with ``exclude_gamma_acoustic`` and 0.01 without it. A negative
+            value also means the default.
         pretend_real : bool, optional
             Use absolute value of phonon frequency when True. Default is False.
         band_indices : array_like, optional
@@ -2656,15 +2659,17 @@ class Phonopy:
             either sign, even after the force constants are symmetrized. If
             False, the acoustic modes are treated like the other modes: a
             mode is included when its frequency is larger than
-            ``cutoff_frequency``. With the default ``cutoff_frequency``,
-            which of the three acoustic modes are included then depends on
-            the signs of the computed frequencies. If False and an acoustic
-            mode is included, a ``GammaAcousticWarning`` is issued. The
-            frequencies stored in the mesh are not modified, and a mesh
-            without Gamma is not affected. Independently of this option, a
-            ``GammaAcousticWarning`` is issued when an acoustic frequency at
-            Gamma is larger than 0.1 THz, which means that the force constants
-            do not satisfy translational invariance. Default is False.
+            ``cutoff_frequency``. With ``cutoff_frequency=0``, which of the
+            three acoustic modes are included then depends on the signs of
+            the computed frequencies. The default ``cutoff_frequency`` of
+            0.01 THz keeps them out unless they are far from zero. If False
+            and an acoustic mode is included, a ``GammaAcousticWarning`` is
+            issued. The frequencies stored in the mesh are not modified, and
+            a mesh without Gamma is not affected. Independently of this
+            option, a ``GammaAcousticWarning`` is issued when an acoustic
+            frequency at Gamma is larger than 0.1 THz, which means that the
+            force constants do not satisfy translational invariance. Default
+            is False.
 
         Returns
         -------
@@ -3594,8 +3599,10 @@ class Phonopy:
             ``'quantum'`` or ``'classical'``. Default is None,
             corresponding to ``'quantum'``.
         cutoff_frequency : float or None
-            Phonon frequency in THz below which phonons are ignored when
-            generating random displacements. Default is None.
+            Phonon modes whose absolute frequencies in THz are not larger
+            than this value are ignored when generating random displacements.
+            Default is None, which means 0 with ``exclude_gamma_acoustic``
+            and 0.01 without it.
         max_distance : float or None, optional
             In random displacements generation from canonical ensemble of
             harmonic phonons, displacements larger than max distance are

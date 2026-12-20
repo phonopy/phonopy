@@ -17,6 +17,7 @@ from phonopy.harmonic.dynmat_to_fc import (
 )
 from phonopy.phonon.thermal_properties import (
     GammaAcousticWarning,
+    resolve_cutoff_frequency,
 )
 from phonopy.phonon.thermal_properties import (
     bose_einstein_dist as _bose_einstein_dist,
@@ -125,10 +126,12 @@ class RandomDisplacements:
             or 'classical'. The starndard deviation of normal distribution
             is determined following the choice. Default is None, corresponding
             to 'quantum'.
-        cutoff_frequency : float
-            Lowest phonon frequency below which frequency the phonon mode
-            is treated specially. See _get_sigma. Default is None, which
-            means 0.01.
+        cutoff_frequency : float or None
+            A phonon mode is given an amplitude only when its absolute
+            frequency is larger than this value. See _get_sigma. Default is
+            None, which means 0 with exclude_gamma_acoustic and 0.01
+            without it. With 0, an imaginary mode with a small absolute
+            frequency is given a large amplitude.
         max_distance : float or None, optional
             In random displacements generation from canonical ensemble of
             harmonic phonons, displacements larger than max distance are
@@ -162,10 +165,9 @@ class RandomDisplacements:
             issued. Default is False.
 
         """
-        if cutoff_frequency is None or cutoff_frequency < 0:
-            self._cutoff_frequency = 0.01
-        else:
-            self._cutoff_frequency = cutoff_frequency
+        self._cutoff_frequency = resolve_cutoff_frequency(
+            cutoff_frequency, exclude_gamma_acoustic
+        )
         self._max_distance = max_distance
         self._exclude_gamma_acoustic = exclude_gamma_acoustic
         # Absolute frequencies of the acoustic modes at Gamma that were given

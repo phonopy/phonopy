@@ -89,6 +89,26 @@ class GammaAcousticWarning(UserWarning):
 GAMMA_ACOUSTIC_LARGE_FREQUENCY = 0.1
 
 
+def resolve_cutoff_frequency(
+    cutoff_frequency: float | None, exclude_gamma_acoustic: bool
+) -> float:
+    """Return the cutoff frequency in THz to be used.
+
+    A ``cutoff_frequency`` of None or a negative value means the default.
+    The default is 0 when ``exclude_gamma_acoustic`` is True, because then
+    the acoustic modes at Gamma are removed without a cutoff. Otherwise it
+    is 0.01 THz, which is larger than the computed frequencies of the
+    acoustic modes at Gamma, which should be zero but are small numbers of
+    either sign.
+
+    """
+    if cutoff_frequency is not None and cutoff_frequency >= 0:
+        return cutoff_frequency
+    if exclude_gamma_acoustic:
+        return 0.0
+    return 0.01
+
+
 def gamma_acoustic_bands(mesh: Mesh) -> tuple[int | None, NDArray[np.int64] | None]:
     """Return the index of Gamma in the mesh and the band indices of its acoustic modes.
 
@@ -136,10 +156,10 @@ class ThermalPropertiesBase:
         self._classical = classical
         self._lang: Literal["C", "Rust"] = lang
 
-        if cutoff_frequency is None or cutoff_frequency < 0:
-            self._cutoff_frequency = 0.0
-        else:
-            self._cutoff_frequency = cutoff_frequency * get_physical_units().THzToEv
+        self._cutoff_frequency = (
+            resolve_cutoff_frequency(cutoff_frequency, exclude_gamma_acoustic)
+            * get_physical_units().THzToEv
+        )
 
         if band_indices is not None:
             bi = np.hstack(band_indices).astype("int64")  # type: ignore[arg-type]
@@ -205,13 +225,14 @@ class ThermalPropertiesBase:
         The computed frequencies are, however, small numbers of either sign,
         even after the force constants are symmetrized. Like the other modes,
         one enters the sums when its frequency is larger than the cutoff. With
-        the default cutoff of zero, the signs of these small values decide
-        which of them enter, and a mode that enters adds about
-        kT ln(h nu / kT) divided by the number of grid points. With
-        ``exclude_gamma_acoustic``, the three frequencies are set to zero
-        here, so that they fail the cutoff and the zero-point sum in every
-        implementation. Only the copy used for the sums is changed; the mesh
-        keeps the computed frequencies.
+        a cutoff of zero, the signs of these small values decide which of them
+        enter, and a mode that enters adds about kT ln(h nu / kT) divided by
+        the number of grid points. Without ``exclude_gamma_acoustic``, the
+        default cutoff is 0.01 THz, which keeps them out unless they are far
+        from zero. With ``exclude_gamma_acoustic``, the default cutoff is zero,
+        and the three frequencies are set to zero here, so that they fail the
+        cutoff and the zero-point sum in every implementation. Only the copy
+        used for the sums is changed; the mesh keeps the computed frequencies.
 
         """
         index, bands = gamma_acoustic_bands(mesh)

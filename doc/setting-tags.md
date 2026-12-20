@@ -855,8 +855,12 @@ PRETEND_REAL = .TRUE.
 (cutoff_frequency_tags)=
 ### `CUTOFF_FREQUENCY`
 
-This is given by a real value and the default value is 0. This tag works as
-follows.
+This is given by a real value in THz. It is used for the thermal properties and
+for the random displacements at a temperature
+({ref}`random_displacement_temperature_tag`). The default is 0.01 THz, and 0
+with {ref}`EXCLUDE_GAMMA_ACOUSTIC <exclude_gamma_acoustic_tag>`. A negative
+value means the default. For the thermal displacements, use `FMIN` instead;
+phonopy stops with an error when `CUTOFF_FREQUENCY` is given.
 
 Phonon thermal properties are computed as sum over phonon modes. See
 {ref}`thermal_properties_expressions`. When we treat imaginary frequencies as
@@ -883,15 +887,18 @@ The frequencies of the three acoustic modes at {math}`\Gamma` should be zero.
 The frequencies that phonopy computes for them are, however, small numbers of
 either sign, even after the force constants are symmetrized. Without this tag,
 these modes are treated like the other modes: a mode is included in the sums
-when its frequency is larger than `CUTOFF_FREQUENCY`. With the default
-`CUTOFF_FREQUENCY` of 0, which of the three acoustic modes are included depends
-on these small values, and so do the thermal properties.
+when its frequency is larger than `CUTOFF_FREQUENCY`. With
+`CUTOFF_FREQUENCY = 0`, which of the three acoustic modes are included depends
+on these small values, and so do the thermal properties. Without this tag, the
+default `CUTOFF_FREQUENCY` is 0.01 THz, which leaves them out unless they are
+far from zero.
 
 With this tag, phonopy takes the three modes at {math}`\Gamma` with the
 smallest {math}`|\nu|` as the acoustic modes and excludes them from the free
 energy, the entropy, the heat capacity and the zero-point energy. The
 frequencies written to `mesh.yaml` and used for the DOS stay as computed. A
-mesh that does not contain {math}`\Gamma` is not changed.
+mesh that does not contain {math}`\Gamma` is not changed. With this tag, the
+default `CUTOFF_FREQUENCY` is 0.
 
 Without this tag, phonopy prints a warning with the frequencies of the
 acoustic modes that entered the sums and their contribution to the free
@@ -906,25 +913,29 @@ EXCLUDE_GAMMA_ACOUSTIC = .TRUE.
 
 This tag also applies to the thermal displacements (`TDISP`) and the thermal
 displacement matrices (`TDISPMAT`). In these sums, a mode is included when its
-frequency is larger than `FMIN`, whose default is also 0. The contribution of a
+frequency is larger than `FMIN`, whose default is 0. The contribution of a
 mode increases as {math}`1/\nu^2` at temperatures where {math}`k_\text{B}T` is
 much larger than {math}`h\nu`. An acoustic mode at {math}`\Gamma` with a small
-positive frequency therefore makes the thermal displacements meaningless. The
-two warnings described above are printed only for the thermal properties. With
-this tag, the three acoustic modes at {math}`\Gamma` are excluded from the sums
-of the thermal displacements by the same rule as from the thermal properties.
+positive frequency therefore makes the thermal displacements meaningless.
+Without this tag, phonopy prints a warning with the frequencies of the acoustic
+modes that entered the sums and their contribution to a mean square
+displacement. The warning on translational invariance is printed only for the
+thermal properties. With this tag, the three acoustic modes at {math}`\Gamma`
+are excluded from the sums of the thermal displacements by the same rule as from
+the thermal properties.
 
 This tag also applies to the random displacements at a temperature
 ({ref}`random_displacement_temperature_tag`). There, a mode is given a random
-amplitude when its frequency is larger than `CUTOFF_FREQUENCY`, whose default
-is 0.01 THz for the random displacements. The amplitude of a mode increases as
-{math}`1/\nu` at temperatures where {math}`k_\text{B}T` is much larger than
-{math}`h\nu`. With `CUTOFF_FREQUENCY = 0`, an acoustic mode at {math}`\Gamma`
-with a small positive frequency is given a huge amplitude. For NaCl with a
-2x2x2 supercell at 300 K, the displacements were about {math}`10^5` Angstrom.
-With this tag, the three acoustic modes at {math}`\Gamma` are excluded whatever
-`CUTOFF_FREQUENCY` is. Without this tag, phonopy prints a warning when an
-acoustic mode at {math}`\Gamma` is given an amplitude.
+amplitude when its absolute frequency is larger than `CUTOFF_FREQUENCY`. The
+amplitude of a mode increases as {math}`1/\nu` at temperatures where
+{math}`k_\text{B}T` is much larger than {math}`h\nu`. With
+`CUTOFF_FREQUENCY = 0`, an acoustic mode at {math}`\Gamma` with a small
+positive frequency is given a huge amplitude. With this tag, the three acoustic
+modes at {math}`\Gamma` are excluded whatever `CUTOFF_FREQUENCY` is, and the
+default `CUTOFF_FREQUENCY` is 0. An imaginary mode with a small absolute
+frequency is then given a large amplitude. To leave such modes out, set
+`CUTOFF_FREQUENCY`, for example to 0.01. Without this tag, phonopy prints a
+warning when an acoustic mode at {math}`\Gamma` is given an amplitude.
 
 ```
 TDISPMAT = .TRUE.

@@ -1761,6 +1761,32 @@ def test_gamma_acoustic_excluded_correlation_matrix(ph_nacl: Phonopy):
         rd.run_correlation_matrix(300)
 
 
+@pytest.mark.parametrize(
+    "cutoff_frequency,exclude_gamma_acoustic,expected",
+    [
+        (None, False, 0.01),
+        (None, True, 0.0),
+        (-1.0, False, 0.01),
+        (-1.0, True, 0.0),
+        (0.0, False, 0.0),
+        (0.5, True, 0.5),
+    ],
+)
+def test_default_cutoff_frequency(
+    ph_nacl: Phonopy,
+    cutoff_frequency: float | None,
+    exclude_gamma_acoustic: bool,
+    expected: float,
+):
+    """The default cutoff is 0 with exclude_gamma_acoustic and 0.01 THz without."""
+    rd = _get_random_displacements_nacl(
+        ph_nacl,
+        cutoff_frequency=cutoff_frequency,
+        exclude_gamma_acoustic=exclude_gamma_acoustic,
+    )
+    assert rd._cutoff_frequency == pytest.approx(expected)
+
+
 def test_generate_displacements_exclude_gamma_acoustic(ph_nacl: Phonopy):
     """generate_displacements passes exclude_gamma_acoustic on."""
     # Use independent instances: generate_displacements replaces the dataset,

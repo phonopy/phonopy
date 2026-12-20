@@ -415,10 +415,10 @@ ph.unit_conversion_factor = 521.471
 
 The frequencies of the three acoustic modes at {math}`\Gamma` should be
 zero, but phonopy computes them as small numbers of either sign. With
-the default `CUTOFF_FREQUENCY` of 0, a mode with a small positive
-frequency enters the sums of the thermal properties and a mode with a
-small negative one does not. The thermal properties therefore depend on
-these small values.
+`CUTOFF_FREQUENCY = 0`, a mode with a small positive frequency enters
+the sums of the thermal properties and a mode with a small negative one
+does not. The thermal properties then depend on these small values. This
+was the default up to v4.14.0.
 
 The option `exclude_gamma_acoustic` removes the three acoustic modes at
 {math}`\Gamma` from the free energy, the entropy, the heat capacity and
@@ -428,8 +428,14 @@ by default in v4.x for `phonopy -t`, `Phonopy.run_thermal_properties`
 and `run_qha`, and will be on by default in v5.0. `phonopy-mlpsscha`
 and `phonopy-anisotropic-qha` have it on already.
 
-Tests that compare thermal properties with reference values made by
-v4.x will need new reference values, or the option turned off.
+The default `CUTOFF_FREQUENCY` follows this option. It is 0.01 THz with
+the option off and 0 with the option on. With the defaults, the acoustic
+modes at {math}`\Gamma` therefore stay out of the sums both before and
+after v5.0. The result with the defaults changes at v5.0 only when a
+mode other than these has a frequency between 0 and 0.01 THz, or when an
+acoustic frequency at {math}`\Gamma` is larger than 0.01 THz. Reference
+values made by v4.14.0 or earlier with the defaults can differ from both,
+because the default `CUTOFF_FREQUENCY` was 0 then.
 
 To get the v5.0 result now, add `--exclude-gamma-acoustic` to the
 command, or `EXCLUDE_GAMMA_ACOUSTIC = .TRUE.` to the configuration
@@ -452,12 +458,23 @@ displacement matrices: `phonopy --td`, `phonopy --tdm`,
 v4.x for them too, and will be on by default in v5.0. With the
 default `FMIN` of 0, an acoustic mode at {math}`\Gamma` with a small
 positive frequency enters these sums and makes the result meaningless.
-The warning described above is not printed for them.
+phonopy prints a similar warning for them.
 
 A calculation that sets `FMIN` to a small value, such as 0.01 THz,
 already leaves out the acoustic modes at {math}`\Gamma` when their
 frequencies are smaller than `FMIN`. The option on gives the same result
 for such a calculation.
+
+The same option applies to the random displacements at a temperature:
+`phonopy --rd N --rd-temperature T`, `Phonopy.generate_displacements`
+with `temperature`, and `Phonopy.init_random_displacements`. It is off
+by default in v4.x for them too, and will be on by default in v5.0. The
+default `CUTOFF_FREQUENCY` follows the option as above. With the option
+off, the default of 0.01 THz leaves out the acoustic modes at
+{math}`\Gamma`. With the option on, the default is 0, and an imaginary
+mode with a small absolute frequency is given a large amplitude. To keep
+the v4.x result after v5.0, use `--no-exclude-gamma-acoustic`, or set
+`CUTOFF_FREQUENCY` to 0.01.
 
 ## Changed default: averaged tetrahedra for the electronic free energy
 
