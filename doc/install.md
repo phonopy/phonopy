@@ -147,7 +147,8 @@ The computationally heavy parts of phonopy run in `phonors`, the Rust backend.
 automatically. `pip install` does not build the C extension of phonopy. The C
 extension is needed only to use the legacy backend (`lang="C"` in the Python
 API or `--legacy-backend` on the command line). How to build it is described in
-{ref}`install_c_extension`. See {ref}`rust_backend` for the backends.
+{ref}`install_c_extension`. See {ref}`rust_backend` for the backends. The C
+extension is deprecated and will be removed in v5.0.
 
 (install_c_extension)=
 

@@ -14,7 +14,12 @@ from typing import Any, Literal, cast
 import numpy as np
 from numpy.typing import NDArray
 
-from phonopy._lang import c_use_openmp, log_dispatch, resolve_lang
+from phonopy._lang import (
+    LANG_C_DEPRECATION_MESSAGE,
+    c_use_openmp,
+    log_dispatch,
+    resolve_lang,
+)
 from phonopy.exception import ForcesetsNotFoundError
 from phonopy.harmonic.displacement import (
     DisplacementDataset,
@@ -228,6 +233,9 @@ class Phonopy:
             False.  Default is False.
 
         """
+        # REMOVE-AT-V5
+        if lang == "C":
+            warnings.warn(LANG_C_DEPRECATION_MESSAGE, DeprecationWarning, stacklevel=2)
         lang = resolve_lang(lang)
         log_dispatch(lang, "Phonopy.__init__")
         self._symprec = symprec
@@ -3881,22 +3889,27 @@ class Phonopy:
             _log_level = log_level
         else:
             _log_level = self._log_level
-        ph = Phonopy(
-            self._unitcell
-            if self._unmerged_unitcell is None
-            else self._unmerged_unitcell,
-            supercell_matrix=smat,
-            primitive_matrix=self._primitive_matrix,
-            symprec=self._symprec,
-            is_symmetry=self._is_symmetry,
-            distinguish_symbol_index=self._distinguish_symbol_index,
-            use_SNF_supercell=self._use_SNF_supercell,
-            calculator=self._calculator,
-            log_level=_log_level,
-            lang=self._lang,
-            site_mixture_scheme=self._site_mixture_scheme,
-            is_symmetry_adapted=self._is_symmetry_adapted,
-        )
+        with warnings.catch_warnings():
+            # REMOVE-AT-V5: lang="C" was warned when this instance was made.
+            warnings.filterwarnings(
+                "ignore", message='lang="C" is deprecated', category=DeprecationWarning
+            )
+            ph = Phonopy(
+                self._unitcell
+                if self._unmerged_unitcell is None
+                else self._unmerged_unitcell,
+                supercell_matrix=smat,
+                primitive_matrix=self._primitive_matrix,
+                symprec=self._symprec,
+                is_symmetry=self._is_symmetry,
+                distinguish_symbol_index=self._distinguish_symbol_index,
+                use_SNF_supercell=self._use_SNF_supercell,
+                calculator=self._calculator,
+                log_level=_log_level,
+                lang=self._lang,
+                site_mixture_scheme=self._site_mixture_scheme,
+                is_symmetry_adapted=self._is_symmetry_adapted,
+            )
         ph._gv_delta_q = self._gv_delta_q  # REMOVE-AT-V5
         ph._hermitianize_dynamical_matrix = (  # REMOVE-AT-V5
             self._hermitianize_dynamical_matrix

@@ -83,6 +83,12 @@ def rust_rayon_max_threads() -> int:
 
 _fallback_warned = False
 
+# REMOVE-AT-V5
+LANG_C_DEPRECATION_MESSAGE = (
+    'lang="C" is deprecated, and the C extension will be removed in phonopy '
+    'v5.0. Use lang="Rust", the default.'
+)
+
 
 def resolve_lang(lang: Literal["C", "Rust"]) -> Literal["C", "Rust"]:
     """Pick the best available backend, falling back from C to Rust.

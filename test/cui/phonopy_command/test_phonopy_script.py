@@ -1910,6 +1910,79 @@ def test_phonopy_run_mode_accepts_pypolymlp_displacements(
             os.chdir(original_cwd)
 
 
+@pytest.mark.parametrize(
+    "extra_conf,warning_text",
+    [
+        ("", None),
+        ("USE_LEGACY_BACKEND = .TRUE.\n", "WARNING: The legacy C-extension backend"),
+        ("TRIGONAL = .TRUE.\n", "WARNING: TRIGONAL (--trigonal) is deprecated"),
+    ],
+)
+def test_deprecated_settings_warning(
+    extra_conf: str, warning_text: str | None, capsys: pytest.CaptureFixture[str]
+):
+    """Deprecated settings are shown as warnings in the log."""
+    # REMOVE-AT-V5
+    with tempfile.TemporaryDirectory() as temp_dir:
+        original_cwd = pathlib.Path.cwd()
+        os.chdir(temp_dir)
+        try:
+            conf_file = pathlib.Path("band.conf")
+            conf_file.write_text("BAND = 0 0 0 1/2 0 1/2\n" + extra_conf)
+            argparse_control = _get_phonopy_args(
+                filename=cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz",
+                conf_filename=conf_file,
+                load_phonopy_yaml=True,
+            )
+            with pytest.raises(SystemExit) as excinfo:
+                main(**argparse_control)
+            assert excinfo.value.code == 0
+            out = " ".join(capsys.readouterr().out.split())
+            if warning_text is None:
+                assert "WARNING: The legacy C-extension backend" not in out
+                assert "WARNING: TRIGONAL" not in out
+            else:
+                assert warning_text in out
+                assert "will be removed in phonopy v5.0." in out
+
+            for created_filename in ("phonopy.yaml", "band.yaml", "band.conf"):
+                file_path = pathlib.Path(created_filename)
+                assert file_path.exists(), f"{created_filename} was not created"
+                file_path.unlink()
+
+            _check_no_files()
+        finally:
+            os.chdir(original_cwd)
+
+
+def test_rust_option_warning(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+):
+    """--rust is shown as a warning in the log."""
+    # REMOVE-AT-V5
+    with tempfile.TemporaryDirectory() as temp_dir:
+        original_cwd = pathlib.Path.cwd()
+        os.chdir(temp_dir)
+        try:
+            filename = cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz"
+            monkeypatch.setattr(sys, "argv", ["phonopy", str(filename), "--rust"])
+            with pytest.raises(SystemExit) as excinfo:
+                main(load_phonopy_yaml=True, mode="run")
+            assert excinfo.value.code == 0
+            out = " ".join(capsys.readouterr().out.split())
+            assert (
+                "WARNING: --rust is deprecated and will be removed in phonopy v5.0."
+                in out
+            )
+
+            file_path = pathlib.Path("phonopy.yaml")
+            assert file_path.exists()
+            file_path.unlink()
+            _check_no_files()
+        finally:
+            os.chdir(original_cwd)
+
+
 def test_phonopy_load_deprecation_warning(capsys: pytest.CaptureFixture[str]):
     """Phonopy-load prints a deprecation message pointing to phonopy."""
     # REMOVE-AT-V5: phonopy-load prints a message and exits with status 1.

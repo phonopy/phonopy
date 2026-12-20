@@ -17,7 +17,8 @@ dependency of phonopy. The legacy C extension is kept in the source
 tree for cross-checking. `pip install` does not build it. It is built
 by hand as described in {ref}`install_c_extension`. After it is built,
 it can be selected per call via `lang="C"` or the `--legacy-backend`
-CLI flag.
+CLI flag. The C extension is deprecated and will be removed in v5.0
+(see {ref}`migration_v5_c_extension`).
 Numerical parity with the C path is verified by the regression tests
 under `test/`.
 
@@ -114,15 +115,17 @@ Rust backend (phonors) using rayon (N threads).
 
 in the run header, where `N` follows rayon's defaults. To opt back into
 the C extension, pass `--legacy-backend` (conf-file equivalent:
-`LEGACY_BACKEND = .true.`):
+`USE_LEGACY_BACKEND = .true.`):
 
 ```bash
 % phonopy --legacy-backend ...
 ```
 
-The old `--rust` flag still parses but is a deprecated no-op (the Rust
-backend is already active) and emits a `DeprecationWarning`. It will be
-removed in a future release.
+The command then prints a warning that the C extension is deprecated.
+
+The old `--rust` flag still parses but does nothing, because the Rust
+backend is already active. The command prints a warning for it, and it
+will be removed in v5.0.
 
 ### Thread pool
 
