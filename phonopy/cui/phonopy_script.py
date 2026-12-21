@@ -388,10 +388,9 @@ def _print_settings(
         print(f'("{settings.cell_filename}" was not used though specified.)')
     units = get_calculator_physical_units(interface_mode)
     print("Unit of length: %s" % units.length_unit)
-    if _is_band_auto(settings) and not is_primitive_axes_auto:
-        print(
-            "Automatic band structure mode forced automatic choice of primitive axes."
-        )
+    if _is_band_auto(settings) and not _auto_primitive_axes(settings.primitive_matrix):
+        print("PRIMITIVE_AXES (--pa) is not used, because BAND = AUTO (--band auto)")
+        print("chooses the primitive matrix automatically.")
     if run_mode == "band":
         if _is_band_auto(settings):
             print("Band structure mode (Auto)")
@@ -537,7 +536,7 @@ def _print_settings(
     if primitive_matrix is not None:
         # Drop round-off such as 5e-17 in spglib's transformation matrix, and -0.
         primitive_matrix = np.round(primitive_matrix, 10) + 0.0
-    if is_primitive_axes_auto or _is_band_auto(settings):
+    if is_primitive_axes_auto:
         print("  Primitive matrix (Auto):")
         assert primitive_matrix is not None
         for v in primitive_matrix:

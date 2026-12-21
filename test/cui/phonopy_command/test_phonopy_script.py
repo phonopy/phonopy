@@ -31,6 +31,7 @@ from phonopy.cui.phonopy_script import (
     _detect_collect_operation,
     _detect_init_operation,
     _prepare_dataset_by_pypolymlp,
+    _print_settings,
     main,
 )
 from phonopy.cui.settings import PhonopyConfParser, PhonopySettings
@@ -2383,3 +2384,31 @@ def _get_phonopy_args(
 def test_auto_primitive_axes(primitive_matrix, expected: bool):
     """A primitive matrix given nowhere is reported as chosen automatically."""
     assert _auto_primitive_axes(primitive_matrix) is expected
+
+
+@pytest.mark.parametrize(
+    "is_band_auto,primitive_axes,expected",
+    [
+        (True, "P", True),
+        (True, None, False),
+        (True, "auto", False),
+        (False, "P", False),
+    ],
+)
+def test_print_settings_primitive_axes_ignored_by_band_auto(
+    is_band_auto: bool,
+    primitive_axes: str | None,
+    expected: bool,
+    capsys: pytest.CaptureFixture,
+):
+    """PRIMITIVE_AXES not used because of BAND = AUTO is reported."""
+    filename = cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz"
+    phonon = phonopy.load(filename, produce_fc=False)
+    settings = PhonopySettings()
+    settings.primitive_matrix = primitive_axes
+    if is_band_auto:
+        settings.band_paths = "auto"
+        settings.run_mode = "band"
+    _print_settings(settings, phonon, True, filename, True)
+    out = capsys.readouterr().out
+    assert ("PRIMITIVE_AXES (--pa) is not used" in out) is expected
