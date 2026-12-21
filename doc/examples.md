@@ -355,7 +355,7 @@ Summary of calculation was written in "phonopy.yaml".
  |_|                            |_|    |___/
                                 4.14.1.dev59
 
--------------------------[time 2026-12-21 11:22:21]-------------------------
+-------------------------[time 2026-12-21 13:25:03]-------------------------
 Rust backend (phonors) using rayon (18 threads).
 Running in phonopy.load mode.
 Python version 3.14.10
@@ -446,7 +446,7 @@ Rotation matrices after transformation matrix:
 
 Character table:
 
-  1 (   0.000): Not found. Try adjusting tolerance value in IRREPS.
+  1 (   0.000): Not found. Try IRREPS_SYMMETRY_ADAPTED (--irreps-symmetry-adapted).
     ( 3,   0.0) ( 3, 180.0) ( 2,   0.0) ( 2, 180.0) ( 0,   0.0) ( 0,   0.0)
     ( 1, 180.0) ( 1,   0.0) ( 0,   0.0) ( 0,   0.0) ( 2,   0.0) ( 2, 180.0)
     ( 1, 180.0) ( 1,   0.0) ( 1, 180.0) ( 1,   0.0) ( 1, 180.0) ( 1,   0.0)
@@ -478,13 +478,19 @@ Character table:
 
 
 Summary of calculation was written in "phonopy.yaml".
--------------------------[time 2026-12-21 11:22:21]-------------------------
+-------------------------[time 2026-12-21 13:25:03]-------------------------
                  _
    ___ _ __   __| |
   / _ \ '_ \ / _` |
  |  __/ | | | (_| |
   \___|_| |_|\__,_|
 ~~~
+
+The three acoustic modes at {math}`\Gamma` have frequencies close to zero, so
+bands 1 to 3 are taken as one degenerate set. Their characters are the sum of
+those of A2u and E1u, so no irreducible representation is found for them. With
+`--irreps-symmetry-adapted` ({ref}`irreps_symmetry_adapted_tag`), band 1 is
+found as A2u and bands 2 and 3 as E1u.
 
 ## Al-QHA
 

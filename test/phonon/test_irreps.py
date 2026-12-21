@@ -1277,6 +1277,40 @@ def test_irreps_symmetry_adapted_rejects_nac_direction_at_gamma():
         phonon.run_irreps([0, 0, 0], nac_q_direction=[1, 0, 0], symmetry_adapted=True)
 
 
+
+def test_irreps_not_found_suggests_symmetry_adapted(capsys: pytest.CaptureFixture):
+    """A degenerate set without irrep label suggests IRREPS_SYMMETRY_ADAPTED.
+
+    With a degeneracy tolerance of 1 THz, the three acoustic modes at Gamma
+    of P6_222 are taken as one degenerate set, which is reducible. With
+    symmetry_adapted=True, the tolerance is not used and every set is labeled.
+
+    """
+    phonon = _get_phonon("P6_222", [2, 2, 2], np.eye(3))
+    phonon.run_irreps([0, 0, 0], degeneracy_tolerance=1.0).show()
+    out = capsys.readouterr().out
+    assert (
+        "): Not found. Try IRREPS_SYMMETRY_ADAPTED (--irreps-symmetry-adapted).\n"
+        in out
+    )
+
+    phonon.run_irreps(
+        [0, 0, 0], degeneracy_tolerance=1.0, symmetry_adapted=True
+    ).show()
+    assert "Not found" not in capsys.readouterr().out
+
+
+def test_irreps_not_found_with_symmetry_adapted(capsys: pytest.CaptureFixture):
+    """Without irrep labels, symmetry_adapted=True does not suggest itself."""
+    phonon = _get_phonon("P6_222", [2, 2, 2], np.eye(3))
+    irreps = phonon.run_irreps([0, 0, 0], symmetry_adapted=True)
+    irreps._ir_labels = [None] * len(irreps.band_indices)
+    irreps.show()
+    out = capsys.readouterr().out
+    assert "): Not found.\n" in out
+    assert "IRREPS_SYMMETRY_ADAPTED" not in out
+
+
 def _get_phonon(spgtype, dim, pmat, symmetrize_fc=False):
     cell = read_vasp(pathlib.Path(data_dir / f"POSCAR_{spgtype}"))
     filename = pathlib.Path(data_dir / f"FORCE_SETS_{spgtype}")
