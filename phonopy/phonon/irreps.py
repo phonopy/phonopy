@@ -55,6 +55,7 @@ class IrReps:
         """
         self._is_little_cogroup = is_little_cogroup
         self._log_level = log_level
+        self._symmetry_adapted = symmetry_adapted
 
         self._qpoint = np.array(qpoint, dtype="double")
         self._primitive = dynamical_matrix.primitive
@@ -420,7 +421,13 @@ class IrReps:
             if self._ir_labels is None:
                 print(text)
             elif self._ir_labels[i] is None:
-                warning = "Not found. Try adjusting tolerance value in IRREPS."
+                if self._symmetry_adapted:
+                    warning = "Not found."
+                else:
+                    warning = (
+                        "Not found. "
+                        "Try IRREPS_SYMMETRY_ADAPTED (--irreps-symmetry-adapted)."
+                    )
                 print("%s%s" % (text, warning))
             else:
                 print("%s%s" % (text, self._ir_labels[i]))

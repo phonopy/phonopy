@@ -3253,7 +3253,7 @@ class Phonopy:
         is_little_cogroup: bool = False,
         nac_q_direction: Sequence[float] | NDArray[np.double] | None = None,
         degeneracy_tolerance: float | None = None,
-        symmetry_adapted: bool = False,
+        symmetry_adapted: bool = False,  # CHANGE-AT-V5: default True
     ) -> IrReps:
         """Identify ir-reps of phonon modes.
 
