@@ -27,6 +27,7 @@ from phonopy.cui.phonopy_argparse import (
     resolve_symmetry_args,
 )
 from phonopy.cui.phonopy_script import (
+    _auto_primitive_axes,
     _detect_collect_operation,
     _detect_init_operation,
     _prepare_dataset_by_pypolymlp,
@@ -2368,3 +2369,17 @@ def _get_phonopy_args(
             "args": mockargs,
         }
     return argparse_control
+
+
+@pytest.mark.parametrize(
+    "primitive_matrix,expected",
+    [
+        (None, True),
+        ("auto", True),
+        ("P", False),
+        ([[0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]], False),
+    ],
+)
+def test_auto_primitive_axes(primitive_matrix, expected: bool):
+    """A primitive matrix given nowhere is reported as chosen automatically."""
+    assert _auto_primitive_axes(primitive_matrix) is expected

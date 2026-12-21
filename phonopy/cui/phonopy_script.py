@@ -1876,9 +1876,16 @@ def _get_pdos_indices_and_legend(
     return _pdos_indices, legend
 
 
-def _auto_primitive_axes(primitive_matrix):
-    """Check whether automatic primitive matrix setting or not."""
-    return isinstance(primitive_matrix, str) and primitive_matrix == "auto"
+def _auto_primitive_axes(primitive_matrix) -> bool:
+    """Return whether the primitive matrix is chosen automatically.
+
+    None means that the primitive matrix was given neither by the
+    settings nor by phonopy.yaml. Phonopy then chooses it as with "auto".
+
+    """
+    return primitive_matrix is None or (
+        isinstance(primitive_matrix, str) and primitive_matrix == "auto"
+    )
 
 
 def _get_fc_calculator_params(settings) -> tuple[str | None, str | None]:

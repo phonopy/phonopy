@@ -355,7 +355,7 @@ Summary of calculation was written in "phonopy.yaml".
  |_|                            |_|    |___/
                                 4.14.1.dev59
 
--------------------------[time 2026-12-21 10:50:32]-------------------------
+-------------------------[time 2026-12-21 11:22:21]-------------------------
 Rust backend (phonors) using rayon (18 threads).
 Running in phonopy.load mode.
 Python version 3.14.10
@@ -366,7 +366,7 @@ Unit of length: angstrom
 Ir-representation mode
 Settings:
   Supercell: [3 3 2]
-  Primitive matrix:
+  Primitive matrix (Auto):
     [1. 0. 0.]
     [0. 1. 0.]
     [0. 0. 1.]
@@ -478,7 +478,7 @@ Character table:
 
 
 Summary of calculation was written in "phonopy.yaml".
--------------------------[time 2026-12-21 10:50:32]-------------------------
+-------------------------[time 2026-12-21 11:22:21]-------------------------
                  _
    ___ _ __   __| |
   / _ \ '_ \ / _` |
