@@ -534,6 +534,9 @@ def _print_settings(
             print("    %s" % v)
     else:
         print("  Supercell: %s" % np.diag(supercell_matrix))
+    if primitive_matrix is not None:
+        # Drop round-off such as 5e-17 in spglib's transformation matrix, and -0.
+        primitive_matrix = np.round(primitive_matrix, 10) + 0.0
     if is_primitive_axes_auto or _is_band_auto(settings):
         print("  Primitive matrix (Auto):")
         assert primitive_matrix is not None

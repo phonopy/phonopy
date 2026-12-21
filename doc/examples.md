@@ -353,26 +353,30 @@ Summary of calculation was written in "phonopy.yaml".
  | |_) | | | | (_) | | | | (_) || |_) | |_| |
  | .__/|_| |_|\___/|_| |_|\___(_) .__/ \__, |
  |_|                            |_|    |___/
-                     2.26.6-rdev26+g1f6a3f81
+                                4.14.1.dev59
 
-Compiled with OpenMP support (max 10 threads).
+-------------------------[time 2026-12-21 10:50:32]-------------------------
+Rust backend (phonors) using rayon (18 threads).
 Running in phonopy.load mode.
-Python version 3.12.4
-Spglib version 2.4.0
+Python version 3.14.10
+Spglib version 2.8.1
 
 Crystal structure was read from "phonopy_disp.yaml".
 Unit of length: angstrom
 Ir-representation mode
 Settings:
   Supercell: [3 3 2]
+  Primitive matrix:
+    [1. 0. 0.]
+    [0. 1. 0.]
+    [0. 0. 1.]
 Spacegroup: P6/mmm (191)
 Number of symmetry operations in supercell: 432
 Use -v option to watch primitive cell, unit cell, and supercell structures.
 
-Force sets were read from "FORCE_SETS".
-Displacements were overwritten by "FORCE_SETS".
-Max drift of force constants: -0.039930 (zz) -0.000007 (zz)
-Max drift after symmetrization by translation: 0.000000 (yy) 0.000000 (yy)
+Displacement-force dataset was read from "FORCE_SETS".
+Max drift of force constants: -0.03993036 (zz) -0.00000659 (zz)
+Max drift after symmetrization by symfc projector: 0.00000000 (yy) 0.00000000 (yy)
 
 
 -------------------------------
@@ -380,6 +384,7 @@ Max drift after symmetrization by translation: 0.000000 (yy) 0.000000 (yy)
 -------------------------------
 q-point: [0. 0. 0.]
 Point group: 6/mmm
+Point group at q-point: 6/mmm
 
 Original rotation matrices:
 
@@ -413,7 +418,7 @@ Transformation matrix:
  0.000  1.000  0.000
  0.000  0.000  1.000
 
-Rotation matrices by transformation matrix:
+Rotation matrices after transformation matrix:
 
      E         i        C6        S3        C3        S6
  --------  --------  --------  --------  --------  --------
@@ -441,7 +446,7 @@ Rotation matrices by transformation matrix:
 
 Character table:
 
-  1 (  -0.000): Not found. Try adjusting tolerance value in IRREPS.
+  1 (   0.000): Not found. Try adjusting tolerance value in IRREPS.
     ( 3,   0.0) ( 3, 180.0) ( 2,   0.0) ( 2, 180.0) ( 0,   0.0) ( 0,   0.0)
     ( 1, 180.0) ( 1,   0.0) ( 0,   0.0) ( 0,   0.0) ( 2,   0.0) ( 2, 180.0)
     ( 1, 180.0) ( 1,   0.0) ( 1, 180.0) ( 1,   0.0) ( 1, 180.0) ( 1,   0.0)
@@ -473,6 +478,7 @@ Character table:
 
 
 Summary of calculation was written in "phonopy.yaml".
+-------------------------[time 2026-12-21 10:50:32]-------------------------
                  _
    ___ _ __   __| |
   / _ \ '_ \ / _` |
