@@ -29,15 +29,19 @@ be different.
  | |_) | | | | (_) | | | | (_) || |_) | |_| |
  | .__/|_| |_|\___/|_| |_|\___(_) .__/ \__, |
  |_|                            |_|    |___/
-                                      2.26.6
+                                4.14.1.dev59
 
-Compiled with OpenMP support (max 10 threads).
-Python version 3.12.4
-Spglib version 2.4.0
+-------------------------[time 2026-12-21 09:48:25]-------------------------
+Rust backend (phonors) using rayon (18 threads).
+Python version 3.14.10
+Spglib version 2.8.1
 
 Displacements were read from "phonopy_disp.yaml".
+  Number of supercell files: 1
+  Number of displacements in "phonopy_disp.yaml": 1
 counter (file index): 1
 "FORCE_SETS" has been created.
+-------------------------[time 2026-12-21 09:48:25]-------------------------
                  _
    ___ _ __   __| |
   / _ \ '_ \ / _` |
@@ -56,12 +60,13 @@ where `vasprun.xml` is the VASP output.
  | |_) | | | | (_) | | | | (_) || |_) | |_| |
  | .__/|_| |_|\___/|_| |_|\___(_) .__/ \__, |
  |_|                            |_|    |___/
-                                      2.26.6
+                                4.14.1.dev59
 
-Compiled with OpenMP support (max 10 threads).
+-------------------------[time 2026-12-21 09:48:25]-------------------------
+Rust backend (phonors) using rayon (18 threads).
 Running in phonopy.load mode.
-Python version 3.12.4
-Spglib version 2.4.0
+Python version 3.14.10
+Spglib version 2.8.1
 
 Crystal structure was read from "phonopy_disp.yaml".
 Unit of length: angstrom
@@ -77,10 +82,9 @@ Spacegroup: Fd-3m (227)
 Number of symmetry operations in supercell: 384
 Use -v option to watch primitive cell, unit cell, and supercell structures.
 
-Force sets were read from "FORCE_SETS".
-Displacements were overwritten by "FORCE_SETS".
-Max drift of force constants: -0.000001 (zz) -0.000001 (zz)
-Max drift after symmetrization by translation: -0.000000 (xx) -0.000000 (xx)
+Displacement-force dataset was read from "FORCE_SETS".
+Max drift of force constants: -0.00000141 (zz) -0.00000141 (zz)
+Max drift after symmetrization by symfc projector: 0.00000000 (yy) 0.00000000 (yy)
 
 Mesh numbers: [31 31 31]
 Number of irreducible q-points on sampling mesh: 816/29791
@@ -88,6 +92,7 @@ Calculating phonons on sampling mesh...
 Calculating DOS...
 
 Summary of calculation was written in "phonopy.yaml".
+-------------------------[time 2026-12-21 09:48:25]-------------------------
                  _
    ___ _ __   __| |
   / _ \ '_ \ / _` |
@@ -109,12 +114,13 @@ Summary of calculation was written in "phonopy.yaml".
  | |_) | | | | (_) | | | | (_) || |_) | |_| |
  | .__/|_| |_|\___/|_| |_|\___(_) .__/ \__, |
  |_|                            |_|    |___/
-                     2.26.6-rdev26+g1f6a3f81
+                                4.14.1.dev59
 
-Compiled with OpenMP support (max 10 threads).
+-------------------------[time 2026-12-21 09:48:26]-------------------------
+Rust backend (phonors) using rayon (18 threads).
 Running in phonopy.load mode.
-Python version 3.12.4
-Spglib version 2.4.0
+Python version 3.14.10
+Spglib version 2.8.1
 
 Crystal structure was read from "phonopy_disp.yaml".
 Unit of length: angstrom
@@ -130,29 +136,28 @@ Spacegroup: Fd-3m (227)
 Number of symmetry operations in supercell: 384
 Use -v option to watch primitive cell, unit cell, and supercell structures.
 
-Force sets were read from "FORCE_SETS".
-Displacements were overwritten by "FORCE_SETS".
-Max drift of force constants: -0.000001 (zz) -0.000001 (zz)
-Max drift after symmetrization by translation: -0.000000 (xx) -0.000000 (xx)
+Displacement-force dataset was read from "FORCE_SETS".
+Max drift of force constants: -0.00000141 (zz) -0.00000141 (zz)
+Max drift after symmetrization by symfc projector: 0.00000000 (yy) 0.00000000 (yy)
 
 Mesh numbers: [31 31 31]
 Number of irreducible q-points on sampling mesh: 816/29791
 Calculating phonons on sampling mesh...
 Calculating thermal properties...
-Cutoff frequency: 0.00000
-Number of phonon frequencies less than cutoff frequency: 1/178746
+Cutoff frequency: 0.01000
+Number of phonon frequencies less than cutoff frequency: 3/178746
 #      T [K]      F [kJ/mol]    S [J/K/mol]  C_v [J/K/mol]     E [kJ/mol]
        0.000      11.7110492      0.0000000      0.0000000     11.7110492
-      10.000      11.7109211      0.0292204      0.0657586     11.7112133
-      20.000      11.7100041      0.1915595      0.5807546     11.7138352
-      30.000      11.7060581      0.6585603      1.9572223     11.7258149
-      40.000      11.6956193      1.4847934      3.9396878     11.7550111
-      50.000      11.6754205      2.5932055      6.0735527     11.8050808
-      60.000      11.6431482      3.8848280      8.1404132     11.8762379
-      70.000      11.5973537      5.2885744     10.1087510     11.9675539
-      80.000      11.5371421      6.7633329     12.0156965     12.0782088
-      90.000      11.4619236      8.2874371     13.8993871     12.2077929
-     100.000      11.3712686      9.8490970     15.7769306     12.3561783
+      10.000      11.7110006      0.0207126      0.0652004     11.7112077
+      20.000      11.7101708      0.1826647      0.5801964     11.7138241
+      30.000      11.7063150      0.6494392      1.9566641     11.7257982
+      40.000      11.6959683      1.4755117      3.9391296     11.7549887
+      50.000      11.6758629      2.5837993      6.0729945     11.8050529
+      60.000      11.6436852      3.8753200      8.1398550     11.8762044
+      70.000      11.5979862      5.2789803     10.1081928     11.9675148
+      80.000      11.5378710      6.7536643     12.0151383     12.0781641
+      90.000      11.4627494      8.2777028     13.8988289     12.2077427
+     100.000      11.3721921      9.8393039     15.7763725     12.3561225
 ...
 ~~~
 
@@ -174,19 +179,20 @@ This requires to prepare `BORN` file.
  | |_) | | | | (_) | | | | (_) || |_) | |_| |
  | .__/|_| |_|\___/|_| |_|\___(_) .__/ \__, |
  |_|                            |_|    |___/
-                                      2.26.6
+                                4.14.1.dev59
 
-Compiled with OpenMP support (max 10 threads).
+-------------------------[time 2026-12-21 09:48:37]-------------------------
+Rust backend (phonors) using rayon (18 threads).
 Running in phonopy.load mode.
-Python version 3.12.4
-Spglib version 2.4.0
+Python version 3.14.10
+Spglib version 2.8.1
 
 Crystal structure was read from "phonopy_disp.yaml".
 Unit of length: angstrom
 Band structure mode
 Settings:
   Supercell: [2 2 2]
-  Primitive matrix (Auto):
+  Primitive matrix:
     [0.  0.5 0.5]
     [0.5 0.  0.5]
     [0.5 0.5 0. ]
@@ -194,11 +200,10 @@ Spacegroup: Fm-3m (225)
 Number of symmetry operations in supercell: 1536
 Use -v option to watch primitive cell, unit cell, and supercell structures.
 
-NAC params were read from "BORN".
-Force sets were read from "FORCE_SETS".
-Displacements were overwritten by "FORCE_SETS".
-Max drift of force constants: 0.040159 (xx) 0.000009 (xx)
-Max drift after symmetrization by translation: 0.000000 (zz) 0.000000 (zz)
+NAC parameters were read from "BORN".
+Displacement-force dataset was read from "FORCE_SETS".
+Max drift of force constants: 0.04015900 (xx) 0.00000900 (xx)
+Max drift after symmetrization by symfc projector: -0.00000000 (zz) -0.00000000 (zz)
 
 Reciprocal space paths in reduced coordinates:
 [ 0.000  0.000  0.000] --> [ 0.500  0.000  0.000]
@@ -207,6 +212,7 @@ Reciprocal space paths in reduced coordinates:
 [ 0.000  0.000  0.000] --> [ 0.500  0.500  0.500]
 
 Summary of calculation was written in "phonopy.yaml".
+-------------------------[time 2026-12-21 09:48:38]-------------------------
                  _
    ___ _ __   __| |
   / _ \ '_ \ / _` |
@@ -230,12 +236,13 @@ Summary of calculation was written in "phonopy.yaml".
  | |_) | | | | (_) | | | | (_) || |_) | |_| |
  | .__/|_| |_|\___/|_| |_|\___(_) .__/ \__, |
  |_|                            |_|    |___/
-                                      2.26.6
+                                4.14.1.dev59
 
-Compiled with OpenMP support (max 10 threads).
+-------------------------[time 2026-12-21 09:48:38]-------------------------
+Rust backend (phonors) using rayon (18 threads).
 Running in phonopy.load mode.
-Python version 3.12.4
-Spglib version 2.4.0
+Python version 3.14.10
+Spglib version 2.8.1
 
 Crystal structure was read from "phonopy_disp.yaml".
 Unit of length: angstrom
@@ -243,7 +250,7 @@ Mesh sampling mode
 Settings:
   Sampling mesh: [41 41 41]
   Supercell: [2 2 2]
-  Primitive matrix (Auto):
+  Primitive matrix:
     [0.  0.5 0.5]
     [0.5 0.  0.5]
     [0.5 0.5 0. ]
@@ -251,11 +258,10 @@ Spacegroup: Fm-3m (225)
 Number of symmetry operations in supercell: 1536
 Use -v option to watch primitive cell, unit cell, and supercell structures.
 
-NAC params were read from "BORN".
-Force sets were read from "FORCE_SETS".
-Displacements were overwritten by "FORCE_SETS".
-Max drift of force constants: 0.040159 (xx) 0.000009 (xx)
-Max drift after symmetrization by translation: 0.000000 (zz) 0.000000 (zz)
+NAC parameters were read from "BORN".
+Displacement-force dataset was read from "FORCE_SETS".
+Max drift of force constants: 0.04015900 (xx) 0.00000900 (xx)
+Max drift after symmetrization by symfc projector: -0.00000000 (zz) -0.00000000 (zz)
 
 Mesh numbers: [41 41 41]
 Number of q-points on sampling mesh: 68921
@@ -263,6 +269,7 @@ Calculating phonons on sampling mesh...
 Calculating projected DOS...
 
 Summary of calculation was written in "phonopy.yaml".
+-------------------------[time 2026-12-21 09:48:42]-------------------------
                  _
    ___ _ __   __| |
   / _ \ '_ \ / _` |
@@ -286,12 +293,13 @@ Band structure and DOS or PDOS can be plotted on one figure together by
  | |_) | | | | (_) | | | | (_) || |_) | |_| |
  | .__/|_| |_|\___/|_| |_|\___(_) .__/ \__, |
  |_|                            |_|    |___/
-                                      2.26.6
+                                4.14.1.dev59
 
-Compiled with OpenMP support (max 10 threads).
+-------------------------[time 2026-12-21 09:48:43]-------------------------
+Rust backend (phonors) using rayon (18 threads).
 Running in phonopy.load mode.
-Python version 3.12.4
-Spglib version 2.4.0
+Python version 3.14.10
+Spglib version 2.8.1
 
 Crystal structure was read from "phonopy_disp.yaml".
 Unit of length: angstrom
@@ -299,7 +307,7 @@ Band structure and mesh sampling mode
 Settings:
   Sampling mesh: [41 41 41]
   Supercell: [2 2 2]
-  Primitive matrix (Auto):
+  Primitive matrix:
     [0.  0.5 0.5]
     [0.5 0.  0.5]
     [0.5 0.5 0. ]
@@ -307,11 +315,10 @@ Spacegroup: Fm-3m (225)
 Number of symmetry operations in supercell: 1536
 Use -v option to watch primitive cell, unit cell, and supercell structures.
 
-NAC params were read from "BORN".
-Force sets were read from "FORCE_SETS".
-Displacements were overwritten by "FORCE_SETS".
-Max drift of force constants: 0.040159 (xx) 0.000009 (xx)
-Max drift after symmetrization by translation: 0.000000 (zz) 0.000000 (zz)
+NAC parameters were read from "BORN".
+Displacement-force dataset was read from "FORCE_SETS".
+Max drift of force constants: 0.04015900 (xx) 0.00000900 (xx)
+Max drift after symmetrization by symfc projector: -0.00000000 (zz) -0.00000000 (zz)
 
 Reciprocal space paths in reduced coordinates:
 [ 0.000  0.000  0.000] --> [ 0.500  0.000  0.000]
@@ -324,6 +331,7 @@ Calculating phonons on sampling mesh...
 Calculating projected DOS...
 
 Summary of calculation was written in "phonopy.yaml".
+-------------------------[time 2026-12-21 09:48:47]-------------------------
                  _
    ___ _ __   __| |
   / _ \ '_ \ / _` |
