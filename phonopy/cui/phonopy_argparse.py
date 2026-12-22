@@ -287,12 +287,16 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         help=("Compute thermodynamic properties using classical statistics."),
     )
     add_option(parser, "--cutoff-frequency", prog="phonopy")
+    # REMOVE-AT-V5
     parser.add_argument(
         "--cutoff-radius",
         dest="cutoff_radius",
         type=float,
         default=None,
-        help="Out of cutoff radius, force constants are set zero.",
+        help=(
+            "Out of cutoff radius, force constants are set zero. "
+            "Deprecated and will be removed in v5.0."
+        ),
     )
     parser.add_argument(
         "--dm-decimals",

@@ -127,6 +127,7 @@ frequencies = ph.run_qpoints([q]).frequencies[0]
 | `produce_force_constants(forces=...)` | set the `forces` setter, then call `produce_force_constants()` |
 | `run_modulations(..., delta_q=...)` | `run_modulations(..., degeneracy_lifting_direction=...)`, in reduced coordinates of the reciprocal lattice |
 | `generate_displacements(..., is_trigonal=...)` | none; the parameter was for development |
+| `set_force_constants_zero_with_radius(cutoff_radius)` | `phonopy.harmonic.force_constants.cutoff_force_constants`, then set the `force_constants` setter |
 
 ## Deprecated class: `PhonopyQHA` to `run_qha`
 
@@ -275,6 +276,20 @@ there, and at 1 in `BAND_INDICES`:
 
 ```python
 ph.run_thermal_properties(band_indices=[[0, 1, 2]])
+```
+
+The `CUTOFF_RADIUS` tag and the `--cutoff-radius` option will be removed
+in v5.0. They set the force constants between atoms farther apart than
+the given distance to zero. To do the same in Python, use
+`cutoff_force_constants`, which changes the given array, and assign the
+array to `Phonopy.force_constants`:
+
+```python
+from phonopy.harmonic.force_constants import cutoff_force_constants
+
+fc = ph.force_constants
+cutoff_force_constants(fc, ph.supercell, ph.primitive, cutoff_radius)
+ph.force_constants = fc
 ```
 
 In v4.x, the `phonopy` command prints a warning for each of these names.

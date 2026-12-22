@@ -1932,6 +1932,11 @@ def test_phonopy_run_mode_accepts_pypolymlp_displacements(
             "WARNING: BAND_INDICES (--band-indices) is deprecated",
             (),
         ),
+        (
+            "CUTOFF_RADIUS = 5\n",
+            "WARNING: CUTOFF_RADIUS (--cutoff-radius) is deprecated",
+            (),
+        ),
         ("MP = 2 2 2\n", "WARNING: MP (--mp) is deprecated", ("mesh.yaml",)),
     ],
 )
@@ -1986,6 +1991,11 @@ def test_deprecated_settings_warning(
         (
             ["--band-indices", "1", "2"],
             "WARNING: BAND_INDICES (--band-indices) is deprecated",
+            (),
+        ),
+        (
+            ["--cutoff-radius", "5"],
+            "WARNING: CUTOFF_RADIUS (--cutoff-radius) is deprecated",
             (),
         ),
     ],

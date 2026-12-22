@@ -95,7 +95,8 @@ def test_fc_compact_symfc(ph_nacl_rd_symfc: Phonopy):
 
 @pytest.mark.parametrize("is_compact", [False, True])
 def test_fc_cutoff_radius(ph_nacl: Phonopy, ph_nacl_compact_fcsym: Phonopy, is_compact):
-    """Test of cutoff radius of force constants calculation by NaCl."""
+    """Test the deprecated method against cutoff_force_constants by NaCl."""
+    # REMOVE-AT-V5: test_fc_cutoff_radius_svecs tests cutoff_force_constants.
     if is_compact:
         ph = ph_nacl_compact_fcsym
     else:
@@ -103,10 +104,15 @@ def test_fc_cutoff_radius(ph_nacl: Phonopy, ph_nacl_compact_fcsym: Phonopy, is_c
 
     # Need restore fc because fc are overwritten.
     fc_orig = ph.force_constants.copy()
-    ph.set_force_constants_zero_with_radius(4.0)
-    changed = np.abs(fc_orig - ph.force_constants) > 1e-8
+    with pytest.warns(DeprecationWarning, match="cutoff_force_constants"):
+        ph.set_force_constants_zero_with_radius(4.0)
+    fc_cutoff = ph.force_constants
     ph.force_constants = fc_orig
 
+    fc_ref = fc_orig.copy()
+    cutoff_force_constants(fc_ref, ph.supercell, ph.primitive, 4.0)
+    np.testing.assert_array_equal(fc_cutoff, fc_ref)
+    changed = np.abs(fc_orig - fc_cutoff) > 1e-8
     if is_compact:
         assert np.sum(changed) == 534
     else:

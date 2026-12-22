@@ -1231,7 +1231,7 @@ class PhonopySettings(Settings):
         self.create_force_sets: list[str] | None = None
         self.create_force_sets_zero: list[str] | None = None
         self.create_force_constants: str | None = None
-        self.cutoff_radius: float | None = None
+        self.cutoff_radius: float | None = None  # REMOVE-AT-V5
         self.dos: bool | None = None
         self.fc_spg_symmetry: bool = False
         self.fits_Debye_model: bool = False
@@ -1463,6 +1463,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
             if args.is_band_connection:
                 self._confs["band_connection"] = ".true."
 
+        # REMOVE-AT-V5: the warning is printed by phonopy_script.
         if "cutoff_radius" in arg_list:
             if args.cutoff_radius is not None:
                 self._confs["cutoff_radius"] = args.cutoff_radius
@@ -1603,6 +1604,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
                 elif confs["full_force_constants"].lower() == ".false.":
                     self._set_parameter("is_full_fc", False)
 
+            # REMOVE-AT-V5
             if conf_key == "cutoff_radius":
                 val = float(confs["cutoff_radius"])
                 self._set_parameter("cutoff_radius", val)
@@ -1959,6 +1961,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
         if "hdf5" in params:
             settings.is_hdf5 = params["hdf5"]
 
+        # REMOVE-AT-V5
         # Cutoff radius of force constants
         if "cutoff_radius" in params:
             settings.cutoff_radius = params["cutoff_radius"]
