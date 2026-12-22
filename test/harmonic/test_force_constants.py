@@ -9,6 +9,8 @@ from phonopy.harmonic.force_constants import (
     compact_fc_to_full_fc,
     cutoff_force_constants,
     rearrange_force_constants_array,
+    symmetrize_compact_force_constants,
+    symmetrize_force_constants,
     symmetrize_force_constants_by_space_group,
 )
 from phonopy.structure.atoms import PhonopyAtoms
@@ -236,3 +238,34 @@ def test_symmetrize_compact_force_constants_by_space_group_without_primitive(
         symmetrize_force_constants_by_space_group(
             ph.force_constants.copy(), ph.supercell.cell, ph.symmetry
         )
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_symmetrize_force_constants_with_compact_fc(
+    ph_nacl_compact_fcsym: Phonopy, level: int
+):
+    """Test that compact force constants are passed to the compact routine.
+
+    Random numbers are added to the force constants so that symmetrization
+    changes them and the result depends on level.
+
+    """
+    primitive = ph_nacl_compact_fcsym.primitive
+    rng = np.random.default_rng(seed=7)
+    fc = ph_nacl_compact_fcsym.force_constants.copy()
+    fc += rng.normal(scale=1e-2, size=fc.shape)
+
+    fc_ref = fc.copy()
+    symmetrize_compact_force_constants(fc_ref, primitive, level=level)
+    assert not np.allclose(fc_ref, fc, rtol=0, atol=1e-3)
+
+    symmetrize_force_constants(fc, level=level, primitive=primitive)
+    np.testing.assert_array_equal(fc, fc_ref)
+
+
+def test_symmetrize_force_constants_with_compact_fc_without_primitive(
+    ph_nacl_compact_fcsym: Phonopy,
+):
+    """Test that compact force constants without primitive cell are an error."""
+    with pytest.raises(RuntimeError, match="Primitive cell is necessary"):
+        symmetrize_force_constants(ph_nacl_compact_fcsym.force_constants.copy())
