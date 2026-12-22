@@ -1230,6 +1230,40 @@ def test_thermal_displacements_exclude_gamma_acoustic(
             os.chdir(original_cwd)
 
 
+@pytest.mark.parametrize(
+    "tag", ["TDISP = .TRUE.", "TDISPMAT = .TRUE.", "TDISPMAT_CIF = 300"]
+)
+def test_thermal_displacements_negative_fmin(
+    tag: str, capsys: pytest.CaptureFixture[str]
+):
+    """Negative FMIN is reported with the tag and the value to change."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        original_cwd = pathlib.Path.cwd()
+        os.chdir(temp_dir)
+
+        try:
+            conf_file = pathlib.Path("td.conf")
+            conf_file.write_text(f"{tag}\nFMIN = -1\nMESH = 5 5 5\n")
+            argparse_control = _get_phonopy_args(
+                filename=cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz",
+                conf_filename=conf_file,
+                load_phonopy_yaml=True,
+            )
+            with pytest.raises(SystemExit) as excinfo:
+                main(**argparse_control)
+            assert excinfo.value.code == 1
+
+            out = capsys.readouterr().out
+            assert "FMIN (--fmin) has to be 0 or larger" in out
+            assert "-1.0 was given" in out
+
+            conf_file.unlink()
+            _check_no_files()
+
+        finally:
+            os.chdir(original_cwd)
+
+
 def test_band_mesh():
     """Test phonopy band+mesh (band_mesh) mode."""
     with tempfile.TemporaryDirectory() as temp_dir:
