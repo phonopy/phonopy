@@ -4,6 +4,11 @@ on:
   pull_request:
     branches: [main]
 
+# A new push to a pull request cancels the runs for its previous commits.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-linux:
     runs-on: ubuntu-latest
@@ -26,7 +31,7 @@ jobs:
         run: |
           conda activate test
           conda install --yes -c conda-forge python=${{ matrix.python-version }}
-          conda install --yes -c conda-forge matplotlib-base pyyaml scipy numpy spglib h5py pip pytest codecov pytest-cov c-compiler cxx-compiler cmake "nanobind<2.10" pypolymlp ase maturin
+          conda install --yes -c conda-forge matplotlib-base pyyaml scipy numpy spglib h5py pip pytest pytest-xdist codecov pytest-cov c-compiler cxx-compiler cmake "nanobind<2.10" pypolymlp ase maturin
       - name: Setup symfc
         run: |
           conda activate test
@@ -54,10 +59,14 @@ jobs:
           cmake --build build/cmake
           cmake --install build/cmake --prefix .
           python -c "import phonopy._phonopy, phonopy._recgrid"
+      # The tests run in 4 processes, so each process uses a single thread.
       - name: Test with pytest
+        env:
+          OMP_NUM_THREADS: 1
+          RAYON_NUM_THREADS: 1
         run: |
           conda activate test
-          pytest --cov=./ --cov-report=xml test
+          pytest -n 4 --dist loadfile --cov=./ --cov-report=xml test
       - name: Upload coverage to Codecov
         if: matrix.python-version == '3.14'
         uses: codecov/codecov-action@v5

@@ -4,6 +4,11 @@ on:
   pull_request:
     branches: [main]
 
+# A new push to a pull request cancels the runs for its previous commits.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -29,7 +34,7 @@ jobs:
         run: |
           conda activate test
           conda install --yes python=${{ matrix.python-version }}
-          conda install --yes matplotlib-base pyyaml h5py numpy scipy pytest spglib cmake c-compiler cxx-compiler maturin
+          conda install --yes matplotlib-base pyyaml h5py numpy scipy pytest pytest-xdist spglib cmake c-compiler cxx-compiler maturin
       - name: Install symfc develop branch
         run: |
           conda activate test
@@ -46,12 +51,15 @@ jobs:
         run: |
           conda activate test
           pip install -e . -v
+      # The tests run in 4 processes, so each process uses a single thread.
       - name: Test with pytest
         env:
           MPLBACKEND: Agg
+          OMP_NUM_THREADS: 1
+          RAYON_NUM_THREADS: 1
         run: |
           pip install pytest
-          pytest -v test
+          pytest -v -n 4 --dist loadfile test
 
   build-macos:
     runs-on: macos-latest
@@ -74,7 +82,7 @@ jobs:
         run: |
           conda activate test
           conda install --yes -c conda-forge python=${{ matrix.python-version }}
-          conda install --yes -c conda-forge matplotlib-base pyyaml scipy numpy spglib h5py pip pytest codecov pytest-cov c-compiler cxx-compiler cmake pypolymlp ase maturin
+          conda install --yes -c conda-forge matplotlib-base pyyaml scipy numpy spglib h5py pip pytest pytest-xdist codecov pytest-cov c-compiler cxx-compiler cmake pypolymlp ase maturin
       - name: Setup symfc
         run: |
           conda activate test
@@ -92,7 +100,11 @@ jobs:
         run: |
           conda activate test
           pip install -e . -vvv
+      # The tests run in 4 processes, so each process uses a single thread.
       - name: Test with pytest
+        env:
+          OMP_NUM_THREADS: 1
+          RAYON_NUM_THREADS: 1
         run: |
           conda activate test
-          pytest -v test
+          pytest -v -n 4 --dist loadfile test
