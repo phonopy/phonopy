@@ -183,6 +183,45 @@ def full_fc_to_compact_fc(
     return fc
 
 
+def get_fc_index_maps(
+    force_constants: NDArray[np.double], primitive: Primitive
+) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
+    """Return atom index maps to read full or compact force constants.
+
+    Full force constants have a row for every atom in the supercell, and compact
+    force constants have a row only for every atom in the primitive cell. With
+    the maps returned by this function, the same code reads both of them.
+
+    The row of the i-th atom in the primitive cell is fc_p2s[i]. The k-th atom
+    in the supercell is a lattice translation of the j-th atom in the primitive
+    cell when fc_s2p[k] == fc_p2s[j].
+
+    Parameters
+    ----------
+    force_constants : ndarray
+        Full or compact force constants.
+        shape=(atoms, atoms, 3, 3) or (primitive atoms, atoms, 3, 3)
+    primitive : Primitive
+        Primitive cell.
+
+    Returns
+    -------
+    fc_p2s : ndarray
+        shape=(primitive atoms,), dtype='int64'
+    fc_s2p : ndarray
+        shape=(atoms,), dtype='int64'
+
+    """
+    if force_constants.shape[0] == force_constants.shape[1]:
+        fc_p2s = np.array(primitive.p2s_map, dtype="int64")
+        fc_s2p = np.array(primitive.s2p_map, dtype="int64")
+    else:
+        p2p_map = primitive.p2p_map
+        fc_p2s = np.arange(len(primitive.p2s_map), dtype="int64")
+        fc_s2p = np.array([p2p_map[i] for i in primitive.s2p_map], dtype="int64")
+    return fc_p2s, fc_s2p
+
+
 def rearrange_force_constants_array(
     full_fc: NDArray[np.double], a: PhonopyAtoms, b: PhonopyAtoms
 ) -> tuple[NDArray[np.double], list[int]]:
