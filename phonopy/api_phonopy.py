@@ -1320,7 +1320,10 @@ class Phonopy:
             raise RuntimeError("Force constants have not been produced yet.")
 
         symmetrize_force_constants_by_space_group(
-            self._force_constants, self._supercell.cell, self._symmetry
+            self._force_constants,
+            self._supercell.cell,
+            self._symmetry,
+            primitive=self._primitive,
         )
 
         if show_drift and self._log_level:

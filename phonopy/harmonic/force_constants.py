@@ -639,8 +639,9 @@ def symmetrize_force_constants_by_space_group(
     force_constants: NDArray[np.double],
     lattice: NDArray[np.double],
     symmetry: Symmetry,
+    primitive: Primitive | None = None,
 ) -> None:
-    """Symmetrize full force constants in place by the space group.
+    """Symmetrize force constants in place by the space group.
 
     Operation k sends the atom pair (i, j) onto (perm[i], perm[j]), perm being
     Symmetry.atomic_permutations[k], and with it the block R Phi_ij R^T, R
@@ -651,30 +652,52 @@ def symmetrize_force_constants_by_space_group(
     R Phi R^T is computed once for each distinct rotation and added for all
     operations having it.
 
+    The operations send the rows of compact force constants onto rows that the
+    compact format does not have. Compact force constants are therefore expanded
+    to the full format for the average.
+
     Parameters
     ----------
     force_constants : ndarray
-        Full force constants, overwritten.
-        shape=(atoms, atoms, 3, 3), dtype='double', order='C'
+        Full or compact force constants, overwritten.
+        shape=(atoms, atoms, 3, 3) or (primitive atoms, atoms, 3, 3),
+        dtype='double', order='C'
     lattice : ndarray
         Basis vectors in row vectors. shape=(3, 3), dtype='double'
     symmetry : Symmetry
         Symmetry of the supercell.
+    primitive : Primitive, optional
+        Primitive cell. Necessary for compact force constants. Default is None.
 
     """
+    is_full_fc = force_constants.shape[0] == force_constants.shape[1]
+    if is_full_fc:
+        full_fc = force_constants
+    else:
+        if primitive is None:
+            raise RuntimeError(
+                "Primitive cell is necessary to symmetrize compact force constants."
+            )
+        full_fc = compact_fc_to_full_fc(primitive, force_constants)
+
     rotations = symmetry.symmetry_operations["rotations"]
     perms = symmetry.atomic_permutations
     unique_rotations, rotation_indices = np.unique(
         rotations.reshape(len(rotations), 9), axis=0, return_inverse=True
     )
     rotation_indices = rotation_indices.ravel()
-    fc = np.zeros_like(force_constants)
+    fc = np.zeros_like(full_fc)
     for i, r in enumerate(unique_rotations):
         r_cart = similarity_transformation(lattice.T, r.reshape(3, 3))
-        rotated_fc = r_cart @ force_constants @ r_cart.T
+        rotated_fc = r_cart @ full_fc @ r_cart.T
         for perm in perms[rotation_indices == i]:
             fc[np.ix_(perm, perm)] += rotated_fc
-    force_constants[:] = fc / len(rotations)
+    fc /= len(rotations)
+    if is_full_fc:
+        force_constants[:] = fc
+    else:
+        assert primitive is not None
+        force_constants[:] = fc[primitive.p2s_map]
 
 
 def set_translational_invariance(force_constants: NDArray[np.double]) -> None:
