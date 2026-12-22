@@ -38,7 +38,6 @@ from phonopy.harmonic.dynmat_to_fc import DynmatToForceConstants
 from phonopy.harmonic.force_constants import (
     cutoff_force_constants,
     show_drift_force_constants,
-    symmetrize_compact_force_constants,
     symmetrize_force_constants,
     symmetrize_force_constants_by_space_group,
 )
@@ -1273,17 +1272,12 @@ class Phonopy:
                 symmetry=self._symmetry,
             )
         else:
-            if self._force_constants.shape[0] == self._force_constants.shape[1]:
-                symmetrize_force_constants(
-                    self._force_constants, level=level, lang=self._lang
-                )
-            else:
-                symmetrize_compact_force_constants(
-                    self._force_constants,
-                    self._primitive,
-                    level=level,
-                    lang=self._lang,
-                )
+            symmetrize_force_constants(
+                self._force_constants,
+                level=level,
+                lang=self._lang,
+                primitive=self._primitive,
+            )
 
         if show_drift and self._log_level:
             if use_symfc_projector:

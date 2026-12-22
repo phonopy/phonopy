@@ -258,6 +258,7 @@ def symmetrize_force_constants(
     force_constants: NDArray[np.double],
     level: int = 1,
     lang: Literal["C", "Rust"] = "Rust",
+    primitive: Primitive | None = None,
 ) -> None:
     """Symmetry force constants by translational and permutation symmetries.
 
@@ -270,11 +271,10 @@ def symmetrize_force_constants(
     Parameters
     ----------
     force_constants: ndarray
-        Force constants. Symmetrized force constants are overwritten.
+        Full or compact force constants. Symmetrized force constants are
+        overwritten.
         dtype=double
-        shape=(n_satom,n_satom,3,3)
-    primitive: Primitive
-        Primitive cell
+        shape=(n_satom,n_satom,3,3) or (n_patom,n_satom,3,3)
     level: int
         Controls the number of times the following steps repeated:
         1) Subtract drift force constants along row and column
@@ -282,27 +282,22 @@ def symmetrize_force_constants(
     lang : {"C", "Rust"}
         Backend for the symmetrization kernel. Default is "Rust".  "C"
         falls back to "Rust" when the C extension is not available.  When
-        neither backend is available, the Python implementation is used.
+        neither backend is available, the Python implementation is used
+        for full force constants.
+    primitive : Primitive, optional
+        Primitive cell. Necessary for compact force constants. Default is None.
 
     """
-    try:
-        lang = resolve_lang(lang)
-        if lang == "Rust":
-            import phonors  # type: ignore
-
-            log_dispatch(lang, "symmetrize_force_constants")
-            phonors.perm_trans_symmetrize_fc(force_constants, level)
-            return
-
-        import phonopy._phonopy as phonoc  # type: ignore
-
-        log_dispatch(lang, "symmetrize_force_constants")
-        phonoc.perm_trans_symmetrize_fc(force_constants, level)
-    except ImportError:
-        for _ in range(level):
-            set_translational_invariance(force_constants)
-            set_permutation_symmetry(force_constants)
-        set_translational_invariance(force_constants)
+    if force_constants.shape[0] == force_constants.shape[1]:
+        _symmetrize_full_force_constants(force_constants, level, lang)
+    else:
+        if primitive is None:
+            raise RuntimeError(
+                "Primitive cell is necessary to symmetrize compact force constants."
+            )
+        symmetrize_compact_force_constants(
+            force_constants, primitive, level=level, lang=lang
+        )
 
 
 def symmetrize_compact_force_constants(
@@ -924,6 +919,34 @@ def get_harmonic_potential_energy(
         return _get_harm_pot(fc, d)
     else:
         raise RuntimeError("Array shape of displacements is wrong.")
+
+
+def _symmetrize_full_force_constants(
+    force_constants: NDArray[np.double], level: int, lang: Literal["C", "Rust"]
+) -> None:
+    """Symmetrize full force constants in place.
+
+    See symmetrize_force_constants for the parameters.
+
+    """
+    try:
+        lang = resolve_lang(lang)
+        if lang == "Rust":
+            import phonors  # type: ignore
+
+            log_dispatch(lang, "symmetrize_force_constants")
+            phonors.perm_trans_symmetrize_fc(force_constants, level)
+            return
+
+        import phonopy._phonopy as phonoc  # type: ignore
+
+        log_dispatch(lang, "symmetrize_force_constants")
+        phonoc.perm_trans_symmetrize_fc(force_constants, level)
+    except ImportError:
+        for _ in range(level):
+            set_translational_invariance(force_constants)
+            set_permutation_symmetry(force_constants)
+        set_translational_invariance(force_constants)
 
 
 def _get_rotated_forces(
