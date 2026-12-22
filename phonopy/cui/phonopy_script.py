@@ -1675,17 +1675,17 @@ def _run_irreps(phonon: Phonopy, settings: PhonopySettings, log_level: int) -> N
     """Run irreducible representations calculation."""
     irreps_q_point = settings.irreps_q_point
     assert irreps_q_point is not None
-    phonon.run_irreps(
+    irreps = phonon.run_irreps(
         irreps_q_point,
         is_little_cogroup=settings.is_little_cogroup,
         nac_q_direction=settings.nac_q_direction,
         degeneracy_tolerance=settings.irreps_tolerance,
-        symmetry_adapted=settings.irreps_symmetry_adapted,
+        symmetry_adapted=settings.irreps_symmetry_adapted,  # REMOVE-AT-V5
     )
-    if log_level and settings.irreps_symmetry_adapted:
+    if log_level and irreps.is_symmetry_adapted:
         print(
             "Degenerate bands are determined from the representation of the "
-            "little group of q (IRREPS_SYMMETRY_ADAPTED)."
+            "little group of q (SYMMETRY_ADAPTED)."
         )
     phonon.show_irreps(settings.show_irreps)
     phonon.write_yaml_irreps(settings.show_irreps)
@@ -1952,6 +1952,12 @@ def _show_deprecated_settings(
             "cutoff radius, use cutoff_force_constants of "
             "phonopy.harmonic.force_constants in Python."
         )
+    if settings.irreps_symmetry_adapted is not None:
+        messages.append(
+            "WARNING: IRREPS_SYMMETRY_ADAPTED (--irreps-symmetry-adapted) is "
+            "deprecated and will be removed in phonopy v5.0. Use SYMMETRY_ADAPTED "
+            "(--symmetry-adapted) instead."
+        )
     if getattr(args, "temperature", None) is not None:
         messages.append(
             "WARNING: --temperature is deprecated and will be removed in phonopy "
@@ -1968,11 +1974,13 @@ def _show_deprecated_settings(
             "Use --amplitude instead. It works the same."
         )
     for message in messages:
-        print(textwrap.fill(message, width=_LOG_WIDTH))
+        print(textwrap.fill(message, width=_LOG_WIDTH, break_on_hyphens=False))
         print("")
 
 
-def _show_symmetry_adapted_unavailable(phonon: Phonopy) -> bool:
+def _show_symmetry_adapted_unavailable(
+    phonon: Phonopy, settings: PhonopySettings
+) -> bool:
     """Show why SYMMETRY_ADAPTED is not used, and return True in that case.
 
     The solvers of Phonopy give the same warning with the names of the Python
@@ -2000,10 +2008,35 @@ def _show_symmetry_adapted_unavailable(phonon: Phonopy) -> bool:
             "operations are pure translations. To use SYMMETRY_ADAPTED, give "
             "the primitive cell by PRIMITIVE_AXES (--pa)."
         )
+    elif _is_irreps_with_q_direction_at_gamma(phonon, settings):
+        message = (
+            "WARNING: SYMMETRY_ADAPTED is not used for IRREPS at Gamma with "
+            "Q_DIRECTION (--q-direction). Degenerate bands are determined from "
+            "the closeness of their frequencies."
+        )
     if message is not None:
         print(textwrap.fill(message, width=_LOG_WIDTH))
         print("")
-    return reason is not None
+    return message is not None
+
+
+def _is_irreps_with_q_direction_at_gamma(
+    phonon: Phonopy, settings: PhonopySettings
+) -> bool:
+    """Return whether SYMMETRY_ADAPTED is given for IRREPS with Q_DIRECTION at Gamma."""
+    is_symmetry_adapted = settings.irreps_symmetry_adapted  # REMOVE-AT-V5
+    if is_symmetry_adapted is None:
+        is_symmetry_adapted = phonon.is_symmetry_adapted
+    if (
+        not is_symmetry_adapted
+        or settings.run_mode != "irreps"
+        or settings.irreps_q_point is None
+        or settings.nac_q_direction is None
+    ):
+        return False
+    qpoint = np.array(settings.irreps_q_point, dtype="double")
+    tolerance = phonon.primitive_symmetry.tolerance
+    return bool((np.abs(qpoint - np.rint(qpoint)) < tolerance).all())
 
 
 def _show_symmetry_info_then_exit(
@@ -2679,7 +2712,7 @@ def main(**argparse_control: bool | PhonopyMockArgs):
         print("-" * _LOG_WIDTH)
 
     with warnings.catch_warnings():
-        if _show_symmetry_adapted_unavailable(phonon):
+        if _show_symmetry_adapted_unavailable(phonon, settings):
             warnings.filterwarnings(
                 "ignore",
                 message="is_symmetry_adapted is not used",

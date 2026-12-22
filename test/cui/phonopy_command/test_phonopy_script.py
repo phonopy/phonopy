@@ -1073,15 +1073,35 @@ def test_irreps():
             os.chdir(original_cwd)
 
 
-def test_irreps_symmetry_adapted(capsys: pytest.CaptureFixture[str]):
-    """Test IRREPS with IRREPS_SYMMETRY_ADAPTED."""
+@pytest.mark.parametrize(
+    "extra_conf,is_used",
+    [
+        ("SYMMETRY_ADAPTED = .TRUE.\n", True),
+        ("SYMMETRY_ADAPTED = .TRUE.\nQ_DIRECTION = 1 0 0\n", False),
+        ("IRREPS_SYMMETRY_ADAPTED = .TRUE.\n", True),  # REMOVE-AT-V5
+        # REMOVE-AT-V5
+        ("IRREPS_SYMMETRY_ADAPTED = .TRUE.\nQ_DIRECTION = 1 0 0\n", False),
+    ],
+)
+def test_irreps_symmetry_adapted(
+    extra_conf: str,
+    is_used: bool,
+    capsys: pytest.CaptureFixture[str],
+    recwarn: pytest.WarningsRecorder,
+):
+    """Test IRREPS with SYMMETRY_ADAPTED.
+
+    With Q_DIRECTION at Gamma, the log says that SYMMETRY_ADAPTED is not used,
+    and the warning with the names of the Python API is not shown.
+
+    """
     with tempfile.TemporaryDirectory() as temp_dir:
         original_cwd = pathlib.Path.cwd()
         os.chdir(temp_dir)
 
         try:
             conf_file = pathlib.Path("irreps.conf")
-            conf_file.write_text("IRREPS = 0 0 0\nIRREPS_SYMMETRY_ADAPTED = .TRUE.\n")
+            conf_file.write_text("IRREPS = 0 0 0\n" + extra_conf)
             argparse_control = _get_phonopy_args(
                 filename=cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz",
                 conf_filename=conf_file,
@@ -1090,7 +1110,10 @@ def test_irreps_symmetry_adapted(capsys: pytest.CaptureFixture[str]):
             with pytest.raises(SystemExit) as excinfo:
                 main(**argparse_control)
             assert excinfo.value.code == 0
-            assert "IRREPS_SYMMETRY_ADAPTED" in capsys.readouterr().out
+            out = capsys.readouterr().out
+            assert ("little group of q (SYMMETRY_ADAPTED)" in out) is is_used
+            assert ("WARNING: SYMMETRY_ADAPTED is not used" in out) is not is_used
+            assert not [w for w in recwarn if "nac_q_direction" in str(w.message)]
 
             for created_filename in ("phonopy.yaml", "irreps.yaml", "irreps.conf"):
                 file_path = pathlib.Path(created_filename)
@@ -1969,6 +1992,11 @@ def test_phonopy_run_mode_accepts_pypolymlp_displacements(
         (
             "CUTOFF_RADIUS = 5\n",
             "WARNING: CUTOFF_RADIUS (--cutoff-radius) is deprecated",
+            (),
+        ),
+        (
+            "IRREPS_SYMMETRY_ADAPTED = .TRUE.\n",
+            "WARNING: IRREPS_SYMMETRY_ADAPTED (--irreps-symmetry-adapted) is",
             (),
         ),
         ("MP = 2 2 2\n", "WARNING: MP (--mp) is deprecated", ("mesh.yaml",)),

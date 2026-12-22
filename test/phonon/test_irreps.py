@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from io import StringIO
 import pathlib
+import warnings
 
 import numpy as np
 import pathlib
@@ -1245,7 +1246,7 @@ def test_pt31_Pbar43m_Gamma():
     ],
 )
 def test_irreps_symmetry_adapted(spgtype, dim, qpoints):
-    """Test run_irreps with symmetry_adapted=True.
+    """Test run_irreps with is_symmetry_adapted=True of Phonopy.
 
     Degenerate sets and characters must be those of SymmetryAdaptedModes, and
     every set must satisfy sum |chi|^2 / order in (1, 2, 4).  IrReps computes
@@ -1254,10 +1255,11 @@ def test_irreps_symmetry_adapted(spgtype, dim, qpoints):
     differ at the 1e-8 level.
 
     """
-    phonon = _get_phonon(spgtype, dim, np.eye(3))
+    phonon = _get_phonon(spgtype, dim, np.eye(3), is_symmetry_adapted=True)
     assert phonon.dynamical_matrix is not None
     for q in qpoints:
-        irreps = phonon.run_irreps(q, symmetry_adapted=True)
+        irreps = phonon.run_irreps(q)
+        assert irreps.is_symmetry_adapted
         modes = SymmetryAdaptedModes(
             phonon.dynamical_matrix, q, phonon.primitive_symmetry
         )
@@ -1270,48 +1272,110 @@ def test_irreps_symmetry_adapted(spgtype, dim, qpoints):
             assert abs(ratio - np.rint(ratio)) < 1e-6
 
 
-def test_irreps_symmetry_adapted_rejects_nac_direction_at_gamma():
-    """Test that nac_q_direction at Gamma is not accepted with symmetry_adapted."""
-    phonon = _get_phonon("P2", [3, 2, 2], np.eye(3))
-    with pytest.raises(NotImplementedError):
-        phonon.run_irreps([0, 0, 0], nac_q_direction=[1, 0, 0], symmetry_adapted=True)
+@pytest.mark.parametrize("is_symmetry_adapted", [False, True])
+def test_irreps_symmetry_adapted_parameter(is_symmetry_adapted: bool):
+    """The deprecated symmetry_adapted is used instead of that of Phonopy."""
+    # REMOVE-AT-V5
+    phonon = _get_phonon(
+        "P2", [3, 2, 2], np.eye(3), is_symmetry_adapted=is_symmetry_adapted
+    )
+    with pytest.warns(DeprecationWarning, match="is_symmetry_adapted of Phonopy"):
+        irreps = phonon.run_irreps([0, 0, 0], symmetry_adapted=not is_symmetry_adapted)
+    assert irreps.is_symmetry_adapted is not is_symmetry_adapted
 
+
+@pytest.mark.parametrize("qpoint", [[0, 0, 0], [1, 0, 0]])
+def test_irreps_symmetry_adapted_with_nac_q_direction(
+    qpoint: list[int], capsys: pytest.CaptureFixture
+):
+    """With nac_q_direction at Gamma, is_symmetry_adapted is not used.
+
+    The LO mode of NaCl has a frequency different from that of the TO modes,
+    and the result is that with is_symmetry_adapted=False.
+
+    """
+    all_irreps = []
+    for is_symmetry_adapted in (True, False):
+        phonon = _get_nacl_phonon(is_symmetry_adapted=is_symmetry_adapted)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            irreps = phonon.run_irreps(
+                qpoint, nac_q_direction=[1, 0, 0], degeneracy_tolerance=0.1
+            )
+        messages = [str(w.message) for w in caught]
+        assert any("nac_q_direction at Gamma" in m for m in messages) is (
+            is_symmetry_adapted
+        )
+        assert not irreps.is_symmetry_adapted
+        all_irreps.append(irreps)
+    assert all_irreps[0].band_indices == [[0, 1, 2], [3, 4], [5]]
+    assert all_irreps[1].band_indices == all_irreps[0].band_indices
+    np.testing.assert_allclose(all_irreps[0].frequencies, all_irreps[1].frequencies)
+
+    capsys.readouterr()
+    all_irreps[0].show()
+    assert "SYMMETRY_ADAPTED" not in capsys.readouterr().out
+
+
+def test_irreps_symmetry_adapted_with_nac_q_direction_away_from_gamma():
+    """Away from Gamma, nac_q_direction is ignored and symmetry is used."""
+    phonon = _get_nacl_phonon(is_symmetry_adapted=True)
+    irreps = phonon.run_irreps([0.5, 0.5, 0], nac_q_direction=[1, 0, 0])
+    assert irreps.is_symmetry_adapted
+
+
+def test_irreps_symmetry_adapted_with_nac_wang():
+    """With the NAC method of Wang, is_symmetry_adapted is not used."""
+    phonon = _get_nacl_phonon(is_symmetry_adapted=True, nac_method="wang")
+    with pytest.warns(RuntimeWarning, match="NAC method of Wang"):
+        irreps = phonon.run_irreps([0.5, 0.5, 0])
+    assert not irreps.is_symmetry_adapted
 
 
 def test_irreps_not_found_suggests_symmetry_adapted(capsys: pytest.CaptureFixture):
-    """A degenerate set without irrep label suggests IRREPS_SYMMETRY_ADAPTED.
+    """A degenerate set without irrep label suggests SYMMETRY_ADAPTED.
 
     With a degeneracy tolerance of 1 THz, the three acoustic modes at Gamma
     of P6_222 are taken as one degenerate set, which is reducible. With
-    symmetry_adapted=True, the tolerance is not used and every set is labeled.
+    is_symmetry_adapted=True, the tolerance is not used and every set is
+    labeled.
 
     """
     phonon = _get_phonon("P6_222", [2, 2, 2], np.eye(3))
     phonon.run_irreps([0, 0, 0], degeneracy_tolerance=1.0).show()
     out = capsys.readouterr().out
-    assert (
-        "): Not found. Try IRREPS_SYMMETRY_ADAPTED (--irreps-symmetry-adapted).\n"
-        in out
-    )
+    assert "): Not found. Try SYMMETRY_ADAPTED (--symmetry-adapted).\n" in out
 
-    phonon.run_irreps(
-        [0, 0, 0], degeneracy_tolerance=1.0, symmetry_adapted=True
-    ).show()
+    phonon = _get_phonon("P6_222", [2, 2, 2], np.eye(3), is_symmetry_adapted=True)
+    phonon.run_irreps([0, 0, 0], degeneracy_tolerance=1.0).show()
     assert "Not found" not in capsys.readouterr().out
 
 
 def test_irreps_not_found_with_symmetry_adapted(capsys: pytest.CaptureFixture):
-    """Without irrep labels, symmetry_adapted=True does not suggest itself."""
-    phonon = _get_phonon("P6_222", [2, 2, 2], np.eye(3))
-    irreps = phonon.run_irreps([0, 0, 0], symmetry_adapted=True)
+    """Without irrep labels, is_symmetry_adapted=True does not suggest itself."""
+    phonon = _get_phonon("P6_222", [2, 2, 2], np.eye(3), is_symmetry_adapted=True)
+    irreps = phonon.run_irreps([0, 0, 0])
     irreps._ir_labels = [None] * len(irreps.band_indices)
     irreps.show()
     out = capsys.readouterr().out
     assert "): Not found.\n" in out
-    assert "IRREPS_SYMMETRY_ADAPTED" not in out
+    assert "SYMMETRY_ADAPTED" not in out
 
 
-def _get_phonon(spgtype, dim, pmat, symmetrize_fc=False):
+def _get_nacl_phonon(is_symmetry_adapted: bool, nac_method: str = "gonze") -> Phonopy:
+    phonon = phonopy.load(
+        data_dir / ".." / "phonopy_params_NaCl-1.00.yaml.xz",
+        is_symmetry_adapted=is_symmetry_adapted,
+        log_level=0,
+    )
+    nac_params = phonon.nac_params
+    assert nac_params is not None
+    nac_params["method"] = nac_method
+    phonon.nac_params = nac_params
+    return phonon
+
+
+def _get_phonon(spgtype, dim, pmat, symmetrize_fc=False, is_symmetry_adapted=False):
     cell = read_vasp(pathlib.Path(data_dir / f"POSCAR_{spgtype}"))
     filename = pathlib.Path(data_dir / f"FORCE_SETS_{spgtype}")
     phonon = phonopy.load(
@@ -1320,6 +1384,7 @@ def _get_phonon(spgtype, dim, pmat, symmetrize_fc=False):
         primitive_matrix=pmat,
         force_sets_filename=filename,
         symmetrize_fc=symmetrize_fc,
+        is_symmetry_adapted=is_symmetry_adapted,
     )
     return phonon
 

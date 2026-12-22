@@ -127,6 +127,7 @@ frequencies = ph.run_qpoints([q]).frequencies[0]
 | `produce_force_constants(forces=...)` | set the `forces` setter, then call `produce_force_constants()` |
 | `run_modulations(..., delta_q=...)` | `run_modulations(..., degeneracy_lifting_direction=...)`, in reduced coordinates of the reciprocal lattice |
 | `generate_displacements(..., is_trigonal=...)` | none; the parameter was for development |
+| `run_irreps(..., symmetry_adapted=...)` | `is_symmetry_adapted` of `Phonopy(...)` or `phonopy.load(...)` |
 | `set_force_constants_zero_with_radius(cutoff_radius)` | `phonopy.harmonic.force_constants.cutoff_force_constants`, then set the `force_constants` setter |
 
 ## Deprecated class: `PhonopyQHA` to `run_qha`
@@ -291,6 +292,12 @@ fc = ph.force_constants
 cutoff_force_constants(fc, ph.supercell, ph.primitive, cutoff_radius)
 ph.force_constants = fc
 ```
+
+The `IRREPS_SYMMETRY_ADAPTED` tag and the `--irreps-symmetry-adapted`
+option will be removed in v5.0. Use the `SYMMETRY_ADAPTED` tag or the
+`--symmetry-adapted` option instead. They find the degenerate bands by
+symmetry in the other phonon calculations too, see
+{ref}`SYMMETRY_ADAPTED <symmetry_adapted_tag>`.
 
 In v4.x, the `phonopy` command prints a warning for each of these names.
 
@@ -529,10 +536,10 @@ the eigenvalue solver happens to return.
 The option `is_symmetry_adapted` finds the degenerate bands at each
 _q_-point from the symmetry of the _q_-point. With the option on, the
 bands of one degenerate set have the same frequency. The option is
-used for the band structure, the mesh sampling and the calculation at
-given _q_-points. It is described under
-{ref}`SYMMETRY_ADAPTED <symmetry_adapted_tag>`. It is off by default in
-v4.x and will be on by default in v5.0.
+used for the band structure, the mesh sampling, the calculation at
+given _q_-points and the irreducible representations. It is described
+under {ref}`SYMMETRY_ADAPTED <symmetry_adapted_tag>`. It is off by default
+in v4.x and will be on by default in v5.0.
 
 With the option on, the results change in the following ways:
 
@@ -545,6 +552,10 @@ With the option on, the results change in the following ways:
 - With `BAND_CONNECTION = .TRUE.` ({ref}`band_connection_tag`), the
   order of the bands in the band structure can change, because the
   bands are connected by the overlap of the eigenvectors.
+- In the calculation of the irreducible representations, the degenerate
+  bands are no longer found from how close their frequencies are, and the
+  tolerance given as the fourth value of `IRREPS` is not used. With
+  `Q_DIRECTION` at {math}`\Gamma`, they are found as with the option off.
 - The calculation takes longer.
 
 Because of crystal symmetry, the option cannot be used with the NAC

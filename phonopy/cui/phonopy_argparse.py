@@ -422,12 +422,15 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="Legacy style band structure pl",
     )
+    # REMOVE-AT-V5
     parser.add_argument(
         "--irreps-symmetry-adapted",
         dest="irreps_symmetry_adapted",
         action=argparse.BooleanOptionalAction,
         default=None,
-        help="Same as IRREPS_SYMMETRY_ADAPTED tag",
+        help=(
+            "Deprecated and will be removed in v5.0. Use --symmetry-adapted instead."
+        ),
     )
     parser.add_argument(
         "--lcg",
