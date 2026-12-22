@@ -269,3 +269,17 @@ def test_symmetrize_force_constants_with_compact_fc_without_primitive(
     """Test that compact force constants without primitive cell are an error."""
     with pytest.raises(RuntimeError, match="Primitive cell is necessary"):
         symmetrize_force_constants(ph_nacl_compact_fcsym.force_constants.copy())
+
+
+def test_force_constants_setter_stores_copy(ph_nacl: Phonopy):
+    """Test that the setter stores a C-contiguous copy in double precision."""
+    ph = ph_nacl.replicate()
+    fc = np.array(ph_nacl.force_constants, dtype="float32", order="F")
+    ph.force_constants = fc
+    assert ph.force_constants.dtype == np.dtype("double")
+    assert ph.force_constants.flags.c_contiguous
+    np.testing.assert_array_equal(ph.force_constants, fc)
+
+    fc = ph_nacl.force_constants.copy()
+    ph.force_constants = fc
+    assert not np.shares_memory(ph.force_constants, fc)

@@ -647,12 +647,17 @@ class Phonopy:
 
         with ``dtype='double'``, ``order='C'``.
 
-        **Setter** accepts any array-like. If given as an own-contiguous
-        ndarray with ``order='C'`` and ``dtype='double'``, an internal
-        copy of the data is avoided and some computational resources are
-        saved. Expected shape is
-        ``(atoms in supercell, atoms in supercell, 3, 3)``,
-        ``dtype='double'``.
+        **Setter** accepts an array-like of the full or compact shape, and
+        builds the dynamical matrix from it. The phonon results computed before,
+        such as ``ph.mesh``, are cleared.
+
+        When elements of the returned array are changed, assign the array with
+        the setter, because the dynamical matrix is built again only by the
+        assignment::
+
+            fc = ph.force_constants
+            fc[0, 1] = 0
+            ph.force_constants = fc
 
         """
         return self._force_constants
@@ -661,23 +666,19 @@ class Phonopy:
     def force_constants(self, force_constants: NDArray[np.double] | None) -> None:
         if force_constants is None:
             self._force_constants = None
-            self._invalidate_derived("dm_inputs")
-            return
+        else:
+            self._force_constants = np.array(force_constants, dtype="double", order="C")
+            fc_shape = self._force_constants.shape
+            if fc_shape[0] != fc_shape[1]:
+                if len(self._primitive) != fc_shape[0]:
+                    msg = (
+                        "Force constants shape disagrees with crystal "
+                        "structure setting. This may be due to "
+                        "PRIMITIVE_AXIS."
+                    )
+                    raise RuntimeError(msg)
 
-        self._force_constants = np.array(force_constants, dtype="double", order="C")
-        fc_shape = self._force_constants.shape
-        if fc_shape[0] != fc_shape[1]:
-            if len(self._primitive) != fc_shape[0]:
-                msg = (
-                    "Force constants shape disagrees with crystal "
-                    "structure setting. This may be due to "
-                    "PRIMITIVE_AXIS."
-                )
-                raise RuntimeError(msg)
-
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def set_force_constants_zero_with_radius(self, cutoff_radius: float) -> None:
         """Set zero to force constants within cutoff radius."""
@@ -691,9 +692,7 @@ class Phonopy:
             cutoff_radius,
             symprec=self._symprec,
         )
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     @property
     def supercell_energies(self) -> NDArray[np.double]:
@@ -785,9 +784,7 @@ class Phonopy:
     @nac_params.setter
     def nac_params(self, nac_params: NacParams | None) -> None:
         self._nac_params = nac_params
-        self._invalidate_derived("dm_inputs")
-        if self._force_constants is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     @property
     def supercells_with_displacements(self) -> list[PhonopyAtoms] | None:
@@ -907,9 +904,7 @@ class Phonopy:
         u2s_map = self._supercell.u2s_map
         u_masses = s_masses[u2s_map]
         self._unitcell.masses = u_masses
-        self._invalidate_derived("dm_inputs")
-        if self._force_constants is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def generate_displacements(
         self,
@@ -1222,9 +1217,7 @@ class Phonopy:
                 self._force_constants, primitive=self._primitive, lang=self._lang
             )
 
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def symmetrize_force_constants(
         self, level: int = 1, show_drift: bool = True, use_symfc_projector: bool = False
@@ -1291,9 +1284,7 @@ class Phonopy:
                 lang=self._lang,
             )
 
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def symmetrize_force_constants_by_space_group(
         self, show_drift: bool = True
@@ -1329,9 +1320,7 @@ class Phonopy:
                 lang=self._lang,
             )
 
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def develop_mlp(
         self,
@@ -3943,7 +3932,6 @@ class Phonopy:
         is_compact_fc: bool = False,
         fc_calculator: Literal["traditional", "symfc", "alm"] | None = None,
         fc_calculator_options: str | None = None,
-        decimals: int | None = None,
         log_level: int = 0,
     ) -> None:
         if self._dataset is None:
@@ -3982,8 +3970,18 @@ class Phonopy:
             log_level=log_level,
             lang=self._lang,
         )
-        if decimals:
-            self._force_constants = self._force_constants.round(decimals=decimals)
+
+    def _update_dynamical_matrix(self) -> None:
+        """Update the dynamical matrix after one of its inputs is changed.
+
+        The inputs are force constants, NAC parameters, and masses. Everything
+        derived from the previous dynamical matrix is cleared. The new dynamical
+        matrix is built only when force constants are set.
+
+        """
+        self._invalidate_derived("dm_inputs")
+        if self._force_constants is not None:
+            self._set_dynamical_matrix()
 
     def _set_dynamical_matrix(self) -> None:
         self._dynamical_matrix = None
@@ -4011,8 +4009,6 @@ class Phonopy:
             raise RuntimeError("Supercell or primitive is not created.")
         if self._force_constants is None:
             raise RuntimeError("Force constants are not prepared.")
-        if self._primitive.masses is None:
-            raise RuntimeError("Atomic masses are not correctly set.")
         self._dynamical_matrix = get_dynamical_matrix(
             self._force_constants,
             self._supercell,
@@ -4023,9 +4019,6 @@ class Phonopy:
             use_openmp=c_use_openmp(),
             lang=self._lang,
         )
-        # DynamialMatrix instance transforms force constants in correct
-        # type of numpy array.
-        self._force_constants = self._dynamical_matrix.force_constants
 
     def _invalidate_derived(
         self, level: Literal["dataset_inputs", "dm_inputs", "factor"]
