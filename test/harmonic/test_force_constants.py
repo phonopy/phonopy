@@ -6,6 +6,7 @@ import pytest
 
 from phonopy import Phonopy
 from phonopy.harmonic.force_constants import (
+    compact_fc_to_full_fc,
     cutoff_force_constants,
     rearrange_force_constants_array,
     symmetrize_force_constants_by_space_group,
@@ -194,3 +195,44 @@ def test_symmetrize_force_constants_by_space_group(
     fc_sym = fc.copy()
     symmetrize_force_constants_by_space_group(fc_sym, lattice, symmetry)
     np.testing.assert_allclose(fc_sym, fc_ref, rtol=0, atol=1e-12)
+
+
+def test_symmetrize_compact_force_constants_by_space_group(
+    ph_nacl_compact_fcsym: Phonopy,
+):
+    """Test that compact and full force constants are symmetrized equally.
+
+    Random numbers are added to the force constants so that symmetrization
+    changes them.
+
+    """
+    ph = ph_nacl_compact_fcsym.replicate()
+    primitive = ph.primitive
+    rng = np.random.default_rng(seed=7)
+    fc = ph_nacl_compact_fcsym.force_constants.copy()
+    fc += rng.normal(scale=1e-2, size=fc.shape)
+
+    full_fc = compact_fc_to_full_fc(primitive, fc)
+    symmetrize_force_constants_by_space_group(full_fc, ph.supercell.cell, ph.symmetry)
+
+    ph.force_constants = fc
+    ph.symmetrize_force_constants_by_space_group(show_drift=False)
+    assert ph.force_constants.shape == fc.shape
+    assert not np.allclose(ph.force_constants, fc, rtol=0, atol=1e-3)
+    np.testing.assert_allclose(
+        compact_fc_to_full_fc(primitive, ph.force_constants),
+        full_fc,
+        rtol=0,
+        atol=1e-12,
+    )
+
+
+def test_symmetrize_compact_force_constants_by_space_group_without_primitive(
+    ph_nacl_compact_fcsym: Phonopy,
+):
+    """Test that compact force constants without primitive cell are an error."""
+    ph = ph_nacl_compact_fcsym
+    with pytest.raises(RuntimeError, match="Primitive cell is necessary"):
+        symmetrize_force_constants_by_space_group(
+            ph.force_constants.copy(), ph.supercell.cell, ph.symmetry
+        )
