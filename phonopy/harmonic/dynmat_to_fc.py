@@ -11,7 +11,10 @@ import numpy as np
 from numpy.typing import NDArray
 
 from phonopy._lang import log_dispatch, resolve_lang
-from phonopy.harmonic.force_constants import distribute_force_constants_by_translations
+from phonopy.harmonic.force_constants import (
+    distribute_force_constants_by_translations,
+    get_fc_index_maps,
+)
 from phonopy.structure.atoms import PhonopyAtoms
 from phonopy.structure.cells import Primitive, get_supercell, sparse_to_dense_svecs
 from phonopy.structure.snf import SNF3x3
@@ -483,35 +486,26 @@ class DynmatToForceConstants:
     def _inverse_transformation_index_maps(
         self,
     ) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
-        """Build the (s2pp, fc_index_map) pair shared by C and Rust paths."""
+        """Build the (s2pp, fc_index_map) pair shared by all backends."""
         assert self._fc is not None
         s2p = np.array(self._pcell.s2p_map, dtype="int64")
         p2p = self._pcell.p2p_map
         s2pp = np.array([p2p[i] for i in s2p], dtype="int64")
-        if self._fc.shape[0] == self._fc.shape[1]:
-            fc_index_map = np.array(self._pcell.p2s_map, dtype="int64")
-        else:
-            fc_index_map = np.arange(self._fc.shape[0], dtype="int64")
+        fc_index_map, _ = get_fc_index_maps(self._fc, self._pcell)
         return s2pp, fc_index_map
 
     def _inverse_transformation_py(self) -> None:
         assert self._fc is not None
-        s2p = self._pcell.s2p_map
-        p2s = self._pcell.p2s_map
-        p2p = self._pcell.p2p_map
+        s2pp, fc_index_map = self._inverse_transformation_index_maps()
 
         m = self._pcell.masses
         assert m is not None
         N = len(self._scell) / len(self._pcell)
 
-        for p_i, s_i in enumerate(p2s):
-            for s_j, p_j in enumerate([p2p[i] for i in s2p]):
+        for p_i, fc_i in enumerate(fc_index_map):
+            for s_j, p_j in enumerate(s2pp):
                 coef = np.sqrt(m[p_i] * m[p_j]) / N
-                fc_elem = self._sum_q(p_i, s_j, p_j) * coef
-                if self._fc.shape[0] == self._fc.shape[1]:
-                    self._fc[s_i, s_j] = fc_elem
-                else:
-                    self._fc[p_i, s_j] = fc_elem
+                self._fc[fc_i, s_j] = self._sum_q(p_i, s_j, p_j) * coef
 
     def _sum_q(self, p_i: int, s_j: int, p_j: int) -> NDArray[np.double]:
         """Sum over commensurate q-points for a pair of atoms."""

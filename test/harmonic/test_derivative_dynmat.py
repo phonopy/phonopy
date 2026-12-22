@@ -264,6 +264,7 @@ _NACL_FIXTURES = [
     "ph_nacl_nonac",
     "ph_nacl_nonac_compact_fc",
     "ph_nacl_wang",
+    "ph_nacl_wang_compact_fc",
     "ph_nacl",
     "ph_nacl_compact_fcsym",
 ]

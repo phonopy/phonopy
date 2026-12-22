@@ -8,6 +8,7 @@ from phonopy import Phonopy
 from phonopy.harmonic.force_constants import (
     compact_fc_to_full_fc,
     cutoff_force_constants,
+    get_fc_index_maps,
     rearrange_force_constants_array,
     symmetrize_compact_force_constants,
     symmetrize_force_constants,
@@ -289,3 +290,17 @@ def test_force_constants_setter_stores_copy(ph_nacl: Phonopy):
     fc = ph_nacl.force_constants.copy()
     ph.force_constants = fc
     assert not np.shares_memory(ph.force_constants, fc)
+
+
+def test_get_fc_index_maps(ph_nacl_compact_fcsym: Phonopy):
+    """Test that the maps read the same elements from full and compact fc."""
+    primitive = ph_nacl_compact_fcsym.primitive
+    compact_fc = ph_nacl_compact_fcsym.force_constants
+    full_fc = compact_fc_to_full_fc(primitive, compact_fc)
+    s2p_ref = np.array([primitive.p2p_map[i] for i in primitive.s2p_map])
+
+    for fc in (full_fc, compact_fc):
+        fc_p2s, fc_s2p = get_fc_index_maps(fc, primitive)
+        np.testing.assert_array_equal(fc[fc_p2s], compact_fc)
+        for j in range(len(primitive)):
+            np.testing.assert_array_equal(fc_s2p == fc_p2s[j], s2p_ref == j)

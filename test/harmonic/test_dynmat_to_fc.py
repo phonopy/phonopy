@@ -157,17 +157,26 @@ def test_with_eigenvalues(ph_nacl, ph_nacl_nonac):
         np.testing.assert_allclose(ph.force_constants, d2f.force_constants, atol=1e-5)
 
 
+@pytest.mark.parametrize("use_python", [False, True])
 @pytest.mark.parametrize(
-    "is_nac,use_python", [(False, False), (True, False), (False, True), (True, True)]
+    "fixture_name,is_full_fc",
+    [
+        ("ph_nacl_nonac", True),
+        ("ph_nacl", True),
+        ("ph_nacl_nonac_compact_fc", False),
+        ("ph_nacl_compact_fcsym", False),
+    ],
 )
-def test_with_dynamical_matrices(ph_nacl, ph_nacl_nonac, is_nac, use_python):
+def test_with_dynamical_matrices(
+    request: pytest.FixtureRequest,
+    fixture_name: str,
+    is_full_fc: bool,
+    use_python: bool,
+):
     """Test transformation from dynamical matrix to force constants."""
-    if is_nac:
-        ph = ph_nacl
-    else:
-        ph = ph_nacl_nonac
+    ph: Phonopy = request.getfixturevalue(fixture_name)
 
-    d2f = DynmatToForceConstants(ph.primitive, ph.supercell)
+    d2f = DynmatToForceConstants(ph.primitive, ph.supercell, is_full_fc=is_full_fc)
     ph.run_qpoints(d2f.commensurate_points, with_dynamical_matrices=True)
     assert ph.qpoints is not None
     d2f.dynamical_matrices = ph.qpoints.dynamical_matrices
