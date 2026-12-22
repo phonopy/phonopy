@@ -98,8 +98,10 @@ def test_masses_setter(ph: Phonopy) -> None:
 
 def test_set_force_constants_zero_with_radius(ph: Phonopy) -> None:
     """In-place fc mutation clears all DM-derived state and rebuilds DM."""
+    # REMOVE-AT-V5
     _run_analyses(ph)
-    ph.set_force_constants_zero_with_radius(3.0)
+    with pytest.warns(DeprecationWarning, match="cutoff_force_constants"):
+        ph.set_force_constants_zero_with_radius(3.0)
     _assert_analyses_cleared(ph)
     assert ph.dynamical_matrix is not None
 

@@ -681,7 +681,21 @@ class Phonopy:
         self._update_dynamical_matrix()
 
     def set_force_constants_zero_with_radius(self, cutoff_radius: float) -> None:
-        """Set zero to force constants within cutoff radius."""
+        """Set zero to force constants outside of cutoff radius.
+
+        Deprecated. Use
+        :func:`phonopy.harmonic.force_constants.cutoff_force_constants` and
+        assign the result to :attr:`force_constants`.
+
+        """
+        # REMOVE-AT-V5
+        warnings.warn(
+            "Phonopy.set_force_constants_zero_with_radius() is deprecated. Use "
+            "phonopy.harmonic.force_constants.cutoff_force_constants and assign "
+            "the result to Phonopy.force_constants.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         if self._force_constants is None:
             raise RuntimeError("Force constants are not set.")
 

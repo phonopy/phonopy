@@ -928,6 +928,7 @@ def _post_process_force_constants(
     p2s_map = phonon.primitive.p2s_map
     fc_unit = units.force_constants_unit
 
+    # REMOVE-AT-V5
     # Impose cutoff radius on force constants
     cutoff_radius = settings.cutoff_radius
     if cutoff_radius:
@@ -1935,6 +1936,13 @@ def _show_deprecated_settings(
             "WARNING: BAND_INDICES (--band-indices) is deprecated and will be "
             "removed in phonopy v5.0. To select bands for the thermal properties, "
             "use the band_indices parameter of Phonopy.run_thermal_properties."
+        )
+    if settings.cutoff_radius is not None:
+        messages.append(
+            "WARNING: CUTOFF_RADIUS (--cutoff-radius) is deprecated and will be "
+            "removed in phonopy v5.0. To set force constants to zero outside a "
+            "cutoff radius, use cutoff_force_constants of "
+            "phonopy.harmonic.force_constants in Python."
         )
     if getattr(args, "temperature", None) is not None:
         messages.append(

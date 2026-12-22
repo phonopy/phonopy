@@ -185,6 +185,7 @@ def test_symmetry_adapted(conf: str, options: list[str], expected: bool, tmp_pat
     [
         ("RANDOM_SEED = 5\n", ["--random-seed", "0"], "random_seed"),
         ("CUTOFF_FREQUENCY = 0.5\n", ["--cutoff-frequency", "0"], "cutoff_frequency"),
+        # REMOVE-AT-V5
         ("CUTOFF_RADIUS = 5\n", ["--cutoff-radius", "0"], "cutoff_radius"),
         ("DM_DECIMALS = 5\n", ["--dm-decimals", "0"], "dm_decimals"),
         ("FC_DECIMALS = 5\n", ["--fc-decimals", "0"], "fc_decimals"),
