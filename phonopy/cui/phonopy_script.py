@@ -1260,6 +1260,14 @@ def _init_mesh_sampling(
                 )
                 print_error()
             sys.exit(1)
+        if settings.min_frequency is not None and settings.min_frequency < 0:
+            if log_level:
+                print_error_message(
+                    "FMIN (--fmin) has to be 0 or larger for thermal displacements, "
+                    f"but {settings.min_frequency} was given."
+                )
+                print_error()
+            sys.exit(1)
         phonon.init_mesh(
             mesh=mesh_numbers,
             shift=mesh_shift,
