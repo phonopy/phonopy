@@ -162,11 +162,11 @@ options fall back to the Rust backend, and phonopy prints a message once.
 The C extension is built by hand with CMake. phonopy's tests on GitHub Actions
 build it with the same commands.
 
-1. Install a C/C++ compiler, CMake (3.20 or later) and nanobind (earlier than
-   2.10.0). With conda, they are installed by
+1. Install a C/C++ compiler, CMake (3.20 or later) and nanobind. With conda,
+   they are installed by
 
    ```bash
-   % conda install -c conda-forge c-compiler cxx-compiler cmake "nanobind<2.10"
+   % conda install -c conda-forge c-compiler cxx-compiler cmake nanobind
    ```
 
 2. Get the source code from github, and install phonopy as an editable
