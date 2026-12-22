@@ -74,6 +74,7 @@ from phonopy.phonon.plot import (
 )
 from phonopy.phonon.qpoints import QpointsDict, QpointsPhonon
 from phonopy.phonon.random_displacements import RandomDisplacements
+from phonopy.phonon.symmetry_adapted_modes import is_symmetry_adapted_available
 from phonopy.phonon.thermal_displacement import (
     ThermalDisplacementMatrices,
     ThermalDisplacementMatricesDict,
@@ -227,9 +228,10 @@ class Phonopy:
             round-off, grouped by the degenerate sets found by symmetry.
             The sets are given in ``degenerate_ids`` of ``Mesh``,
             ``QpointsPhonon`` and ``BandStructure``; ``IterMesh`` does not use
-            it.  Not used, with a warning, when
-            ``symmetry_adapted_modes.is_symmetry_adapted_available`` returns
-            False.  Default is False.
+            it.  ``run_irreps`` also finds the degenerate bands by symmetry,
+            except with ``nac_q_direction`` at Gamma.  Not used, with a
+            warning, when ``symmetry_adapted_modes.is_symmetry_adapted_available``
+            returns False.  Default is False.
 
         """
         # REMOVE-AT-V5
@@ -3253,13 +3255,19 @@ class Phonopy:
         is_little_cogroup: bool = False,
         nac_q_direction: Sequence[float] | NDArray[np.double] | None = None,
         degeneracy_tolerance: float | None = None,
-        symmetry_adapted: bool = False,  # CHANGE-AT-V5: default True
+        symmetry_adapted: bool | None = None,  # REMOVE-AT-V5
     ) -> IrReps:
         """Identify ir-reps of phonon modes.
 
         The design of this API is not very satisfactory and is expected
         to be redesigned in the next major versions once the use case
         of the API for the ir-reps feature becomes clearer.
+
+        With ``is_symmetry_adapted=True`` of ``Phonopy``, degenerate bands are
+        determined from the representation of the little group of q with time
+        reversal by ``SymmetryAdaptedModes``, instead of from the closeness of
+        frequencies.  With ``nac_q_direction`` at Gamma, they are determined
+        from the closeness of frequencies, and a warning is given.
 
         Parameters
         ----------
@@ -3271,12 +3279,11 @@ class Phonopy:
             ``shape=(3,)``, ``dtype='double'``.
         degeneracy_tolerance : float, optional
             Frequency difference within which bands are taken as degenerate.
-            Not used when ``symmetry_adapted`` is True.
+            Not used when degenerate bands are determined from the
+            representation of the little group of q.
         symmetry_adapted : bool, optional
-            When True, degenerate bands are determined from the
-            representation of the little group of q with time reversal by
-            ``SymmetryAdaptedModes``, instead of from the closeness of
-            frequencies.  Default is False.
+            Deprecated. Use ``is_symmetry_adapted`` of ``Phonopy``. When given,
+            it is used instead of ``is_symmetry_adapted``.
 
         Returns
         -------
@@ -3289,6 +3296,23 @@ class Phonopy:
             msg = "Dynamical matrix has not yet built."
             raise RuntimeError(msg)
 
+        if symmetry_adapted is None:
+            _symmetry_adapted = (
+                self._is_symmetry_adapted
+                and is_symmetry_adapted_available(
+                    self._dynamical_matrix, self._primitive_symmetry
+                )
+            )
+        else:
+            # REMOVE-AT-V5
+            warnings.warn(
+                "symmetry_adapted of Phonopy.run_irreps() is deprecated. Use "
+                "is_symmetry_adapted of Phonopy.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            _symmetry_adapted = symmetry_adapted
+
         self._irreps = IrReps(
             self._dynamical_matrix,
             q,
@@ -3297,7 +3321,7 @@ class Phonopy:
             nac_q_direction=nac_q_direction,
             factor=self._unit_conversion_factor,
             degeneracy_tolerance=degeneracy_tolerance,
-            symmetry_adapted=symmetry_adapted,
+            symmetry_adapted=_symmetry_adapted,
             log_level=self._log_level,
         )
         return self._irreps

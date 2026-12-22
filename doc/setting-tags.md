@@ -1247,8 +1247,9 @@ bands differ by small numerical errors, as for the three acoustic modes at
 {math}`\Gamma`.
 
 The default is `.FALSE.`. This tag is used for the band structure (`BAND`), the
-mesh sampling (`MESH`) and the calculation at given _q_-points (`QPOINTS`). The
-method is described in {ref}`symmetry_adapted_modes`.
+mesh sampling (`MESH`), the calculation at given _q_-points (`QPOINTS`) and the
+irreducible representations (`IRREPS`, see {ref}`irreps_symmetry_adapted_tag`).
+The method is described in {ref}`symmetry_adapted_modes`.
 
 Because of crystal symmetry, this tag cannot be used in the following cases,
 and the phonons are calculated as with `SYMMETRY_ADAPTED = .FALSE.`:
@@ -1583,11 +1584,11 @@ SHOW_IRREPS = .TRUE.
 ```
 
 (irreps_symmetry_adapted_tag)=
-### `IRREPS_SYMMETRY_ADAPTED`
+### `SYMMETRY_ADAPTED` with `IRREPS`
 
-When this tag is `.TRUE.`, the degenerate bands in the `IRREPS` calculation are
-found from the symmetry of the _q_-point, and not from how close their
-frequencies are. The default is `.FALSE.`.
+When `SYMMETRY_ADAPTED = .TRUE.` ({ref}`symmetry_adapted_tag`), the degenerate
+bands in the `IRREPS` calculation are found from the symmetry of the _q_-point,
+and not from how close their frequencies are.
 
 By default, bands whose frequencies differ by less than the tolerance given as
 the fourth value of `IRREPS` are taken as degenerate. Small numerical errors in
@@ -1604,13 +1605,17 @@ is not used. Bands that are degenerate only together with time reversal, as on
 the Brillouin-zone boundary of some nonsymmorphic space groups, are found in one
 irreducible subspace. The equations are given in {ref}`symmetry_adapted_modes`.
 
-This tag cannot be used together with `Q_DIRECTION` ({ref}`q_direction_tag`)
-at {math}`\Gamma`.
+With `Q_DIRECTION` ({ref}`q_direction_tag`) at {math}`\Gamma`, this tag is not
+used for `IRREPS`. phonopy prints a warning and finds the degenerate bands from
+how close their frequencies are.
 
 ```
 IRREPS = 0 0 0
-IRREPS_SYMMETRY_ADAPTED = .TRUE.
+SYMMETRY_ADAPTED = .TRUE.
 ```
+
+`IRREPS_SYMMETRY_ADAPTED` is a deprecated tag that does this only for `IRREPS`,
+and it will be removed in v5.0. Use `SYMMETRY_ADAPTED` instead.
 
 (little_cogroup_tag)=
 ### `LITTLE_COGROUP`

@@ -97,7 +97,7 @@ class Settings:
         self.frequency_scale_factor: float | None = None
         self.group_velocity_delta_q: float | None = None
         self.hdf5_compression: Literal["gzip", "lzf"] | int | None = "gzip"
-        self.irreps_symmetry_adapted: bool = False  # CHANGE-AT-V5: default True
+        self.irreps_symmetry_adapted: bool | None = None  # REMOVE-AT-V5
         self.is_band_const_interval: bool = False
         self.is_diagonal_displacement: bool = True
         self.is_eigenvectors: bool = False

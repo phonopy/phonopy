@@ -34,9 +34,9 @@ putting bands whose frequencies differ by less than a tolerance in one group,
 the three modes are in one group.
 
 The module is used by the irreducible-representation calculation when the
-`IRREPS_SYMMETRY_ADAPTED` tag ({ref}`irreps_symmetry_adapted_tag`) is `.TRUE.`,
-the `--irreps-symmetry-adapted` option is given, or `Phonopy.run_irreps` is
-called with `symmetry_adapted=True`.
+`SYMMETRY_ADAPTED` tag ({ref}`irreps_symmetry_adapted_tag`) is `.TRUE.`, the
+`--symmetry-adapted` option is given, or `is_symmetry_adapted=True` is passed to
+`Phonopy`.
 
 ## Usage
 
