@@ -181,6 +181,38 @@ def test_symmetry_adapted(conf: str, options: list[str], expected: bool, tmp_pat
 
 
 @pytest.mark.parametrize(
+    "conf,options,exclude_gamma_acoustic,symmetry_adapted",
+    [
+        ("", [], False, False),
+        ("", ["--v5"], True, True),
+        ("V5 = .TRUE.\n", [], True, True),
+        ("V5 = .FALSE.\n", [], False, False),
+        ("V5 = .FALSE.\n", ["--v5"], True, True),
+        ("", ["--v5", "--no-exclude-gamma-acoustic"], False, True),
+        ("", ["--no-symmetry-adapted", "--v5"], True, False),
+        ("V5 = .TRUE.\nSYMMETRY_ADAPTED = .FALSE.\n", [], True, False),
+        ("EXCLUDE_GAMMA_ACOUSTIC = .FALSE.\n", ["--v5"], False, True),
+        ("V5 = .TRUE.\n", ["--no-symmetry-adapted"], True, False),
+    ],
+)
+def test_v5(
+    conf: str,
+    options: list[str],
+    exclude_gamma_acoustic: bool,
+    symmetry_adapted: bool,
+    tmp_path,
+):
+    """V5 tag and --v5 turn on the options that are not given explicitly."""
+    conf_filename = tmp_path / "phonopy.conf"
+    conf_filename.write_text(conf)
+    parser, _ = get_run_parser()  # REMOVE-AT-V5
+    args = parser.parse_args(options)
+    settings = PhonopyConfParser(filename=conf_filename, args=args).settings
+    assert settings.exclude_gamma_acoustic is exclude_gamma_acoustic
+    assert settings.is_symmetry_adapted is symmetry_adapted
+
+
+@pytest.mark.parametrize(
     "conf,options,attr",
     [
         ("RANDOM_SEED = 5\n", ["--random-seed", "0"], "random_seed"),

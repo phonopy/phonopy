@@ -1263,6 +1263,31 @@ BAND = 0.5 0.5 0.5 0.0 0.0 0.0 0.5 0.5 0.0
 SYMMETRY_ADAPTED = .TRUE.
 ```
 
+(v5_tag)=
+### `V5`
+
+Some tags are `.FALSE.` by default in v4.x and will be `.TRUE.` by default in
+v5.0. `V5 = .TRUE.` turns on all of them:
+
+- {ref}`EXCLUDE_GAMMA_ACOUSTIC <exclude_gamma_acoustic_tag>`
+- {ref}`SYMMETRY_ADAPTED <symmetry_adapted_tag>`
+
+Because `EXCLUDE_GAMMA_ACOUSTIC` is turned on, the default `CUTOFF_FREQUENCY`
+becomes 0 instead of 0.01 THz.
+
+A tag in this list that is given explicitly takes priority over `V5`. For
+example, the following tags turn on `EXCLUDE_GAMMA_ACOUSTIC` and turn off
+`SYMMETRY_ADAPTED`:
+
+```
+V5 = .TRUE.
+SYMMETRY_ADAPTED = .FALSE.
+```
+
+The `--v5` option works in the same way, for example,
+`--v5 --no-symmetry-adapted`. The changes of the results are described in
+{ref}`migration_v5`. The Python API has no parameter that corresponds to `V5`.
+
 (fc_symmetry_tag)=
 ### `FC_SYMMETRY`
 

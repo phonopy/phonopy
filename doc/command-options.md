@@ -91,6 +91,7 @@ Some of command-line options are equivalent to respective setting tags:
 - `--tmax` (`TMAX`) [{ref}`TMAX <thermal_property_temperatures>`]
 - `--tolerance` (`SYMMETRY_TOLERANCE`) [{ref}`tolerance_tag`]
 - `--tstep` (`TSTEP`) [{ref}`TSTEP <thermal_property_temperatures>`]
+- `--v5` (`V5 = .TRUE.`) [{ref}`v5_tag`]
 - `--writedm` (`WRITEDM = .TRUE.`) [{ref}`writedm_tag`]
 - `--writefc` (`WRITE_FORCE_CONSTANTS = .TRUE.`) [{ref}`write_force_constants_tag`]
 - `--writefc-format` (`WRITEFC_FORMAT`) [{ref}`WRITEFC_FORMAT <fc_format_tag>`]

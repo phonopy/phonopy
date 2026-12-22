@@ -575,6 +575,32 @@ From Python, pass `is_symmetry_adapted=True` to `Phonopy` or to
 `--no-symmetry-adapted`, `SYMMETRY_ADAPTED = .FALSE.` or
 `is_symmetry_adapted=False`.
 
+## Getting all the v5.0 defaults now
+
+To get the v5.0 result of the `phonopy` command now, add `--v5` to the
+command, or `V5 = .TRUE.` to the configuration file. They turn on
+`EXCLUDE_GAMMA_ACOUSTIC` and `SYMMETRY_ADAPTED`:
+
+```bash
+% phonopy --mesh 31 31 31 -t --v5
+```
+
+An option given explicitly takes priority over `--v5`. For example,
+`--v5 --no-symmetry-adapted` turns on `EXCLUDE_GAMMA_ACOUSTIC` and turns
+off `SYMMETRY_ADAPTED`. See {ref}`V5 <v5_tag>`.
+
+`phonopy-vasp-efe` and `phonopy-anisotropic-qha` do not have `--v5`. Add
+`--symmetrize-tetrahedra` to these commands.
+
+From Python, pass each parameter:
+
+- `is_symmetry_adapted=True` to `Phonopy` or `phonopy.load`.
+- `exclude_gamma_acoustic=True` to the methods of `Phonopy` that calculate
+  the thermal properties, the thermal displacements and the random
+  displacements, and to `run_qha`.
+- `symmetrize_tetrahedra=True` to `run_qha` and
+  `phonopy.electron.tetrahedron.compute_thermal_properties_by_tetrahedron`.
+
 ## Finding deprecated calls in existing code
 
 Python shows a `DeprecationWarning` of phonopy when the deprecated call

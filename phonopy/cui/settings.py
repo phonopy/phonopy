@@ -143,7 +143,16 @@ TSettings = TypeVar("TSettings", bound="Settings")
 
 
 class ConfParser(Generic[TSettings]):
-    """Phonopy conf file parser."""
+    """Phonopy conf file parser.
+
+    Attributes
+    ----------
+    v5_default_keys : tuple of str
+        Conf keys turned on by V5 = .TRUE. (--v5) unless given explicitly.
+
+    """
+
+    v5_default_keys: tuple[str, ...] = ()
 
     def __init__(self) -> None:
         """Init method."""
@@ -177,6 +186,18 @@ class ConfParser(Generic[TSettings]):
                 f"but {val} was given."
             )
         return val
+
+    def _set_v5_defaults(self) -> None:
+        """Turn on the options that will be on by default in v5.0.
+
+        With V5 = .TRUE. in the conf file or --v5, the conf keys in
+        v5_default_keys are set to .TRUE. unless they are given in the conf
+        file or by command options, which take precedence.
+
+        """
+        if self._confs.get("v5", "").lower() == ".true.":
+            for key in self.v5_default_keys:
+                self._confs.setdefault(key, ".true.")
 
     def _read_file(self, filename: str | os.PathLike) -> None:
         """Read conf file."""
@@ -288,6 +309,10 @@ class ConfParser(Generic[TSettings]):
                 self._confs["symmetry_adapted"] = (
                     ".true." if args.is_symmetry_adapted else ".false."
                 )
+
+        if "v5" in arg_list:
+            if args.v5:
+                self._confs["v5"] = ".true."
 
         if "fc_calculator" in arg_list:
             if args.fc_calculator:
@@ -1294,6 +1319,8 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
 
     """
 
+    v5_default_keys = ("exclude_gamma_acoustic", "symmetry_adapted")
+
     def __init__(
         self,
         filename: str | os.PathLike | None = None,
@@ -1306,6 +1333,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
             self._read_file(filename)
         if args is not None:
             self._read_options(args)
+        self._set_v5_defaults()
         self._parse_conf()
         self.settings = PhonopySettings(load_phonopy_yaml=load_phonopy_yaml)
         self._set_settings(self.settings)
