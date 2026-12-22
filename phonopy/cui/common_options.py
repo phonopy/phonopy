@@ -432,6 +432,17 @@ OPTION_SPECS: dict[str, OptionSpec] = {
         default=None,
         help="Calculated temperature step",
     ),
+    "--v5": _spec(
+        "--v5",
+        dest="v5",
+        action="store_true",
+        default=None,
+        help=(
+            "Turn on the options that will be on by default in v5.0, which "
+            "are listed in the documentation of --v5. Each of these options "
+            "given explicitly takes precedence"
+        ),
+    ),
     "--verbose": _spec(
         "-v",
         "--verbose",

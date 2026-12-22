@@ -523,6 +523,7 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="Same as SYMMETRY_ADAPTED tag",
     )
+    add_option(parser, "--v5", prog="phonopy")
     parser.add_argument(
         "--pr",
         "--pretend-real",
