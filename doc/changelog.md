@@ -2,6 +2,62 @@
 
 # Change Log
 
+## Dec-23-2026: Version 4.15.0
+
+- phonors 0.9.1 or later is required.
+- The default `CUTOFF_FREQUENCY` for the thermal properties is 0.01 THz. It was
+  0 before. The computed frequencies of the acoustic modes at {math}`\Gamma` are
+  not exactly zero. With the cutoff of 0, the acoustic modes with small positive
+  frequencies were included in the thermal properties. The new default excludes
+  these modes. The thermal properties do not change when no phonon mode has a
+  frequency between 0 and 0.01 THz. To use the previous default, set
+  `CUTOFF_FREQUENCY = 0`.
+- Bug fix: For some primitive cells whose basis vectors are not orthogonal, the
+  Gonze-Lee NAC did not include all the reciprocal lattice vectors within the
+  cutoff radius. An example is a face-centered orthorhombic crystal with a large
+  ratio of the lattice parameters. The phonon frequencies with NAC can change
+  for such crystals.
+- {ref}`symmetry_adapted_tag` (`--symmetry-adapted`, and `is_symmetry_adapted`
+  of `Phonopy` and `phonopy.load`) finds the degenerate bands at each _q_-point
+  from the symmetry of the _q_-point. It is used for the band structure, the
+  mesh sampling, the calculation at given _q_-points and the irreducible
+  representations. In Python, `degenerate_ids` of the result objects of the band
+  structure, the mesh sampling and the calculation at given _q_-points gives the
+  sets of degenerate bands. The default is off, and it will be on in v5. The
+  theory is described in {ref}`phonon_irreps` and {ref}`symmetry_adapted_modes`.
+- {ref}`v5_tag` (`--v5`) turns on `EXCLUDE_GAMMA_ACOUSTIC` and
+  `SYMMETRY_ADAPTED`, which will be on by default in v5.
+- {ref}`exclude_gamma_acoustic_tag` (`--exclude-gamma-acoustic`) also applies to
+  the random displacements at a temperature. Without it, a warning is printed
+  when an acoustic mode at {math}`\Gamma` is given an amplitude.
+- `symmetrize_force_constants` and `symmetrize_force_constants_by_space_group`
+  in `phonopy.harmonic.force_constants` accept compact force constants, for
+  which the new parameter `primitive` is necessary.
+  `Phonopy.symmetrize_force_constants_by_space_group` raised `IndexError` for
+  compact force constants before.
+- `phonopy-anisotropic-qha` writes the minimized free energy at each temperature
+  in `free_energy-temperature.dat`.
+- The C extension is deprecated, and it will be removed in v5. This includes
+  `lang="C"` of `Phonopy` and `phonopy.load`, `--legacy-backend` and
+  `USE_LEGACY_BACKEND`.
+- The following tags and options are deprecated, and they will be removed in v5.
+  The `phonopy` command prints a warning when they are used. The replacements
+  are described in {ref}`migration_v5`.
+  - `IRREPS_SYMMETRY_ADAPTED` (`--irreps-symmetry-adapted`)
+  - `BAND_INDICES` (`--band-indices`)
+  - `CUTOFF_RADIUS` (`--cutoff-radius`)
+  - `MP` (`--mp`), `--amin` and `--temperature`
+- `Phonopy.set_force_constants_zero_with_radius` and the `symmetry_adapted`
+  parameter of `Phonopy.run_irreps` are deprecated, and they will be removed in
+  v5.
+- Bug fix: The value 0 given to command options such as `--cutoff-frequency`,
+  `--random-seed` and `--tmin` was ignored.
+- The `phonopy` command stops with an error message when `TSTEP`, `FPITCH`,
+  `FREQUENCY_CONVERSION_FACTOR`, `GV_DELTA_Q` or `SYMMETRY_TOLERANCE` is not
+  positive, and when a negative `FMIN` is given for the thermal displacements.
+- YAML files are read with the safe loader of PyYAML, which does not run Python
+  code written in a YAML file.
+
 ## Dec-06-2026: Version 4.14.0
 
 - Major refactoring of `VelocityMatrix`.
