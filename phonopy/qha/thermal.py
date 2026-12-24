@@ -49,7 +49,7 @@ def compute_thermal_properties(
     mesh: float | Sequence[int] | NDArray[np.int64],
     verbose: bool = False,
     is_gamma_center: bool = False,
-    exclude_gamma_acoustic: bool = False,
+    exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
 ) -> tuple[NDArray[np.double], NDArray[np.double], NDArray[np.double]]:
     """Compute phonon thermal properties at each volume point.
 
@@ -198,7 +198,7 @@ def compute_electronic_contributions_from_states(
     window: float | None = None,
     energy_spacing: float = 0.0005,
     require_tetrahedron: bool = False,
-    symmetrize_tetrahedra: bool = False,
+    symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
 ) -> tuple[NDArray[np.double], NDArray[np.double]]:
     """Return the electronic free energy and entropy of each volume.
 
@@ -246,7 +246,7 @@ def compute_electronic_thermal_properties_from_states(
     window: float | None = None,
     energy_spacing: float = 0.0005,
     require_tetrahedron: bool = False,
-    symmetrize_tetrahedra: bool = False,
+    symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
 ) -> list[ElectronicThermalProperties]:
     """Return the electronic thermal properties of each volume.
 

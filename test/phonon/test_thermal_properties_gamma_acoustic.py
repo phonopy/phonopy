@@ -13,6 +13,7 @@ from phonopy.phonon.thermal_properties import (
     GammaAcousticWarning,
     gamma_acoustic_bands,
 )
+from phonopy.physical_units import get_physical_units
 
 TEMPERATURES = [0.0, 100.0, 300.0]
 
@@ -76,8 +77,16 @@ def test_signs_at_gamma_do_not_matter(ph_si: Phonopy):
         _properties(plus, exclude_gamma_acoustic=True),
         _properties(minus, exclude_gamma_acoustic=True),
     )
-    # Without it the two differ by the modes that came out positive.
-    assert not np.allclose(_properties(plus)[0], _properties(minus)[0])
+    # Without it and with cutoff 0, the two differ by the modes that came out
+    # positive.
+    assert not np.allclose(
+        _properties(plus, cutoff_frequency=0)[0],
+        _properties(minus, cutoff_frequency=0)[0],
+    )
+    # Without it, the default cutoff of 0.01 THz keeps them out.
+    _assert_same(
+        _properties(plus), _properties(minus), zpe_atol=ZPE_ATOL_AGAINST_CUTOFF
+    )
 
 
 def test_same_as_a_small_cutoff(ph_si: Phonopy):
@@ -137,15 +146,49 @@ def test_band_indices(ph_si: Phonopy):
 
 
 def test_warning_when_acoustic_modes_enter(ph_si: Phonopy):
-    """Without the option, a positive acoustic mode at Gamma is reported."""
+    """Acoustic modes at Gamma above the cutoff are reported without the option.
+
+    With the default cutoff of 0.01 THz, nothing is reported.
+
+    """
     ph = _si_with_gamma(ph_si, [-1e-7, 1e-7, 2e-7, 15.5, 15.5, 15.5])
     with pytest.warns(GammaAcousticWarning, match="2 acoustic mode"):
-        ph.run_thermal_properties(temperatures=TEMPERATURES)
+        ph.run_thermal_properties(temperatures=TEMPERATURES, cutoff_frequency=0)
     with warnings.catch_warnings():
         warnings.simplefilter("error", GammaAcousticWarning)
         ph.run_thermal_properties(
             temperatures=TEMPERATURES, exclude_gamma_acoustic=True
         )
+        ph.run_thermal_properties(temperatures=TEMPERATURES)
+
+
+@pytest.mark.parametrize(
+    "cutoff_frequency,exclude_gamma_acoustic,expected",
+    [
+        (None, False, 0.01),
+        (None, True, 0.0),
+        (-1.0, False, 0.01),
+        (-1.0, True, 0.0),
+        (0.0, False, 0.0),
+        (0.5, True, 0.5),
+    ],
+)
+def test_default_cutoff_frequency(
+    ph_si: Phonopy,
+    cutoff_frequency: float | None,
+    exclude_gamma_acoustic: bool,
+    expected: float,
+):
+    """The default cutoff is 0 with exclude_gamma_acoustic and 0.01 THz without."""
+    ph = _si_with_gamma(ph_si)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", GammaAcousticWarning)
+        tp = ph.run_thermal_properties(
+            temperatures=TEMPERATURES,
+            cutoff_frequency=cutoff_frequency,
+            exclude_gamma_acoustic=exclude_gamma_acoustic,
+        )
+    assert tp.cutoff_frequency == pytest.approx(expected * get_physical_units().THzToEv)
 
 
 def test_warning_when_acoustic_modes_are_far_from_zero(ph_si: Phonopy):

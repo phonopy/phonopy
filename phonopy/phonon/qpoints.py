@@ -17,8 +17,13 @@ from phonopy.harmonic.dynamical_matrix import (
     get_dynamical_matrices_at_qpoints,
 )
 from phonopy.phonon.group_velocity import GroupVelocity
+from phonopy.phonon.symmetry_adapted_modes import (
+    diagonalize_dynamical_matrices_by_symmetry,
+    is_symmetry_adapted_available,
+)
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.cells import Primitive
+from phonopy.structure.symmetry import Symmetry
 
 
 class QpointsDict(TypedDict):
@@ -55,6 +60,10 @@ class QpointsPhonon:
     dynamical_matrices : ndarray
         Dynamical matrices at q-points.
         shape=(qpoints, bands, bands), dtype='double'
+    degenerate_ids : ndarray or None
+        Degenerate sets found by symmetry: each band has the smallest band
+        index of its set.  None when is_symmetry_adapted is not used.
+        shape=(qpoints, bands), dtype='int64'
 
     """
 
@@ -70,6 +79,8 @@ class QpointsPhonon:
         with_dynamical_matrices: bool = False,
         factor: float | None = None,
         lang: Literal["C", "Rust"] | None = None,
+        primitive_symmetry: Symmetry | None = None,
+        is_symmetry_adapted: bool = False,
     ) -> None:
         """Init method.
 
@@ -98,8 +109,19 @@ class QpointsPhonon:
             (default) the value is inherited from
             ``dynamical_matrix.lang``; pass an explicit string to
             override.
+        primitive_symmetry : Symmetry, optional
+            Symmetry of the primitive cell, needed with
+            ``is_symmetry_adapted``.  Default is None.
+        is_symmetry_adapted : bool, optional
+            Diagonalize the dynamical matrices by
+            ``diagonalize_dynamical_matrices_by_symmetry`` and give the
+            degenerate sets in ``degenerate_ids``.  Not used, with a
+            warning, when ``is_symmetry_adapted_available`` returns False.
+            Default is False.
 
         """
+        if is_symmetry_adapted and primitive_symmetry is None:
+            raise ValueError("is_symmetry_adapted needs primitive_symmetry.")
         primitive: Primitive = dynamical_matrix.primitive
         self._natom = len(primitive)
         self._masses = primitive.masses
@@ -130,6 +152,14 @@ class QpointsPhonon:
         self._eigenvalues: NDArray[np.double]
         self._frequencies: NDArray[np.double]
         self._dynamical_matrices: NDArray[np.cdouble] | None = None
+        self._primitive_symmetry = primitive_symmetry
+        self._is_symmetry_adapted = False
+        if is_symmetry_adapted:
+            assert primitive_symmetry is not None
+            self._is_symmetry_adapted = is_symmetry_adapted_available(
+                dynamical_matrix, primitive_symmetry
+            )
+        self._degenerate_ids: NDArray[np.int64] | None = None
 
         self._run()
 
@@ -162,6 +192,16 @@ class QpointsPhonon:
     def dynamical_matrices(self) -> NDArray[np.cdouble] | None:
         """Return DynamicalMatrix class instance."""
         return self._dynamical_matrices
+
+    @property
+    def degenerate_ids(self) -> NDArray[np.int64] | None:
+        """Return degenerate sets found by symmetry, or None.
+
+        Each band has the smallest band index of its set.  None when
+        is_symmetry_adapted is not used.
+
+        """
+        return self._degenerate_ids
 
     def write_hdf5(
         self,
@@ -259,11 +299,26 @@ class QpointsPhonon:
             self._nac_q_direction,
             lang=self._lang,
         )
-        eigenvalues, eigenvectors = diagonalize_dynamical_matrices(
-            dynmat,
-            with_eigenvectors=self._with_eigenvectors,
-            lang=self._lang,
-        )
+        eigenvectors: NDArray[np.cdouble] | None
+        if self._is_symmetry_adapted:
+            assert self._primitive_symmetry is not None
+            eigenvalues, eigenvectors, self._degenerate_ids = (
+                diagonalize_dynamical_matrices_by_symmetry(
+                    dynmat,
+                    self._qpoints,
+                    self._dynamical_matrix.primitive,
+                    self._primitive_symmetry,
+                    with_time_reversal=True,
+                    nac_q_direction=self._nac_q_direction,
+                    lang="Rust",
+                )
+            )
+        else:
+            eigenvalues, eigenvectors = diagonalize_dynamical_matrices(
+                dynmat,
+                with_eigenvectors=self._with_eigenvectors,
+                lang=self._lang,
+            )
         self._eigenvalues = eigenvalues
         self._frequencies = np.ascontiguousarray(
             np.sqrt(np.abs(eigenvalues)) * np.sign(eigenvalues) * self._factor,

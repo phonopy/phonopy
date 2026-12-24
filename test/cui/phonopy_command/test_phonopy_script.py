@@ -27,9 +27,11 @@ from phonopy.cui.phonopy_argparse import (
     resolve_symmetry_args,
 )
 from phonopy.cui.phonopy_script import (
+    _auto_primitive_axes,
     _detect_collect_operation,
     _detect_init_operation,
     _prepare_dataset_by_pypolymlp,
+    _print_settings,
     main,
 )
 from phonopy.cui.settings import PhonopyConfParser, PhonopySettings
@@ -1071,15 +1073,35 @@ def test_irreps():
             os.chdir(original_cwd)
 
 
-def test_irreps_symmetry_adapted(capsys: pytest.CaptureFixture[str]):
-    """Test IRREPS with IRREPS_SYMMETRY_ADAPTED."""
+@pytest.mark.parametrize(
+    "extra_conf,is_used",
+    [
+        ("SYMMETRY_ADAPTED = .TRUE.\n", True),
+        ("SYMMETRY_ADAPTED = .TRUE.\nQ_DIRECTION = 1 0 0\n", False),
+        ("IRREPS_SYMMETRY_ADAPTED = .TRUE.\n", True),  # REMOVE-AT-V5
+        # REMOVE-AT-V5
+        ("IRREPS_SYMMETRY_ADAPTED = .TRUE.\nQ_DIRECTION = 1 0 0\n", False),
+    ],
+)
+def test_irreps_symmetry_adapted(
+    extra_conf: str,
+    is_used: bool,
+    capsys: pytest.CaptureFixture[str],
+    recwarn: pytest.WarningsRecorder,
+):
+    """Test IRREPS with SYMMETRY_ADAPTED.
+
+    With Q_DIRECTION at Gamma, the log says that SYMMETRY_ADAPTED is not used,
+    and the warning with the names of the Python API is not shown.
+
+    """
     with tempfile.TemporaryDirectory() as temp_dir:
         original_cwd = pathlib.Path.cwd()
         os.chdir(temp_dir)
 
         try:
             conf_file = pathlib.Path("irreps.conf")
-            conf_file.write_text("IRREPS = 0 0 0\nIRREPS_SYMMETRY_ADAPTED = .TRUE.\n")
+            conf_file.write_text("IRREPS = 0 0 0\n" + extra_conf)
             argparse_control = _get_phonopy_args(
                 filename=cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz",
                 conf_filename=conf_file,
@@ -1088,9 +1110,70 @@ def test_irreps_symmetry_adapted(capsys: pytest.CaptureFixture[str]):
             with pytest.raises(SystemExit) as excinfo:
                 main(**argparse_control)
             assert excinfo.value.code == 0
-            assert "IRREPS_SYMMETRY_ADAPTED" in capsys.readouterr().out
+            out = capsys.readouterr().out
+            assert ("little group of q (SYMMETRY_ADAPTED)" in out) is is_used
+            assert ("WARNING: SYMMETRY_ADAPTED is not used" in out) is not is_used
+            assert not [w for w in recwarn if "nac_q_direction" in str(w.message)]
 
             for created_filename in ("phonopy.yaml", "irreps.yaml", "irreps.conf"):
+                file_path = pathlib.Path(created_filename)
+                assert file_path.exists(), f"{created_filename} was not created"
+                file_path.unlink()
+
+            _check_no_files()
+
+        finally:
+            os.chdir(original_cwd)
+
+
+@pytest.mark.parametrize(
+    "extra_conf,warning_text",
+    [
+        ("NAC_METHOD = GONZE\n", None),
+        ("NAC_METHOD = WANG\n", "NAC_METHOD = WANG"),
+        ("PRIMITIVE_AXES = P\nNAC = .FALSE.\n", "PRIMITIVE_AXES (--pa)"),
+    ],
+)
+def test_symmetry_adapted(
+    extra_conf: str,
+    warning_text: str | None,
+    capsys: pytest.CaptureFixture[str],
+    recwarn: pytest.WarningsRecorder,
+):
+    """Test BAND with SYMMETRY_ADAPTED.
+
+    With the NAC method of Wang and with a cell that is not primitive, the
+    log says why SYMMETRY_ADAPTED is not used, and the warnings of the solvers
+    with the names of the Python API are not shown.
+
+    """
+    with tempfile.TemporaryDirectory() as temp_dir:
+        original_cwd = pathlib.Path.cwd()
+        os.chdir(temp_dir)
+
+        try:
+            conf_file = pathlib.Path("band.conf")
+            conf_file.write_text(
+                "BAND = 0 0 0 1/2 0 1/2\nSYMMETRY_ADAPTED = .TRUE.\n" + extra_conf
+            )
+            argparse_control = _get_phonopy_args(
+                filename=cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz",
+                conf_filename=conf_file,
+                load_phonopy_yaml=True,
+            )
+            with pytest.raises(SystemExit) as excinfo:
+                main(**argparse_control)
+            assert excinfo.value.code == 0
+            out = capsys.readouterr().out
+            assert "Diagonalization by symmetry (SYMMETRY_ADAPTED): on" in out
+            if warning_text is None:
+                assert "SYMMETRY_ADAPTED is not used" not in out
+            else:
+                assert "WARNING: SYMMETRY_ADAPTED is not used" in out
+                assert warning_text in out
+            assert not [w for w in recwarn if "is_symmetry_adapted" in str(w.message)]
+
+            for created_filename in ("phonopy.yaml", "band.yaml", "band.conf"):
                 file_path = pathlib.Path(created_filename)
                 assert file_path.exists(), f"{created_filename} was not created"
                 file_path.unlink()
@@ -1164,6 +1247,40 @@ def test_thermal_displacements_exclude_gamma_acoustic(
                 assert file_path.exists(), f"{created_filename} was not created"
                 file_path.unlink()
 
+            _check_no_files()
+
+        finally:
+            os.chdir(original_cwd)
+
+
+@pytest.mark.parametrize(
+    "tag", ["TDISP = .TRUE.", "TDISPMAT = .TRUE.", "TDISPMAT_CIF = 300"]
+)
+def test_thermal_displacements_negative_fmin(
+    tag: str, capsys: pytest.CaptureFixture[str]
+):
+    """Negative FMIN is reported with the tag and the value to change."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        original_cwd = pathlib.Path.cwd()
+        os.chdir(temp_dir)
+
+        try:
+            conf_file = pathlib.Path("td.conf")
+            conf_file.write_text(f"{tag}\nFMIN = -1\nMESH = 5 5 5\n")
+            argparse_control = _get_phonopy_args(
+                filename=cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz",
+                conf_filename=conf_file,
+                load_phonopy_yaml=True,
+            )
+            with pytest.raises(SystemExit) as excinfo:
+                main(**argparse_control)
+            assert excinfo.value.code == 1
+
+            out = capsys.readouterr().out
+            assert "FMIN (--fmin) has to be 0 or larger" in out
+            assert "-1.0 was given" in out
+
+            conf_file.unlink()
             _check_no_files()
 
         finally:
@@ -1517,9 +1634,13 @@ def test_run_parser_accepts_displacement_distance_flags():
     )
     assert args.rd_number_estimation_factor == pytest.approx(3.0)
 
-    # --amin is the same option under its random-displacement name.
+    # REMOVE-AT-V5: --amin is a deprecated name of --amplitude.
     args = parser.parse_args(["phonopy_disp.yaml", "--amin", "0.05"])
     assert args.displacement_distance == pytest.approx(0.05)
+    assert args.deprecated_aliases == ["--amin"]
+    args = parser.parse_args(["phonopy_disp.yaml", "--amplitude", "0.05"])
+    assert args.displacement_distance == pytest.approx(0.05)
+    assert not hasattr(args, "deprecated_aliases")
 
 
 @pytest.mark.parametrize("log_level,expected", [(1, True), (0, False)])
@@ -1687,7 +1808,7 @@ def test_parsers_accept_amax_per_atom():
     init_parser, _ = get_init_parser()  # REMOVE-AT-V5
     args = init_parser.parse_args(
         ["-c", "POSCAR", "--dim", "2", "2", "2"]
-        + ["--rd", "100", "--amin", "0.03", "--amax", "1.5", "--amax-per-atom"]
+        + ["--rd", "100", "--amplitude", "0.03", "--amax", "1.5", "--amax-per-atom"]
     )
     assert args.displacement_distance_per_atom is True
     assert args.displacement_distance_max == pytest.approx(1.5)
@@ -1852,8 +1973,132 @@ def test_phonopy_run_mode_accepts_pypolymlp_displacements(
             os.chdir(original_cwd)
 
 
+@pytest.mark.parametrize(
+    "extra_conf,warning_text,extra_files",
+    [
+        ("", None, ()),
+        ("MESH = 2 2 2\n", None, ("mesh.yaml",)),
+        (
+            "USE_LEGACY_BACKEND = .TRUE.\n",
+            "WARNING: The legacy C-extension backend",
+            (),
+        ),
+        ("TRIGONAL = .TRUE.\n", "WARNING: TRIGONAL (--trigonal) is deprecated", ()),
+        (
+            "BAND_INDICES = 1 2 3\n",
+            "WARNING: BAND_INDICES (--band-indices) is deprecated",
+            (),
+        ),
+        (
+            "CUTOFF_RADIUS = 5\n",
+            "WARNING: CUTOFF_RADIUS (--cutoff-radius) is deprecated",
+            (),
+        ),
+        (
+            "IRREPS_SYMMETRY_ADAPTED = .TRUE.\n",
+            "WARNING: IRREPS_SYMMETRY_ADAPTED (--irreps-symmetry-adapted) is",
+            (),
+        ),
+        ("MP = 2 2 2\n", "WARNING: MP (--mp) is deprecated", ("mesh.yaml",)),
+    ],
+)
+def test_deprecated_settings_warning(
+    extra_conf: str,
+    warning_text: str | None,
+    extra_files: tuple[str, ...],
+    capsys: pytest.CaptureFixture[str],
+):
+    """Deprecated tags are shown as warnings in the log."""
+    # REMOVE-AT-V5
+    with tempfile.TemporaryDirectory() as temp_dir:
+        original_cwd = pathlib.Path.cwd()
+        os.chdir(temp_dir)
+        try:
+            conf_file = pathlib.Path("band.conf")
+            conf_file.write_text("BAND = 0 0 0 1/2 0 1/2\n" + extra_conf)
+            argparse_control = _get_phonopy_args(
+                filename=cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz",
+                conf_filename=conf_file,
+                load_phonopy_yaml=True,
+            )
+            with pytest.raises(SystemExit) as excinfo:
+                main(**argparse_control)
+            assert excinfo.value.code == 0
+            out = " ".join(capsys.readouterr().out.split())
+            if warning_text is None:
+                assert "is deprecated" not in out
+            else:
+                assert warning_text in out
+                assert "will be removed in phonopy v5.0." in out
+
+            created = ("phonopy.yaml", "band.yaml", "band.conf", *extra_files)
+            for created_filename in created:
+                file_path = pathlib.Path(created_filename)
+                assert file_path.exists(), f"{created_filename} was not created"
+                file_path.unlink()
+
+            _check_no_files()
+        finally:
+            os.chdir(original_cwd)
+
+
+@pytest.mark.parametrize(
+    "options,warning_text,extra_files",
+    [
+        (["--mesh", "2", "2", "2"], None, ("mesh.yaml",)),
+        (["--rust"], "WARNING: --rust is deprecated", ()),
+        (["--temperature", "300"], "WARNING: --temperature is deprecated", ()),
+        (["--amin", "0.02"], "WARNING: --amin is deprecated", ()),
+        (["--mp", "2", "2", "2"], "WARNING: MP (--mp) is deprecated", ("mesh.yaml",)),
+        (
+            ["--band-indices", "1", "2"],
+            "WARNING: BAND_INDICES (--band-indices) is deprecated",
+            (),
+        ),
+        (
+            ["--cutoff-radius", "5"],
+            "WARNING: CUTOFF_RADIUS (--cutoff-radius) is deprecated",
+            (),
+        ),
+    ],
+)
+def test_deprecated_option_warning(
+    options: list[str],
+    warning_text: str | None,
+    extra_files: tuple[str, ...],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Deprecated options and option names are shown as warnings in the log."""
+    # REMOVE-AT-V5
+    with tempfile.TemporaryDirectory() as temp_dir:
+        original_cwd = pathlib.Path.cwd()
+        os.chdir(temp_dir)
+        try:
+            filename = cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz"
+            monkeypatch.setattr(sys, "argv", ["phonopy", str(filename), *options])
+            with pytest.raises(SystemExit) as excinfo:
+                main(load_phonopy_yaml=True, mode="run")
+            assert excinfo.value.code == 0
+            out = " ".join(capsys.readouterr().out.split())
+            if warning_text is None:
+                assert "is deprecated" not in out
+            else:
+                assert warning_text in out
+                assert "will be removed in phonopy v5.0." in out
+
+            for created_filename in ("phonopy.yaml", *extra_files):
+                file_path = pathlib.Path(created_filename)
+                assert file_path.exists(), f"{created_filename} was not created"
+                file_path.unlink()
+            _check_no_files()
+        finally:
+            os.chdir(original_cwd)
+
+
 def test_phonopy_load_deprecation_warning(capsys: pytest.CaptureFixture[str]):
     """Phonopy-load prints a deprecation message pointing to phonopy."""
+    # REMOVE-AT-V5: phonopy-load prints a message and exits with status 1.
     with tempfile.TemporaryDirectory() as temp_dir:
         original_cwd = pathlib.Path.cwd()
         os.chdir(temp_dir)
@@ -1869,6 +2114,8 @@ def test_phonopy_load_deprecation_warning(capsys: pytest.CaptureFixture[str]):
             assert excinfo.value.code == 0
             captured = capsys.readouterr()
             assert "phonopy-load' is deprecated" in captured.out
+            assert "It will stop working in phonopy v5.0." in captured.out
+            assert "Run 'phonopy' with the same arguments" in captured.out
 
             for created_filename in ("phonopy.yaml",):
                 file_path = pathlib.Path(created_filename)
@@ -2195,3 +2442,45 @@ def _get_phonopy_args(
             "args": mockargs,
         }
     return argparse_control
+
+
+@pytest.mark.parametrize(
+    "primitive_matrix,expected",
+    [
+        (None, True),
+        ("auto", True),
+        ("P", False),
+        ([[0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]], False),
+    ],
+)
+def test_auto_primitive_axes(primitive_matrix, expected: bool):
+    """A primitive matrix given nowhere is reported as chosen automatically."""
+    assert _auto_primitive_axes(primitive_matrix) is expected
+
+
+@pytest.mark.parametrize(
+    "is_band_auto,primitive_axes,expected",
+    [
+        (True, "P", True),
+        (True, None, False),
+        (True, "auto", False),
+        (False, "P", False),
+    ],
+)
+def test_print_settings_primitive_axes_ignored_by_band_auto(
+    is_band_auto: bool,
+    primitive_axes: str | None,
+    expected: bool,
+    capsys: pytest.CaptureFixture,
+):
+    """PRIMITIVE_AXES not used because of BAND = AUTO is reported."""
+    filename = cwd / ".." / ".." / "phonopy_params_NaCl-1.00.yaml.xz"
+    phonon = phonopy.load(filename, produce_fc=False)
+    settings = PhonopySettings()
+    settings.primitive_matrix = primitive_axes
+    if is_band_auto:
+        settings.band_paths = "auto"
+        settings.run_mode = "band"
+    _print_settings(settings, phonon, True, filename, True)
+    out = capsys.readouterr().out
+    assert ("PRIMITIVE_AXES (--pa) is not used" in out) is expected

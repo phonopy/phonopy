@@ -16,6 +16,7 @@ from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrixNAC,
     DynamicalMatrixWang,
 )
+from phonopy.harmonic.force_constants import get_fc_index_maps
 from phonopy.structure.cells import sparse_to_dense_svecs
 
 
@@ -65,14 +66,6 @@ class DerivativeOfDynamicalMatrix:
         self._force_constants = self._dynmat.force_constants
         self._scell = self._dynmat.supercell
         self._pcell = self._dynmat.primitive
-
-        dtype = "int64"
-        self._p2s_map: NDArray[np.int64] = np.array(self._pcell.p2s_map, dtype=dtype)
-        self._s2p_map: NDArray[np.int64] = np.array(self._pcell.s2p_map, dtype=dtype)
-        p2p_map = self._pcell.p2p_map
-        self._s2pp_map: NDArray[np.int64] = np.array(
-            [p2p_map[self._s2p_map[i]] for i in range(len(self._s2p_map))], dtype=dtype
-        )
 
         svecs, multi = self._pcell.get_smallest_vectors()
         self._svecs: NDArray[np.double]
@@ -167,7 +160,7 @@ class DerivativeOfDynamicalMatrix:
         if self._lang == "Rust" and not force_python:
             return self._run_rust_at_qpoints(_qpoints, _q_direction)
 
-        num_band = len(self._p2s_map) * 3
+        num_band = len(self._pcell) * 3
         ddms = np.zeros((len(_qpoints), 3, num_band, num_band), dtype=np.cdouble)
         ddm_orig = self._ddm
         try:
@@ -221,7 +214,7 @@ class DerivativeOfDynamicalMatrix:
 
         log_dispatch("C", "DerivativeOfDynamicalMatrix._run_c")
 
-        num_patom = len(self._p2s_map)
+        num_patom = len(self._pcell)
         fc = self._force_constants
         ddm = np.zeros(
             (3, num_patom * 3, num_patom * 3),
@@ -251,47 +244,26 @@ class DerivativeOfDynamicalMatrix:
                 q_dir = np.array(q_direction, dtype="double")
                 is_nac_q_zero = False
 
-        # full-FC or compact-FC
-        if fc.shape[0] == fc.shape[1]:  # type: ignore
-            phonoc.derivative_dynmat(
-                ddm.view(dtype="double"),
-                fc,
-                np.array(q, dtype="double"),
-                np.array(self._pcell.cell.T, dtype="double", order="C"),
-                reclat,
-                self._svecs,
-                self._multi,
-                self._dynmat.normalization_masses,
-                self._s2p_map,
-                self._p2s_map,
-                nac_factor,
-                born,
-                dielectric,
-                q_dir,
-                is_nac * 1,
-                is_nac_q_zero * 1,
-                self._dynmat.use_openmp * 1,
-            )
-        else:
-            phonoc.derivative_dynmat(
-                ddm.view(dtype="double"),
-                fc,
-                np.array(q, dtype="double"),
-                np.array(self._pcell.cell.T, dtype="double", order="C"),
-                np.array(np.linalg.inv(self._pcell.cell), dtype="double", order="C"),
-                self._svecs,
-                self._multi,
-                self._dynmat.normalization_masses,
-                self._s2pp_map,
-                np.arange(len(self._p2s_map), dtype="int64"),
-                nac_factor,
-                born,
-                dielectric,
-                q_dir,
-                is_nac * 1,
-                is_nac_q_zero * 1,
-                self._dynmat.use_openmp * 1,
-            )
+        fc_p2s, fc_s2p = get_fc_index_maps(fc, self._pcell)
+        phonoc.derivative_dynmat(
+            ddm.view(dtype="double"),
+            fc,
+            np.array(q, dtype="double"),
+            np.array(self._pcell.cell.T, dtype="double", order="C"),
+            reclat,
+            self._svecs,
+            self._multi,
+            self._dynmat.normalization_masses,
+            fc_s2p,
+            fc_p2s,
+            nac_factor,
+            born,
+            dielectric,
+            q_dir,
+            is_nac * 1,
+            is_nac_q_zero * 1,
+            self._dynmat.use_openmp * 1,
+        )
 
         self._ddm = ddm
 
@@ -312,7 +284,7 @@ class DerivativeOfDynamicalMatrix:
         log_dispatch("Rust", "DerivativeOfDynamicalMatrix._run_rust")
 
         is_gonze = isinstance(self._dynmat, DynamicalMatrixGL)
-        num_patom = len(self._p2s_map)
+        num_patom = len(self._pcell)
         ddm = np.zeros((3, num_patom * 3, num_patom * 3), dtype=np.cdouble)
         reclat = np.array(np.linalg.inv(self._pcell.cell), dtype="double", order="C")
         lattice = np.array(self._pcell.cell.T, dtype="double", order="C")
@@ -343,7 +315,7 @@ class DerivativeOfDynamicalMatrix:
         # derivative, and the analytic Ewald derivative is added separately
         # below.  The existing kernel must NOT apply the Wang formula here,
         # so suppress NAC.
-        fc, s2_for_inner, fc_row = self._get_rust_fc_and_maps()
+        fc, fc_p2s, fc_s2p = self._get_rust_fc_and_maps()
         kernel_is_nac = is_nac and not is_gonze
 
         phonors.derivative_dynmat_at_q(
@@ -355,8 +327,8 @@ class DerivativeOfDynamicalMatrix:
             self._svecs,
             self._multi,
             self._dynmat.normalization_masses,
-            s2_for_inner,
-            fc_row,
+            fc_s2p,
+            fc_p2s,
             born=born if kernel_is_nac else None,
             dielectric=dielectric if kernel_is_nac else None,
             q_direction=q_dir if (kernel_is_nac and not is_nac_q_zero) else None,
@@ -388,11 +360,11 @@ class DerivativeOfDynamicalMatrix:
         log_dispatch("Rust", "DerivativeOfDynamicalMatrix._run_rust_at_qpoints")
 
         dynmat = self._dynmat
-        num_band = len(self._p2s_map) * 3
+        num_band = len(self._pcell) * 3
         ddms = np.zeros((len(qpoints), 3, num_band, num_band), dtype=np.cdouble)
         reclat = np.array(np.linalg.inv(self._pcell.cell), dtype="double", order="C")
         lattice = np.array(self._pcell.cell.T, dtype="double", order="C")
-        fc, s2_for_inner, fc_row = self._get_rust_fc_and_maps()
+        fc, fc_p2s, fc_s2p = self._get_rust_fc_and_maps()
         args = (
             ddms,
             qpoints,
@@ -402,8 +374,8 @@ class DerivativeOfDynamicalMatrix:
             self._svecs,
             self._multi,
             dynmat.normalization_masses,
-            s2_for_inner,
-            fc_row,
+            fc_s2p,
+            fc_p2s,
         )
 
         if isinstance(dynmat, DynamicalMatrixGL):
@@ -437,14 +409,12 @@ class DerivativeOfDynamicalMatrix:
     ) -> tuple[NDArray[np.double], NDArray[np.int64], NDArray[np.int64]]:
         """Return force constants and atom maps given to the Rust kernels.
 
-        Returns ``(fc, s2_for_inner, fc_row)``:
+        Returns ``(fc, fc_p2s, fc_s2p)``:
 
         - ``fc``: short-range force constants for Gonze-Lee NAC, the
           original force constants otherwise.  Full fc has shape
           (n_satom, n_satom, 3, 3); compact fc has (n_patom, n_satom, 3, 3).
-        - ``s2_for_inner``: map used for the inner supercell-to-primitive
-          comparison in the kernels.
-        - ``fc_row``: row index into ``fc`` of each primitive-cell atom.
+        - ``fc_p2s`` and ``fc_s2p``: see ``get_fc_index_maps``.
 
         """
         if isinstance(self._dynmat, DynamicalMatrixGL):
@@ -456,9 +426,8 @@ class DerivativeOfDynamicalMatrix:
         else:
             fc = self._force_constants
 
-        if fc.shape[0] == fc.shape[1]:
-            return fc, self._s2p_map, self._p2s_map
-        return fc, self._s2pp_map, np.arange(len(self._p2s_map), dtype="int64")
+        fc_p2s, fc_s2p = get_fc_index_maps(fc, self._pcell)
+        return fc, fc_p2s, fc_s2p
 
     def _gonze_lee_d_recip_dipole_dipole_rust(
         self,
@@ -523,18 +492,15 @@ class DerivativeOfDynamicalMatrix:
         """
         fc, fc_nac, d_fc_nac, d_dd = self._prepare_py_inputs(q, q_direction)
 
-        is_full_fc = fc.shape[0] == fc.shape[1]
+        fc_p2s, fc_s2p = get_fc_index_maps(fc, self._pcell)
         vecs = self._svecs
         multiplicity = self._multi
-        num_patom = len(self._p2s_map)
-        num_satom = len(self._s2p_map)
+        num_patom = len(self._pcell)
+        num_satom = len(self._scell)
 
         ddm = np.zeros((3, 3 * num_patom, 3 * num_patom), dtype=np.cdouble)
 
         for i, j in np.ndindex(num_patom, num_patom):
-            s_i = self._p2s_map[i]
-            s_j = self._p2s_map[j]
-            fc_row = s_i if is_full_fc else i
             mass = np.sqrt(
                 self._dynmat.normalization_masses[i]
                 * self._dynmat.normalization_masses[j]
@@ -542,7 +508,7 @@ class DerivativeOfDynamicalMatrix:
             ddm_local = np.zeros((3, 3, 3), dtype=np.cdouble)
 
             for k in range(num_satom):
-                if s_j != self._s2p_map[k]:
+                if fc_s2p[k] != fc_p2s[j]:
                     continue
 
                 multi = multiplicity[k, i]
@@ -551,7 +517,7 @@ class DerivativeOfDynamicalMatrix:
                 # d/dq_l of exp(2*pi*i q.r) gives 2*pi*i * r_l (Cartesian).
                 coef = 2j * np.pi * (vecs_multi @ self._pcell.cell)
 
-                fc_elem = fc[fc_row, k]
+                fc_elem = fc[fc_p2s[i], k]
                 if fc_nac is not None:
                     # Wang: add NAC term to FC before differentiating.
                     fc_elem = fc_elem + fc_nac[i, j]

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 from typing import cast
 
@@ -52,6 +53,10 @@ class IrReps:
         degenerate sets from the representation of the little group of q with
         time reversal.  ``degeneracy_tolerance`` is then not used.
 
+        With ``nac_q_direction`` at Gamma, ``symmetry_adapted=True`` is not
+        used, with a warning.  The NAC term along the direction does not have
+        the full symmetry of Gamma, which this class uses for the characters.
+
         """
         self._is_little_cogroup = is_little_cogroup
         self._log_level = log_level
@@ -83,16 +88,17 @@ class IrReps:
             _factor = get_physical_units().DefaultToTHz
         else:
             _factor = factor
-        if symmetry_adapted:
+        is_gamma = (np.abs(self._qpoint - np.rint(self._qpoint)) < self._symprec).all()
+        self._has_nac_q_direction = _nac_q_direction is not None and bool(is_gamma)
+        self._is_symmetry_adapted = symmetry_adapted and not self._has_nac_q_direction
+        if symmetry_adapted and self._has_nac_q_direction:
+            warnings.warn(
+                "is_symmetry_adapted is not used with nac_q_direction at Gamma.",
+                RuntimeWarning,
+                stacklevel=3,
+            )
+        if self._is_symmetry_adapted:
             # Degenerate sets from the representation of the little group of q
-            is_gamma = (
-                np.abs(self._qpoint - np.rint(self._qpoint)) < self._symprec
-            ).all()
-            if _nac_q_direction is not None and is_gamma:
-                raise NotImplementedError(
-                    "symmetry_adapted=True does not support nac_q_direction at "
-                    "the Gamma point."
-                )
             modes = SymmetryAdaptedModes(
                 dynamical_matrix, self._qpoint, primitive_symmetry, factor=_factor
             )
@@ -154,6 +160,11 @@ class IrReps:
 
         """
         return self._degenerate_sets
+
+    @property
+    def is_symmetry_adapted(self) -> bool:
+        """Return whether the degenerate bands were found by symmetry."""
+        return self._is_symmetry_adapted
 
     @property
     def characters(self) -> NDArray[np.cdouble]:
@@ -420,7 +431,10 @@ class IrReps:
             if self._ir_labels is None:
                 print(text)
             elif self._ir_labels[i] is None:
-                warning = "Not found. Try adjusting tolerance value in IRREPS."
+                if self._is_symmetry_adapted or self._has_nac_q_direction:
+                    warning = "Not found."
+                else:
+                    warning = "Not found. Try SYMMETRY_ADAPTED (--symmetry-adapted)."
                 print("%s%s" % (text, warning))
             else:
                 print("%s%s" % (text, self._ir_labels[i]))

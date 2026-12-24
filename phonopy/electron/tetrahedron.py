@@ -61,7 +61,7 @@ class _TetrahedronElectronicStates:
     def __init__(
         self,
         electronic_states: ElectronicStates,
-        symmetrize_tetrahedra: bool = False,
+        symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
         """Init method."""
         self._symmetrize_tetrahedra = symmetrize_tetrahedra
@@ -232,7 +232,7 @@ def compute_free_energy_by_tetrahedron(
     temperatures: Sequence[float] | NDArray[np.double],
     window: float | None = None,
     energy_spacing: float = 0.0005,
-    symmetrize_tetrahedra: bool = False,
+    symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
 ) -> tuple[NDArray[np.double], NDArray[np.double]]:
     """Return F(T) - F(0) and the entropy through the tetrahedron method.
 
@@ -270,7 +270,7 @@ def compute_thermal_properties_by_tetrahedron(
     temperatures: Sequence[float] | NDArray[np.double],
     window: float | None = None,
     energy_spacing: float = 0.0005,
-    symmetrize_tetrahedra: bool = False,
+    symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
 ) -> ElectronicThermalProperties:
     """Return the electronic thermal properties by the tetrahedron method.
 

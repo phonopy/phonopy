@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
+import argparse
 import datetime
 import os
 import pathlib
 import sys
+import textwrap
+import warnings
 from typing import Literal
 
 import numpy as np
@@ -78,6 +81,9 @@ from phonopy.interface.pypolymlp import get_change_in_positions, relax_atomic_po
 from phonopy.interface.vasp import create_FORCE_CONSTANTS
 from phonopy.phonon.band_structure import get_band_qpoints, get_band_qpoints_by_seekpath
 from phonopy.phonon.mesh import Mesh
+from phonopy.phonon.symmetry_adapted_modes import (
+    get_symmetry_adapted_unavailable_reason,
+)
 from phonopy.physical_units import (
     CalculatorPhysicalUnits,
     get_calculator_physical_units,
@@ -382,10 +388,9 @@ def _print_settings(
         print(f'("{settings.cell_filename}" was not used though specified.)')
     units = get_calculator_physical_units(interface_mode)
     print("Unit of length: %s" % units.length_unit)
-    if _is_band_auto(settings) and not is_primitive_axes_auto:
-        print(
-            "Automatic band structure mode forced automatic choice of primitive axes."
-        )
+    if _is_band_auto(settings) and not _auto_primitive_axes(settings.primitive_matrix):
+        print("PRIMITIVE_AXES (--pa) is not used, because BAND = AUTO (--band auto)")
+        print("chooses the primitive matrix automatically.")
     if run_mode == "band":
         if _is_band_auto(settings):
             print("Band structure mode (Auto)")
@@ -481,6 +486,8 @@ def _print_settings(
             print("  Force constants symmetrization: on")
     if settings.symmetry_tolerance is not None:
         print("  Symmetry tolerance: %5.2e" % settings.symmetry_tolerance)
+    if settings.is_symmetry_adapted:
+        print("  Diagonalization by symmetry (SYMMETRY_ADAPTED): on")
     if run_mode == "mesh" or run_mode == "band_mesh":
         mesh = settings.mesh_numbers
         if isinstance(mesh, float):
@@ -526,7 +533,10 @@ def _print_settings(
             print("    %s" % v)
     else:
         print("  Supercell: %s" % np.diag(supercell_matrix))
-    if is_primitive_axes_auto or _is_band_auto(settings):
+    if primitive_matrix is not None:
+        # Drop round-off such as 5e-17 in spglib's transformation matrix, and -0.
+        primitive_matrix = np.round(primitive_matrix, 10) + 0.0
+    if is_primitive_axes_auto:
         print("  Primitive matrix (Auto):")
         assert primitive_matrix is not None
         for v in primitive_matrix:
@@ -918,6 +928,7 @@ def _post_process_force_constants(
     p2s_map = phonon.primitive.p2s_map
     fc_unit = units.force_constants_unit
 
+    # REMOVE-AT-V5
     # Impose cutoff radius on force constants
     cutoff_radius = settings.cutoff_radius
     if cutoff_radius:
@@ -1023,6 +1034,7 @@ def _create_random_displacements_at_finite_temperature(
         random_seed=settings.random_seed,
         temperature=settings.random_displacement_temperature,
         cutoff_frequency=settings.cutoff_frequency,
+        exclude_gamma_acoustic=settings.exclude_gamma_acoustic,
     )
 
     if log_level:
@@ -1248,6 +1260,14 @@ def _init_mesh_sampling(
                 )
                 print_error()
             sys.exit(1)
+        if settings.min_frequency is not None and settings.min_frequency < 0:
+            if log_level:
+                print_error_message(
+                    "FMIN (--fmin) has to be 0 or larger for thermal displacements, "
+                    f"but {settings.min_frequency} was given."
+                )
+                print_error()
+            sys.exit(1)
         phonon.init_mesh(
             mesh=mesh_numbers,
             shift=mesh_shift,
@@ -1303,7 +1323,7 @@ def _run_thermal_properties(
         t_step=settings.temperature_step,
         cutoff_frequency=settings.cutoff_frequency,
         pretend_real=settings.pretend_real,
-        band_indices=settings.band_indices,
+        band_indices=settings.band_indices,  # REMOVE-AT-V5
         classical=settings.classical,
         exclude_gamma_acoustic=settings.exclude_gamma_acoustic,
     )
@@ -1655,17 +1675,17 @@ def _run_irreps(phonon: Phonopy, settings: PhonopySettings, log_level: int) -> N
     """Run irreducible representations calculation."""
     irreps_q_point = settings.irreps_q_point
     assert irreps_q_point is not None
-    phonon.run_irreps(
+    irreps = phonon.run_irreps(
         irreps_q_point,
         is_little_cogroup=settings.is_little_cogroup,
         nac_q_direction=settings.nac_q_direction,
         degeneracy_tolerance=settings.irreps_tolerance,
-        symmetry_adapted=settings.irreps_symmetry_adapted,
+        symmetry_adapted=settings.irreps_symmetry_adapted,  # REMOVE-AT-V5
     )
-    if log_level and settings.irreps_symmetry_adapted:
+    if log_level and irreps.is_symmetry_adapted:
         print(
             "Degenerate bands are determined from the representation of the "
-            "little group of q (IRREPS_SYMMETRY_ADAPTED)."
+            "little group of q (SYMMETRY_ADAPTED)."
         )
     phonon.show_irreps(settings.show_irreps)
     phonon.write_yaml_irreps(settings.show_irreps)
@@ -1716,8 +1736,8 @@ def _start_phonopy(load_phonopy_yaml: bool = False, mode: str | None = None):
         log_level = 2
     if args.quiet or getattr(args, "is_check_symmetry", False):
         log_level = 0
-    if args.loglevel is not None:
-        log_level = args.loglevel
+    if args.log_level is not None:
+        log_level = args.log_level
 
     if getattr(args, "is_graph_save", False):
         import matplotlib
@@ -1750,6 +1770,14 @@ def _start_phonopy(load_phonopy_yaml: bool = False, mode: str | None = None):
 
         if deprecated:  # REMOVE-AT-V5
             show_deprecated_option_warnings(deprecated)
+        if getattr(args, "use_rust", False):  # REMOVE-AT-V5
+            message = (
+                "WARNING: --rust is deprecated and will be removed in phonopy v5.0. "
+                "It has no effect, because the Rust backend is the default. Remove "
+                "--rust from the command."
+            )
+            print(textwrap.fill(message, width=_LOG_WIDTH))
+            print("")
 
     return args, log_level
 
@@ -1856,9 +1884,16 @@ def _get_pdos_indices_and_legend(
     return _pdos_indices, legend
 
 
-def _auto_primitive_axes(primitive_matrix):
-    """Check whether automatic primitive matrix setting or not."""
-    return isinstance(primitive_matrix, str) and primitive_matrix == "auto"
+def _auto_primitive_axes(primitive_matrix) -> bool:
+    """Return whether the primitive matrix is chosen automatically.
+
+    None means that the primitive matrix was given neither by the
+    settings nor by phonopy.yaml. Phonopy then chooses it as with "auto".
+
+    """
+    return primitive_matrix is None or (
+        isinstance(primitive_matrix, str) and primitive_matrix == "auto"
+    )
 
 
 def _get_fc_calculator_params(settings) -> tuple[str | None, str | None]:
@@ -1873,6 +1908,135 @@ def _get_fc_calculator_params(settings) -> tuple[str | None, str | None]:
         fc_calculator_options = settings.fc_calculator_options
 
     return fc_calculator, fc_calculator_options
+
+
+def _show_deprecated_settings(
+    settings: PhonopySettings,
+    confs: dict,
+    args: argparse.Namespace | PhonopyMockArgs,
+) -> None:
+    """Show warnings for deprecated settings given by options or tags.
+
+    They are printed, because the command does not show DeprecationWarning
+    by default. A deprecated tag is found in ``confs``, which keeps the tags
+    as written in the configuration file, and a deprecated option name in
+    ``args.deprecated_aliases`` (see ``add_deprecated_alias``).
+
+    """
+    # REMOVE-AT-V5
+    aliases = getattr(args, "deprecated_aliases", None) or []
+    messages = []
+    if settings.use_legacy_backend:
+        messages.append(
+            "WARNING: The legacy C-extension backend (--legacy-backend, "
+            "USE_LEGACY_BACKEND) is deprecated, and the C extension will be "
+            "removed in phonopy v5.0. Remove the option to use the Rust backend, "
+            "the default."
+        )
+    if settings.is_trigonal_displacement is not None:
+        messages.append(
+            "WARNING: TRIGONAL (--trigonal) is deprecated and will be removed in "
+            "phonopy v5.0. It was for development, and there is no replacement. "
+            "Remove it from the input."
+        )
+    if settings.band_indices is not None:
+        messages.append(
+            "WARNING: BAND_INDICES (--band-indices) is deprecated and will be "
+            "removed in phonopy v5.0. To select bands for the thermal properties, "
+            "use the band_indices parameter of Phonopy.run_thermal_properties."
+        )
+    if settings.cutoff_radius is not None:
+        messages.append(
+            "WARNING: CUTOFF_RADIUS (--cutoff-radius) is deprecated and will be "
+            "removed in phonopy v5.0. To set force constants to zero outside a "
+            "cutoff radius, use cutoff_force_constants of "
+            "phonopy.harmonic.force_constants in Python."
+        )
+    if settings.irreps_symmetry_adapted is not None:
+        messages.append(
+            "WARNING: IRREPS_SYMMETRY_ADAPTED (--irreps-symmetry-adapted) is "
+            "deprecated and will be removed in phonopy v5.0. Use SYMMETRY_ADAPTED "
+            "(--symmetry-adapted) instead."
+        )
+    if getattr(args, "temperature", None) is not None:
+        messages.append(
+            "WARNING: --temperature is deprecated and will be removed in phonopy "
+            "v5.0. Use --rd-temperature instead. It works the same."
+        )
+    if "mp" in confs or "--mp" in aliases:
+        messages.append(
+            "WARNING: MP (--mp) is deprecated and will be removed in phonopy v5.0. "
+            "Use MESH (--mesh) instead. It works the same."
+        )
+    if "--amin" in aliases:
+        messages.append(
+            "WARNING: --amin is deprecated and will be removed in phonopy v5.0. "
+            "Use --amplitude instead. It works the same."
+        )
+    for message in messages:
+        print(textwrap.fill(message, width=_LOG_WIDTH, break_on_hyphens=False))
+        print("")
+
+
+def _show_symmetry_adapted_unavailable(
+    phonon: Phonopy, settings: PhonopySettings
+) -> bool:
+    """Show why SYMMETRY_ADAPTED is not used, and return True in that case.
+
+    The solvers of Phonopy give the same warning with the names of the Python
+    API, so the caller silences those warnings when this returns True.
+
+    """
+    reason = None
+    if phonon.is_symmetry_adapted and phonon.dynamical_matrix is not None:
+        reason = get_symmetry_adapted_unavailable_reason(
+            phonon.dynamical_matrix, phonon.primitive_symmetry
+        )
+    message = None
+    if reason == "nac_wang":
+        message = (
+            "WARNING: SYMMETRY_ADAPTED is not used with NAC_METHOD = WANG. "
+            "To use it, use NAC_METHOD = GONZE, which is the default."
+        )
+    elif reason == "not_primitive":
+        num_ops = len(phonon.primitive_symmetry.symmetry_operations["rotations"])
+        num_rotations = len(phonon.primitive_symmetry.pointgroup_operations)
+        message = (
+            "WARNING: SYMMETRY_ADAPTED is not used, because the cell used as the "
+            f"primitive cell is not primitive. It has {num_ops} symmetry "
+            f"operations and {num_rotations} rotations, so some of the "
+            "operations are pure translations. To use SYMMETRY_ADAPTED, give "
+            "the primitive cell by PRIMITIVE_AXES (--pa)."
+        )
+    elif _is_irreps_with_q_direction_at_gamma(phonon, settings):
+        message = (
+            "WARNING: SYMMETRY_ADAPTED is not used for IRREPS at Gamma with "
+            "Q_DIRECTION (--q-direction). Degenerate bands are determined from "
+            "the closeness of their frequencies."
+        )
+    if message is not None:
+        print(textwrap.fill(message, width=_LOG_WIDTH))
+        print("")
+    return message is not None
+
+
+def _is_irreps_with_q_direction_at_gamma(
+    phonon: Phonopy, settings: PhonopySettings
+) -> bool:
+    """Return whether SYMMETRY_ADAPTED is given for IRREPS with Q_DIRECTION at Gamma."""
+    is_symmetry_adapted = settings.irreps_symmetry_adapted  # REMOVE-AT-V5
+    if is_symmetry_adapted is None:
+        is_symmetry_adapted = phonon.is_symmetry_adapted
+    if (
+        not is_symmetry_adapted
+        or settings.run_mode != "irreps"
+        or settings.irreps_q_point is None
+        or settings.nac_q_direction is None
+    ):
+        return False
+    qpoint = np.array(settings.irreps_q_point, dtype="double")
+    tolerance = phonon.primitive_symmetry.tolerance
+    return bool((np.abs(qpoint - np.rint(qpoint)) < tolerance).all())
 
 
 def _show_symmetry_info_then_exit(
@@ -1950,6 +2114,7 @@ def _init_phonopy(
             log_level=log_level,
             lang=lang,
             site_mixture_scheme=_get_site_mixture_scheme(settings, cell_info),
+            is_symmetry_adapted=settings.is_symmetry_adapted,
         )
     else:  # Read FORCE_SETS, FORCE_CONSTANTS, or force_constants.hdf5
         # REMOVE-AT-V5
@@ -1970,6 +2135,7 @@ def _init_phonopy(
             log_level=log_level,
             lang=lang,
             site_mixture_scheme=_get_site_mixture_scheme(settings, cell_info),
+            is_symmetry_adapted=settings.is_symmetry_adapted,
         )
         if settings.frequency_conversion_factor is not None:
             phonon.unit_conversion_factor = settings.frequency_conversion_factor
@@ -2165,10 +2331,14 @@ def main(**argparse_control: bool | PhonopyMockArgs):
     mode: Literal["init", "run", "collect", "symmetry"] | None = argparse_control.get(
         "mode"
     )
-    deprecated_command = argparse_control.get("deprecated_command")
-    if deprecated_command is not None:
+    deprecated_command = argparse_control.get("deprecated_command")  # REMOVE-AT-V5
+    if deprecated_command is not None:  # REMOVE-AT-V5
         print("")
-        print(f"WARNING: '{deprecated_command}' is deprecated. Use 'phonopy' instead.")
+        print(
+            f"WARNING: '{deprecated_command}' is deprecated. It will stop working "
+            "in phonopy v5.0."
+        )
+        print("Run 'phonopy' with the same arguments instead. It works the same.")
         print("")
 
     if "args" in argparse_control:  # For pytest
@@ -2348,6 +2518,7 @@ def main(**argparse_control: bool | PhonopyMockArgs):
             )
         if log_level == 1:
             print("")
+        _show_deprecated_settings(settings, confs, args)
 
     ##################################
     # Non-analytical term correction #
@@ -2540,7 +2711,14 @@ def main(**argparse_control: bool | PhonopyMockArgs):
             print(f" - {mode}")
         print("-" * _LOG_WIDTH)
 
-    _run_calculation(phonon, settings, plot_conf, log_level)
+    with warnings.catch_warnings():
+        if _show_symmetry_adapted_unavailable(phonon, settings):
+            warnings.filterwarnings(
+                "ignore",
+                message="is_symmetry_adapted is not used",
+                category=RuntimeWarning,
+            )
+        _run_calculation(phonon, settings, plot_conf, log_level)
 
     ########################
     # Phonopy finalization #

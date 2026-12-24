@@ -14,7 +14,12 @@ from typing import Any, Literal, cast
 import numpy as np
 from numpy.typing import NDArray
 
-from phonopy._lang import c_use_openmp, log_dispatch, resolve_lang
+from phonopy._lang import (
+    LANG_C_DEPRECATION_MESSAGE,
+    c_use_openmp,
+    log_dispatch,
+    resolve_lang,
+)
 from phonopy.exception import ForcesetsNotFoundError
 from phonopy.harmonic.displacement import (
     DisplacementDataset,
@@ -33,7 +38,6 @@ from phonopy.harmonic.dynmat_to_fc import DynmatToForceConstants
 from phonopy.harmonic.force_constants import (
     cutoff_force_constants,
     show_drift_force_constants,
-    symmetrize_compact_force_constants,
     symmetrize_force_constants,
     symmetrize_force_constants_by_space_group,
 )
@@ -70,6 +74,7 @@ from phonopy.phonon.plot import (
 )
 from phonopy.phonon.qpoints import QpointsDict, QpointsPhonon
 from phonopy.phonon.random_displacements import RandomDisplacements
+from phonopy.phonon.symmetry_adapted_modes import is_symmetry_adapted_available
 from phonopy.phonon.thermal_displacement import (
     ThermalDisplacementMatrices,
     ThermalDisplacementMatricesDict,
@@ -155,6 +160,7 @@ class Phonopy:
         log_level: int = 0,
         lang: Literal["C", "Rust"] = "Rust",
         site_mixture_scheme: Literal["merge", "split"] = "merge",
+        is_symmetry_adapted: bool = False,  # CHANGE-AT-V5: default True
     ):
         """Init method.
 
@@ -216,8 +222,21 @@ class Phonopy:
             weighted species. With ``"merge"``, co-located atoms are merged
             into one site, and the input atoms are kept in ``unmerged_*``.
             Default is ``"merge"``.
+        is_symmetry_adapted : bool, optional
+            Diagonalize the dynamical matrices by symmetry, so that the
+            bands are ordered by frequency and, within frequencies equal to
+            round-off, grouped by the degenerate sets found by symmetry.
+            The sets are given in ``degenerate_ids`` of ``Mesh``,
+            ``QpointsPhonon`` and ``BandStructure``; ``IterMesh`` does not use
+            it.  ``run_irreps`` also finds the degenerate bands by symmetry,
+            except with ``nac_q_direction`` at Gamma.  Not used, with a
+            warning, when ``symmetry_adapted_modes.is_symmetry_adapted_available``
+            returns False.  Default is False.
 
         """
+        # REMOVE-AT-V5
+        if lang == "C":
+            warnings.warn(LANG_C_DEPRECATION_MESSAGE, DeprecationWarning, stacklevel=2)
         lang = resolve_lang(lang)
         log_dispatch(lang, "Phonopy.__init__")
         self._symprec = symprec
@@ -237,6 +256,7 @@ class Phonopy:
             self._hermitianize_dynamical_matrix = hermitianize_dynamical_matrix
         self._calculator = calculator
         self._lang: Literal["C", "Rust"] = lang
+        self._is_symmetry_adapted = is_symmetry_adapted
 
         self._unit_conversion_factor = get_calculator_physical_units(
             interface_mode=self._calculator
@@ -454,6 +474,15 @@ class Phonopy:
         return self._lang
 
     @property
+    def is_symmetry_adapted(self) -> bool:
+        """Return whether the dynamical matrices are diagonalized by symmetry.
+
+        See ``is_symmetry_adapted`` of ``Phonopy.__init__``.
+
+        """
+        return self._is_symmetry_adapted
+
+    @property
     def dataset(self) -> DisplacementDataset | None:
         """Return displacement-force dataset.
 
@@ -620,12 +649,17 @@ class Phonopy:
 
         with ``dtype='double'``, ``order='C'``.
 
-        **Setter** accepts any array-like. If given as an own-contiguous
-        ndarray with ``order='C'`` and ``dtype='double'``, an internal
-        copy of the data is avoided and some computational resources are
-        saved. Expected shape is
-        ``(atoms in supercell, atoms in supercell, 3, 3)``,
-        ``dtype='double'``.
+        **Setter** accepts an array-like of the full or compact shape, and
+        builds the dynamical matrix from it. The phonon results computed before,
+        such as ``ph.mesh``, are cleared.
+
+        When elements of the returned array are changed, assign the array with
+        the setter, because the dynamical matrix is built again only by the
+        assignment::
+
+            fc = ph.force_constants
+            fc[0, 1] = 0
+            ph.force_constants = fc
 
         """
         return self._force_constants
@@ -634,26 +668,36 @@ class Phonopy:
     def force_constants(self, force_constants: NDArray[np.double] | None) -> None:
         if force_constants is None:
             self._force_constants = None
-            self._invalidate_derived("dm_inputs")
-            return
+        else:
+            self._force_constants = np.array(force_constants, dtype="double", order="C")
+            fc_shape = self._force_constants.shape
+            if fc_shape[0] != fc_shape[1]:
+                if len(self._primitive) != fc_shape[0]:
+                    msg = (
+                        "Force constants shape disagrees with crystal "
+                        "structure setting. This may be due to "
+                        "PRIMITIVE_AXIS."
+                    )
+                    raise RuntimeError(msg)
 
-        self._force_constants = np.array(force_constants, dtype="double", order="C")
-        fc_shape = self._force_constants.shape
-        if fc_shape[0] != fc_shape[1]:
-            if len(self._primitive) != fc_shape[0]:
-                msg = (
-                    "Force constants shape disagrees with crystal "
-                    "structure setting. This may be due to "
-                    "PRIMITIVE_AXIS."
-                )
-                raise RuntimeError(msg)
-
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def set_force_constants_zero_with_radius(self, cutoff_radius: float) -> None:
-        """Set zero to force constants within cutoff radius."""
+        """Set zero to force constants outside of cutoff radius.
+
+        Deprecated. Use
+        :func:`phonopy.harmonic.force_constants.cutoff_force_constants` and
+        assign the result to :attr:`force_constants`.
+
+        """
+        # REMOVE-AT-V5
+        warnings.warn(
+            "Phonopy.set_force_constants_zero_with_radius() is deprecated. Use "
+            "phonopy.harmonic.force_constants.cutoff_force_constants and assign "
+            "the result to Phonopy.force_constants.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         if self._force_constants is None:
             raise RuntimeError("Force constants are not set.")
 
@@ -664,9 +708,7 @@ class Phonopy:
             cutoff_radius,
             symprec=self._symprec,
         )
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     @property
     def supercell_energies(self) -> NDArray[np.double]:
@@ -758,9 +800,7 @@ class Phonopy:
     @nac_params.setter
     def nac_params(self, nac_params: NacParams | None) -> None:
         self._nac_params = nac_params
-        self._invalidate_derived("dm_inputs")
-        if self._force_constants is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     @property
     def supercells_with_displacements(self) -> list[PhonopyAtoms] | None:
@@ -880,9 +920,7 @@ class Phonopy:
         u2s_map = self._supercell.u2s_map
         u_masses = s_masses[u2s_map]
         self._unitcell.masses = u_masses
-        self._invalidate_derived("dm_inputs")
-        if self._force_constants is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def generate_displacements(
         self,
@@ -898,6 +936,7 @@ class Phonopy:
         distance_sampling: Literal["supercell", "atom"] = "supercell",
         number_estimation_factor: float | None = None,
         sampling_matrix: Literal["symmetric", "eigenvector"] | None = None,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
         """Generate displacement dataset and store it in Phonopy.dataset.
 
@@ -948,7 +987,9 @@ class Phonopy:
             None.
         cutoff_frequency : float or None, optional
             Finite-temperature generation only. Phonon modes whose absolute
-            frequencies are below this value are excluded. Default is None.
+            frequencies in THz are not larger than this value are excluded.
+            Default is None, which means 0 with ``exclude_gamma_acoustic``
+            and 0.01 without it.
         max_distance : float or None, optional
             Upper bound of the displacement distance. With ``temperature``,
             a displacement longer than this is renormalized to it; without
@@ -969,6 +1010,11 @@ class Phonopy:
             or ``'eigenvector'``; see
             :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.
             Default is None, corresponding to ``'symmetric'``.
+        exclude_gamma_acoustic : bool, optional
+            Finite-temperature generation only. Exclude the three acoustic
+            modes at Gamma, whatever ``cutoff_frequency`` is; see
+            :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.
+            Default is False.
 
         """
         if is_trigonal is not None:
@@ -1023,6 +1069,7 @@ class Phonopy:
                         cutoff_frequency=cutoff_frequency,
                         max_distance=max_distance,
                         sampling_matrix=sampling_matrix,
+                        exclude_gamma_acoustic=exclude_gamma_acoustic,
                     )
                 )
                 self.dataset = displacement_dataset
@@ -1051,6 +1098,7 @@ class Phonopy:
         cutoff_frequency: float | None,
         max_distance: float | None,
         sampling_matrix: Literal["symmetric", "eigenvector"] | None = None,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> tuple[Type2DisplacementDataset, RandomDisplacements]:
         """Build a type-2 dataset of random displacements at finite temperature.
 
@@ -1083,6 +1131,7 @@ class Phonopy:
             cutoff_frequency=cutoff_frequency,
             max_distance=max_distance,
             sampling_matrix=sampling_matrix,
+            exclude_gamma_acoustic=exclude_gamma_acoustic,
         )
         d = self.get_random_displacements_at_temperature(
             temperature,
@@ -1184,9 +1233,7 @@ class Phonopy:
                 self._force_constants, primitive=self._primitive, lang=self._lang
             )
 
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def symmetrize_force_constants(
         self, level: int = 1, show_drift: bool = True, use_symfc_projector: bool = False
@@ -1234,17 +1281,12 @@ class Phonopy:
                 symmetry=self._symmetry,
             )
         else:
-            if self._force_constants.shape[0] == self._force_constants.shape[1]:
-                symmetrize_force_constants(
-                    self._force_constants, level=level, lang=self._lang
-                )
-            else:
-                symmetrize_compact_force_constants(
-                    self._force_constants,
-                    self._primitive,
-                    level=level,
-                    lang=self._lang,
-                )
+            symmetrize_force_constants(
+                self._force_constants,
+                level=level,
+                lang=self._lang,
+                primitive=self._primitive,
+            )
 
         if show_drift and self._log_level:
             if use_symfc_projector:
@@ -1258,9 +1300,7 @@ class Phonopy:
                 lang=self._lang,
             )
 
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def symmetrize_force_constants_by_space_group(
         self, show_drift: bool = True
@@ -1281,7 +1321,10 @@ class Phonopy:
             raise RuntimeError("Force constants have not been produced yet.")
 
         symmetrize_force_constants_by_space_group(
-            self._force_constants, self._supercell.cell, self._symmetry
+            self._force_constants,
+            self._supercell.cell,
+            self._symmetry,
+            primitive=self._primitive,
         )
 
         if show_drift and self._log_level:
@@ -1293,9 +1336,7 @@ class Phonopy:
                 lang=self._lang,
             )
 
-        self._invalidate_derived("dm_inputs")
-        if self._primitive.masses is not None:
-            self._set_dynamical_matrix()
+        self._update_dynamical_matrix()
 
     def develop_mlp(
         self,
@@ -1588,6 +1629,8 @@ class Phonopy:
             labels=labels,
             is_legacy_plot=is_legacy_plot,
             factor=self._unit_conversion_factor,
+            primitive_symmetry=self._primitive_symmetry,
+            is_symmetry_adapted=self._is_symmetry_adapted,
         )
         return self._band_structure
 
@@ -1820,7 +1863,8 @@ class Phonopy:
             Use ``IterMesh`` instead of ``Mesh`` so that phonon
             properties are not stored on the instance, saving memory.
             Used with ``ThermalDisplacements`` and
-            ``ThermalDisplacementMatrices``. Default is False.
+            ``ThermalDisplacementMatrices``. ``is_symmetry_adapted`` of
+            ``Phonopy`` is not used with ``IterMesh``. Default is False.
 
         """
         if self._dynamical_matrix is None:
@@ -1864,6 +1908,7 @@ class Phonopy:
                 primitive_symmetry=self._primitive_symmetry,
                 factor=self._unit_conversion_factor,
                 lang=self._lang,
+                is_symmetry_adapted=self._is_symmetry_adapted,
             )
 
     def run_mesh(
@@ -2057,6 +2102,8 @@ class Phonopy:
             with_dynamical_matrices=with_dynamical_matrices,
             factor=self._unit_conversion_factor,
             lang=self._lang,
+            primitive_symmetry=self._primitive_symmetry,
+            is_symmetry_adapted=self._is_symmetry_adapted,
         )
         return self._qpoints
 
@@ -2251,13 +2298,13 @@ class Phonopy:
 
         .. deprecated::
             After ``run_total_dos()``, call
-            ``total_dos.run_debye_frequency(num_atoms)`` instead.
+            ``total_dos.run_debye_frequency()`` instead.
 
         """
         # REMOVE-AT-V5
         warnings.warn(
             "set_Debye_frequency() is deprecated. After run_total_dos(), call "
-            "total_dos.run_debye_frequency(num_atoms) and read "
+            "total_dos.run_debye_frequency() and read "
             "total_dos.debye_frequency.",
             DeprecationWarning,
             stacklevel=2,
@@ -2571,7 +2618,7 @@ class Phonopy:
         pretend_real: bool = False,
         band_indices: Sequence[Sequence[int]] | None = None,
         classical: bool = False,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> ThermalProperties:
         """Run calculation of thermal properties at constant volume.
 
@@ -2592,8 +2639,9 @@ class Phonopy:
             Frequency in THz. Phonon modes whose frequencies are not larger
             than this value are excluded from the thermal properties. The
             ``zero_point_energy`` of the result is summed over the positive
-            frequencies and is not affected. Default is None, which means
-            zero.
+            frequencies and is not affected. Default is None, which means 0
+            with ``exclude_gamma_acoustic`` and 0.01 without it. A negative
+            value also means the default.
         pretend_real : bool, optional
             Use absolute value of phonon frequency when True. Default is False.
         band_indices : array_like, optional
@@ -2613,15 +2661,17 @@ class Phonopy:
             either sign, even after the force constants are symmetrized. If
             False, the acoustic modes are treated like the other modes: a
             mode is included when its frequency is larger than
-            ``cutoff_frequency``. With the default ``cutoff_frequency``,
-            which of the three acoustic modes are included then depends on
-            the signs of the computed frequencies. If False and an acoustic
-            mode is included, a ``GammaAcousticWarning`` is issued. The
-            frequencies stored in the mesh are not modified, and a mesh
-            without Gamma is not affected. Independently of this option, a
-            ``GammaAcousticWarning`` is issued when an acoustic frequency at
-            Gamma is larger than 0.1 THz, which means that the force constants
-            do not satisfy translational invariance. Default is False.
+            ``cutoff_frequency``. With ``cutoff_frequency=0``, which of the
+            three acoustic modes are included then depends on the signs of
+            the computed frequencies. The default ``cutoff_frequency`` of
+            0.01 THz keeps them out unless they are far from zero. If False
+            and an acoustic mode is included, a ``GammaAcousticWarning`` is
+            issued. The frequencies stored in the mesh are not modified, and
+            a mesh without Gamma is not affected. Independently of this
+            option, a ``GammaAcousticWarning`` is issued when an acoustic
+            frequency at Gamma is larger than 0.1 THz, which means that the
+            force constants do not satisfy translational invariance. Default
+            is False.
 
         Returns
         -------
@@ -2767,7 +2817,7 @@ class Phonopy:
         direction: Sequence[float] | NDArray[np.double] | None = None,
         freq_min: float | None = None,
         freq_max: float | None = None,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> ThermalDisplacements:
         """Run thermal displacements calculation.
 
@@ -2893,7 +2943,7 @@ class Phonopy:
         temperatures: Sequence[float] | NDArray[np.double] | None = None,
         freq_min: float | None = None,
         freq_max: float | None = None,
-        exclude_gamma_acoustic: bool = False,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> ThermalDisplacementMatrices:
         """Run thermal displacement matrices calculation.
 
@@ -3205,13 +3255,19 @@ class Phonopy:
         is_little_cogroup: bool = False,
         nac_q_direction: Sequence[float] | NDArray[np.double] | None = None,
         degeneracy_tolerance: float | None = None,
-        symmetry_adapted: bool = False,
+        symmetry_adapted: bool | None = None,  # REMOVE-AT-V5
     ) -> IrReps:
         """Identify ir-reps of phonon modes.
 
         The design of this API is not very satisfactory and is expected
         to be redesigned in the next major versions once the use case
         of the API for the ir-reps feature becomes clearer.
+
+        With ``is_symmetry_adapted=True`` of ``Phonopy``, degenerate bands are
+        determined from the representation of the little group of q with time
+        reversal by ``SymmetryAdaptedModes``, instead of from the closeness of
+        frequencies.  With ``nac_q_direction`` at Gamma, they are determined
+        from the closeness of frequencies, and a warning is given.
 
         Parameters
         ----------
@@ -3223,12 +3279,11 @@ class Phonopy:
             ``shape=(3,)``, ``dtype='double'``.
         degeneracy_tolerance : float, optional
             Frequency difference within which bands are taken as degenerate.
-            Not used when ``symmetry_adapted`` is True.
+            Not used when degenerate bands are determined from the
+            representation of the little group of q.
         symmetry_adapted : bool, optional
-            When True, degenerate bands are determined from the
-            representation of the little group of q with time reversal by
-            ``SymmetryAdaptedModes``, instead of from the closeness of
-            frequencies.  Default is False.
+            Deprecated. Use ``is_symmetry_adapted`` of ``Phonopy``. When given,
+            it is used instead of ``is_symmetry_adapted``.
 
         Returns
         -------
@@ -3241,6 +3296,23 @@ class Phonopy:
             msg = "Dynamical matrix has not yet built."
             raise RuntimeError(msg)
 
+        if symmetry_adapted is None:
+            _symmetry_adapted = (
+                self._is_symmetry_adapted
+                and is_symmetry_adapted_available(
+                    self._dynamical_matrix, self._primitive_symmetry
+                )
+            )
+        else:
+            # REMOVE-AT-V5
+            warnings.warn(
+                "symmetry_adapted of Phonopy.run_irreps() is deprecated. Use "
+                "is_symmetry_adapted of Phonopy.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            _symmetry_adapted = symmetry_adapted
+
         self._irreps = IrReps(
             self._dynamical_matrix,
             q,
@@ -3249,7 +3321,7 @@ class Phonopy:
             nac_q_direction=nac_q_direction,
             factor=self._unit_conversion_factor,
             degeneracy_tolerance=degeneracy_tolerance,
-            symmetry_adapted=symmetry_adapted,
+            symmetry_adapted=_symmetry_adapted,
             log_level=self._log_level,
         )
         return self._irreps
@@ -3540,6 +3612,7 @@ class Phonopy:
         cutoff_frequency: float | None = None,
         max_distance: float | None = None,
         sampling_matrix: Literal["symmetric", "eigenvector"] | None = None,
+        exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
         """Initialize random displacements at finite temperature.
 
@@ -3550,8 +3623,10 @@ class Phonopy:
             ``'quantum'`` or ``'classical'``. Default is None,
             corresponding to ``'quantum'``.
         cutoff_frequency : float or None
-            Phonon frequency in THz below which phonons are ignored when
-            generating random displacements. Default is None.
+            Phonon modes whose absolute frequencies in THz are not larger
+            than this value are ignored when generating random displacements.
+            Default is None, which means 0 with ``exclude_gamma_acoustic``
+            and 0.01 without it.
         max_distance : float or None, optional
             In random displacements generation from canonical ensemble of
             harmonic phonons, displacements larger than max distance are
@@ -3562,6 +3637,11 @@ class Phonopy:
             Either ``'symmetric'`` or ``'eigenvector'``; see
             :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.
             Default is None, corresponding to ``'symmetric'``.
+        exclude_gamma_acoustic : bool, optional
+            Exclude the three acoustic modes at Gamma, whatever
+            ``cutoff_frequency`` is; see
+            :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.
+            Default is False.
 
         """
         if self._force_constants is None:
@@ -3578,6 +3658,7 @@ class Phonopy:
             factor=self._unit_conversion_factor,
             use_openmp=c_use_openmp(),
             sampling_matrix=sampling_matrix,
+            exclude_gamma_acoustic=exclude_gamma_acoustic,
         )
 
     def get_random_displacements_at_temperature(
@@ -3855,21 +3936,27 @@ class Phonopy:
             _log_level = log_level
         else:
             _log_level = self._log_level
-        ph = Phonopy(
-            self._unitcell
-            if self._unmerged_unitcell is None
-            else self._unmerged_unitcell,
-            supercell_matrix=smat,
-            primitive_matrix=self._primitive_matrix,
-            symprec=self._symprec,
-            is_symmetry=self._is_symmetry,
-            distinguish_symbol_index=self._distinguish_symbol_index,
-            use_SNF_supercell=self._use_SNF_supercell,
-            calculator=self._calculator,
-            log_level=_log_level,
-            lang=self._lang,
-            site_mixture_scheme=self._site_mixture_scheme,
-        )
+        with warnings.catch_warnings():
+            # REMOVE-AT-V5: lang="C" was warned when this instance was made.
+            warnings.filterwarnings(
+                "ignore", message='lang="C" is deprecated', category=DeprecationWarning
+            )
+            ph = Phonopy(
+                self._unitcell
+                if self._unmerged_unitcell is None
+                else self._unmerged_unitcell,
+                supercell_matrix=smat,
+                primitive_matrix=self._primitive_matrix,
+                symprec=self._symprec,
+                is_symmetry=self._is_symmetry,
+                distinguish_symbol_index=self._distinguish_symbol_index,
+                use_SNF_supercell=self._use_SNF_supercell,
+                calculator=self._calculator,
+                log_level=_log_level,
+                lang=self._lang,
+                site_mixture_scheme=self._site_mixture_scheme,
+                is_symmetry_adapted=self._is_symmetry_adapted,
+            )
         ph._gv_delta_q = self._gv_delta_q  # REMOVE-AT-V5
         ph._hermitianize_dynamical_matrix = (  # REMOVE-AT-V5
             self._hermitianize_dynamical_matrix
@@ -3883,7 +3970,6 @@ class Phonopy:
         is_compact_fc: bool = False,
         fc_calculator: Literal["traditional", "symfc", "alm"] | None = None,
         fc_calculator_options: str | None = None,
-        decimals: int | None = None,
         log_level: int = 0,
     ) -> None:
         if self._dataset is None:
@@ -3922,8 +4008,18 @@ class Phonopy:
             log_level=log_level,
             lang=self._lang,
         )
-        if decimals:
-            self._force_constants = self._force_constants.round(decimals=decimals)
+
+    def _update_dynamical_matrix(self) -> None:
+        """Update the dynamical matrix after one of its inputs is changed.
+
+        The inputs are force constants, NAC parameters, and masses. Everything
+        derived from the previous dynamical matrix is cleared. The new dynamical
+        matrix is built only when force constants are set.
+
+        """
+        self._invalidate_derived("dm_inputs")
+        if self._force_constants is not None:
+            self._set_dynamical_matrix()
 
     def _set_dynamical_matrix(self) -> None:
         self._dynamical_matrix = None
@@ -3951,8 +4047,6 @@ class Phonopy:
             raise RuntimeError("Supercell or primitive is not created.")
         if self._force_constants is None:
             raise RuntimeError("Force constants are not prepared.")
-        if self._primitive.masses is None:
-            raise RuntimeError("Atomic masses are not correctly set.")
         self._dynamical_matrix = get_dynamical_matrix(
             self._force_constants,
             self._supercell,
@@ -3963,9 +4057,6 @@ class Phonopy:
             use_openmp=c_use_openmp(),
             lang=self._lang,
         )
-        # DynamialMatrix instance transforms force constants in correct
-        # type of numpy array.
-        self._force_constants = self._dynamical_matrix.force_constants
 
     def _invalidate_derived(
         self, level: Literal["dataset_inputs", "dm_inputs", "factor"]

@@ -6,8 +6,12 @@ import pytest
 
 from phonopy import Phonopy
 from phonopy.harmonic.force_constants import (
+    compact_fc_to_full_fc,
     cutoff_force_constants,
+    get_fc_index_maps,
     rearrange_force_constants_array,
+    symmetrize_compact_force_constants,
+    symmetrize_force_constants,
     symmetrize_force_constants_by_space_group,
 )
 from phonopy.structure.atoms import PhonopyAtoms
@@ -92,7 +96,8 @@ def test_fc_compact_symfc(ph_nacl_rd_symfc: Phonopy):
 
 @pytest.mark.parametrize("is_compact", [False, True])
 def test_fc_cutoff_radius(ph_nacl: Phonopy, ph_nacl_compact_fcsym: Phonopy, is_compact):
-    """Test of cutoff radius of force constants calculation by NaCl."""
+    """Test the deprecated method against cutoff_force_constants by NaCl."""
+    # REMOVE-AT-V5: test_fc_cutoff_radius_svecs tests cutoff_force_constants.
     if is_compact:
         ph = ph_nacl_compact_fcsym
     else:
@@ -100,10 +105,15 @@ def test_fc_cutoff_radius(ph_nacl: Phonopy, ph_nacl_compact_fcsym: Phonopy, is_c
 
     # Need restore fc because fc are overwritten.
     fc_orig = ph.force_constants.copy()
-    ph.set_force_constants_zero_with_radius(4.0)
-    changed = np.abs(fc_orig - ph.force_constants) > 1e-8
+    with pytest.warns(DeprecationWarning, match="cutoff_force_constants"):
+        ph.set_force_constants_zero_with_radius(4.0)
+    fc_cutoff = ph.force_constants
     ph.force_constants = fc_orig
 
+    fc_ref = fc_orig.copy()
+    cutoff_force_constants(fc_ref, ph.supercell, ph.primitive, 4.0)
+    np.testing.assert_array_equal(fc_cutoff, fc_ref)
+    changed = np.abs(fc_orig - fc_cutoff) > 1e-8
     if is_compact:
         assert np.sum(changed) == 534
     else:
@@ -194,3 +204,103 @@ def test_symmetrize_force_constants_by_space_group(
     fc_sym = fc.copy()
     symmetrize_force_constants_by_space_group(fc_sym, lattice, symmetry)
     np.testing.assert_allclose(fc_sym, fc_ref, rtol=0, atol=1e-12)
+
+
+def test_symmetrize_compact_force_constants_by_space_group(
+    ph_nacl_compact_fcsym: Phonopy,
+):
+    """Test that compact and full force constants are symmetrized equally.
+
+    Random numbers are added to the force constants so that symmetrization
+    changes them.
+
+    """
+    ph = ph_nacl_compact_fcsym.replicate()
+    primitive = ph.primitive
+    rng = np.random.default_rng(seed=7)
+    fc = ph_nacl_compact_fcsym.force_constants.copy()
+    fc += rng.normal(scale=1e-2, size=fc.shape)
+
+    full_fc = compact_fc_to_full_fc(primitive, fc)
+    symmetrize_force_constants_by_space_group(full_fc, ph.supercell.cell, ph.symmetry)
+
+    ph.force_constants = fc
+    ph.symmetrize_force_constants_by_space_group(show_drift=False)
+    assert ph.force_constants.shape == fc.shape
+    assert not np.allclose(ph.force_constants, fc, rtol=0, atol=1e-3)
+    np.testing.assert_allclose(
+        compact_fc_to_full_fc(primitive, ph.force_constants),
+        full_fc,
+        rtol=0,
+        atol=1e-12,
+    )
+
+
+def test_symmetrize_compact_force_constants_by_space_group_without_primitive(
+    ph_nacl_compact_fcsym: Phonopy,
+):
+    """Test that compact force constants without primitive cell are an error."""
+    ph = ph_nacl_compact_fcsym
+    with pytest.raises(RuntimeError, match="Primitive cell is necessary"):
+        symmetrize_force_constants_by_space_group(
+            ph.force_constants.copy(), ph.supercell.cell, ph.symmetry
+        )
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_symmetrize_force_constants_with_compact_fc(
+    ph_nacl_compact_fcsym: Phonopy, level: int
+):
+    """Test that compact force constants are passed to the compact routine.
+
+    Random numbers are added to the force constants so that symmetrization
+    changes them and the result depends on level.
+
+    """
+    primitive = ph_nacl_compact_fcsym.primitive
+    rng = np.random.default_rng(seed=7)
+    fc = ph_nacl_compact_fcsym.force_constants.copy()
+    fc += rng.normal(scale=1e-2, size=fc.shape)
+
+    fc_ref = fc.copy()
+    symmetrize_compact_force_constants(fc_ref, primitive, level=level)
+    assert not np.allclose(fc_ref, fc, rtol=0, atol=1e-3)
+
+    symmetrize_force_constants(fc, level=level, primitive=primitive)
+    np.testing.assert_array_equal(fc, fc_ref)
+
+
+def test_symmetrize_force_constants_with_compact_fc_without_primitive(
+    ph_nacl_compact_fcsym: Phonopy,
+):
+    """Test that compact force constants without primitive cell are an error."""
+    with pytest.raises(RuntimeError, match="Primitive cell is necessary"):
+        symmetrize_force_constants(ph_nacl_compact_fcsym.force_constants.copy())
+
+
+def test_force_constants_setter_stores_copy(ph_nacl: Phonopy):
+    """Test that the setter stores a C-contiguous copy in double precision."""
+    ph = ph_nacl.replicate()
+    fc = np.array(ph_nacl.force_constants, dtype="float32", order="F")
+    ph.force_constants = fc
+    assert ph.force_constants.dtype == np.dtype("double")
+    assert ph.force_constants.flags.c_contiguous
+    np.testing.assert_array_equal(ph.force_constants, fc)
+
+    fc = ph_nacl.force_constants.copy()
+    ph.force_constants = fc
+    assert not np.shares_memory(ph.force_constants, fc)
+
+
+def test_get_fc_index_maps(ph_nacl_compact_fcsym: Phonopy):
+    """Test that the maps read the same elements from full and compact fc."""
+    primitive = ph_nacl_compact_fcsym.primitive
+    compact_fc = ph_nacl_compact_fcsym.force_constants
+    full_fc = compact_fc_to_full_fc(primitive, compact_fc)
+    s2p_ref = np.array([primitive.p2p_map[i] for i in primitive.s2p_map])
+
+    for fc in (full_fc, compact_fc):
+        fc_p2s, fc_s2p = get_fc_index_maps(fc, primitive)
+        np.testing.assert_array_equal(fc[fc_p2s], compact_fc)
+        for j in range(len(primitive)):
+            np.testing.assert_array_equal(fc_s2p == fc_p2s[j], s2p_ref == j)

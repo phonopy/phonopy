@@ -168,14 +168,6 @@ def test_symmetrize_force_constants_by_space_group(ph_nacl: Phonopy):
     ph.symmetrize_force_constants_by_space_group()
 
 
-def test_set_force_constants_zero_with_radius(ph_nacl: Phonopy):
-    """Test running set_force_constants_zero_with_radius."""
-    ph = ph_nacl.replicate()
-    assert ph_nacl.force_constants is not None
-    ph.force_constants = ph_nacl.force_constants.copy()
-    ph.set_force_constants_zero_with_radius(5.0)
-
-
 def test_Symmetry_pointgroup(ph_tio2: Phonopy):
     """Test for point group symbol."""
     assert ph_tio2.symmetry.pointgroup_symbol == r"4/mmm"

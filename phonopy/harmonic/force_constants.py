@@ -183,6 +183,45 @@ def full_fc_to_compact_fc(
     return fc
 
 
+def get_fc_index_maps(
+    force_constants: NDArray[np.double], primitive: Primitive
+) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
+    """Return atom index maps to read full or compact force constants.
+
+    Full force constants have a row for every atom in the supercell, and compact
+    force constants have a row only for every atom in the primitive cell. With
+    the maps returned by this function, the same code reads both of them.
+
+    The row of the i-th atom in the primitive cell is fc_p2s[i]. The k-th atom
+    in the supercell is a lattice translation of the j-th atom in the primitive
+    cell when fc_s2p[k] == fc_p2s[j].
+
+    Parameters
+    ----------
+    force_constants : ndarray
+        Full or compact force constants.
+        shape=(atoms, atoms, 3, 3) or (primitive atoms, atoms, 3, 3)
+    primitive : Primitive
+        Primitive cell.
+
+    Returns
+    -------
+    fc_p2s : ndarray
+        shape=(primitive atoms,), dtype='int64'
+    fc_s2p : ndarray
+        shape=(atoms,), dtype='int64'
+
+    """
+    if force_constants.shape[0] == force_constants.shape[1]:
+        fc_p2s = np.array(primitive.p2s_map, dtype="int64")
+        fc_s2p = np.array(primitive.s2p_map, dtype="int64")
+    else:
+        p2p_map = primitive.p2p_map
+        fc_p2s = np.arange(len(primitive.p2s_map), dtype="int64")
+        fc_s2p = np.array([p2p_map[i] for i in primitive.s2p_map], dtype="int64")
+    return fc_p2s, fc_s2p
+
+
 def rearrange_force_constants_array(
     full_fc: NDArray[np.double], a: PhonopyAtoms, b: PhonopyAtoms
 ) -> tuple[NDArray[np.double], list[int]]:
@@ -258,6 +297,7 @@ def symmetrize_force_constants(
     force_constants: NDArray[np.double],
     level: int = 1,
     lang: Literal["C", "Rust"] = "Rust",
+    primitive: Primitive | None = None,
 ) -> None:
     """Symmetry force constants by translational and permutation symmetries.
 
@@ -270,11 +310,10 @@ def symmetrize_force_constants(
     Parameters
     ----------
     force_constants: ndarray
-        Force constants. Symmetrized force constants are overwritten.
+        Full or compact force constants. Symmetrized force constants are
+        overwritten.
         dtype=double
-        shape=(n_satom,n_satom,3,3)
-    primitive: Primitive
-        Primitive cell
+        shape=(n_satom,n_satom,3,3) or (n_patom,n_satom,3,3)
     level: int
         Controls the number of times the following steps repeated:
         1) Subtract drift force constants along row and column
@@ -282,27 +321,22 @@ def symmetrize_force_constants(
     lang : {"C", "Rust"}
         Backend for the symmetrization kernel. Default is "Rust".  "C"
         falls back to "Rust" when the C extension is not available.  When
-        neither backend is available, the Python implementation is used.
+        neither backend is available, the Python implementation is used
+        for full force constants.
+    primitive : Primitive, optional
+        Primitive cell. Necessary for compact force constants. Default is None.
 
     """
-    try:
-        lang = resolve_lang(lang)
-        if lang == "Rust":
-            import phonors  # type: ignore
-
-            log_dispatch(lang, "symmetrize_force_constants")
-            phonors.perm_trans_symmetrize_fc(force_constants, level)
-            return
-
-        import phonopy._phonopy as phonoc  # type: ignore
-
-        log_dispatch(lang, "symmetrize_force_constants")
-        phonoc.perm_trans_symmetrize_fc(force_constants, level)
-    except ImportError:
-        for _ in range(level):
-            set_translational_invariance(force_constants)
-            set_permutation_symmetry(force_constants)
-        set_translational_invariance(force_constants)
+    if force_constants.shape[0] == force_constants.shape[1]:
+        _symmetrize_full_force_constants(force_constants, level, lang)
+    else:
+        if primitive is None:
+            raise RuntimeError(
+                "Primitive cell is necessary to symmetrize compact force constants."
+            )
+        symmetrize_compact_force_constants(
+            force_constants, primitive, level=level, lang=lang
+        )
 
 
 def symmetrize_compact_force_constants(
@@ -639,8 +673,9 @@ def symmetrize_force_constants_by_space_group(
     force_constants: NDArray[np.double],
     lattice: NDArray[np.double],
     symmetry: Symmetry,
+    primitive: Primitive | None = None,
 ) -> None:
-    """Symmetrize full force constants in place by the space group.
+    """Symmetrize force constants in place by the space group.
 
     Operation k sends the atom pair (i, j) onto (perm[i], perm[j]), perm being
     Symmetry.atomic_permutations[k], and with it the block R Phi_ij R^T, R
@@ -651,30 +686,52 @@ def symmetrize_force_constants_by_space_group(
     R Phi R^T is computed once for each distinct rotation and added for all
     operations having it.
 
+    The operations send the rows of compact force constants onto rows that the
+    compact format does not have. Compact force constants are therefore expanded
+    to the full format for the average.
+
     Parameters
     ----------
     force_constants : ndarray
-        Full force constants, overwritten.
-        shape=(atoms, atoms, 3, 3), dtype='double', order='C'
+        Full or compact force constants, overwritten.
+        shape=(atoms, atoms, 3, 3) or (primitive atoms, atoms, 3, 3),
+        dtype='double', order='C'
     lattice : ndarray
         Basis vectors in row vectors. shape=(3, 3), dtype='double'
     symmetry : Symmetry
         Symmetry of the supercell.
+    primitive : Primitive, optional
+        Primitive cell. Necessary for compact force constants. Default is None.
 
     """
+    is_full_fc = force_constants.shape[0] == force_constants.shape[1]
+    if is_full_fc:
+        full_fc = force_constants
+    else:
+        if primitive is None:
+            raise RuntimeError(
+                "Primitive cell is necessary to symmetrize compact force constants."
+            )
+        full_fc = compact_fc_to_full_fc(primitive, force_constants)
+
     rotations = symmetry.symmetry_operations["rotations"]
     perms = symmetry.atomic_permutations
     unique_rotations, rotation_indices = np.unique(
         rotations.reshape(len(rotations), 9), axis=0, return_inverse=True
     )
     rotation_indices = rotation_indices.ravel()
-    fc = np.zeros_like(force_constants)
+    fc = np.zeros_like(full_fc)
     for i, r in enumerate(unique_rotations):
         r_cart = similarity_transformation(lattice.T, r.reshape(3, 3))
-        rotated_fc = r_cart @ force_constants @ r_cart.T
+        rotated_fc = r_cart @ full_fc @ r_cart.T
         for perm in perms[rotation_indices == i]:
             fc[np.ix_(perm, perm)] += rotated_fc
-    force_constants[:] = fc / len(rotations)
+    fc /= len(rotations)
+    if is_full_fc:
+        force_constants[:] = fc
+    else:
+        assert primitive is not None
+        force_constants[:] = fc[primitive.p2s_map]
 
 
 def set_translational_invariance(force_constants: NDArray[np.double]) -> None:
@@ -901,6 +958,34 @@ def get_harmonic_potential_energy(
         return _get_harm_pot(fc, d)
     else:
         raise RuntimeError("Array shape of displacements is wrong.")
+
+
+def _symmetrize_full_force_constants(
+    force_constants: NDArray[np.double], level: int, lang: Literal["C", "Rust"]
+) -> None:
+    """Symmetrize full force constants in place.
+
+    See symmetrize_force_constants for the parameters.
+
+    """
+    try:
+        lang = resolve_lang(lang)
+        if lang == "Rust":
+            import phonors  # type: ignore
+
+            log_dispatch(lang, "symmetrize_force_constants")
+            phonors.perm_trans_symmetrize_fc(force_constants, level)
+            return
+
+        import phonopy._phonopy as phonoc  # type: ignore
+
+        log_dispatch(lang, "symmetrize_force_constants")
+        phonoc.perm_trans_symmetrize_fc(force_constants, level)
+    except ImportError:
+        for _ in range(level):
+            set_translational_invariance(force_constants)
+            set_permutation_symmetry(force_constants)
+        set_translational_invariance(force_constants)
 
 
 def _get_rotated_forces(

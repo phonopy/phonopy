@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import typing
+import warnings
 from collections.abc import Sequence
 from typing import Literal
 
@@ -12,7 +13,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 import phonopy.cui.load_helper as load_helper
-from phonopy._lang import resolve_lang
+from phonopy._lang import LANG_C_DEPRECATION_MESSAGE, resolve_lang
 from phonopy.api_phonopy import Phonopy
 from phonopy.harmonic.dynamical_matrix import NacParams
 from phonopy.interface.phonopy_yaml import PhonopyYaml
@@ -55,6 +56,7 @@ def load(
     symprec: float = 1e-5,
     log_level: int = 0,
     lang: Literal["C", "Rust"] = "Rust",
+    is_symmetry_adapted: bool = False,  # CHANGE-AT-V5: default True
 ) -> Phonopy:
     """Create a ``Phonopy`` instance from parameters and/or input files.
 
@@ -209,8 +211,13 @@ def load(
         Backend implementation for compute-heavy kernels. ``"C"`` uses
         the existing C extension; ``"Rust"`` selects the experimental
         phonors backend. Default is ``"Rust"``.
+    is_symmetry_adapted : bool, optional
+        See ``is_symmetry_adapted`` of ``Phonopy``. Default is False.
 
     """
+    # REMOVE-AT-V5
+    if lang == "C":
+        warnings.warn(LANG_C_DEPRECATION_MESSAGE, DeprecationWarning, stacklevel=2)
     lang = resolve_lang(lang)
     if primitive_matrix is None:
         primitive_matrix = "auto"
@@ -278,18 +285,24 @@ def load(
     if log_level and _calculator is not None:
         print(f'Set "{_calculator}" mode.')
 
-    phonon = Phonopy(
-        cell,
-        smat,
-        primitive_matrix=pmat,
-        symprec=symprec,
-        is_symmetry=is_symmetry,
-        use_SNF_supercell=use_SNF_supercell,
-        calculator=_calculator,
-        log_level=log_level,
-        lang=lang,
-        site_mixture_scheme=_site_mixture_scheme,
-    )
+    with warnings.catch_warnings():
+        # REMOVE-AT-V5: lang="C" was warned above.
+        warnings.filterwarnings(
+            "ignore", message='lang="C" is deprecated', category=DeprecationWarning
+        )
+        phonon = Phonopy(
+            cell,
+            smat,
+            primitive_matrix=pmat,
+            symprec=symprec,
+            is_symmetry=is_symmetry,
+            use_SNF_supercell=use_SNF_supercell,
+            calculator=_calculator,
+            log_level=log_level,
+            lang=lang,
+            site_mixture_scheme=_site_mixture_scheme,
+            is_symmetry_adapted=is_symmetry_adapted,
+        )
 
     units = get_calculator_physical_units(_calculator)
     # NAC params

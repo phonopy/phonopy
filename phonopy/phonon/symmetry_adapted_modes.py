@@ -27,16 +27,21 @@ in doc/symmetry-adapted-modes.md and doc/phonon-irreps.md.  In short:
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TypeAlias
+from typing import Literal, TypeAlias
 
 import numpy as np
 from numpy.typing import NDArray
 
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
+    DynamicalMatrixGL,
+    DynamicalMatrixNAC,
+    DynamicalMatrixWang,
     diagonalize_dynamical_matrices,
+    get_dynamical_matrices_at_qpoints,
 )
 from phonopy.physical_units import get_physical_units
 from phonopy.structure.atoms import PhonopyAtoms
@@ -45,6 +50,7 @@ from phonopy.structure.symmetry import Symmetry
 from phonopy.utils import similarity_transformation
 
 QPOINT_TOLERANCE = 1e-5
+NAC_Q_DIRECTION_LENGTH = 0.01
 SUBSPACE_TOLERANCE = 1e-8
 CHARACTER_TOLERANCE = 1e-5
 IRREDUCIBILITY_TOLERANCE = 1e-5
@@ -207,6 +213,62 @@ class LittleGroupOperation:
         ].reshape(mat.shape)
 
 
+def get_symmetry_adapted_unavailable_reason(
+    dynamical_matrix: DynamicalMatrix,
+    primitive_symmetry: Symmetry,
+) -> Literal["nac_wang", "not_primitive"] | None:
+    """Return why diagonalize_dynamical_matrices_by_symmetry cannot be used.
+
+    Returns
+    -------
+    "nac_wang" with the NAC method of Wang, "not_primitive" for a primitive
+    cell whose symmetry operations outnumber its rotations (some operations
+    are pure translations), and None when it can be used.
+
+    """
+    num_ops = len(primitive_symmetry.symmetry_operations["rotations"])
+    num_rotations = len(primitive_symmetry.pointgroup_operations)
+    reason: Literal["nac_wang", "not_primitive"] | None = None
+    if isinstance(dynamical_matrix, DynamicalMatrixWang):
+        reason = "nac_wang"
+    elif num_ops != num_rotations:
+        reason = "not_primitive"
+    return reason
+
+
+def is_symmetry_adapted_available(
+    dynamical_matrix: DynamicalMatrix,
+    primitive_symmetry: Symmetry,
+) -> bool:
+    """Return whether diagonalize_dynamical_matrices_by_symmetry can be used.
+
+    It cannot be used with the NAC method of Wang, nor with a primitive cell
+    whose symmetry operations outnumber its rotations.  A warning is given
+    then.  See ``get_symmetry_adapted_unavailable_reason``.
+
+    """
+    reason = get_symmetry_adapted_unavailable_reason(
+        dynamical_matrix, primitive_symmetry
+    )
+    num_ops = len(primitive_symmetry.symmetry_operations["rotations"])
+    num_rotations = len(primitive_symmetry.pointgroup_operations)
+    message = None
+    if reason == "nac_wang":
+        message = (
+            "is_symmetry_adapted is not used with the NAC method of Wang. "
+            "Use the method of Gonze and Lee."
+        )
+    elif reason == "not_primitive":
+        message = (
+            "is_symmetry_adapted is not used: the primitive cell has "
+            f"{num_ops} symmetry operations for {num_rotations} rotations, "
+            "so it is not primitive."
+        )
+    if message is not None:
+        warnings.warn(message, RuntimeWarning, stacklevel=3)
+    return message is None
+
+
 def get_little_group_operations(
     qpoint: Sequence[float] | NDArray[np.double],
     primitive: PhonopyAtoms,
@@ -246,8 +308,8 @@ def get_little_group_operations(
     """
     q = np.array(qpoint, dtype="double")
     data = _get_space_group_data(primitive, primitive_symmetry)
-    is_unitary, is_antiunitary = _get_little_group_masks(
-        q[None], data, with_time_reversal
+    is_unitary, is_antiunitary = _get_little_groups_of_qpoints(
+        q[None], data.inverse_rotations, with_time_reversal
     )
     return _get_little_group_operations(q, data, is_unitary[0], is_antiunitary[0])
 
@@ -264,8 +326,8 @@ class _SpaceGroupData:
     translations : ndarray
         shape=(num_ops, 3), dtype=double
     inverse_rotations : ndarray
-        R^-1.
-        shape=(num_ops, 3, 3), dtype=double
+        R^-1, an integer matrix in crystallographic coordinates.
+        shape=(num_ops, 3, 3), dtype=int64
     rotations_cartesian : ndarray
         R_cart of LittleGroupOperation for each operation.
         shape=(num_ops, 3, 3), dtype=double
@@ -280,7 +342,7 @@ class _SpaceGroupData:
 
     rotations: NDArray[np.int64]
     translations: NDArray[np.double]
-    inverse_rotations: NDArray[np.double]
+    inverse_rotations: NDArray[np.int64]
     rotations_cartesian: NDArray[np.double]
     permutations: NDArray[np.int64]
     positions: NDArray[np.double]
@@ -318,7 +380,9 @@ def _get_space_group_data(
     return _SpaceGroupData(
         rotations=rotations,
         translations=translations,
-        inverse_rotations=np.linalg.inv(rotations),
+        inverse_rotations=np.array(
+            np.rint(np.linalg.inv(rotations)), dtype="int64", order="C"
+        ),
         rotations_cartesian=np.array(
             [similarity_transformation(lattice.T, r) for r in rotations],
             dtype="double",
@@ -328,13 +392,35 @@ def _get_space_group_data(
     )
 
 
-def _get_little_group_masks(
-    qpoints: NDArray[np.double], data: _SpaceGroupData, with_time_reversal: bool
+def _get_little_groups_of_qpoints(
+    qpoints: NDArray[np.double],
+    inverse_rotations: NDArray[np.int64],
+    with_time_reversal: bool,
+    lang: Literal["Python", "Rust"] = "Rust",
 ) -> tuple[NDArray[np.bool_], NDArray[np.bool_]]:
-    """Return which operations belong to the little group of each q-point.
+    """Return the little group of each q-point.
 
-    S belongs to it when q R^-1 - q is an integer vector, and S Theta when
-    -q R^-1 - q is.
+    The little group is given by which operations S_s = {R_s|t_s} of the
+    space group belong to it: S_s when is_unitary[i, s] is True, and
+    S_s Theta when is_antiunitary[i, s] is True.  S belongs to it when
+    q R^-1 - q is an integer vector, and S Theta when -q R^-1 - q is.  With
+    one operation for each rotation, the unitary part gives the little
+    co-group of q.  It is computed by phonors.get_little_groups_of_qpoints
+    with lang="Rust", and by NumPy with "Python".
+
+    Parameters
+    ----------
+    qpoints : ndarray
+        q-points in reduced coordinates of the reciprocal basis vectors.
+        shape=(num_qpoints, 3), dtype=double
+    inverse_rotations : ndarray
+        R_s^-1 of the operations of the space group, as
+        _SpaceGroupData.inverse_rotations.
+        shape=(num_ops, 3, 3), dtype=int64
+    with_time_reversal : bool
+        Include antiunitary operations.
+    lang : {"Python", "Rust"}, optional
+        Default is "Rust".
 
     Returns
     -------
@@ -347,19 +433,49 @@ def _get_little_group_masks(
         shape=(num_qpoints, num_ops), dtype=bool
 
     """
-    num_ops = len(data.inverse_rotations)
-    # q_dst[i, s] = qpoints[i] R_s^-1 by one matrix product
-    q_dst = (
-        qpoints @ data.inverse_rotations.transpose(1, 0, 2).reshape(3, num_ops * 3)
-    ).reshape(-1, num_ops, 3)
-    diff = q_dst - qpoints[:, None, :]
-    is_unitary = (np.abs(diff - np.rint(diff)) <= QPOINT_TOLERANCE).all(axis=2)
-    if with_time_reversal:
-        diff = -q_dst - qpoints[:, None, :]
-        is_antiunitary = (np.abs(diff - np.rint(diff)) <= QPOINT_TOLERANCE).all(axis=2)
-    else:
+    num_ops = len(inverse_rotations)
+    if lang == "Rust":
+        import phonors  # type: ignore[import-untyped]
+
+        is_unitary = np.zeros((len(qpoints), num_ops), dtype=bool)
         is_antiunitary = np.zeros_like(is_unitary)
+        phonors.get_little_groups_of_qpoints(
+            is_unitary,
+            is_antiunitary,
+            np.ascontiguousarray(qpoints, dtype="double"),
+            np.ascontiguousarray(inverse_rotations, dtype="int64"),
+            with_time_reversal,
+            QPOINT_TOLERANCE,
+        )
+    else:
+        # q_dst[i, s] = qpoints[i] R_s^-1 by one matrix product
+        q_dst = (
+            qpoints @ inverse_rotations.transpose(1, 0, 2).reshape(3, num_ops * 3)
+        ).reshape(-1, num_ops, 3)
+        diff = q_dst - qpoints[:, None, :]
+        is_unitary = (np.abs(diff - np.rint(diff)) <= QPOINT_TOLERANCE).all(axis=2)
+        if with_time_reversal:
+            diff = -q_dst - qpoints[:, None, :]
+            is_antiunitary = (np.abs(diff - np.rint(diff)) <= QPOINT_TOLERANCE).all(
+                axis=2
+            )
+        else:
+            is_antiunitary = np.zeros_like(is_unitary)
     return is_unitary, is_antiunitary
+
+
+def _get_little_group_of_nac_q_direction(
+    nac_q_direction: NDArray[np.double],
+    inverse_rotations: NDArray[np.int64],
+    with_time_reversal: bool,
+    lang: Literal["Python", "Rust"] = "Rust",
+) -> tuple[NDArray[np.bool_], NDArray[np.bool_]]:
+    """Return the little group of q -> Gamma along nac_q_direction."""
+    qpoint = nac_q_direction / np.abs(nac_q_direction).max() * NAC_Q_DIRECTION_LENGTH
+    is_unitary, is_antiunitary = _get_little_groups_of_qpoints(
+        qpoint[None], inverse_rotations, with_time_reversal, lang=lang
+    )
+    return is_unitary[0], is_antiunitary[0]
 
 
 def _has_trivial_little_group(
@@ -381,7 +497,7 @@ def _has_trivial_little_group(
     qpoints : ndarray
         shape=(num_qpoints, 3), dtype=double
     is_unitary, is_antiunitary : ndarray
-        Masks from _get_little_group_masks.
+        Little groups of the q-points given by _get_little_groups_of_qpoints.
         shape=(num_qpoints, num_ops), dtype=bool
 
     Returns
@@ -408,12 +524,13 @@ def _get_little_group_operations(
     is_unitary: NDArray[np.bool_],
     is_antiunitary: NDArray[np.bool_],
 ) -> list[LittleGroupOperation]:
-    """Return the operations of get_little_group_operations from their masks.
+    """Return the operations of the little group of qpoint.
 
-    is_unitary and is_antiunitary are the rows of _get_little_group_masks
-    for qpoint.  In the loop, sign is +1 for S and -1 for S Theta, and
-    q_dst = sign q R^-1 = q + G, so the phase is G . x_j - q_dst . t of
-    LittleGroupOperation.phases.
+    is_unitary and is_antiunitary give the little group of qpoint in the
+    form of a row of _get_little_groups_of_qpoints, and the operations are
+    those of get_little_group_operations.  In the loop, sign is +1 for S and
+    -1 for S Theta, and q_dst = sign q R^-1 = q + G, so the phase is
+    G . x_j - q_dst . t of LittleGroupOperation.phases.
 
     """
     ops = []
@@ -521,12 +638,13 @@ def _sqrtm(mat: NDArray[np.double], inv: bool = False) -> NDArray[np.double]:
 
 def _eigh(
     mats: list[NDArray[np.cdouble]],
+    lang: Literal["Python", "Rust"] = "Rust",
 ) -> list[tuple[NDArray[np.double], NDArray[np.cdouble]]]:
     """Return eigenvalues and eigenvectors of Hermitian matrices.
 
     Matrices of the same size are diagonalized together by one call of
-    ``diagonalize_dynamical_matrices``, which uses the solver of phonors when
-    it is available.  As by numpy.linalg.eigh, the eigenvalues are in
+    ``diagonalize_dynamical_matrices``, which uses the solver of phonors
+    with lang="Rust".  As by numpy.linalg.eigh, the eigenvalues are in
     ascending order and the eigenvectors are in columns.
 
     Parameters
@@ -534,6 +652,8 @@ def _eigh(
     mats : list of ndarray
         Hermitian matrices.  Each has shape=(n, n), dtype=cdouble, where n
         may differ between the matrices.
+    lang : {"Python", "Rust"}, optional
+        Passed to ``diagonalize_dynamical_matrices``.  Default is "Rust".
 
     Returns
     -------
@@ -545,7 +665,7 @@ def _eigh(
     for size in sorted({len(mat) for mat in mats}):
         indices = [i for i, mat in enumerate(mats) if len(mat) == size]
         vals, vecs = diagonalize_dynamical_matrices(
-            np.array([mats[i] for i in indices], dtype="cdouble")
+            np.array([mats[i] for i in indices], dtype="cdouble"), lang=lang
         )
         assert vecs is not None
         for i, vals_i, vecs_i in zip(indices, vals, vecs, strict=True):
@@ -1295,11 +1415,113 @@ def _get_random_hermitian_matrix(
     return (y + y.conj().T) / 2
 
 
+def _get_irreducibility_error(
+    failed_qpoints: Sequence[NDArray[np.double]] | NDArray[np.double],
+) -> RuntimeError:
+    """Return the error for q-points without irreducible subspaces."""
+    return RuntimeError(
+        "Irreducible subspaces were not found at q-points "
+        f"{[np.array(q).tolist() for q in failed_qpoints]} with "
+        f"{MAX_RANDOM_MATRICES} random matrices.  The symmetry operations may "
+        "not form a group to round-off."
+    )
+
+
+def _run_symmetry_adapted_modes_rust(
+    qpoints: NDArray[np.double],
+    dynamical_matrices: NDArray[np.cdouble],
+    is_unitary: NDArray[np.bool_],
+    is_antiunitary: NDArray[np.bool_],
+    data: _SpaceGroupData,
+) -> tuple[NDArray[np.double], NDArray[np.cdouble], NDArray[np.int64]]:
+    """Return the modes of _run_modes with align=False by phonors.
+
+    phonors.run_symmetry_adapted_modes runs steps 1-4 and 6 of the class
+    docstring of SymmetryAdaptedModes for each q-point with one matrix Y,
+    in parallel over the q-points, and reports whether the subspaces were
+    irreducible.  The retry with another Y is done here, by the rule of
+    _run_modes: the q-points whose subspaces were not irreducible are run
+    again with Y drawn with RANDOM_SEED + 1, RANDOM_SEED + 2, ..., up to
+    MAX_RANDOM_MATRICES matrices Y in all.
+
+    Parameters
+    ----------
+    qpoints : ndarray
+        shape=(num_qpoints, 3), dtype=double
+    dynamical_matrices : ndarray
+        C-type dynamical matrix at each q-point.
+        shape=(num_qpoints, num_band, num_band), dtype=cdouble
+    is_unitary, is_antiunitary : ndarray
+        Little groups of the q-points in the form of
+        _get_little_groups_of_qpoints.
+        shape=(num_qpoints, num_operations), dtype=bool
+    data : _SpaceGroupData
+        Space group of the primitive cell.
+
+    Returns
+    -------
+    eigenvalues : ndarray
+        shape=(num_qpoints, num_band), dtype=double
+    eigenvectors : ndarray
+        shape=(num_qpoints, num_band, num_band), dtype=cdouble
+    degenerate_ids : ndarray
+        shape=(num_qpoints, num_band), dtype=int64
+
+    Raises
+    ------
+    RuntimeError
+        When a subspace is not irreducible with any of the matrices Y.
+
+    """
+    import phonors  # type: ignore[import-untyped]
+
+    num_qpoints, num_band = dynamical_matrices.shape[:2]
+    eigenvalues = np.zeros((num_qpoints, num_band), dtype="double")
+    eigenvectors = np.zeros((num_qpoints, num_band, num_band), dtype="cdouble")
+    degenerate_ids = np.zeros((num_qpoints, num_band), dtype="int64")
+    remaining = np.arange(num_qpoints)
+    for attempt in range(MAX_RANDOM_MATRICES):
+        if len(remaining) == 0:
+            break
+        vals = np.zeros((len(remaining), num_band), dtype="double")
+        vecs = np.zeros((len(remaining), num_band, num_band), dtype="cdouble")
+        ids = np.zeros((len(remaining), num_band), dtype="int64")
+        is_irreducible = np.zeros(len(remaining), dtype=bool)
+        phonors.run_symmetry_adapted_modes(
+            vals,
+            vecs,
+            ids,
+            is_irreducible,
+            np.ascontiguousarray(qpoints[remaining], dtype="double"),
+            np.ascontiguousarray(dynamical_matrices[remaining], dtype="cdouble"),
+            _get_random_hermitian_matrix(num_band, RANDOM_SEED + attempt),
+            np.ascontiguousarray(is_unitary[remaining], dtype=bool),
+            np.ascontiguousarray(is_antiunitary[remaining], dtype=bool),
+            np.ascontiguousarray(data.rotations_cartesian, dtype="double"),
+            np.ascontiguousarray(data.inverse_rotations, dtype="int64"),
+            np.ascontiguousarray(data.translations, dtype="double"),
+            np.ascontiguousarray(data.permutations, dtype="int64"),
+            np.ascontiguousarray(data.positions, dtype="double"),
+            SUBSPACE_TOLERANCE,
+            CHARACTER_TOLERANCE,
+            IRREDUCIBILITY_TOLERANCE,
+        )
+        done = remaining[is_irreducible]
+        eigenvalues[done] = vals[is_irreducible]
+        eigenvectors[done] = vecs[is_irreducible]
+        degenerate_ids[done] = ids[is_irreducible]
+        remaining = remaining[~is_irreducible]
+    if len(remaining) > 0:
+        raise _get_irreducibility_error(qpoints[remaining])
+    return eigenvalues, eigenvectors, degenerate_ids
+
+
 def _run_modes(
     operations_list: list[list[LittleGroupOperation]],
     dynamical_matrices: Sequence[NDArray[np.cdouble]] | NDArray[np.cdouble],
     qpoints: Sequence[NDArray[np.double]] | NDArray[np.double],
     align: bool,
+    lang: Literal["Python", "Rust"] = "Rust",
 ) -> list[_Modes]:
     """Return the modes of SymmetryAdaptedModes at q-points computed together.
 
@@ -1330,6 +1552,8 @@ def _run_modes(
         q-points, used only in the error message.
     align : bool
         Run step 5.
+    lang : {"Python", "Rust"}, optional
+        Passed to _eigh.  Default is "Rust".
 
     Returns
     -------
@@ -1362,22 +1586,18 @@ def _run_modes(
                 operations_list[i], np.array([random_matrix, dynamical_matrices[i]])
             )
             random_matrix_syms.append(random_matrix_sym)
-        x_eigenpairs = _eigh(random_matrix_syms)
+        x_eigenpairs = _eigh(random_matrix_syms, lang=lang)
         for i, (x_vals, x_vecs) in zip(undecomposed, x_eigenpairs, strict=True):
             decompositions[i] = _get_irreducible_decomposition(
                 operations_list[i], num_unitaries[i], x_vals, x_vecs
             )
     failed_qpoints = [
-        np.array(q).tolist()
+        q
         for q, decomposition in zip(qpoints, decompositions, strict=True)
         if decomposition is None
     ]
     if failed_qpoints:
-        raise RuntimeError(
-            f"Irreducible subspaces were not found at q-points {failed_qpoints} "
-            f"with {MAX_RANDOM_MATRICES} random matrices.  The symmetry "
-            "operations may not form a group to round-off."
-        )
+        raise _get_irreducibility_error(failed_qpoints)
 
     # Step 4
     irrep_types_list = []
@@ -1392,7 +1612,7 @@ def _run_modes(
         irrep_types_list.append(irrep_types)
         bases_list.append(bases)
         blocks_list.append([basis.conj().T @ kept_dm_sym @ basis for basis in bases])
-    eigenpairs = _eigh([block for blocks in blocks_list for block in blocks])
+    eigenpairs = _eigh([block for blocks in blocks_list for block in blocks], lang=lang)
 
     # Rest of step 4 and steps 5 and 6
     modes_list = []
@@ -1420,6 +1640,8 @@ def diagonalize_dynamical_matrices_by_symmetry(
     primitive: PhonopyAtoms,
     primitive_symmetry: Symmetry,
     with_time_reversal: bool = True,
+    nac_q_direction: Sequence[float] | NDArray[np.double] | None = None,
+    lang: Literal["Python", "Rust"] = "Rust",
 ) -> tuple[NDArray[np.double], NDArray[np.cdouble], NDArray[np.int64]]:
     """Diagonalize dynamical matrices and give the degenerate sets by symmetry.
 
@@ -1432,7 +1654,9 @@ def diagonalize_dynamical_matrices_by_symmetry(
     of SymmetryAdaptedModes are run for all of them together, and the
     eigenvalues, eigenvectors and sets are those of SymmetryAdaptedModes,
     i.e., of D_sym of step 1.  Bands of different sets are told apart also
-    when their eigenvalues agree to round-off.
+    when their eigenvalues agree to round-off.  The steps are run by
+    phonors.run_symmetry_adapted_modes with lang="Rust", and by
+    _run_modes with "Python".
 
     Parameters
     ----------
@@ -1450,6 +1674,21 @@ def diagonalize_dynamical_matrices_by_symmetry(
         Symmetry of the primitive cell.
     with_time_reversal : bool, optional
         Include antiunitary operations.  Default is True.
+    nac_q_direction : array_like or None, optional
+        q-point direction d from Gamma-point in fractional coordinates of
+        reciprocal basis vectors, with which the dynamical matrices at
+        Gamma were built by DynamicalMatrixNAC.  At the q-points equivalent
+        to Gamma, i.e., whose distance from the nearest reciprocal lattice
+        point in Cartesian coordinates is below
+        DynamicalMatrixNAC.Q_DIRECTION_TOLERANCE, the little group is that
+        of q -> Gamma along d: S with d R^-1 = d, and S Theta with
+        d R^-1 = -d.  This includes q = G, where the NAC term along d is
+        also added.  A direction shorter than that tolerance is ignored,
+        as by DynamicalMatrixNAC.  Default is None.
+        shape=(3,)
+    lang : {"Python", "Rust"}, optional
+        With "Python", phonors is not used, and the steps and the
+        eigensolver run in Python and NumPy.  Default is "Rust".
 
     Returns
     -------
@@ -1472,9 +1711,28 @@ def diagonalize_dynamical_matrices_by_symmetry(
             "number of bands."
         )
     data = _get_space_group_data(primitive, primitive_symmetry)
-    is_unitary, is_antiunitary = _get_little_group_masks(
-        _qpoints, data, with_time_reversal
+    is_unitary, is_antiunitary = _get_little_groups_of_qpoints(
+        _qpoints, data.inverse_rotations, with_time_reversal, lang=lang
     )
+    reciprocal_lattice = np.linalg.inv(primitive.cell)
+    tolerance = DynamicalMatrixNAC.Q_DIRECTION_TOLERANCE
+    if (
+        nac_q_direction is not None
+        and np.linalg.norm(reciprocal_lattice @ nac_q_direction) >= tolerance
+    ):
+        qpoints_from_gamma = _qpoints - np.rint(_qpoints)
+        at_gamma = (
+            np.linalg.norm(qpoints_from_gamma @ reciprocal_lattice.T, axis=1)
+            < tolerance
+        )
+        is_unitary[at_gamma], is_antiunitary[at_gamma] = (
+            _get_little_group_of_nac_q_direction(
+                np.array(nac_q_direction, dtype="double"),
+                data.inverse_rotations,
+                with_time_reversal,
+                lang=lang,
+            )
+        )
     is_trivial = _has_trivial_little_group(_qpoints, data, is_unitary, is_antiunitary)
     trivial = np.flatnonzero(is_trivial)
     nontrivial = np.flatnonzero(~is_trivial)
@@ -1483,11 +1741,26 @@ def diagonalize_dynamical_matrices_by_symmetry(
     eigenvectors = np.zeros((len(_qpoints), num_band, num_band), dtype="cdouble")
     degenerate_ids = np.tile(np.arange(num_band, dtype="int64"), (len(_qpoints), 1))
     if len(trivial) > 0:
-        vals, vecs = diagonalize_dynamical_matrices(dynamical_matrices[trivial])
+        vals, vecs = diagonalize_dynamical_matrices(
+            dynamical_matrices[trivial], lang=lang
+        )
         assert vecs is not None
         eigenvalues[trivial] = vals
         eigenvectors[trivial] = vecs
-    if len(nontrivial) > 0:
+    use_rust = lang == "Rust"
+    if len(nontrivial) > 0 and use_rust:
+        (
+            eigenvalues[nontrivial],
+            eigenvectors[nontrivial],
+            degenerate_ids[nontrivial],
+        ) = _run_symmetry_adapted_modes_rust(
+            _qpoints[nontrivial],
+            dynamical_matrices[nontrivial],
+            is_unitary[nontrivial],
+            is_antiunitary[nontrivial],
+            data,
+        )
+    elif len(nontrivial) > 0:
         operations_list = [
             _get_little_group_operations(
                 _qpoints[i], data, is_unitary[i], is_antiunitary[i]
@@ -1499,6 +1772,7 @@ def diagonalize_dynamical_matrices_by_symmetry(
             dynamical_matrices[nontrivial],
             _qpoints[nontrivial],
             align=False,
+            lang=lang,
         )
         for i, modes in zip(nontrivial, modes_list, strict=True):
             eigenvalues[i] = modes.eigenvalues
@@ -1506,3 +1780,70 @@ def diagonalize_dynamical_matrices_by_symmetry(
             for band_set in modes.degenerate_sets:
                 degenerate_ids[i, band_set] = band_set[0]
     return eigenvalues, eigenvectors, degenerate_ids
+
+
+def get_phonons_at_qpoints_by_symmetry(
+    dm: DynamicalMatrix | DynamicalMatrixWang | DynamicalMatrixGL,
+    qpoints: NDArray[np.double],
+    frequency_factor_to_THz: float,
+    primitive_symmetry: Symmetry,
+    nac_q_direction: NDArray[np.double] | None = None,
+    lang: Literal["C", "Rust"] | None = None,
+) -> tuple[NDArray[np.double], NDArray[np.cdouble], NDArray[np.int64]]:
+    """Return frequencies, eigenvectors and degenerate ids at q-points.
+
+    Counterpart of ``get_phonons_at_qpoints``.  The dynamical matrices built
+    by ``get_dynamical_matrices_at_qpoints`` are diagonalized by
+    ``diagonalize_dynamical_matrices_by_symmetry`` with time reversal, and
+    the eigenvalues are converted to frequencies by sqrt(|eigenvalue|) *
+    sign(eigenvalue) * frequency_factor_to_THz.
+
+    Parameters
+    ----------
+    dm : DynamicalMatrix
+        DynamicalMatrix instance of the primitive cell ``dm.primitive``.
+    qpoints : ndarray
+        q-points in reduced coordinates.  shape=(n_qpoints, 3)
+    frequency_factor_to_THz : float
+        Factor that converts sqrt of eigenvalues to frequencies in THz.
+    primitive_symmetry : Symmetry
+        Symmetry of ``dm.primitive``.
+    nac_q_direction : ndarray, optional
+        Passed to both ``get_dynamical_matrices_at_qpoints`` and
+        ``diagonalize_dynamical_matrices_by_symmetry``.  Default is None.
+    lang : {"C", "Rust"}, optional
+        Backend of building the dynamical matrices; ``dm.lang`` when None
+        (default).  They are diagonalized by phonors, as there is no C
+        implementation.
+
+    Returns
+    -------
+    frequencies : ndarray
+        Frequencies in THz.  Imaginary frequencies are given as negative
+        values.  shape=(n_qpoints, num_band), dtype='double'
+    eigenvectors : ndarray
+        Eigenvectors in columns.
+        shape=(n_qpoints, num_band, num_band), dtype='cdouble'
+    degenerate_ids : ndarray
+        Each band has the smallest band index of its set.
+        shape=(n_qpoints, num_band), dtype='int64'
+
+    """
+    dynamical_matrices = get_dynamical_matrices_at_qpoints(
+        dm, qpoints, nac_q_direction=nac_q_direction, lang=lang
+    )
+    eigenvalues, eigenvectors, degenerate_ids = (
+        diagonalize_dynamical_matrices_by_symmetry(
+            dynamical_matrices,
+            qpoints,
+            dm.primitive,
+            primitive_symmetry,
+            with_time_reversal=True,
+            nac_q_direction=nac_q_direction,
+            lang="Rust",
+        )
+    )
+    frequencies = (
+        np.sqrt(np.abs(eigenvalues)) * np.sign(eigenvalues) * frequency_factor_to_THz
+    )
+    return frequencies, eigenvectors, degenerate_ids

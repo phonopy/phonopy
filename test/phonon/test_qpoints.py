@@ -13,8 +13,12 @@ import h5py
 import numpy as np
 import pytest
 
+import phonopy
 from phonopy import Phonopy
+from phonopy.phonon.qpoints import QpointsPhonon
 from phonopy.physical_units import get_physical_units
+
+cwd = pathlib.Path(__file__).parent.parent
 
 
 def test_Qpoints(ph_nacl_nofcsym: Phonopy):
@@ -125,3 +129,90 @@ def test_qpoints_write_hdf5(
 
 def _check_no_files():
     assert not list(pathlib.Path(".").iterdir())
+
+
+@pytest.mark.parametrize(
+    "nac_q_direction,gamma_acoustic_set_sizes,gamma_optical_ids",
+    [(None, [3], [3, 3, 3]), ([1, 0, 0], [1, 2], [3, 3, 5])],
+)
+def test_QpointsPhonon_is_symmetry_adapted(
+    ph_nacl: Phonopy, nac_q_direction, gamma_acoustic_set_sizes, gamma_optical_ids
+):
+    """Test QpointsPhonon with is_symmetry_adapted.
+
+    The frequencies agree with those without it, and at Gamma the sets
+    follow the NAC direction: TO and LO modes are split with it, and so are
+    the acoustic modes.  For the acoustic modes only the sizes of the sets
+    are compared, because their frequencies at Gamma are zero to round-off
+    and the order of the sets depends on it.
+
+    """
+    ph = ph_nacl
+    qpoints = [[0, 0, 0], [0.1, 0.1, 0.1], [0.5, 0.5, 0.5], [0.2, 0.3, 0]]
+    kwargs = {
+        "nac_q_direction": nac_q_direction,
+        "with_eigenvectors": True,
+        "factor": ph.unit_conversion_factor,
+    }
+    qpoints_phonon = QpointsPhonon(
+        qpoints,
+        ph.dynamical_matrix,
+        primitive_symmetry=ph.primitive_symmetry,
+        is_symmetry_adapted=True,
+        **kwargs,
+    )
+    qpoints_phonon_ref = QpointsPhonon(qpoints, ph.dynamical_matrix, **kwargs)
+    assert qpoints_phonon_ref.degenerate_ids is None
+    np.testing.assert_allclose(
+        qpoints_phonon.frequencies, qpoints_phonon_ref.frequencies, atol=1e-6
+    )
+    ids = qpoints_phonon.degenerate_ids
+    assert ids is not None
+    acoustic_ids = ids[0][:3]
+    assert (
+        sorted(np.count_nonzero(acoustic_ids == i) for i in np.unique(acoustic_ids))
+        == gamma_acoustic_set_sizes
+    )
+    np.testing.assert_array_equal(ids[0][3:], gamma_optical_ids)
+    for freqs_q, ids_q in zip(qpoints_phonon.frequencies, ids, strict=True):
+        np.testing.assert_allclose(freqs_q, freqs_q[ids_q], atol=1e-5)
+
+
+def test_QpointsPhonon_is_symmetry_adapted_wang(ph_nacl_wang: Phonopy):
+    """Test that is_symmetry_adapted is not used with the NAC method of Wang."""
+    ph = ph_nacl_wang
+    with pytest.warns(RuntimeWarning, match="NAC method of Wang"):
+        qpoints_phonon = QpointsPhonon(
+            [[0.1, 0.1, 0.1]],
+            ph.dynamical_matrix,
+            primitive_symmetry=ph.primitive_symmetry,
+            is_symmetry_adapted=True,
+        )
+    assert qpoints_phonon.degenerate_ids is None
+
+
+def test_QpointsPhonon_is_symmetry_adapted_without_primitive_symmetry(
+    ph_nacl: Phonopy,
+):
+    """Test that is_symmetry_adapted needs primitive_symmetry."""
+    with pytest.raises(ValueError, match="primitive_symmetry"):
+        QpointsPhonon(
+            [[0.1, 0.1, 0.1]], ph_nacl.dynamical_matrix, is_symmetry_adapted=True
+        )
+
+
+def test_Phonopy_run_qpoints_is_symmetry_adapted():
+    """Test that run_qpoints uses is_symmetry_adapted of Phonopy."""
+    ph = phonopy.load(
+        cwd / "phonopy_disp_NaCl.yaml",
+        force_sets_filename=cwd / "FORCE_SETS_NaCl",
+        born_filename=cwd / "BORN_NaCl",
+        is_compact_fc=False,
+        is_symmetry_adapted=True,
+        log_level=0,
+    )
+    ph.run_qpoints([[0, 0, 0], [0.1, 0.1, 0.1]])
+    assert ph.qpoints is not None
+    ids = ph.qpoints.degenerate_ids
+    assert ids is not None
+    np.testing.assert_array_equal(ids[0], [0, 0, 0, 3, 3, 3])

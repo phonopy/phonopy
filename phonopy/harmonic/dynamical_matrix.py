@@ -11,8 +11,9 @@ from typing import Literal, TypedDict
 import numpy as np
 from numpy.typing import NDArray
 
-from phonopy._lang import have_phonors, log_dispatch, resolve_lang
+from phonopy._lang import log_dispatch, resolve_lang
 from phonopy.harmonic.dynmat_to_fc import DynmatToForceConstants
+from phonopy.harmonic.force_constants import get_fc_index_maps
 from phonopy.structure.atoms import PhonopyAtoms
 from phonopy.structure.brillouin_zone import BrillouinZone
 from phonopy.structure.cells import (
@@ -287,22 +288,16 @@ class DynamicalMatrix:
         num_atom = len(self._pcell)
         dm = np.zeros((3 * num_atom, 3 * num_atom), dtype="cdouble", order="C")
         mass = self.normalization_masses
-        if fc.shape[0] == fc.shape[1]:
-            is_compact_fc = False
-        else:
-            is_compact_fc = True
+        fc_p2s, fc_s2p = get_fc_index_maps(fc, self._pcell)
 
-        for i, s_i in enumerate(self._pcell.p2s_map):
-            if is_compact_fc:
-                fc_elem = fc[i]
-            else:
-                fc_elem = fc[s_i]
-            for j, s_j in enumerate(self._pcell.p2s_map):
+        for i, fc_i in enumerate(fc_p2s):
+            fc_elem = fc[fc_i]
+            for j, fc_j in enumerate(fc_p2s):
                 sqrt_mm = np.sqrt(mass[i] * mass[j])
                 dm_local = np.zeros((3, 3), dtype="cdouble", order="C")
                 # Sum in lattice points
                 for k in range(len(self._scell)):
-                    if s_j == self._s2p_map[k]:
+                    if fc_j == fc_s2p[k]:
                         m, adrs = multi[k][i]
                         svecs_at = svecs[adrs : adrs + m]
                         phase = []
@@ -1357,7 +1352,7 @@ def get_dynamical_matrices_at_qpoints_py(
 def diagonalize_dynamical_matrices(
     dynmat: NDArray[np.cdouble],
     with_eigenvectors: bool = True,
-    lang: Literal["C", "Rust"] | None = None,
+    lang: Literal["C", "Python", "Rust"] = "Rust",  # REMOVE-AT-V5 "C"
 ) -> tuple[NDArray[np.double], NDArray[np.cdouble] | None]:
     """Diagonalize a batch of Hermitian dynamical matrices.
 
@@ -1368,9 +1363,9 @@ def diagonalize_dynamical_matrices(
     The ``sqrt`` / sign / unit conversion to phonon frequencies is left to
     the caller.
 
-    When ``phonors`` is available the batched Rust kernel
-    ``phonors.eigvalsh_batch`` is used (single-threaded per matrix, parallel
-    over q-points); otherwise NumPy is used.
+    With lang="Rust", the batched Rust kernel ``phonors.eigvalsh_batch``
+    is used (single-threaded per matrix, parallel over q-points);
+    otherwise NumPy is used.
 
     Parameters
     ----------
@@ -1379,11 +1374,11 @@ def diagonalize_dynamical_matrices(
         shape=(n_qpoints, num_band, num_band), dtype='cdouble', order='C'
     with_eigenvectors : bool, optional
         Return eigenvectors in addition to eigenvalues. Default is True.
-    lang : {"C", "Rust"}, optional
-        Backend override.  ``"Rust"`` selects ``phonors.eigvalsh_batch``
-        (falling back to NumPy when ``phonors`` is absent); ``"C"`` forces
-        the NumPy path.  When None (default), the Rust kernel is used if
-        ``phonors`` is importable.
+    lang : {"C", "Python", "Rust"}, optional
+        ``"Rust"`` selects ``phonors.eigvalsh_batch`` and ``"Python"``
+        the NumPy path.  ``"C"`` also selects the NumPy path, as there is
+        no C implementation; it is kept for compatibility.  Default is
+        ``"Rust"``.
 
     Returns
     -------
@@ -1394,8 +1389,7 @@ def diagonalize_dynamical_matrices(
         when ``with_eigenvectors`` is True; otherwise None.
 
     """
-    use_rust = have_phonors() if lang != "C" else False
-    if use_rust:
+    if lang == "Rust":
         return _diagonalize_dynamical_matrices_rust(dynmat, with_eigenvectors)
     return _diagonalize_dynamical_matrices_np(dynmat, with_eigenvectors)
 
@@ -1592,7 +1586,7 @@ def _prepare_dynmat_qpoints_args(
         is_nac_q_zero = False
         _nac_q_direction = np.array(nac_q_direction, dtype="double")
 
-    p2s, s2p = _get_fc_elements_mapping(dm, fc)
+    p2s, s2p = get_fc_index_maps(fc, dm.primitive)
 
     return _DynmatQpointsArgs(
         qpoints=_qpoints,
@@ -1660,22 +1654,6 @@ def _extract_params(
         nac_factor,
         dielectric,
     )
-
-
-def _get_fc_elements_mapping(
-    dm: DynamicalMatrix, fc: NDArray[np.double]
-) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
-    p2s_map = dm.primitive.p2s_map
-    s2p_map = dm.primitive.s2p_map
-    if fc.shape[0] == fc.shape[1]:  # full fc
-        return np.array(p2s_map, dtype="int64"), np.array(s2p_map, dtype="int64")
-    else:  # compact fc
-        primitive = dm.primitive
-        p2p_map = primitive.p2p_map
-        s2pp_map = np.array(
-            [p2p_map[s2p_map[i]] for i in range(len(s2p_map))], dtype="int64"
-        )
-        return np.arange(len(p2s_map), dtype="int64"), s2pp_map
 
 
 def _get_G_list(lattice: NDArray[np.double], G_cutoff: float) -> NDArray[np.double]:
