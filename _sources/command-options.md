@@ -22,7 +22,7 @@ Some of command-line options are equivalent to respective setting tags:
 - `--band-points` (`BAND_POINTS`) [{ref}`band_points_tag`]
 - `--cutoff-freq` (`CUTOFF_FREQUENCY`) [{ref}`cutoff_frequency_tags`]
 - `-c`, `--cell` (`CELL_FILENAME`) [{ref}`cell_filename_tag`]
-- `-d` (`CREATE_DISPLACEMENTS = .TRUE.`) [{ref}`create_displacements_tag`]
+- `-d`, `--displacement` (`CREATE_DISPLACEMENTS = .TRUE.`) [{ref}`create_displacements_tag`]
 - `--dim` (`DIM`) [{ref}`dimension_tag`]
 - `--dos` (`DOS = .TRUE.`) [{ref}`dos_tag`]
 - `--eigvecs`, `--eigenvectors` (`EIGENVECTORS = .TRUE.`)
@@ -38,7 +38,7 @@ Some of command-line options are equivalent to respective setting tags:
 - `--fits-debye-model` (`DEBYE_MODEL = .TRUE.`) [{ref}`debye_model_tag`]
 - `--fmax` (`FMAX`) [{ref}`FMAX <dos_fmin_fmax_tags>`]
 - `--fmin` (`FMIN`) [{ref}`FMIN <dos_fmin_fmax_tags>`]
-- `--fpitch` (`FPITCH`) [{ref}`FPITCH <dos_fmin_fmax_tags>`]
+- `--fpitch`, `--freq-pitch` (`FPITCH`) [{ref}`FPITCH <dos_fmin_fmax_tags>`]
 - `--full-fc` (`FULL_FORCE_CONSTANTS`) [{ref}`full_force_constants_tag`]
 - `--gc`, `--gamma_center` (`GAMMA_CENTER`) [{ref}`gamma_center_tag`]
 - `--gv`, `--group_velocity` (`GROUP_VELOCITY = .TRUE.`)
@@ -46,9 +46,6 @@ Some of command-line options are equivalent to respective setting tags:
 - `--gv-delta-q` (`GV_DELTA_Q`) [{ref}`gv_delta_q_tag`]
 - `--hdf5` (`HDF5 = .TRUE.`) [{ref}`hdf5_tag`]
 - `--irreps` (`IRREPS`) [{ref}`irreps_tag`]
-- `--irreps-symmetry-adapted` (`IRREPS_SYMMETRY_ADAPTED = .TRUE.`),
-  `--no-irreps-symmetry-adapted` (`IRREPS_SYMMETRY_ADAPTED = .FALSE.`)
-  [{ref}`irreps_symmetry_adapted_tag`]
 - `--include-fc` (`INCLUDE_FC = .TRUE.`) [{ref}`include_fc_tag`]
 - `--include-fs` (`INCLUDE_FS = .TRUE.`) [{ref}`include_fs_tag`]
 - `--include-disp` (`INCLUDE_DISP = .TRUE.`) [{ref}`include_disp_tag`]
@@ -59,7 +56,7 @@ Some of command-line options are equivalent to respective setting tags:
 - `--moment` (`MOMENT = .TRUE.`) [{ref}`MOMENT <dos_moment_tag>`]
 - `--moment_order` (`MOMENT_ORDER`) [{ref}`MOMENT_ORDER <dos_moment_tag>`]
 - `--mesh-format` (`MESH_FORMAT`) [{ref}`mesh_format_tag`]
-- `--mp`, `--mesh` (`MP` or `MESH`) [{ref}`MESH <mesh_tag>`]
+- `--mesh` (`MESH`) [{ref}`MESH <mesh_tag>`]
 - `--nac` (`NAC = .TRUE.`) [{ref}`nac_tag`]
 - `--nac-method` (`NAC_METHOD`) [{ref}`nac_method_tag`]
 - `--noreadfc` (`READ_FORCE_CONSTANTS = .FALSE.`) [{ref}`read_force_constants_tag`]
@@ -83,6 +80,9 @@ Some of command-line options are equivalent to respective setting tags:
 - `--show-irreps` (`SHOW_IRREPS`) [{ref}`show_irreps_tag`]
 - `--sigma` (`SIGMA`) [{ref}`sigma_tag`]
 - `--symfc` (`FC_CALCULATOR = SYMFC`) [{ref}`fc_calculator_symfc_tag`]
+- `--symmetry-adapted` (`SYMMETRY_ADAPTED = .TRUE.`),
+  `--no-symmetry-adapted` (`SYMMETRY_ADAPTED = .FALSE.`)
+  [{ref}`symmetry_adapted_tag`]
 - `-t` (`TPROP = .TRUE.`) [{ref}`thermal_properties_tag`]
 - `--td` (`TDISP = .TRUE.`) [{ref}`thermal_displacements_tag`]
 - `--tdm` (`TDISPMAT = .TRUE.`) [{ref}`thermal_displacement_matrices_tag`]
@@ -91,6 +91,7 @@ Some of command-line options are equivalent to respective setting tags:
 - `--tmax` (`TMAX`) [{ref}`TMAX <thermal_property_temperatures>`]
 - `--tolerance` (`SYMMETRY_TOLERANCE`) [{ref}`tolerance_tag`]
 - `--tstep` (`TSTEP`) [{ref}`TSTEP <thermal_property_temperatures>`]
+- `--v5` (`V5 = .TRUE.`) [{ref}`v5_tag`]
 - `--writedm` (`WRITEDM = .TRUE.`) [{ref}`writedm_tag`]
 - `--writefc` (`WRITE_FORCE_CONSTANTS = .TRUE.`) [{ref}`write_force_constants_tag`]
 - `--writefc-format` (`WRITEFC_FORMAT`) [{ref}`WRITEFC_FORMAT <fc_format_tag>`]

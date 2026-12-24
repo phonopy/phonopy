@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Symmetry-adapted phonon modes &#8212; Phonopy v.4.14.0</title>
+    <title>Symmetry-adapted phonon modes &#8212; Phonopy v.4.15.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
+    <script src="_static/documentation_options.js?v=3a38f8e6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
     <link rel="prev" title="Temperature dependent force constants using pypolymlp and symfc" href="polymlp-sscha.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.14" />
+  <meta name="docsearch:version" content="4.15" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -181,7 +181,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.14.0</p>
+    <p class="title logo__title">Phonopy v.4.15.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -475,9 +475,9 @@ the bands are instead grouped by how close their frequencies are, for example by
 putting bands whose frequencies differ by less than a tolerance in one group,
 the three modes are in one group.</p>
 <p>The module is used by the irreducible-representation calculation when the
-<code class="docutils literal notranslate"><span class="pre">IRREPS_SYMMETRY_ADAPTED</span></code> tag (<a class="reference internal" href="setting-tags.html#irreps-symmetry-adapted-tag"><span class="std std-ref">IRREPS_SYMMETRY_ADAPTED</span></a>) is <code class="docutils literal notranslate"><span class="pre">.TRUE.</span></code>,
-the <code class="docutils literal notranslate"><span class="pre">--irreps-symmetry-adapted</span></code> option is given, or <code class="docutils literal notranslate"><span class="pre">Phonopy.run_irreps</span></code> is
-called with <code class="docutils literal notranslate"><span class="pre">symmetry_adapted=True</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code> tag (<a class="reference internal" href="setting-tags.html#irreps-symmetry-adapted-tag"><span class="std std-ref">SYMMETRY_ADAPTED with IRREPS</span></a>) is <code class="docutils literal notranslate"><span class="pre">.TRUE.</span></code>, the
+<code class="docutils literal notranslate"><span class="pre">--symmetry-adapted</span></code> option is given, or <code class="docutils literal notranslate"><span class="pre">is_symmetry_adapted=True</span></code> is passed to
+<code class="docutils literal notranslate"><span class="pre">Phonopy</span></code>.</p>
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">#</a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">example/ZnO</span></code>, the following script prints the band indices of each

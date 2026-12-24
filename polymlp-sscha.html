@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Temperature dependent force constants using pypolymlp and symfc &#8212; Phonopy v.4.14.0</title>
+    <title>Temperature dependent force constants using pypolymlp and symfc &#8212; Phonopy v.4.15.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
+    <script src="_static/documentation_options.js?v=3a38f8e6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -414,7 +414,7 @@ window.runMermaid = runMermaid;</script>
     <link rel="prev" title="Random displacements" href="random-displacements.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.14" />
+  <meta name="docsearch:version" content="4.15" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -539,7 +539,7 @@ window.runMermaid = runMermaid;</script>
   
   
   
-    <p class="title logo__title">Phonopy v.4.14.0</p>
+    <p class="title logo__title">Phonopy v.4.15.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -1624,7 +1624,7 @@ temperature the run was made at:</p>
 </pre></div>
 </div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">phonopy-load</span></code> reads <code class="docutils literal notranslate"><span class="pre">force_constants.hdf5</span></code> from the directory it runs in, and
+<p><code class="docutils literal notranslate"><span class="pre">phonopy</span></code> reads <code class="docutils literal notranslate"><span class="pre">force_constants.hdf5</span></code> from the directory it runs in, and
 takes it over the force constants it would otherwise fit from a displacement-
 force dataset. So the cell can be given as <code class="docutils literal notranslate"><span class="pre">train/merged.yaml</span></code>, whose dataset
 is left unused, and the SSCHA force constants are the ones the phonons come
@@ -1742,11 +1742,11 @@ ten reports 0.016 meV for no extra sampling.</p>
 <p>The SSCHA force constants differ from the harmonic ones, and their band
 structures show by how much:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span><span class="c1"># in sscha-300K, beside the force_constants.hdf5 of Script 4</span>
-%<span class="w"> </span>phonopy-load<span class="w"> </span>../train/merged.yaml<span class="w"> </span>--band<span class="w"> </span>auto<span class="w"> </span>--band-points<span class="w"> </span><span class="m">101</span>
+%<span class="w"> </span>phonopy<span class="w"> </span>../train/merged.yaml<span class="w"> </span>--band<span class="w"> </span>auto<span class="w"> </span>--band-points<span class="w"> </span><span class="m">101</span>
 %<span class="w"> </span>mv<span class="w"> </span>band.yaml<span class="w"> </span>band-sscha.yaml
 
 %<span class="w"> </span><span class="c1"># in the directory of step 1</span>
-%<span class="w"> </span>phonopy-load<span class="w"> </span>phonopy_params.yaml<span class="w"> </span>--band<span class="w"> </span>auto<span class="w"> </span>--band-points<span class="w"> </span><span class="m">101</span>
+%<span class="w"> </span>phonopy<span class="w"> </span>phonopy_params.yaml<span class="w"> </span>--band<span class="w"> </span>auto<span class="w"> </span>--band-points<span class="w"> </span><span class="m">101</span>
 %<span class="w"> </span>mv<span class="w"> </span>band.yaml<span class="w"> </span>band-harmonic.yaml
 
 %<span class="w"> </span>phonopy-bandplot<span class="w"> </span>band-harmonic.yaml<span class="w"> </span>sscha-300K/band-sscha.yaml<span class="w"> </span>--legend

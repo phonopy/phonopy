@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Migrating toward phonopy v5 &#8212; Phonopy v.4.14.0</title>
+    <title>Migrating toward phonopy v5 &#8212; Phonopy v.4.15.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
+    <script src="_static/documentation_options.js?v=3a38f8e6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
     <link rel="prev" title="Migrating from phonopy v3 to v4" href="migration-v4.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.14" />
+  <meta name="docsearch:version" content="4.15" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -181,7 +181,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.14.0</p>
+    <p class="title logo__title">Phonopy v.4.15.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -421,24 +421,29 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#result-accessors-get-dict-to-result-object-properties">Result accessors: <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code> to result-object properties</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-methods-get-dict">Deprecated methods: <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-band-structure">Example: band structure</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-thermal-properties">Example: thermal properties</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#single-q-one-off-evaluators-use-run-qpoints">Single-q one-off evaluators: use <code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-deprecated-analysis-methods">Other deprecated analysis methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-methods-for-one-q-point-use-run-qpoints">Deprecated methods for one q-point: use <code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-deprecated-methods-and-parameters-of-phonopy">Other deprecated methods and parameters of <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-class-phonopyqha-to-run-qha">Deprecated class: <code class="docutils literal notranslate"><span class="pre">PhonopyQHA</span></code> to <code class="docutils literal notranslate"><span class="pre">run_qha</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-utility-method">Deprecated utility method</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-parameter-group-velocity-delta-q">Deprecated parameter: <code class="docutils literal notranslate"><span class="pre">group_velocity_delta_q</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-parameter-hermitianize-dynamical-matrix">Deprecated parameter: <code class="docutils literal notranslate"><span class="pre">hermitianize_dynamical_matrix</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-command-option-names-with-underscores">Deprecated: command option names with underscores</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-command-options">Deprecated command options</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-command-phonopy-load">Deprecated command: <code class="docutils literal notranslate"><span class="pre">phonopy-load</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#migration-v5-c-extension">Deprecated: the C extension</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moved-modules-electronic-states-and-free-energies">Moved modules: electronic states and free energies</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-functions-electronic-free-energies-as-tuples">Deprecated functions: electronic free energies as tuples</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#removed-the-factor-argument">Removed: the <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-deprecated-functions-and-parameters">Other deprecated functions and parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#removed-in-v4-2-0-the-factor-argument">Removed in v4.2.0: the <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changed-default-acoustic-modes-at-gamma-in-the-thermal-properties">Changed default: acoustic modes at Gamma in the thermal properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changed-default-averaged-tetrahedra-for-the-electronic-free-energy">Changed default: averaged tetrahedra for the electronic free energy</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surfacing-the-warnings-in-existing-code">Surfacing the warnings in existing code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changed-default-degenerate-bands-found-by-symmetry">Changed default: degenerate bands found by symmetry</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#getting-all-the-v5-0-defaults-now">Getting all the v5.0 defaults now</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finding-deprecated-calls-in-existing-code">Finding deprecated calls in existing code</a></li>
 </ul>
             </nav>
         </div>
@@ -452,61 +457,66 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="migration-v5">
 <span id="migrating-toward-phonopy-v5"></span><h1>Migrating toward phonopy v5<a class="headerlink" href="#migration-v5" title="Link to this heading">#</a></h1>
-<p>Phonopy is moving to a model where each analysis returns a
-self-contained <em>result object</em> and the <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> instance holds only
-the calculation inputs (cells, symmetry, force constants, NAC
-parameters). See <a class="reference internal" href="development.html#development"><span class="std std-ref">Development</span></a> for the architectural background
-and the deprecation policy.</p>
-<p>As part of this migration, a group of legacy <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> methods has
-been deprecated. They still work in the v4.x series but emit
-<code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>. Most of them are scheduled for removal in v5.0.
-The <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code> methods and the <code class="docutils literal notranslate"><span class="pre">PhonopyQHA</span></code> class are kept until
-v6.0. This page lists each deprecated method and its replacement so
-that existing scripts can be updated ahead of the removal.</p>
-<p>The replacements are available now: every <code class="docutils literal notranslate"><span class="pre">run_*</span></code> method returns its
-result object, and the corresponding property on <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> exposes the
-same object. You can migrate today on v4.x without waiting for v5.0.</p>
+<p>Phonopy v5.0 will change parts of the Python API, the commands and some
+default values. This page lists the planned changes, so that scripts
+and calculations can be updated on v4.x before v5.0 is released. The
+changes are of two kinds:</p>
+<ul class="simple">
+<li><p>Deprecated features. They still work in v4.x and give a warning. Most
+of them will be removed in v5.0. The <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code> methods and the
+<code class="docutils literal notranslate"><span class="pre">PhonopyQHA</span></code> class will be removed in v6.0.</p></li>
+<li><p>Changed defaults. Some options that are off in v4.x will be on in
+v5.0. The section of each option says how to get the v5.0 result now
+and how to keep the v4.x result.</p></li>
+</ul>
+<p>Many of the deprecated <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> methods are replaced by result
+objects. Each analysis returns a self-contained result object, and the
+<code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> instance holds only the inputs of the calculation (cells,
+symmetry, force constants, NAC parameters). Every <code class="docutils literal notranslate"><span class="pre">run_*</span></code> method
+already returns its result object in v4.x, and the property of
+<code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> with the same name gives the same object. The background and
+the deprecation policy are described in <a class="reference internal" href="development.html#development"><span class="std std-ref">Development</span></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>v5.0 has not been released yet. This page is provisional: the set of
-deprecated methods, their recommended replacements, and the removal
-timing may still change before v5.0. The replacement APIs are already
-available in v4.x and are intended to be stable, but some of their
-method and attribute names may still be adjusted before v5.0. Treat
-the v5.0 removal schedule as a plan rather than a guarantee, and always
-check the <a class="reference internal" href="changelog.html#changelog"><span class="std std-ref">Change Log</span></a> of the version you upgrade to for the final
-names and list.</p>
+<p>v5.0 has not been released yet, and the plans on this page can still
+change before the release. Check the <a class="reference internal" href="changelog.html#changelog"><span class="std std-ref">Change Log</span></a> of the version
+you upgrade to for the final list.</p>
 </div>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#result-accessors-get-dict-to-result-object-properties" id="id1">Result accessors: <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code> to result-object properties</a></p>
+<li><p><a class="reference internal" href="#deprecated-methods-get-dict" id="id1">Deprecated methods: <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code></a></p>
 <ul>
 <li><p><a class="reference internal" href="#example-band-structure" id="id2">Example: band structure</a></p></li>
 <li><p><a class="reference internal" href="#example-thermal-properties" id="id3">Example: thermal properties</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#single-q-one-off-evaluators-use-run-qpoints" id="id4">Single-q one-off evaluators: use <code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code></a></p></li>
-<li><p><a class="reference internal" href="#other-deprecated-analysis-methods" id="id5">Other deprecated analysis methods</a></p></li>
+<li><p><a class="reference internal" href="#deprecated-methods-for-one-q-point-use-run-qpoints" id="id4">Deprecated methods for one q-point: use <code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code></a></p></li>
+<li><p><a class="reference internal" href="#other-deprecated-methods-and-parameters-of-phonopy" id="id5">Other deprecated methods and parameters of <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code></a></p></li>
 <li><p><a class="reference internal" href="#deprecated-class-phonopyqha-to-run-qha" id="id6">Deprecated class: <code class="docutils literal notranslate"><span class="pre">PhonopyQHA</span></code> to <code class="docutils literal notranslate"><span class="pre">run_qha</span></code></a></p></li>
 <li><p><a class="reference internal" href="#deprecated-utility-method" id="id7">Deprecated utility method</a></p></li>
 <li><p><a class="reference internal" href="#deprecated-parameter-group-velocity-delta-q" id="id8">Deprecated parameter: <code class="docutils literal notranslate"><span class="pre">group_velocity_delta_q</span></code></a></p></li>
 <li><p><a class="reference internal" href="#deprecated-parameter-hermitianize-dynamical-matrix" id="id9">Deprecated parameter: <code class="docutils literal notranslate"><span class="pre">hermitianize_dynamical_matrix</span></code></a></p></li>
-<li><p><a class="reference internal" href="#deprecated-command-option-names-with-underscores" id="id10">Deprecated: command option names with underscores</a></p></li>
-<li><p><a class="reference internal" href="#moved-modules-electronic-states-and-free-energies" id="id11">Moved modules: electronic states and free energies</a></p></li>
-<li><p><a class="reference internal" href="#deprecated-functions-electronic-free-energies-as-tuples" id="id12">Deprecated functions: electronic free energies as tuples</a></p></li>
-<li><p><a class="reference internal" href="#removed-the-factor-argument" id="id13">Removed: the <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument</a></p></li>
-<li><p><a class="reference internal" href="#changed-default-acoustic-modes-at-gamma-in-the-thermal-properties" id="id14">Changed default: acoustic modes at Gamma in the thermal properties</a></p></li>
-<li><p><a class="reference internal" href="#changed-default-averaged-tetrahedra-for-the-electronic-free-energy" id="id15">Changed default: averaged tetrahedra for the electronic free energy</a></p></li>
-<li><p><a class="reference internal" href="#surfacing-the-warnings-in-existing-code" id="id16">Surfacing the warnings in existing code</a></p></li>
+<li><p><a class="reference internal" href="#deprecated-command-options" id="id10">Deprecated command options</a></p></li>
+<li><p><a class="reference internal" href="#deprecated-command-phonopy-load" id="id11">Deprecated command: <code class="docutils literal notranslate"><span class="pre">phonopy-load</span></code></a></p></li>
+<li><p><a class="reference internal" href="#migration-v5-c-extension" id="id12">Deprecated: the C extension</a></p></li>
+<li><p><a class="reference internal" href="#moved-modules-electronic-states-and-free-energies" id="id13">Moved modules: electronic states and free energies</a></p></li>
+<li><p><a class="reference internal" href="#deprecated-functions-electronic-free-energies-as-tuples" id="id14">Deprecated functions: electronic free energies as tuples</a></p></li>
+<li><p><a class="reference internal" href="#other-deprecated-functions-and-parameters" id="id15">Other deprecated functions and parameters</a></p></li>
+<li><p><a class="reference internal" href="#removed-in-v4-2-0-the-factor-argument" id="id16">Removed in v4.2.0: the <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument</a></p></li>
+<li><p><a class="reference internal" href="#changed-default-acoustic-modes-at-gamma-in-the-thermal-properties" id="id17">Changed default: acoustic modes at Gamma in the thermal properties</a></p></li>
+<li><p><a class="reference internal" href="#changed-default-averaged-tetrahedra-for-the-electronic-free-energy" id="id18">Changed default: averaged tetrahedra for the electronic free energy</a></p></li>
+<li><p><a class="reference internal" href="#changed-default-degenerate-bands-found-by-symmetry" id="id19">Changed default: degenerate bands found by symmetry</a></p></li>
+<li><p><a class="reference internal" href="#getting-all-the-v5-0-defaults-now" id="id20">Getting all the v5.0 defaults now</a></p></li>
+<li><p><a class="reference internal" href="#finding-deprecated-calls-in-existing-code" id="id21">Finding deprecated calls in existing code</a></p></li>
 </ul>
 </nav>
-<section id="result-accessors-get-dict-to-result-object-properties">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">Result accessors: <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code> to result-object properties</a><a class="headerlink" href="#result-accessors-get-dict-to-result-object-properties" title="Link to this heading">#</a></h2>
-<p>Each <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code> method returned a plain dictionary. The
-replacement is the result object returned by the matching <code class="docutils literal notranslate"><span class="pre">run_*</span></code>
-method (also reachable through the property of the same name); its
-attributes replace the former dict keys. These methods are kept until
-v6.0.</p>
+<section id="deprecated-methods-get-dict">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Deprecated methods: <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code></a><a class="headerlink" href="#deprecated-methods-get-dict" title="Link to this heading">#</a></h2>
+<p>Each <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code> method returns a dictionary. The replacement is the
+result object that the matching <code class="docutils literal notranslate"><span class="pre">run_*</span></code> method returns, which the
+property of the same name also gives. The attributes of the result
+object replace the keys of the dictionary. These methods will be
+removed in v6.0.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Deprecated method</p></th>
@@ -572,10 +582,11 @@ v6.0.</p>
 </div>
 </section>
 </section>
-<section id="single-q-one-off-evaluators-use-run-qpoints">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">Single-q one-off evaluators: use <code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code></a><a class="headerlink" href="#single-q-one-off-evaluators-use-run-qpoints" title="Link to this heading">#</a></h2>
-<p>The single-q convenience methods are replaced by <code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code>, which
-returns a <code class="docutils literal notranslate"><span class="pre">QpointsPhonon</span></code> result object indexed by q-point.</p>
+<section id="deprecated-methods-for-one-q-point-use-run-qpoints">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Deprecated methods for one q-point: use <code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code></a><a class="headerlink" href="#deprecated-methods-for-one-q-point-use-run-qpoints" title="Link to this heading">#</a></h2>
+<p>The methods that calculate the phonons at one q-point are replaced by
+<code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code>. It returns a <code class="docutils literal notranslate"><span class="pre">QpointsPhonon</span></code> result object, whose arrays
+are indexed by q-point.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Deprecated method</p></th>
@@ -607,11 +618,11 @@ returns a <code class="docutils literal notranslate"><span class="pre">QpointsPh
 </pre></div>
 </div>
 </section>
-<section id="other-deprecated-analysis-methods">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Other deprecated analysis methods</a><a class="headerlink" href="#other-deprecated-analysis-methods" title="Link to this heading">#</a></h2>
+<section id="other-deprecated-methods-and-parameters-of-phonopy">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Other deprecated methods and parameters of <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code></a><a class="headerlink" href="#other-deprecated-methods-and-parameters-of-phonopy" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Deprecated method</p></th>
+<tr class="row-odd"><th class="head"><p>Deprecated</p></th>
 <th class="head"><p>Replacement</p></th>
 </tr>
 </thead>
@@ -635,10 +646,22 @@ returns a <code class="docutils literal notranslate"><span class="pre">QpointsPh
 <td><p><code class="docutils literal notranslate"><span class="pre">total_dos.debye_frequency</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">set_Debye_frequency()</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">run_total_dos()</span></code>, then <code class="docutils literal notranslate"><span class="pre">total_dos.run_debye_frequency(num_atoms)</span></code> and read <code class="docutils literal notranslate"><span class="pre">total_dos.debye_frequency</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">run_total_dos()</span></code>, then <code class="docutils literal notranslate"><span class="pre">total_dos.run_debye_frequency()</span></code> and read <code class="docutils literal notranslate"><span class="pre">total_dos.debye_frequency</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">produce_force_constants(forces=...)</span></code></p></td>
 <td><p>set the <code class="docutils literal notranslate"><span class="pre">forces</span></code> setter, then call <code class="docutils literal notranslate"><span class="pre">produce_force_constants()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run_modulations(...,</span> <span class="pre">delta_q=...)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">run_modulations(...,</span> <span class="pre">degeneracy_lifting_direction=...)</span></code>, in reduced coordinates of the reciprocal lattice</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">generate_displacements(...,</span> <span class="pre">is_trigonal=...)</span></code></p></td>
+<td><p>none; the parameter was for development</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run_irreps(...,</span> <span class="pre">symmetry_adapted=...)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">is_symmetry_adapted</span></code> of <code class="docutils literal notranslate"><span class="pre">Phonopy(...)</span></code> or <code class="docutils literal notranslate"><span class="pre">phonopy.load(...)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">set_force_constants_zero_with_radius(cutoff_radius)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phonopy.harmonic.force_constants.cutoff_force_constants</span></code>, then set the <code class="docutils literal notranslate"><span class="pre">force_constants</span></code> setter</p></td>
 </tr>
 </tbody>
 </table>
@@ -752,9 +775,9 @@ on the legacy implementation until a successor is provided.</p>
 </table>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">copy()</span></code> and <code class="docutils literal notranslate"><span class="pre">replicate()</span></code> both build a new instance from the same
-init parameters; neither carries over internal state such as force
-constants or NAC parameters. <code class="docutils literal notranslate"><span class="pre">copy()</span></code> is deprecated already in v4.x to
-extend the notice period.</p>
+init parameters. The force constants, the NAC parameters and the other
+internal state are not copied to the new instance by either method.
+<code class="docutils literal notranslate"><span class="pre">copy()</span></code> is deprecated already in v4.x to extend the notice period.</p>
 </section>
 <section id="deprecated-parameter-group-velocity-delta-q">
 <h2><a class="toc-backref" href="#id8" role="doc-backlink">Deprecated parameter: <code class="docutils literal notranslate"><span class="pre">group_velocity_delta_q</span></code></a><a class="headerlink" href="#deprecated-parameter-group-velocity-delta-q" title="Link to this heading">#</a></h2>
@@ -791,15 +814,94 @@ obtain the dynamical matrix without Hermitianization, pass
 <code class="docutils literal notranslate"><span class="pre">hermitianize=False</span></code> to
 <code class="docutils literal notranslate"><span class="pre">phonopy.harmonic.dynamical_matrix.get_dynamical_matrix</span></code>.</p>
 </section>
-<section id="deprecated-command-option-names-with-underscores">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">Deprecated: command option names with underscores</a><a class="headerlink" href="#deprecated-command-option-names-with-underscores" title="Link to this heading">#</a></h2>
+<section id="deprecated-command-options">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">Deprecated command options</a><a class="headerlink" href="#deprecated-command-options" title="Link to this heading">#</a></h2>
 <p>Command option names are written with dashes, for example
 <code class="docutils literal notranslate"><span class="pre">--band-points</span></code>. Option names with underscores, such as <code class="docutils literal notranslate"><span class="pre">--band_points</span></code>,
 are still accepted with a warning in v4.x, and will not be accepted in
 v5.0. Setting tags such as <code class="docutils literal notranslate"><span class="pre">BAND_POINTS</span></code> are not affected.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">--trigonal</span></code> option and the <code class="docutils literal notranslate"><span class="pre">TRIGONAL</span></code> tag were for development.
+They will be removed in v5.0, and there is no replacement.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">--rust</span></code> option does nothing in v4.x, because the Rust backend is
+the default. It will be removed in v5.0. Remove it from the command.</p>
+<p>The following names of options and tags will be removed in v5.0. Each
+works the same as the name in the right column, which stays:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Deprecated</p></th>
+<th class="head"><p>Use instead</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MP</span></code> tag, <code class="docutils literal notranslate"><span class="pre">--mp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MESH</span></code> tag, <code class="docutils literal notranslate"><span class="pre">--mesh</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--amin</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--amplitude</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--temperature</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--rd-temperature</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">--mp</span></code> option of the <code class="docutils literal notranslate"><span class="pre">phonopy-gruneisen</span></code> command is also deprecated.
+Use <code class="docutils literal notranslate"><span class="pre">--mesh</span></code> instead.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">BAND_INDICES</span></code> tag and the <code class="docutils literal notranslate"><span class="pre">--band-indices</span></code> (<code class="docutils literal notranslate"><span class="pre">--bi</span></code>) option will be
+removed in v5.0. They select the bands that are included in the thermal
+properties. To select bands, use the <code class="docutils literal notranslate"><span class="pre">band_indices</span></code> parameter of
+<code class="docutils literal notranslate"><span class="pre">Phonopy.run_thermal_properties</span></code> in Python. The band indices start at 0
+there, and at 1 in <code class="docutils literal notranslate"><span class="pre">BAND_INDICES</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ph</span><span class="o">.</span><span class="n">run_thermal_properties</span><span class="p">(</span><span class="n">band_indices</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]])</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">CUTOFF_RADIUS</span></code> tag and the <code class="docutils literal notranslate"><span class="pre">--cutoff-radius</span></code> option will be removed
+in v5.0. They set the force constants between atoms farther apart than
+the given distance to zero. To do the same in Python, use
+<code class="docutils literal notranslate"><span class="pre">cutoff_force_constants</span></code>, which changes the given array, and assign the
+array to <code class="docutils literal notranslate"><span class="pre">Phonopy.force_constants</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.harmonic.force_constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">cutoff_force_constants</span>
+
+<span class="n">fc</span> <span class="o">=</span> <span class="n">ph</span><span class="o">.</span><span class="n">force_constants</span>
+<span class="n">cutoff_force_constants</span><span class="p">(</span><span class="n">fc</span><span class="p">,</span> <span class="n">ph</span><span class="o">.</span><span class="n">supercell</span><span class="p">,</span> <span class="n">ph</span><span class="o">.</span><span class="n">primitive</span><span class="p">,</span> <span class="n">cutoff_radius</span><span class="p">)</span>
+<span class="n">ph</span><span class="o">.</span><span class="n">force_constants</span> <span class="o">=</span> <span class="n">fc</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">IRREPS_SYMMETRY_ADAPTED</span></code> tag and the <code class="docutils literal notranslate"><span class="pre">--irreps-symmetry-adapted</span></code>
+option will be removed in v5.0. Use the <code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code> tag or the
+<code class="docutils literal notranslate"><span class="pre">--symmetry-adapted</span></code> option instead. They find the degenerate bands by
+symmetry in the other phonon calculations too, see
+<a class="reference internal" href="setting-tags.html#symmetry-adapted-tag"><span class="std std-ref">SYMMETRY_ADAPTED</span></a>.</p>
+<p>In v4.x, the <code class="docutils literal notranslate"><span class="pre">phonopy</span></code> command prints a warning for each of these names.</p>
+</section>
+<section id="deprecated-command-phonopy-load">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">Deprecated command: <code class="docutils literal notranslate"><span class="pre">phonopy-load</span></code></a><a class="headerlink" href="#deprecated-command-phonopy-load" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">phonopy-load</span></code> command runs the same calculation as <code class="docutils literal notranslate"><span class="pre">phonopy</span></code>, and
+prints a warning that it is deprecated. In v5.0, <code class="docutils literal notranslate"><span class="pre">phonopy-load</span></code> will
+only print that it was removed, and stop with exit status 1. Run
+<code class="docutils literal notranslate"><span class="pre">phonopy</span></code> with the same arguments instead:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>phonopy<span class="w"> </span>phonopy_params.yaml<span class="w"> </span>--band<span class="w"> </span>auto
+</pre></div>
+</div>
+</section>
+<section id="migration-v5-c-extension">
+<span id="deprecated-the-c-extension"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Deprecated: the C extension</a><a class="headerlink" href="#migration-v5-c-extension" title="Link to this heading">#</a></h2>
+<p>Since v4, the computations of phonopy run in <code class="docutils literal notranslate"><span class="pre">phonors</span></code>, the Rust
+backend. The C extension of phonopy is kept as a legacy backend, which
+is built only by hand. The C extension will be removed in v5.0, together
+with the ways to select it:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> of <code class="docutils literal notranslate"><span class="pre">Phonopy(...)</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy.load(...)</span></code>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code> option and the <code class="docutils literal notranslate"><span class="pre">USE_LEGACY_BACKEND</span></code> tag.</p></li>
+</ul>
+<p>In v4.x, <code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> gives a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>, and the <code class="docutils literal notranslate"><span class="pre">phonopy</span></code>
+command prints a warning for <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code> and <code class="docutils literal notranslate"><span class="pre">USE_LEGACY_BACKEND</span></code>.
+Remove them to use the Rust backend, which is the default. The functions
+and classes of the lower-level modules that take <code class="docutils literal notranslate"><span class="pre">lang</span></code> will not accept
+<code class="docutils literal notranslate"><span class="pre">&quot;C&quot;</span></code> in v5.0 either. They give no warning in v4.x.</p>
 </section>
 <section id="moved-modules-electronic-states-and-free-energies">
-<h2><a class="toc-backref" href="#id11" role="doc-backlink">Moved modules: electronic states and free energies</a><a class="headerlink" href="#moved-modules-electronic-states-and-free-energies" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id13" role="doc-backlink">Moved modules: electronic states and free energies</a><a class="headerlink" href="#moved-modules-electronic-states-and-free-energies" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Deprecated module</p></th>
@@ -824,7 +926,7 @@ they are imported. v5.0 removes them. <code class="docutils literal notranslate"
 is removed with them; use <code class="docutils literal notranslate"><span class="pre">compute_thermal_properties_by_kpoint_sum</span></code>.</p>
 </section>
 <section id="deprecated-functions-electronic-free-energies-as-tuples">
-<h2><a class="toc-backref" href="#id12" role="doc-backlink">Deprecated functions: electronic free energies as tuples</a><a class="headerlink" href="#deprecated-functions-electronic-free-energies-as-tuples" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">Deprecated functions: electronic free energies as tuples</a><a class="headerlink" href="#deprecated-functions-electronic-free-energies-as-tuples" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Deprecated function</p></th>
@@ -873,12 +975,102 @@ the band sum itself.</p></li>
 </pre></div>
 </div>
 </section>
-<section id="removed-the-factor-argument">
-<h2><a class="toc-backref" href="#id13" role="doc-backlink">Removed: the <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument</a><a class="headerlink" href="#removed-the-factor-argument" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument of <code class="docutils literal notranslate"><span class="pre">Phonopy(...)</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy.load(...)</span></code> has
-already been removed (it raised an error in recent v4.x). Set the
-frequency unit conversion factor through the <code class="docutils literal notranslate"><span class="pre">unit_conversion_factor</span></code>
-setter instead.</p>
+<section id="other-deprecated-functions-and-parameters">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">Other deprecated functions and parameters</a><a class="headerlink" href="#other-deprecated-functions-and-parameters" title="Link to this heading">#</a></h2>
+<p>These functions, parameters and modules are used mainly by code that
+builds on the modules of phonopy. They will be removed in v5.0.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Deprecated</p></th>
+<th class="head"><p>Replacement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">phonopy.units</span></code> (module)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phonopy.physical_units.get_physical_units()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">phonopy.structure.atoms.Atoms</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PhonopyAtoms</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">symbol_map</span></code>, <code class="docutils literal notranslate"><span class="pre">atom_data</span></code> and <code class="docutils literal notranslate"><span class="pre">isotope_data</span></code> of <code class="docutils literal notranslate"><span class="pre">phonopy.structure.atoms</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phonopy.structure.atomic_data.get_atomic_data()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">phonopy.structure.cells.isclose(a,</span> <span class="pre">b,</span> <span class="pre">with_arbitrary_order=True)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phonopy.structure.cells.get_atom_order(a,</span> <span class="pre">b)</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CalculatorPhysicalUnits</span></code> used as a dictionary (<code class="docutils literal notranslate"><span class="pre">[]</span></code>, <code class="docutils literal notranslate"><span class="pre">get</span></code>, <code class="docutils literal notranslate"><span class="pre">keys</span></code>, <code class="docutils literal notranslate"><span class="pre">items</span></code>)</p></td>
+<td><p>the attributes of <code class="docutils literal notranslate"><span class="pre">CalculatorPhysicalUnits</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>a dictionary given as <code class="docutils literal notranslate"><span class="pre">physical_units</span></code> of <code class="docutils literal notranslate"><span class="pre">PhonopyYaml</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">CalculatorPhysicalUnits</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">phonopy.interface.calculator.get_default_physical_units</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phonopy.interface.calculator.get_calculator_physical_units</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">natom</span></code> given as a positional argument of <code class="docutils literal notranslate"><span class="pre">phonopy.file_IO.parse_FORCE_SETS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">parse_FORCE_SETS(natom=...)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">to_type2</span></code> of <code class="docutils literal notranslate"><span class="pre">parse_FORCE_SETS</span></code> and <code class="docutils literal notranslate"><span class="pre">parse_FORCE_SETS_from_strings</span></code> in <code class="docutils literal notranslate"><span class="pre">phonopy.file_IO</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phonopy.structure.dataset.get_displacements_and_forces</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">keyword</span></code> of <code class="docutils literal notranslate"><span class="pre">phonopy.file_IO.is_file_phonopy_yaml</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">yaml_dict_keys</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">is_vasp5=False</span></code> of <code class="docutils literal notranslate"><span class="pre">phonopy.interface.vasp.get_vasp_structure_lines</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">is_vasp4=True</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">direct=False</span></code> of <code class="docutils literal notranslate"><span class="pre">phonopy.interface.vasp.get_vasp_structure_lines</span></code></p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynamicalMatrix.is_nac()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">isinstance(dynamical_matrix,</span> <span class="pre">DynamicalMatrixNAC)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">phonopy.harmonic.dynmat_to_fc.ph2fc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Phonopy.ph2ph</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dynamical_matrices</span></code>, <code class="docutils literal notranslate"><span class="pre">commensurate_points</span></code>, <code class="docutils literal notranslate"><span class="pre">eigenvalues</span></code> and <code class="docutils literal notranslate"><span class="pre">eigenvectors</span></code> of <code class="docutils literal notranslate"><span class="pre">DynmatToForceConstants(...)</span></code></p></td>
+<td><p>the attributes <code class="docutils literal notranslate"><span class="pre">dynamical_matrices</span></code> and <code class="docutils literal notranslate"><span class="pre">commensurate_points</span></code>, and the method <code class="docutils literal notranslate"><span class="pre">create_dynamical_matrices</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_force_constants</span></code>, <code class="docutils literal notranslate"><span class="pre">get_commensurate_points</span></code>, <code class="docutils literal notranslate"><span class="pre">get_dynamical_matrices</span></code> and <code class="docutils literal notranslate"><span class="pre">set_dynamical_matrices</span></code> of <code class="docutils literal notranslate"><span class="pre">DynmatToForceConstants</span></code></p></td>
+<td><p>the attributes <code class="docutils literal notranslate"><span class="pre">force_constants</span></code>, <code class="docutils literal notranslate"><span class="pre">commensurate_points</span></code> and <code class="docutils literal notranslate"><span class="pre">dynamical_matrices</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">phonopy.harmonic.force_constants.set_tensor_symmetry_PJ</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">symmetrize_force_constants_by_space_group</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">phonopy.phonon.grid.get_mock_symmetry_dataset</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GridMatrix.grid_symmetry_dataset</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">phonopy.phonon.tetrahedron_method.get_tetrahedra_relative_grid_address</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_tetrahedra_relative_gr_grid_address</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">phonopy.phonon.random_displacements.bose_einstein_dist</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phonopy.phonon.thermal_properties.bose_einstein_dist</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">t_min</span></code>, <code class="docutils literal notranslate"><span class="pre">t_max</span></code> and <code class="docutils literal notranslate"><span class="pre">t_step</span></code> of <code class="docutils literal notranslate"><span class="pre">ThermalProperties.run</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ThermalProperties.set_temperature_range</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perturbation</span></code> of <code class="docutils literal notranslate"><span class="pre">GroupVelocity.run</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">degeneracy_lifting_direction</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rotations_cartesian</span></code> and <code class="docutils literal notranslate"><span class="pre">reciprocal_operations</span></code> of <code class="docutils literal notranslate"><span class="pre">VelocityMatrix(...)</span></code></p></td>
+<td><p>project the group velocities by <code class="docutils literal notranslate"><span class="pre">phonopy.phonon.group_velocity.get_little_group_projector</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perturbation</span></code> and <code class="docutils literal notranslate"><span class="pre">degeneracy_lifting_direction</span></code> of <code class="docutils literal notranslate"><span class="pre">VelocityMatrix.run</span></code></p></td>
+<td><p>give <code class="docutils literal notranslate"><span class="pre">frequencies</span></code> and <code class="docutils literal notranslate"><span class="pre">eigenvectors</span></code> in the basis of choice</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VelocityMatrix.group_velocities</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GroupVelocity</span></code>, or the diagonal of <code class="docutils literal notranslate"><span class="pre">velocity_matrices</span></code> projected by <code class="docutils literal notranslate"><span class="pre">get_little_group_projector</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="removed-in-v4-2-0-the-factor-argument">
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">Removed in v4.2.0: the <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument</a><a class="headerlink" href="#removed-in-v4-2-0-the-factor-argument" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument of <code class="docutils literal notranslate"><span class="pre">Phonopy(...)</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy.load(...)</span></code> was
+removed in v4.2.0, and giving it raises a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. Set the
+frequency unit conversion factor by the <code class="docutils literal notranslate"><span class="pre">unit_conversion_factor</span></code> setter
+instead.</p>
 <p><strong>Removed:</strong></p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ph</span> <span class="o">=</span> <span class="n">Phonopy</span><span class="p">(</span><span class="n">unitcell</span><span class="p">,</span> <span class="n">supercell_matrix</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mf">521.471</span><span class="p">)</span>
 </pre></div>
@@ -890,13 +1082,13 @@ setter instead.</p>
 </div>
 </section>
 <section id="changed-default-acoustic-modes-at-gamma-in-the-thermal-properties">
-<h2><a class="toc-backref" href="#id14" role="doc-backlink">Changed default: acoustic modes at Gamma in the thermal properties</a><a class="headerlink" href="#changed-default-acoustic-modes-at-gamma-in-the-thermal-properties" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id17" role="doc-backlink">Changed default: acoustic modes at Gamma in the thermal properties</a><a class="headerlink" href="#changed-default-acoustic-modes-at-gamma-in-the-thermal-properties" title="Link to this heading">#</a></h2>
 <p>The frequencies of the three acoustic modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> should be
 zero, but phonopy computes them as small numbers of either sign. With
-the default <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> of 0, a mode with a small positive
-frequency enters the sums of the thermal properties and a mode with a
-small negative one does not. The thermal properties therefore depend on
-these small values.</p>
+<code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span> <span class="pre">=</span> <span class="pre">0</span></code>, a mode with a small positive frequency enters
+the sums of the thermal properties and a mode with a small negative one
+does not. The thermal properties then depend on these small values. This
+was the default up to v4.14.0.</p>
 <p>The option <code class="docutils literal notranslate"><span class="pre">exclude_gamma_acoustic</span></code> removes the three acoustic modes at
 <span class="math notranslate nohighlight">\(\Gamma\)</span> from the free energy, the entropy, the heat capacity and
 the zero-point energy. It is described under
@@ -904,8 +1096,14 @@ the zero-point energy. It is described under
 by default in v4.x for <code class="docutils literal notranslate"><span class="pre">phonopy</span> <span class="pre">-t</span></code>, <code class="docutils literal notranslate"><span class="pre">Phonopy.run_thermal_properties</span></code>
 and <code class="docutils literal notranslate"><span class="pre">run_qha</span></code>, and will be on by default in v5.0. <code class="docutils literal notranslate"><span class="pre">phonopy-mlpsscha</span></code>
 and <code class="docutils literal notranslate"><span class="pre">phonopy-anisotropic-qha</span></code> have it on already.</p>
-<p>Tests that compare thermal properties with reference values made by
-v4.x will need new reference values, or the option turned off.</p>
+<p>The default <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> follows this option. It is 0.01 THz with
+the option off and 0 with the option on. With the defaults, the acoustic
+modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> therefore stay out of the sums both before and
+after v5.0. The result with the defaults changes at v5.0 only when a
+mode other than these has a frequency between 0 and 0.01 THz, or when an
+acoustic frequency at <span class="math notranslate nohighlight">\(\Gamma\)</span> is larger than 0.01 THz. Reference
+values made by v4.14.0 or earlier with the defaults can differ from both,
+because the default <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> was 0 then.</p>
 <p>To get the v5.0 result now, add <code class="docutils literal notranslate"><span class="pre">--exclude-gamma-acoustic</span></code> to the
 command, or <code class="docutils literal notranslate"><span class="pre">EXCLUDE_GAMMA_ACOUSTIC</span> <span class="pre">=</span> <span class="pre">.TRUE.</span></code> to the configuration
 file:</p>
@@ -924,14 +1122,24 @@ displacement matrices: <code class="docutils literal notranslate"><span class="p
 v4.x for them too, and will be on by default in v5.0. With the
 default <code class="docutils literal notranslate"><span class="pre">FMIN</span></code> of 0, an acoustic mode at <span class="math notranslate nohighlight">\(\Gamma\)</span> with a small
 positive frequency enters these sums and makes the result meaningless.
-The warning described above is not printed for them.</p>
+phonopy prints a similar warning for them.</p>
 <p>A calculation that sets <code class="docutils literal notranslate"><span class="pre">FMIN</span></code> to a small value, such as 0.01 THz,
 already leaves out the acoustic modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> when their
 frequencies are smaller than <code class="docutils literal notranslate"><span class="pre">FMIN</span></code>. The option on gives the same result
 for such a calculation.</p>
+<p>The same option applies to the random displacements at a temperature:
+<code class="docutils literal notranslate"><span class="pre">phonopy</span> <span class="pre">--rd</span> <span class="pre">N</span> <span class="pre">--rd-temperature</span> <span class="pre">T</span></code>, <code class="docutils literal notranslate"><span class="pre">Phonopy.generate_displacements</span></code>
+with <code class="docutils literal notranslate"><span class="pre">temperature</span></code>, and <code class="docutils literal notranslate"><span class="pre">Phonopy.init_random_displacements</span></code>. It is off
+by default in v4.x for them too, and will be on by default in v5.0. The
+default <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> follows the option as above. With the option
+off, the default of 0.01 THz leaves out the acoustic modes at
+<span class="math notranslate nohighlight">\(\Gamma\)</span>. With the option on, the default is 0, and an imaginary
+mode with a small absolute frequency is given a large amplitude. To keep
+the v4.x result after v5.0, use <code class="docutils literal notranslate"><span class="pre">--no-exclude-gamma-acoustic</span></code>, or set
+<code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> to 0.01.</p>
 </section>
 <section id="changed-default-averaged-tetrahedra-for-the-electronic-free-energy">
-<h2><a class="toc-backref" href="#id15" role="doc-backlink">Changed default: averaged tetrahedra for the electronic free energy</a><a class="headerlink" href="#changed-default-averaged-tetrahedra-for-the-electronic-free-energy" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id18" role="doc-backlink">Changed default: averaged tetrahedra for the electronic free energy</a><a class="headerlink" href="#changed-default-averaged-tetrahedra-for-the-electronic-free-energy" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">phonopy-vasp-efe</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy-anisotropic-qha</span></code> integrate the
 electronic free energy F_el by the linear tetrahedron method. The
 method cuts each cell of the k-point grid into tetrahedra along one of
@@ -950,26 +1158,99 @@ command:</p>
 </pre></div>
 </div>
 <p>From Python, pass <code class="docutils literal notranslate"><span class="pre">symmetrize_tetrahedra=True</span></code> to
-<code class="docutils literal notranslate"><span class="pre">phonopy.electron.tetrahedron.compute_thermal_properties_by_tetrahedron</span></code> or
-to <code class="docutils literal notranslate"><span class="pre">run_qha</span></code>. To
-keep the v4.x result after v5.0, use <code class="docutils literal notranslate"><span class="pre">--no-symmetrize-tetrahedra</span></code> or
-<code class="docutils literal notranslate"><span class="pre">symmetrize_tetrahedra=False</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">phonopy.electron.tetrahedron.compute_thermal_properties_by_tetrahedron</span></code>
+or to <code class="docutils literal notranslate"><span class="pre">run_qha</span></code>. To keep the v4.x result after v5.0, use
+<code class="docutils literal notranslate"><span class="pre">--no-symmetrize-tetrahedra</span></code> or <code class="docutils literal notranslate"><span class="pre">symmetrize_tetrahedra=False</span></code>.</p>
 </section>
-<section id="surfacing-the-warnings-in-existing-code">
-<h2><a class="toc-backref" href="#id16" role="doc-backlink">Surfacing the warnings in existing code</a><a class="headerlink" href="#surfacing-the-warnings-in-existing-code" title="Link to this heading">#</a></h2>
-<p>Python hides <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> by default in many contexts. To see
-which deprecated calls a script makes before they are removed, run it
-with warnings made visible:</p>
+<section id="changed-default-degenerate-bands-found-by-symmetry">
+<h2><a class="toc-backref" href="#id19" role="doc-backlink">Changed default: degenerate bands found by symmetry</a><a class="headerlink" href="#changed-default-degenerate-bands-found-by-symmetry" title="Link to this heading">#</a></h2>
+<p>Bands that are degenerate by symmetry should have the same frequency,
+but phonopy computes their frequencies with small numerical
+differences. The eigenvectors of such a degenerate set are those that
+the eigenvalue solver happens to return.</p>
+<p>The option <code class="docutils literal notranslate"><span class="pre">is_symmetry_adapted</span></code> finds the degenerate bands at each
+<em>q</em>-point from the symmetry of the <em>q</em>-point. With the option on, the
+bands of one degenerate set have the same frequency. The option is
+used for the band structure, the mesh sampling, the calculation at
+given <em>q</em>-points and the irreducible representations. It is described
+under <a class="reference internal" href="setting-tags.html#symmetry-adapted-tag"><span class="std std-ref">SYMMETRY_ADAPTED</span></a>. It is off by default
+in v4.x and will be on by default in v5.0.</p>
+<p>With the option on, the results change in the following ways:</p>
+<ul class="simple">
+<li><p>The frequencies of degenerate bands change by the size of the
+numerical differences.</p></li>
+<li><p>The eigenvectors of a degenerate set are another orthonormal basis of
+the same space. Tests that compare these eigenvectors with reference
+values made by v4.x will need new reference values, or the option
+turned off.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">BAND_CONNECTION</span> <span class="pre">=</span> <span class="pre">.TRUE.</span></code> (<a class="reference internal" href="setting-tags.html#band-connection-tag"><span class="std std-ref">BAND_CONNECTION</span></a>), the
+order of the bands in the band structure can change, because the
+bands are connected by the overlap of the eigenvectors.</p></li>
+<li><p>In the calculation of the irreducible representations, the degenerate
+bands are no longer found from how close their frequencies are, and the
+tolerance given as the fourth value of <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code> is not used. With
+<code class="docutils literal notranslate"><span class="pre">Q_DIRECTION</span></code> at <span class="math notranslate nohighlight">\(\Gamma\)</span>, they are found as with the option off.</p></li>
+<li><p>The calculation takes longer.</p></li>
+</ul>
+<p>Because of crystal symmetry, the option cannot be used with the NAC
+method of Wang, or with a cell given by <code class="docutils literal notranslate"><span class="pre">PRIMITIVE_AXES</span></code> as the
+primitive cell that is not primitive. The phonons are then calculated
+as with the option off.</p>
+<p>To get the v5.0 result now, add <code class="docutils literal notranslate"><span class="pre">--symmetry-adapted</span></code> to the command, or
+<code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span> <span class="pre">=</span> <span class="pre">.TRUE.</span></code> to the configuration file:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>phonopy<span class="w"> </span>--band<span class="w"> </span>auto<span class="w"> </span>--symmetry-adapted
+</pre></div>
+</div>
+<p>From Python, pass <code class="docutils literal notranslate"><span class="pre">is_symmetry_adapted=True</span></code> to <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> or to
+<code class="docutils literal notranslate"><span class="pre">phonopy.load</span></code>. To keep the v4.x result after v5.0, use
+<code class="docutils literal notranslate"><span class="pre">--no-symmetry-adapted</span></code>, <code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span> <span class="pre">=</span> <span class="pre">.FALSE.</span></code> or
+<code class="docutils literal notranslate"><span class="pre">is_symmetry_adapted=False</span></code>.</p>
+</section>
+<section id="getting-all-the-v5-0-defaults-now">
+<h2><a class="toc-backref" href="#id20" role="doc-backlink">Getting all the v5.0 defaults now</a><a class="headerlink" href="#getting-all-the-v5-0-defaults-now" title="Link to this heading">#</a></h2>
+<p>To get the v5.0 result of the <code class="docutils literal notranslate"><span class="pre">phonopy</span></code> command now, add <code class="docutils literal notranslate"><span class="pre">--v5</span></code> to the
+command, or <code class="docutils literal notranslate"><span class="pre">V5</span> <span class="pre">=</span> <span class="pre">.TRUE.</span></code> to the configuration file. They turn on
+<code class="docutils literal notranslate"><span class="pre">EXCLUDE_GAMMA_ACOUSTIC</span></code> and <code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>%<span class="w"> </span>phonopy<span class="w"> </span>--mesh<span class="w"> </span><span class="m">31</span><span class="w"> </span><span class="m">31</span><span class="w"> </span><span class="m">31</span><span class="w"> </span>-t<span class="w"> </span>--v5
+</pre></div>
+</div>
+<p>An option given explicitly takes priority over <code class="docutils literal notranslate"><span class="pre">--v5</span></code>. For example,
+<code class="docutils literal notranslate"><span class="pre">--v5</span> <span class="pre">--no-symmetry-adapted</span></code> turns on <code class="docutils literal notranslate"><span class="pre">EXCLUDE_GAMMA_ACOUSTIC</span></code> and turns
+off <code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code>. See <a class="reference internal" href="setting-tags.html#v5-tag"><span class="std std-ref">V5</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">phonopy-vasp-efe</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy-anisotropic-qha</span></code> do not have <code class="docutils literal notranslate"><span class="pre">--v5</span></code>. Add
+<code class="docutils literal notranslate"><span class="pre">--symmetrize-tetrahedra</span></code> to these commands.</p>
+<p>From Python, pass each parameter:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">is_symmetry_adapted=True</span></code> to <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> or <code class="docutils literal notranslate"><span class="pre">phonopy.load</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exclude_gamma_acoustic=True</span></code> to the methods of <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> that calculate
+the thermal properties, the thermal displacements and the random
+displacements, and to <code class="docutils literal notranslate"><span class="pre">run_qha</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">symmetrize_tetrahedra=True</span></code> to <code class="docutils literal notranslate"><span class="pre">run_qha</span></code> and
+<code class="docutils literal notranslate"><span class="pre">phonopy.electron.tetrahedron.compute_thermal_properties_by_tetrahedron</span></code>.</p></li>
+</ul>
+</section>
+<section id="finding-deprecated-calls-in-existing-code">
+<h2><a class="toc-backref" href="#id21" role="doc-backlink">Finding deprecated calls in existing code</a><a class="headerlink" href="#finding-deprecated-calls-in-existing-code" title="Link to this heading">#</a></h2>
+<p>Python shows a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> of phonopy when the deprecated call
+is in the script that is run, and hides it when the call is in a module
+that the script imports. To see the deprecated calls in the imported
+modules too, run the script with the warnings shown:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-W<span class="w"> </span>default::DeprecationWarning<span class="w"> </span>your_script.py
 </pre></div>
 </div>
-<p>In a test suite, configure pytest to error on the phonopy
-deprecations, for example:</p>
+<p>pytest lists the <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>s in its summary at the end of a
+run. To make each deprecated call fail its test, turn the warnings into
+errors:</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[pytest]</span>
 <span class="na">filterwarnings</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="na">error</span><span class="o">:</span><span class="s">:DeprecationWarning:phonopy</span>
+<span class="w">    </span><span class="na">error</span><span class="o">:</span><span class="s">:DeprecationWarning</span>
 </pre></div>
 </div>
+<p>This also turns the deprecation warnings of other packages into
+errors. A filter on the module <code class="docutils literal notranslate"><span class="pre">phonopy</span></code>, such as
+<code class="docutils literal notranslate"><span class="pre">error::DeprecationWarning:phonopy</span></code>, does not select the warnings of
+phonopy, because phonopy gives each warning as a warning of the code
+that calls phonopy.</p>
 </section>
 </section>
 
@@ -1020,24 +1301,29 @@ deprecations, for example:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#result-accessors-get-dict-to-result-object-properties">Result accessors: <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code> to result-object properties</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-methods-get-dict">Deprecated methods: <code class="docutils literal notranslate"><span class="pre">get_*_dict()</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-band-structure">Example: band structure</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-thermal-properties">Example: thermal properties</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#single-q-one-off-evaluators-use-run-qpoints">Single-q one-off evaluators: use <code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-deprecated-analysis-methods">Other deprecated analysis methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-methods-for-one-q-point-use-run-qpoints">Deprecated methods for one q-point: use <code class="docutils literal notranslate"><span class="pre">run_qpoints</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-deprecated-methods-and-parameters-of-phonopy">Other deprecated methods and parameters of <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-class-phonopyqha-to-run-qha">Deprecated class: <code class="docutils literal notranslate"><span class="pre">PhonopyQHA</span></code> to <code class="docutils literal notranslate"><span class="pre">run_qha</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-utility-method">Deprecated utility method</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-parameter-group-velocity-delta-q">Deprecated parameter: <code class="docutils literal notranslate"><span class="pre">group_velocity_delta_q</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-parameter-hermitianize-dynamical-matrix">Deprecated parameter: <code class="docutils literal notranslate"><span class="pre">hermitianize_dynamical_matrix</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-command-option-names-with-underscores">Deprecated: command option names with underscores</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-command-options">Deprecated command options</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-command-phonopy-load">Deprecated command: <code class="docutils literal notranslate"><span class="pre">phonopy-load</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#migration-v5-c-extension">Deprecated: the C extension</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moved-modules-electronic-states-and-free-energies">Moved modules: electronic states and free energies</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated-functions-electronic-free-energies-as-tuples">Deprecated functions: electronic free energies as tuples</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#removed-the-factor-argument">Removed: the <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-deprecated-functions-and-parameters">Other deprecated functions and parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#removed-in-v4-2-0-the-factor-argument">Removed in v4.2.0: the <code class="docutils literal notranslate"><span class="pre">factor</span></code> argument</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changed-default-acoustic-modes-at-gamma-in-the-thermal-properties">Changed default: acoustic modes at Gamma in the thermal properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changed-default-averaged-tetrahedra-for-the-electronic-free-energy">Changed default: averaged tetrahedra for the electronic free energy</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surfacing-the-warnings-in-existing-code">Surfacing the warnings in existing code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changed-default-degenerate-bands-found-by-symmetry">Changed default: degenerate bands found by symmetry</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#getting-all-the-v5-0-defaults-now">Getting all the v5.0 defaults now</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finding-deprecated-calls-in-existing-code">Finding deprecated calls in existing code</a></li>
 </ul>
   </nav></div>
 

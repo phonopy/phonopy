@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>phonopy.api_phonopy &#8212; Phonopy v.4.14.0</title>
+    <title>phonopy.api_phonopy &#8212; Phonopy v.4.15.0</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../_static/documentation_options.js?v=c6e2cd0a"></script>
+    <script src="../../_static/documentation_options.js?v=3a38f8e6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -409,7 +409,7 @@ window.runMermaid = runMermaid;</script>
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.14" />
+  <meta name="docsearch:version" content="4.15" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -532,7 +532,7 @@ window.runMermaid = runMermaid;</script>
   
   
   
-    <p class="title logo__title">Phonopy v.4.14.0</p>
+    <p class="title logo__title">Phonopy v.4.15.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -743,7 +743,12 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">phonopy._lang</span><span class="w"> </span><span class="kn">import</span> <span class="n">c_use_openmp</span><span class="p">,</span> <span class="n">log_dispatch</span><span class="p">,</span> <span class="n">resolve_lang</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">phonopy._lang</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">LANG_C_DEPRECATION_MESSAGE</span><span class="p">,</span>
+    <span class="n">c_use_openmp</span><span class="p">,</span>
+    <span class="n">log_dispatch</span><span class="p">,</span>
+    <span class="n">resolve_lang</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.exception</span><span class="w"> </span><span class="kn">import</span> <span class="n">ForcesetsNotFoundError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.harmonic.displacement</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DisplacementDataset</span><span class="p">,</span>
@@ -762,7 +767,6 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.harmonic.force_constants</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">cutoff_force_constants</span><span class="p">,</span>
     <span class="n">show_drift_force_constants</span><span class="p">,</span>
-    <span class="n">symmetrize_compact_force_constants</span><span class="p">,</span>
     <span class="n">symmetrize_force_constants</span><span class="p">,</span>
     <span class="n">symmetrize_force_constants_by_space_group</span><span class="p">,</span>
 <span class="p">)</span>
@@ -799,6 +803,7 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.phonon.qpoints</span><span class="w"> </span><span class="kn">import</span> <span class="n">QpointsDict</span><span class="p">,</span> <span class="n">QpointsPhonon</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.phonon.random_displacements</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomDisplacements</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.phonon.symmetry_adapted_modes</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_symmetry_adapted_available</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">phonopy.phonon.thermal_displacement</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">ThermalDisplacementMatrices</span><span class="p">,</span>
     <span class="n">ThermalDisplacementMatricesDict</span><span class="p">,</span>
@@ -886,6 +891,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">log_level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">lang</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"Rust"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Rust"</span><span class="p">,</span>
         <span class="n">site_mixture_scheme</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"merge"</span><span class="p">,</span> <span class="s2">"split"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"merge"</span><span class="p">,</span>
+        <span class="n">is_symmetry_adapted</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># CHANGE-AT-V5: default True</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Init method.</span>
 
@@ -947,8 +953,21 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            weighted species. With ``"merge"``, co-located atoms are merged</span>
 <span class="sd">            into one site, and the input atoms are kept in ``unmerged_*``.</span>
 <span class="sd">            Default is ``"merge"``.</span>
+<span class="sd">        is_symmetry_adapted : bool, optional</span>
+<span class="sd">            Diagonalize the dynamical matrices by symmetry, so that the</span>
+<span class="sd">            bands are ordered by frequency and, within frequencies equal to</span>
+<span class="sd">            round-off, grouped by the degenerate sets found by symmetry.</span>
+<span class="sd">            The sets are given in ``degenerate_ids`` of ``Mesh``,</span>
+<span class="sd">            ``QpointsPhonon`` and ``BandStructure``; ``IterMesh`` does not use</span>
+<span class="sd">            it.  ``run_irreps`` also finds the degenerate bands by symmetry,</span>
+<span class="sd">            except with ``nac_q_direction`` at Gamma.  Not used, with a</span>
+<span class="sd">            warning, when ``symmetry_adapted_modes.is_symmetry_adapted_available``</span>
+<span class="sd">            returns False.  Default is False.</span>
 
 <span class="sd">        """</span>
+        <span class="c1"># REMOVE-AT-V5</span>
+        <span class="k">if</span> <span class="n">lang</span> <span class="o">==</span> <span class="s2">"C"</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">LANG_C_DEPRECATION_MESSAGE</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
         <span class="n">lang</span> <span class="o">=</span> <span class="n">resolve_lang</span><span class="p">(</span><span class="n">lang</span><span class="p">)</span>
         <span class="n">log_dispatch</span><span class="p">(</span><span class="n">lang</span><span class="p">,</span> <span class="s2">"Phonopy.__init__"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_symprec</span> <span class="o">=</span> <span class="n">symprec</span>
@@ -968,6 +987,7 @@ window.runMermaid = runMermaid;</script>
             <span class="bp">self</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span> <span class="o">=</span> <span class="n">hermitianize_dynamical_matrix</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_calculator</span> <span class="o">=</span> <span class="n">calculator</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"Rust"</span><span class="p">]</span> <span class="o">=</span> <span class="n">lang</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry_adapted</span> <span class="o">=</span> <span class="n">is_symmetry_adapted</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_unit_conversion_factor</span> <span class="o">=</span> <span class="n">get_calculator_physical_units</span><span class="p">(</span>
             <span class="n">interface_mode</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_calculator</span>
@@ -1185,6 +1205,15 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lang</span>
 
     <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_symmetry_adapted</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return whether the dynamical matrices are diagonalized by symmetry.</span>
+
+<span class="sd">        See ``is_symmetry_adapted`` of ``Phonopy.__init__``.</span>
+
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry_adapted</span>
+
+    <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dataset</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DisplacementDataset</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return displacement-force dataset.</span>
 
@@ -1351,12 +1380,17 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">        with ``dtype='double'``, ``order='C'``.</span>
 
-<span class="sd">        **Setter** accepts any array-like. If given as an own-contiguous</span>
-<span class="sd">        ndarray with ``order='C'`` and ``dtype='double'``, an internal</span>
-<span class="sd">        copy of the data is avoided and some computational resources are</span>
-<span class="sd">        saved. Expected shape is</span>
-<span class="sd">        ``(atoms in supercell, atoms in supercell, 3, 3)``,</span>
-<span class="sd">        ``dtype='double'``.</span>
+<span class="sd">        **Setter** accepts an array-like of the full or compact shape, and</span>
+<span class="sd">        builds the dynamical matrix from it. The phonon results computed before,</span>
+<span class="sd">        such as ``ph.mesh``, are cleared.</span>
+
+<span class="sd">        When elements of the returned array are changed, assign the array with</span>
+<span class="sd">        the setter, because the dynamical matrix is built again only by the</span>
+<span class="sd">        assignment::</span>
+
+<span class="sd">            fc = ph.force_constants</span>
+<span class="sd">            fc[0, 1] = 0</span>
+<span class="sd">            ph.force_constants = fc</span>
 
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span>
@@ -1365,28 +1399,38 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="nf">force_constants</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">force_constants</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">double</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">force_constants</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_derived</span><span class="p">(</span><span class="s2">"dm_inputs"</span><span class="p">)</span>
-            <span class="k">return</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">force_constants</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>
+            <span class="n">fc_shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="o">.</span><span class="n">shape</span>
+            <span class="k">if</span> <span class="n">fc_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">fc_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="p">)</span> <span class="o">!=</span> <span class="n">fc_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                    <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="s2">"Force constants shape disagrees with crystal "</span>
+                        <span class="s2">"structure setting. This may be due to "</span>
+                        <span class="s2">"PRIMITIVE_AXIS."</span>
+                    <span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">force_constants</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>
-        <span class="n">fc_shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="o">.</span><span class="n">shape</span>
-        <span class="k">if</span> <span class="n">fc_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">fc_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="p">)</span> <span class="o">!=</span> <span class="n">fc_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
-                <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="s2">"Force constants shape disagrees with crystal "</span>
-                    <span class="s2">"structure setting. This may be due to "</span>
-                    <span class="s2">"PRIMITIVE_AXIS."</span>
-                <span class="p">)</span>
-                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_derived</span><span class="p">(</span><span class="s2">"dm_inputs"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="o">.</span><span class="n">masses</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_dynamical_matrix</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_dynamical_matrix</span><span class="p">()</span>
 
 <div class="viewcode-block" id="Phonopy.set_force_constants_zero_with_radius">
 <a class="viewcode-back" href="../../api-reference.html#phonopy.Phonopy.set_force_constants_zero_with_radius">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_force_constants_zero_with_radius</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cutoff_radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set zero to force constants within cutoff radius."""</span>
+<span class="w">        </span><span class="sd">"""Set zero to force constants outside of cutoff radius.</span>
+
+<span class="sd">        Deprecated. Use</span>
+<span class="sd">        :func:`phonopy.harmonic.force_constants.cutoff_force_constants` and</span>
+<span class="sd">        assign the result to :attr:`force_constants`.</span>
+
+<span class="sd">        """</span>
+        <span class="c1"># REMOVE-AT-V5</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">"Phonopy.set_force_constants_zero_with_radius() is deprecated. Use "</span>
+            <span class="s2">"phonopy.harmonic.force_constants.cutoff_force_constants and assign "</span>
+            <span class="s2">"the result to Phonopy.force_constants."</span><span class="p">,</span>
+            <span class="ne">DeprecationWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Force constants are not set."</span><span class="p">)</span>
 
@@ -1397,9 +1441,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">cutoff_radius</span><span class="p">,</span>
             <span class="n">symprec</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_symprec</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_derived</span><span class="p">(</span><span class="s2">"dm_inputs"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="o">.</span><span class="n">masses</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_dynamical_matrix</span><span class="p">()</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_dynamical_matrix</span><span class="p">()</span></div>
 
 
     <span class="nd">@property</span>
@@ -1492,9 +1534,7 @@ window.runMermaid = runMermaid;</script>
     <span class="nd">@nac_params</span><span class="o">.</span><span class="n">setter</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">nac_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nac_params</span><span class="p">:</span> <span class="n">NacParams</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_nac_params</span> <span class="o">=</span> <span class="n">nac_params</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_derived</span><span class="p">(</span><span class="s2">"dm_inputs"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_dynamical_matrix</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_dynamical_matrix</span><span class="p">()</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">supercells_with_displacements</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">PhonopyAtoms</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -1614,9 +1654,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">u2s_map</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_supercell</span><span class="o">.</span><span class="n">u2s_map</span>
         <span class="n">u_masses</span> <span class="o">=</span> <span class="n">s_masses</span><span class="p">[</span><span class="n">u2s_map</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_unitcell</span><span class="o">.</span><span class="n">masses</span> <span class="o">=</span> <span class="n">u_masses</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_derived</span><span class="p">(</span><span class="s2">"dm_inputs"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_dynamical_matrix</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_dynamical_matrix</span><span class="p">()</span>
 
 <div class="viewcode-block" id="Phonopy.generate_displacements">
 <a class="viewcode-back" href="../../api-reference.html#phonopy.Phonopy.generate_displacements">[docs]</a>
@@ -1634,6 +1672,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">distance_sampling</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"supercell"</span><span class="p">,</span> <span class="s2">"atom"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"supercell"</span><span class="p">,</span>
         <span class="n">number_estimation_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">sampling_matrix</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"symmetric"</span><span class="p">,</span> <span class="s2">"eigenvector"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">exclude_gamma_acoustic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># CHANGE-AT-V5: default True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Generate displacement dataset and store it in Phonopy.dataset.</span>
 
@@ -1684,7 +1723,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            None.</span>
 <span class="sd">        cutoff_frequency : float or None, optional</span>
 <span class="sd">            Finite-temperature generation only. Phonon modes whose absolute</span>
-<span class="sd">            frequencies are below this value are excluded. Default is None.</span>
+<span class="sd">            frequencies in THz are not larger than this value are excluded.</span>
+<span class="sd">            Default is None, which means 0 with ``exclude_gamma_acoustic``</span>
+<span class="sd">            and 0.01 without it.</span>
 <span class="sd">        max_distance : float or None, optional</span>
 <span class="sd">            Upper bound of the displacement distance. With ``temperature``,</span>
 <span class="sd">            a displacement longer than this is renormalized to it; without</span>
@@ -1705,6 +1746,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            or ``'eigenvector'``; see</span>
 <span class="sd">            :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.</span>
 <span class="sd">            Default is None, corresponding to ``'symmetric'``.</span>
+<span class="sd">        exclude_gamma_acoustic : bool, optional</span>
+<span class="sd">            Finite-temperature generation only. Exclude the three acoustic</span>
+<span class="sd">            modes at Gamma, whatever ``cutoff_frequency`` is; see</span>
+<span class="sd">            :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.</span>
+<span class="sd">            Default is False.</span>
 
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">is_trigonal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -1759,6 +1805,7 @@ window.runMermaid = runMermaid;</script>
                         <span class="n">cutoff_frequency</span><span class="o">=</span><span class="n">cutoff_frequency</span><span class="p">,</span>
                         <span class="n">max_distance</span><span class="o">=</span><span class="n">max_distance</span><span class="p">,</span>
                         <span class="n">sampling_matrix</span><span class="o">=</span><span class="n">sampling_matrix</span><span class="p">,</span>
+                        <span class="n">exclude_gamma_acoustic</span><span class="o">=</span><span class="n">exclude_gamma_acoustic</span><span class="p">,</span>
                     <span class="p">)</span>
                 <span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">dataset</span> <span class="o">=</span> <span class="n">displacement_dataset</span>
@@ -1788,6 +1835,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">cutoff_frequency</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">max_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">sampling_matrix</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"symmetric"</span><span class="p">,</span> <span class="s2">"eigenvector"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">exclude_gamma_acoustic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># CHANGE-AT-V5: default True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Type2DisplacementDataset</span><span class="p">,</span> <span class="n">RandomDisplacements</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Build a type-2 dataset of random displacements at finite temperature.</span>
 
@@ -1820,6 +1868,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">cutoff_frequency</span><span class="o">=</span><span class="n">cutoff_frequency</span><span class="p">,</span>
             <span class="n">max_distance</span><span class="o">=</span><span class="n">max_distance</span><span class="p">,</span>
             <span class="n">sampling_matrix</span><span class="o">=</span><span class="n">sampling_matrix</span><span class="p">,</span>
+            <span class="n">exclude_gamma_acoustic</span><span class="o">=</span><span class="n">exclude_gamma_acoustic</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_random_displacements_at_temperature</span><span class="p">(</span>
             <span class="n">temperature</span><span class="p">,</span>
@@ -1923,9 +1972,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="p">,</span> <span class="n">primitive</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="p">,</span> <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span>
             <span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_derived</span><span class="p">(</span><span class="s2">"dm_inputs"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="o">.</span><span class="n">masses</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_dynamical_matrix</span><span class="p">()</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_dynamical_matrix</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="Phonopy.symmetrize_force_constants">
@@ -1976,17 +2023,12 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">symmetry</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_symmetry</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
-                <span class="n">symmetrize_force_constants</span><span class="p">(</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span> <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">symmetrize_compact_force_constants</span><span class="p">(</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="p">,</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="p">,</span>
-                    <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>
-                    <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
-                <span class="p">)</span>
+            <span class="n">symmetrize_force_constants</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="p">,</span>
+                <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>
+                <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
+                <span class="n">primitive</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="p">,</span>
+            <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">show_drift</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log_level</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">use_symfc_projector</span><span class="p">:</span>
@@ -2000,9 +2042,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
             <span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_derived</span><span class="p">(</span><span class="s2">"dm_inputs"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="o">.</span><span class="n">masses</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_dynamical_matrix</span><span class="p">()</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_dynamical_matrix</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="Phonopy.symmetrize_force_constants_by_space_group">
@@ -2026,7 +2066,10 @@ window.runMermaid = runMermaid;</script>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Force constants have not been produced yet."</span><span class="p">)</span>
 
         <span class="n">symmetrize_force_constants_by_space_group</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_supercell</span><span class="o">.</span><span class="n">cell</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_symmetry</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_supercell</span><span class="o">.</span><span class="n">cell</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_symmetry</span><span class="p">,</span>
+            <span class="n">primitive</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">show_drift</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log_level</span><span class="p">:</span>
@@ -2038,9 +2081,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
             <span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_derived</span><span class="p">(</span><span class="s2">"dm_inputs"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="o">.</span><span class="n">masses</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_dynamical_matrix</span><span class="p">()</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_dynamical_matrix</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="Phonopy.develop_mlp">
@@ -2357,6 +2398,8 @@ window.runMermaid = runMermaid;</script>
             <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span>
             <span class="n">is_legacy_plot</span><span class="o">=</span><span class="n">is_legacy_plot</span><span class="p">,</span>
             <span class="n">factor</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_unit_conversion_factor</span><span class="p">,</span>
+            <span class="n">primitive_symmetry</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive_symmetry</span><span class="p">,</span>
+            <span class="n">is_symmetry_adapted</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry_adapted</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_band_structure</span></div>
 
@@ -2607,7 +2650,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            Use ``IterMesh`` instead of ``Mesh`` so that phonon</span>
 <span class="sd">            properties are not stored on the instance, saving memory.</span>
 <span class="sd">            Used with ``ThermalDisplacements`` and</span>
-<span class="sd">            ``ThermalDisplacementMatrices``. Default is False.</span>
+<span class="sd">            ``ThermalDisplacementMatrices``. ``is_symmetry_adapted`` of</span>
+<span class="sd">            ``Phonopy`` is not used with ``IterMesh``. Default is False.</span>
 
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dynamical_matrix</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -2651,6 +2695,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">primitive_symmetry</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive_symmetry</span><span class="p">,</span>
                 <span class="n">factor</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_unit_conversion_factor</span><span class="p">,</span>
                 <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
+                <span class="n">is_symmetry_adapted</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry_adapted</span><span class="p">,</span>
             <span class="p">)</span></div>
 
 
@@ -2862,6 +2907,8 @@ window.runMermaid = runMermaid;</script>
             <span class="n">with_dynamical_matrices</span><span class="o">=</span><span class="n">with_dynamical_matrices</span><span class="p">,</span>
             <span class="n">factor</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_unit_conversion_factor</span><span class="p">,</span>
             <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
+            <span class="n">primitive_symmetry</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive_symmetry</span><span class="p">,</span>
+            <span class="n">is_symmetry_adapted</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry_adapted</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_qpoints</span></div>
 
@@ -3077,13 +3124,13 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">        .. deprecated::</span>
 <span class="sd">            After ``run_total_dos()``, call</span>
-<span class="sd">            ``total_dos.run_debye_frequency(num_atoms)`` instead.</span>
+<span class="sd">            ``total_dos.run_debye_frequency()`` instead.</span>
 
 <span class="sd">        """</span>
         <span class="c1"># REMOVE-AT-V5</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
             <span class="s2">"set_Debye_frequency() is deprecated. After run_total_dos(), call "</span>
-            <span class="s2">"total_dos.run_debye_frequency(num_atoms) and read "</span>
+            <span class="s2">"total_dos.run_debye_frequency() and read "</span>
             <span class="s2">"total_dos.debye_frequency."</span><span class="p">,</span>
             <span class="ne">DeprecationWarning</span><span class="p">,</span>
             <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -3424,7 +3471,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">pretend_real</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">band_indices</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">classical</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="n">exclude_gamma_acoustic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">exclude_gamma_acoustic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># CHANGE-AT-V5: default True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ThermalProperties</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Run calculation of thermal properties at constant volume.</span>
 
@@ -3445,8 +3492,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            Frequency in THz. Phonon modes whose frequencies are not larger</span>
 <span class="sd">            than this value are excluded from the thermal properties. The</span>
 <span class="sd">            ``zero_point_energy`` of the result is summed over the positive</span>
-<span class="sd">            frequencies and is not affected. Default is None, which means</span>
-<span class="sd">            zero.</span>
+<span class="sd">            frequencies and is not affected. Default is None, which means 0</span>
+<span class="sd">            with ``exclude_gamma_acoustic`` and 0.01 without it. A negative</span>
+<span class="sd">            value also means the default.</span>
 <span class="sd">        pretend_real : bool, optional</span>
 <span class="sd">            Use absolute value of phonon frequency when True. Default is False.</span>
 <span class="sd">        band_indices : array_like, optional</span>
@@ -3466,15 +3514,17 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            either sign, even after the force constants are symmetrized. If</span>
 <span class="sd">            False, the acoustic modes are treated like the other modes: a</span>
 <span class="sd">            mode is included when its frequency is larger than</span>
-<span class="sd">            ``cutoff_frequency``. With the default ``cutoff_frequency``,</span>
-<span class="sd">            which of the three acoustic modes are included then depends on</span>
-<span class="sd">            the signs of the computed frequencies. If False and an acoustic</span>
-<span class="sd">            mode is included, a ``GammaAcousticWarning`` is issued. The</span>
-<span class="sd">            frequencies stored in the mesh are not modified, and a mesh</span>
-<span class="sd">            without Gamma is not affected. Independently of this option, a</span>
-<span class="sd">            ``GammaAcousticWarning`` is issued when an acoustic frequency at</span>
-<span class="sd">            Gamma is larger than 0.1 THz, which means that the force constants</span>
-<span class="sd">            do not satisfy translational invariance. Default is False.</span>
+<span class="sd">            ``cutoff_frequency``. With ``cutoff_frequency=0``, which of the</span>
+<span class="sd">            three acoustic modes are included then depends on the signs of</span>
+<span class="sd">            the computed frequencies. The default ``cutoff_frequency`` of</span>
+<span class="sd">            0.01 THz keeps them out unless they are far from zero. If False</span>
+<span class="sd">            and an acoustic mode is included, a ``GammaAcousticWarning`` is</span>
+<span class="sd">            issued. The frequencies stored in the mesh are not modified, and</span>
+<span class="sd">            a mesh without Gamma is not affected. Independently of this</span>
+<span class="sd">            option, a ``GammaAcousticWarning`` is issued when an acoustic</span>
+<span class="sd">            frequency at Gamma is larger than 0.1 THz, which means that the</span>
+<span class="sd">            force constants do not satisfy translational invariance. Default</span>
+<span class="sd">            is False.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -3632,7 +3682,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">direction</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">double</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">freq_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">freq_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">exclude_gamma_acoustic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">exclude_gamma_acoustic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># CHANGE-AT-V5: default True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ThermalDisplacements</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Run thermal displacements calculation.</span>
 
@@ -3770,7 +3820,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">temperatures</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">double</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">freq_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">freq_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">exclude_gamma_acoustic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">exclude_gamma_acoustic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># CHANGE-AT-V5: default True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ThermalDisplacementMatrices</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Run thermal displacement matrices calculation.</span>
 
@@ -4112,13 +4162,19 @@ window.runMermaid = runMermaid;</script>
         <span class="n">is_little_cogroup</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">nac_q_direction</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">double</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">degeneracy_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">symmetry_adapted</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">symmetry_adapted</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># REMOVE-AT-V5</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IrReps</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Identify ir-reps of phonon modes.</span>
 
 <span class="sd">        The design of this API is not very satisfactory and is expected</span>
 <span class="sd">        to be redesigned in the next major versions once the use case</span>
 <span class="sd">        of the API for the ir-reps feature becomes clearer.</span>
+
+<span class="sd">        With ``is_symmetry_adapted=True`` of ``Phonopy``, degenerate bands are</span>
+<span class="sd">        determined from the representation of the little group of q with time</span>
+<span class="sd">        reversal by ``SymmetryAdaptedModes``, instead of from the closeness of</span>
+<span class="sd">        frequencies.  With ``nac_q_direction`` at Gamma, they are determined</span>
+<span class="sd">        from the closeness of frequencies, and a warning is given.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -4130,12 +4186,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            ``shape=(3,)``, ``dtype='double'``.</span>
 <span class="sd">        degeneracy_tolerance : float, optional</span>
 <span class="sd">            Frequency difference within which bands are taken as degenerate.</span>
-<span class="sd">            Not used when ``symmetry_adapted`` is True.</span>
+<span class="sd">            Not used when degenerate bands are determined from the</span>
+<span class="sd">            representation of the little group of q.</span>
 <span class="sd">        symmetry_adapted : bool, optional</span>
-<span class="sd">            When True, degenerate bands are determined from the</span>
-<span class="sd">            representation of the little group of q with time reversal by</span>
-<span class="sd">            ``SymmetryAdaptedModes``, instead of from the closeness of</span>
-<span class="sd">            frequencies.  Default is False.</span>
+<span class="sd">            Deprecated. Use ``is_symmetry_adapted`` of ``Phonopy``. When given,</span>
+<span class="sd">            it is used instead of ``is_symmetry_adapted``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -4148,6 +4203,23 @@ window.runMermaid = runMermaid;</script>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Dynamical matrix has not yet built."</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
+        <span class="k">if</span> <span class="n">symmetry_adapted</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_symmetry_adapted</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry_adapted</span>
+                <span class="ow">and</span> <span class="n">is_symmetry_adapted_available</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_dynamical_matrix</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_primitive_symmetry</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># REMOVE-AT-V5</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="s2">"symmetry_adapted of Phonopy.run_irreps() is deprecated. Use "</span>
+                <span class="s2">"is_symmetry_adapted of Phonopy."</span><span class="p">,</span>
+                <span class="ne">DeprecationWarning</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">_symmetry_adapted</span> <span class="o">=</span> <span class="n">symmetry_adapted</span>
+
         <span class="bp">self</span><span class="o">.</span><span class="n">_irreps</span> <span class="o">=</span> <span class="n">IrReps</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_dynamical_matrix</span><span class="p">,</span>
             <span class="n">q</span><span class="p">,</span>
@@ -4156,7 +4228,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">nac_q_direction</span><span class="o">=</span><span class="n">nac_q_direction</span><span class="p">,</span>
             <span class="n">factor</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_unit_conversion_factor</span><span class="p">,</span>
             <span class="n">degeneracy_tolerance</span><span class="o">=</span><span class="n">degeneracy_tolerance</span><span class="p">,</span>
-            <span class="n">symmetry_adapted</span><span class="o">=</span><span class="n">symmetry_adapted</span><span class="p">,</span>
+            <span class="n">symmetry_adapted</span><span class="o">=</span><span class="n">_symmetry_adapted</span><span class="p">,</span>
             <span class="n">log_level</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_log_level</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_irreps</span></div>
@@ -4477,6 +4549,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">cutoff_frequency</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">max_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">sampling_matrix</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"symmetric"</span><span class="p">,</span> <span class="s2">"eigenvector"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">exclude_gamma_acoustic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># CHANGE-AT-V5: default True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize random displacements at finite temperature.</span>
 
@@ -4487,8 +4560,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            ``'quantum'`` or ``'classical'``. Default is None,</span>
 <span class="sd">            corresponding to ``'quantum'``.</span>
 <span class="sd">        cutoff_frequency : float or None</span>
-<span class="sd">            Phonon frequency in THz below which phonons are ignored when</span>
-<span class="sd">            generating random displacements. Default is None.</span>
+<span class="sd">            Phonon modes whose absolute frequencies in THz are not larger</span>
+<span class="sd">            than this value are ignored when generating random displacements.</span>
+<span class="sd">            Default is None, which means 0 with ``exclude_gamma_acoustic``</span>
+<span class="sd">            and 0.01 without it.</span>
 <span class="sd">        max_distance : float or None, optional</span>
 <span class="sd">            In random displacements generation from canonical ensemble of</span>
 <span class="sd">            harmonic phonons, displacements larger than max distance are</span>
@@ -4499,6 +4574,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            Either ``'symmetric'`` or ``'eigenvector'``; see</span>
 <span class="sd">            :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.</span>
 <span class="sd">            Default is None, corresponding to ``'symmetric'``.</span>
+<span class="sd">        exclude_gamma_acoustic : bool, optional</span>
+<span class="sd">            Exclude the three acoustic modes at Gamma, whatever</span>
+<span class="sd">            ``cutoff_frequency`` is; see</span>
+<span class="sd">            :class:`~phonopy.phonon.random_displacements.RandomDisplacements`.</span>
+<span class="sd">            Default is False.</span>
 
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -4515,6 +4595,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">factor</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_unit_conversion_factor</span><span class="p">,</span>
             <span class="n">use_openmp</span><span class="o">=</span><span class="n">c_use_openmp</span><span class="p">(),</span>
             <span class="n">sampling_matrix</span><span class="o">=</span><span class="n">sampling_matrix</span><span class="p">,</span>
+            <span class="n">exclude_gamma_acoustic</span><span class="o">=</span><span class="n">exclude_gamma_acoustic</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -4811,21 +4892,27 @@ window.runMermaid = runMermaid;</script>
             <span class="n">_log_level</span> <span class="o">=</span> <span class="n">log_level</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">_log_level</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log_level</span>
-        <span class="n">ph</span> <span class="o">=</span> <span class="n">Phonopy</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_unitcell</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unmerged_unitcell</span> <span class="ow">is</span> <span class="kc">None</span>
-            <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unmerged_unitcell</span><span class="p">,</span>
-            <span class="n">supercell_matrix</span><span class="o">=</span><span class="n">smat</span><span class="p">,</span>
-            <span class="n">primitive_matrix</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive_matrix</span><span class="p">,</span>
-            <span class="n">symprec</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_symprec</span><span class="p">,</span>
-            <span class="n">is_symmetry</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry</span><span class="p">,</span>
-            <span class="n">distinguish_symbol_index</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_distinguish_symbol_index</span><span class="p">,</span>
-            <span class="n">use_SNF_supercell</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_use_SNF_supercell</span><span class="p">,</span>
-            <span class="n">calculator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_calculator</span><span class="p">,</span>
-            <span class="n">log_level</span><span class="o">=</span><span class="n">_log_level</span><span class="p">,</span>
-            <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
-            <span class="n">site_mixture_scheme</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_site_mixture_scheme</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+            <span class="c1"># REMOVE-AT-V5: lang="C" was warned when this instance was made.</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span>
+                <span class="s2">"ignore"</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s1">'lang="C" is deprecated'</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">DeprecationWarning</span>
+            <span class="p">)</span>
+            <span class="n">ph</span> <span class="o">=</span> <span class="n">Phonopy</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_unitcell</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unmerged_unitcell</span> <span class="ow">is</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unmerged_unitcell</span><span class="p">,</span>
+                <span class="n">supercell_matrix</span><span class="o">=</span><span class="n">smat</span><span class="p">,</span>
+                <span class="n">primitive_matrix</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_primitive_matrix</span><span class="p">,</span>
+                <span class="n">symprec</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_symprec</span><span class="p">,</span>
+                <span class="n">is_symmetry</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry</span><span class="p">,</span>
+                <span class="n">distinguish_symbol_index</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_distinguish_symbol_index</span><span class="p">,</span>
+                <span class="n">use_SNF_supercell</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_use_SNF_supercell</span><span class="p">,</span>
+                <span class="n">calculator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_calculator</span><span class="p">,</span>
+                <span class="n">log_level</span><span class="o">=</span><span class="n">_log_level</span><span class="p">,</span>
+                <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
+                <span class="n">site_mixture_scheme</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_site_mixture_scheme</span><span class="p">,</span>
+                <span class="n">is_symmetry_adapted</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_is_symmetry_adapted</span><span class="p">,</span>
+            <span class="p">)</span>
         <span class="n">ph</span><span class="o">.</span><span class="n">_gv_delta_q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gv_delta_q</span>  <span class="c1"># REMOVE-AT-V5</span>
         <span class="n">ph</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span> <span class="o">=</span> <span class="p">(</span>  <span class="c1"># REMOVE-AT-V5</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_hermitianize_dynamical_matrix</span>
@@ -4839,7 +4926,6 @@ window.runMermaid = runMermaid;</script>
         <span class="n">is_compact_fc</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">fc_calculator</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"traditional"</span><span class="p">,</span> <span class="s2">"symfc"</span><span class="p">,</span> <span class="s2">"alm"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">fc_calculator_options</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">decimals</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">log_level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dataset</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -4878,8 +4964,18 @@ window.runMermaid = runMermaid;</script>
             <span class="n">log_level</span><span class="o">=</span><span class="n">log_level</span><span class="p">,</span>
             <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">if</span> <span class="n">decimals</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">decimals</span><span class="o">=</span><span class="n">decimals</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_dynamical_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Update the dynamical matrix after one of its inputs is changed.</span>
+
+<span class="sd">        The inputs are force constants, NAC parameters, and masses. Everything</span>
+<span class="sd">        derived from the previous dynamical matrix is cleared. The new dynamical</span>
+<span class="sd">        matrix is built only when force constants are set.</span>
+
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_derived</span><span class="p">(</span><span class="s2">"dm_inputs"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_dynamical_matrix</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_set_dynamical_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_dynamical_matrix</span> <span class="o">=</span> <span class="kc">None</span>
@@ -4907,8 +5003,6 @@ window.runMermaid = runMermaid;</script>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Supercell or primitive is not created."</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Force constants are not prepared."</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_primitive</span><span class="o">.</span><span class="n">masses</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Atomic masses are not correctly set."</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_dynamical_matrix</span> <span class="o">=</span> <span class="n">get_dynamical_matrix</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_supercell</span><span class="p">,</span>
@@ -4919,9 +5013,6 @@ window.runMermaid = runMermaid;</script>
             <span class="n">use_openmp</span><span class="o">=</span><span class="n">c_use_openmp</span><span class="p">(),</span>
             <span class="n">lang</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lang</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="c1"># DynamialMatrix instance transforms force constants in correct</span>
-        <span class="c1"># type of numpy array.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_force_constants</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dynamical_matrix</span><span class="o">.</span><span class="n">force_constants</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_invalidate_derived</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dataset_inputs"</span><span class="p">,</span> <span class="s2">"dm_inputs"</span><span class="p">,</span> <span class="s2">"factor"</span><span class="p">]</span>

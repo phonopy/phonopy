@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Change Log &#8212; Phonopy v.4.14.0</title>
+    <title>Change Log &#8212; Phonopy v.4.15.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
+    <script src="_static/documentation_options.js?v=3a38f8e6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,7 +55,7 @@
     <link rel="prev" title="Development" href="development.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.14" />
+  <meta name="docsearch:version" content="4.15" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -180,7 +180,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.14.0</p>
+    <p class="title logo__title">Phonopy v.4.15.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -420,6 +420,7 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-23-2026-version-4-15-0">Dec-23-2026: Version 4.15.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-06-2026-version-4-14-0">Dec-06-2026: Version 4.14.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-01-2026-version-4-13-0">Dec-01-2026: Version 4.13.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-30-2026-version-4-12-0">Nov-30-2026: Version 4.12.0</a></li>
@@ -667,6 +668,67 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="changelog">
 <span id="change-log"></span><h1>Change Log<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h1>
+<section id="dec-23-2026-version-4-15-0">
+<h2>Dec-23-2026: Version 4.15.0<a class="headerlink" href="#dec-23-2026-version-4-15-0" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>phonors 0.9.1 or later is required.</p></li>
+<li><p>The default <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> for the thermal properties is 0.01 THz. It was
+0 before. The computed frequencies of the acoustic modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> are
+not exactly zero. With the cutoff of 0, the acoustic modes with small positive
+frequencies were included in the thermal properties. The new default excludes
+these modes. The thermal properties do not change when no phonon mode has a
+frequency between 0 and 0.01 THz. To use the previous default, set
+<code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span> <span class="pre">=</span> <span class="pre">0</span></code>.</p></li>
+<li><p>Bug fix: For some primitive cells whose basis vectors are not orthogonal, the
+Gonze-Lee NAC did not include all the reciprocal lattice vectors within the
+cutoff radius. An example is a face-centered orthorhombic crystal with a large
+ratio of the lattice parameters. The phonon frequencies with NAC can change
+for such crystals.</p></li>
+<li><p><a class="reference internal" href="setting-tags.html#symmetry-adapted-tag"><span class="std std-ref">SYMMETRY_ADAPTED</span></a> (<code class="docutils literal notranslate"><span class="pre">--symmetry-adapted</span></code>, and <code class="docutils literal notranslate"><span class="pre">is_symmetry_adapted</span></code>
+of <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy.load</span></code>) finds the degenerate bands at each <em>q</em>-point
+from the symmetry of the <em>q</em>-point. It is used for the band structure, the
+mesh sampling, the calculation at given <em>q</em>-points and the irreducible
+representations. In Python, <code class="docutils literal notranslate"><span class="pre">degenerate_ids</span></code> of the result objects of the band
+structure, the mesh sampling and the calculation at given <em>q</em>-points gives the
+sets of degenerate bands. The default is off, and it will be on in v5. The
+theory is described in <a class="reference internal" href="phonon-irreps.html#phonon-irreps"><span class="std std-ref">Irreducible representations of phonons</span></a> and <a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>.</p></li>
+<li><p><a class="reference internal" href="setting-tags.html#v5-tag"><span class="std std-ref">V5</span></a> (<code class="docutils literal notranslate"><span class="pre">--v5</span></code>) turns on <code class="docutils literal notranslate"><span class="pre">EXCLUDE_GAMMA_ACOUSTIC</span></code> and
+<code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code>, which will be on by default in v5.</p></li>
+<li><p><a class="reference internal" href="setting-tags.html#exclude-gamma-acoustic-tag"><span class="std std-ref">EXCLUDE_GAMMA_ACOUSTIC</span></a> (<code class="docutils literal notranslate"><span class="pre">--exclude-gamma-acoustic</span></code>) also applies to
+the random displacements at a temperature. Without it, a warning is printed
+when an acoustic mode at <span class="math notranslate nohighlight">\(\Gamma\)</span> is given an amplitude.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">symmetrize_force_constants</span></code> and <code class="docutils literal notranslate"><span class="pre">symmetrize_force_constants_by_space_group</span></code>
+in <code class="docutils literal notranslate"><span class="pre">phonopy.harmonic.force_constants</span></code> accept compact force constants, for
+which the new parameter <code class="docutils literal notranslate"><span class="pre">primitive</span></code> is necessary.
+<code class="docutils literal notranslate"><span class="pre">Phonopy.symmetrize_force_constants_by_space_group</span></code> raised <code class="docutils literal notranslate"><span class="pre">IndexError</span></code> for
+compact force constants before.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">phonopy-anisotropic-qha</span></code> writes the minimized free energy at each temperature
+in <code class="docutils literal notranslate"><span class="pre">free_energy-temperature.dat</span></code>.</p></li>
+<li><p>The C extension is deprecated, and it will be removed in v5. This includes
+<code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> of <code class="docutils literal notranslate"><span class="pre">Phonopy</span></code> and <code class="docutils literal notranslate"><span class="pre">phonopy.load</span></code>, <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code> and
+<code class="docutils literal notranslate"><span class="pre">USE_LEGACY_BACKEND</span></code>.</p></li>
+<li><p>The following tags and options are deprecated, and they will be removed in v5.
+The <code class="docutils literal notranslate"><span class="pre">phonopy</span></code> command prints a warning when they are used. The replacements
+are described in <a class="reference internal" href="migration-v5.html#migration-v5"><span class="std std-ref">Migrating toward phonopy v5</span></a>.</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">IRREPS_SYMMETRY_ADAPTED</span></code> (<code class="docutils literal notranslate"><span class="pre">--irreps-symmetry-adapted</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BAND_INDICES</span></code> (<code class="docutils literal notranslate"><span class="pre">--band-indices</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CUTOFF_RADIUS</span></code> (<code class="docutils literal notranslate"><span class="pre">--cutoff-radius</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MP</span></code> (<code class="docutils literal notranslate"><span class="pre">--mp</span></code>), <code class="docutils literal notranslate"><span class="pre">--amin</span></code> and <code class="docutils literal notranslate"><span class="pre">--temperature</span></code></p></li>
+</ul>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Phonopy.set_force_constants_zero_with_radius</span></code> and the <code class="docutils literal notranslate"><span class="pre">symmetry_adapted</span></code>
+parameter of <code class="docutils literal notranslate"><span class="pre">Phonopy.run_irreps</span></code> are deprecated, and they will be removed in
+v5.</p></li>
+<li><p>Bug fix: The value 0 given to command options such as <code class="docutils literal notranslate"><span class="pre">--cutoff-frequency</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--random-seed</span></code> and <code class="docutils literal notranslate"><span class="pre">--tmin</span></code> was ignored.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">phonopy</span></code> command stops with an error message when <code class="docutils literal notranslate"><span class="pre">TSTEP</span></code>, <code class="docutils literal notranslate"><span class="pre">FPITCH</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FREQUENCY_CONVERSION_FACTOR</span></code>, <code class="docutils literal notranslate"><span class="pre">GV_DELTA_Q</span></code> or <code class="docutils literal notranslate"><span class="pre">SYMMETRY_TOLERANCE</span></code> is not
+positive, and when a negative <code class="docutils literal notranslate"><span class="pre">FMIN</span></code> is given for the thermal displacements.</p></li>
+<li><p>YAML files are read with the safe loader of PyYAML, which does not run Python
+code written in a YAML file.</p></li>
+</ul>
+</section>
 <section id="dec-06-2026-version-4-14-0">
 <h2>Dec-06-2026: Version 4.14.0<a class="headerlink" href="#dec-06-2026-version-4-14-0" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -2086,7 +2148,7 @@ compatibility, when <code class="docutils literal notranslate"><span class="pre"
 <li><p>Minor update of the look of band structure plot. The format in <code class="docutils literal notranslate"><span class="pre">band.yaml</span></code> for
 treating labels was changed.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">MESH</span></code> accepts a length value, which works in the same way as VASP automatic
-k-mesh generation (see <a class="reference internal" href="setting-tags.html#mesh-tag"><span class="std std-ref">MESH, MP, or MESH_NUMBERS</span></a>).</p></li>
+k-mesh generation (see <a class="reference internal" href="setting-tags.html#mesh-tag"><span class="std std-ref">MESH or MESH_NUMBERS</span></a>).</p></li>
 <li><p>For plotting DOS, it is changed to choose linear tetrahedron method as
 default, but not smearing method.</p></li>
 <li><p>Output file name of projected DOS was renamed from <code class="docutils literal notranslate"><span class="pre">partial_dos.dat</span></code> to
@@ -2691,7 +2753,7 @@ variable names without the underscore, which was implemented by the function
 (<a class="reference internal" href="setting-tags.html#band-labels-tag"><span class="std std-ref">BAND_LABELS</span></a>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--band</span></code> option is implemented.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">GAMMA_CENTER</span></code> tag and <code class="docutils literal notranslate"><span class="pre">--gc</span></code>, <code class="docutils literal notranslate"><span class="pre">--gamma_center</span></code> option are implemented
-(<a class="reference internal" href="setting-tags.html#mesh-tag"><span class="std std-ref">MESH, MP, or MESH_NUMBERS</span></a>).</p></li>
+(<a class="reference internal" href="setting-tags.html#mesh-tag"><span class="std std-ref">MESH or MESH_NUMBERS</span></a>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">phonopy-qha</span></code> was polished. Most of the code was moved to
 <code class="docutils literal notranslate"><span class="pre">phonopy/qha/__init__.py</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Phonopy::get_mesh</span></code> and <code class="docutils literal notranslate"><span class="pre">Phonopy::get_band_structure</span></code> were modified. Instead
@@ -3081,6 +3143,7 @@ structure with atomic displacements.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-23-2026-version-4-15-0">Dec-23-2026: Version 4.15.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-06-2026-version-4-14-0">Dec-06-2026: Version 4.14.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dec-01-2026-version-4-13-0">Dec-01-2026: Version 4.13.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nov-30-2026-version-4-12-0">Nov-30-2026: Version 4.12.0</a></li>

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Migrating from phonopy v3 to v4 &#8212; Phonopy v.4.14.0</title>
+    <title>Migrating from phonopy v3 to v4 &#8212; Phonopy v.4.15.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
+    <script src="_static/documentation_options.js?v=3a38f8e6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -54,7 +54,7 @@
     <link rel="prev" title="References" href="reference.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.14" />
+  <meta name="docsearch:version" content="4.15" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -179,7 +179,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.14.0</p>
+    <p class="title logo__title">Phonopy v.4.15.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -677,7 +677,7 @@ parses (so v3 command lines do not error) but emits a
 <p>To keep using the C kernels (for example to compare against v3
 numerical output, or to work around a hypothetical phonors regression),
 pass <code class="docutils literal notranslate"><span class="pre">--legacy-backend</span></code> on the CLI or <code class="docutils literal notranslate"><span class="pre">lang=&quot;C&quot;</span></code> in the Python API.
-The conf-file equivalent is <code class="docutils literal notranslate"><span class="pre">LEGACY_BACKEND</span> <span class="pre">=</span> <span class="pre">.true.</span></code>.</p>
+The conf-file equivalent is <code class="docutils literal notranslate"><span class="pre">USE_LEGACY_BACKEND</span> <span class="pre">=</span> <span class="pre">.true.</span></code>.</p>
 <p><strong>v3 (or v4 with explicit opt-in):</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>phonopy<span class="w"> </span>--legacy-backend<span class="w"> </span>band.conf
 </pre></div>

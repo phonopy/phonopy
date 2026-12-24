@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Examples &#8212; Phonopy v.4.14.0</title>
+    <title>Examples &#8212; Phonopy v.4.15.0</title>
   
   
   
@@ -40,12 +40,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
+    <script src="_static/documentation_options.js?v=3a38f8e6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=8b0727dd"></script>
     <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'examples';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -54,7 +56,7 @@
     <link rel="prev" title="Work flow" href="workflow.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.14" />
+  <meta name="docsearch:version" content="4.15" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -179,7 +181,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.14.0</p>
+    <p class="title logo__title">Phonopy v.4.15.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -471,15 +473,19 @@ be different.</p>
  <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">||</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span>
  <span class="o">|</span> <span class="o">.</span><span class="n">__</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">.</span><span class="n">__</span><span class="o">/</span> \<span class="n">__</span><span class="p">,</span> <span class="o">|</span>
  <span class="o">|</span><span class="n">_</span><span class="o">|</span>                            <span class="o">|</span><span class="n">_</span><span class="o">|</span>    <span class="o">|</span><span class="n">___</span><span class="o">/</span>
-                                      <span class="mf">2.26.6</span>
+                                <span class="mf">4.14.1</span><span class="o">.</span><span class="n">dev59</span>
 
-<span class="n">Compiled</span> <span class="k">with</span> <span class="n">OpenMP</span> <span class="n">support</span> <span class="p">(</span><span class="nb">max</span> <span class="mi">10</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
-<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.12.4</span>
-<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.4.0</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">25</span><span class="p">]</span><span class="o">-------------------------</span>
+<span class="n">Rust</span> <span class="n">backend</span> <span class="p">(</span><span class="n">phonors</span><span class="p">)</span> <span class="n">using</span> <span class="n">rayon</span> <span class="p">(</span><span class="mi">18</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
+<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.14.10</span>
+<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.8.1</span>
 
 <span class="n">Displacements</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"phonopy_disp.yaml"</span><span class="o">.</span>
+  <span class="n">Number</span> <span class="n">of</span> <span class="n">supercell</span> <span class="n">files</span><span class="p">:</span> <span class="mi">1</span>
+  <span class="n">Number</span> <span class="n">of</span> <span class="n">displacements</span> <span class="ow">in</span> <span class="s2">"phonopy_disp.yaml"</span><span class="p">:</span> <span class="mi">1</span>
 <span class="n">counter</span> <span class="p">(</span><span class="n">file</span> <span class="n">index</span><span class="p">):</span> <span class="mi">1</span>
 <span class="s2">"FORCE_SETS"</span> <span class="n">has</span> <span class="n">been</span> <span class="n">created</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">25</span><span class="p">]</span><span class="o">-------------------------</span>
                  <span class="n">_</span>
    <span class="n">___</span> <span class="n">_</span> <span class="n">__</span>   <span class="n">__</span><span class="o">|</span> <span class="o">|</span>
   <span class="o">/</span> <span class="n">_</span> \ <span class="s1">'_ \ / _` |</span>
@@ -498,12 +504,13 @@ be different.</p>
  <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">||</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span>
  <span class="o">|</span> <span class="o">.</span><span class="n">__</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">.</span><span class="n">__</span><span class="o">/</span> \<span class="n">__</span><span class="p">,</span> <span class="o">|</span>
  <span class="o">|</span><span class="n">_</span><span class="o">|</span>                            <span class="o">|</span><span class="n">_</span><span class="o">|</span>    <span class="o">|</span><span class="n">___</span><span class="o">/</span>
-                                      <span class="mf">2.26.6</span>
+                                <span class="mf">4.14.1</span><span class="o">.</span><span class="n">dev59</span>
 
-<span class="n">Compiled</span> <span class="k">with</span> <span class="n">OpenMP</span> <span class="n">support</span> <span class="p">(</span><span class="nb">max</span> <span class="mi">10</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">25</span><span class="p">]</span><span class="o">-------------------------</span>
+<span class="n">Rust</span> <span class="n">backend</span> <span class="p">(</span><span class="n">phonors</span><span class="p">)</span> <span class="n">using</span> <span class="n">rayon</span> <span class="p">(</span><span class="mi">18</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
 <span class="n">Running</span> <span class="ow">in</span> <span class="n">phonopy</span><span class="o">.</span><span class="n">load</span> <span class="n">mode</span><span class="o">.</span>
-<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.12.4</span>
-<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.4.0</span>
+<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.14.10</span>
+<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.8.1</span>
 
 <span class="n">Crystal</span> <span class="n">structure</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"phonopy_disp.yaml"</span><span class="o">.</span>
 <span class="n">Unit</span> <span class="n">of</span> <span class="n">length</span><span class="p">:</span> <span class="n">angstrom</span>
@@ -519,10 +526,9 @@ be different.</p>
 <span class="n">Number</span> <span class="n">of</span> <span class="n">symmetry</span> <span class="n">operations</span> <span class="ow">in</span> <span class="n">supercell</span><span class="p">:</span> <span class="mi">384</span>
 <span class="n">Use</span> <span class="o">-</span><span class="n">v</span> <span class="n">option</span> <span class="n">to</span> <span class="n">watch</span> <span class="n">primitive</span> <span class="n">cell</span><span class="p">,</span> <span class="n">unit</span> <span class="n">cell</span><span class="p">,</span> <span class="ow">and</span> <span class="n">supercell</span> <span class="n">structures</span><span class="o">.</span>
 
-<span class="n">Force</span> <span class="n">sets</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Displacements</span> <span class="n">were</span> <span class="n">overwritten</span> <span class="n">by</span> <span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.000001</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="o">-</span><span class="mf">0.000001</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">translation</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.000000</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span> <span class="o">-</span><span class="mf">0.000000</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span>
+<span class="n">Displacement</span><span class="o">-</span><span class="n">force</span> <span class="n">dataset</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.00000141</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="o">-</span><span class="mf">0.00000141</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">symfc</span> <span class="n">projector</span><span class="p">:</span> <span class="mf">0.00000000</span> <span class="p">(</span><span class="n">yy</span><span class="p">)</span> <span class="mf">0.00000000</span> <span class="p">(</span><span class="n">yy</span><span class="p">)</span>
 
 <span class="n">Mesh</span> <span class="n">numbers</span><span class="p">:</span> <span class="p">[</span><span class="mi">31</span> <span class="mi">31</span> <span class="mi">31</span><span class="p">]</span>
 <span class="n">Number</span> <span class="n">of</span> <span class="n">irreducible</span> <span class="n">q</span><span class="o">-</span><span class="n">points</span> <span class="n">on</span> <span class="n">sampling</span> <span class="n">mesh</span><span class="p">:</span> <span class="mi">816</span><span class="o">/</span><span class="mi">29791</span>
@@ -530,6 +536,7 @@ be different.</p>
 <span class="n">Calculating</span> <span class="n">DOS</span><span class="o">...</span>
 
 <span class="n">Summary</span> <span class="n">of</span> <span class="n">calculation</span> <span class="n">was</span> <span class="n">written</span> <span class="ow">in</span> <span class="s2">"phonopy.yaml"</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">25</span><span class="p">]</span><span class="o">-------------------------</span>
                  <span class="n">_</span>
    <span class="n">___</span> <span class="n">_</span> <span class="n">__</span>   <span class="n">__</span><span class="o">|</span> <span class="o">|</span>
   <span class="o">/</span> <span class="n">_</span> \ <span class="s1">'_ \ / _` |</span>
@@ -549,12 +556,13 @@ be different.</p>
  <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">||</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span>
  <span class="o">|</span> <span class="o">.</span><span class="n">__</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">.</span><span class="n">__</span><span class="o">/</span> \<span class="n">__</span><span class="p">,</span> <span class="o">|</span>
  <span class="o">|</span><span class="n">_</span><span class="o">|</span>                            <span class="o">|</span><span class="n">_</span><span class="o">|</span>    <span class="o">|</span><span class="n">___</span><span class="o">/</span>
-                     <span class="mf">2.26.6</span><span class="o">-</span><span class="n">rdev26</span><span class="o">+</span><span class="n">g1f6a3f81</span>
+                                <span class="mf">4.14.1</span><span class="o">.</span><span class="n">dev59</span>
 
-<span class="n">Compiled</span> <span class="k">with</span> <span class="n">OpenMP</span> <span class="n">support</span> <span class="p">(</span><span class="nb">max</span> <span class="mi">10</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">26</span><span class="p">]</span><span class="o">-------------------------</span>
+<span class="n">Rust</span> <span class="n">backend</span> <span class="p">(</span><span class="n">phonors</span><span class="p">)</span> <span class="n">using</span> <span class="n">rayon</span> <span class="p">(</span><span class="mi">18</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
 <span class="n">Running</span> <span class="ow">in</span> <span class="n">phonopy</span><span class="o">.</span><span class="n">load</span> <span class="n">mode</span><span class="o">.</span>
-<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.12.4</span>
-<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.4.0</span>
+<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.14.10</span>
+<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.8.1</span>
 
 <span class="n">Crystal</span> <span class="n">structure</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"phonopy_disp.yaml"</span><span class="o">.</span>
 <span class="n">Unit</span> <span class="n">of</span> <span class="n">length</span><span class="p">:</span> <span class="n">angstrom</span>
@@ -570,29 +578,28 @@ be different.</p>
 <span class="n">Number</span> <span class="n">of</span> <span class="n">symmetry</span> <span class="n">operations</span> <span class="ow">in</span> <span class="n">supercell</span><span class="p">:</span> <span class="mi">384</span>
 <span class="n">Use</span> <span class="o">-</span><span class="n">v</span> <span class="n">option</span> <span class="n">to</span> <span class="n">watch</span> <span class="n">primitive</span> <span class="n">cell</span><span class="p">,</span> <span class="n">unit</span> <span class="n">cell</span><span class="p">,</span> <span class="ow">and</span> <span class="n">supercell</span> <span class="n">structures</span><span class="o">.</span>
 
-<span class="n">Force</span> <span class="n">sets</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Displacements</span> <span class="n">were</span> <span class="n">overwritten</span> <span class="n">by</span> <span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.000001</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="o">-</span><span class="mf">0.000001</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">translation</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.000000</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span> <span class="o">-</span><span class="mf">0.000000</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span>
+<span class="n">Displacement</span><span class="o">-</span><span class="n">force</span> <span class="n">dataset</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.00000141</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="o">-</span><span class="mf">0.00000141</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">symfc</span> <span class="n">projector</span><span class="p">:</span> <span class="mf">0.00000000</span> <span class="p">(</span><span class="n">yy</span><span class="p">)</span> <span class="mf">0.00000000</span> <span class="p">(</span><span class="n">yy</span><span class="p">)</span>
 
 <span class="n">Mesh</span> <span class="n">numbers</span><span class="p">:</span> <span class="p">[</span><span class="mi">31</span> <span class="mi">31</span> <span class="mi">31</span><span class="p">]</span>
 <span class="n">Number</span> <span class="n">of</span> <span class="n">irreducible</span> <span class="n">q</span><span class="o">-</span><span class="n">points</span> <span class="n">on</span> <span class="n">sampling</span> <span class="n">mesh</span><span class="p">:</span> <span class="mi">816</span><span class="o">/</span><span class="mi">29791</span>
 <span class="n">Calculating</span> <span class="n">phonons</span> <span class="n">on</span> <span class="n">sampling</span> <span class="n">mesh</span><span class="o">...</span>
 <span class="n">Calculating</span> <span class="n">thermal</span> <span class="n">properties</span><span class="o">...</span>
-<span class="n">Cutoff</span> <span class="n">frequency</span><span class="p">:</span> <span class="mf">0.00000</span>
-<span class="n">Number</span> <span class="n">of</span> <span class="n">phonon</span> <span class="n">frequencies</span> <span class="n">less</span> <span class="n">than</span> <span class="n">cutoff</span> <span class="n">frequency</span><span class="p">:</span> <span class="mi">1</span><span class="o">/</span><span class="mi">178746</span>
+<span class="n">Cutoff</span> <span class="n">frequency</span><span class="p">:</span> <span class="mf">0.01000</span>
+<span class="n">Number</span> <span class="n">of</span> <span class="n">phonon</span> <span class="n">frequencies</span> <span class="n">less</span> <span class="n">than</span> <span class="n">cutoff</span> <span class="n">frequency</span><span class="p">:</span> <span class="mi">3</span><span class="o">/</span><span class="mi">178746</span>
 <span class="c1">#      T [K]      F [kJ/mol]    S [J/K/mol]  C_v [J/K/mol]     E [kJ/mol]</span>
        <span class="mf">0.000</span>      <span class="mf">11.7110492</span>      <span class="mf">0.0000000</span>      <span class="mf">0.0000000</span>     <span class="mf">11.7110492</span>
-      <span class="mf">10.000</span>      <span class="mf">11.7109211</span>      <span class="mf">0.0292204</span>      <span class="mf">0.0657586</span>     <span class="mf">11.7112133</span>
-      <span class="mf">20.000</span>      <span class="mf">11.7100041</span>      <span class="mf">0.1915595</span>      <span class="mf">0.5807546</span>     <span class="mf">11.7138352</span>
-      <span class="mf">30.000</span>      <span class="mf">11.7060581</span>      <span class="mf">0.6585603</span>      <span class="mf">1.9572223</span>     <span class="mf">11.7258149</span>
-      <span class="mf">40.000</span>      <span class="mf">11.6956193</span>      <span class="mf">1.4847934</span>      <span class="mf">3.9396878</span>     <span class="mf">11.7550111</span>
-      <span class="mf">50.000</span>      <span class="mf">11.6754205</span>      <span class="mf">2.5932055</span>      <span class="mf">6.0735527</span>     <span class="mf">11.8050808</span>
-      <span class="mf">60.000</span>      <span class="mf">11.6431482</span>      <span class="mf">3.8848280</span>      <span class="mf">8.1404132</span>     <span class="mf">11.8762379</span>
-      <span class="mf">70.000</span>      <span class="mf">11.5973537</span>      <span class="mf">5.2885744</span>     <span class="mf">10.1087510</span>     <span class="mf">11.9675539</span>
-      <span class="mf">80.000</span>      <span class="mf">11.5371421</span>      <span class="mf">6.7633329</span>     <span class="mf">12.0156965</span>     <span class="mf">12.0782088</span>
-      <span class="mf">90.000</span>      <span class="mf">11.4619236</span>      <span class="mf">8.2874371</span>     <span class="mf">13.8993871</span>     <span class="mf">12.2077929</span>
-     <span class="mf">100.000</span>      <span class="mf">11.3712686</span>      <span class="mf">9.8490970</span>     <span class="mf">15.7769306</span>     <span class="mf">12.3561783</span>
+      <span class="mf">10.000</span>      <span class="mf">11.7110006</span>      <span class="mf">0.0207126</span>      <span class="mf">0.0652004</span>     <span class="mf">11.7112077</span>
+      <span class="mf">20.000</span>      <span class="mf">11.7101708</span>      <span class="mf">0.1826647</span>      <span class="mf">0.5801964</span>     <span class="mf">11.7138241</span>
+      <span class="mf">30.000</span>      <span class="mf">11.7063150</span>      <span class="mf">0.6494392</span>      <span class="mf">1.9566641</span>     <span class="mf">11.7257982</span>
+      <span class="mf">40.000</span>      <span class="mf">11.6959683</span>      <span class="mf">1.4755117</span>      <span class="mf">3.9391296</span>     <span class="mf">11.7549887</span>
+      <span class="mf">50.000</span>      <span class="mf">11.6758629</span>      <span class="mf">2.5837993</span>      <span class="mf">6.0729945</span>     <span class="mf">11.8050529</span>
+      <span class="mf">60.000</span>      <span class="mf">11.6436852</span>      <span class="mf">3.8753200</span>      <span class="mf">8.1398550</span>     <span class="mf">11.8762044</span>
+      <span class="mf">70.000</span>      <span class="mf">11.5979862</span>      <span class="mf">5.2789803</span>     <span class="mf">10.1081928</span>     <span class="mf">11.9675148</span>
+      <span class="mf">80.000</span>      <span class="mf">11.5378710</span>      <span class="mf">6.7536643</span>     <span class="mf">12.0151383</span>     <span class="mf">12.0781641</span>
+      <span class="mf">90.000</span>      <span class="mf">11.4627494</span>      <span class="mf">8.2777028</span>     <span class="mf">13.8988289</span>     <span class="mf">12.2077427</span>
+     <span class="mf">100.000</span>      <span class="mf">11.3721921</span>      <span class="mf">9.8393039</span>     <span class="mf">15.7763725</span>     <span class="mf">12.3561225</span>
 <span class="o">...</span>
 </pre></div>
 </div>
@@ -612,19 +619,20 @@ be different.</p>
  <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">||</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span>
  <span class="o">|</span> <span class="o">.</span><span class="n">__</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">.</span><span class="n">__</span><span class="o">/</span> \<span class="n">__</span><span class="p">,</span> <span class="o">|</span>
  <span class="o">|</span><span class="n">_</span><span class="o">|</span>                            <span class="o">|</span><span class="n">_</span><span class="o">|</span>    <span class="o">|</span><span class="n">___</span><span class="o">/</span>
-                                      <span class="mf">2.26.6</span>
+                                <span class="mf">4.14.1</span><span class="o">.</span><span class="n">dev59</span>
 
-<span class="n">Compiled</span> <span class="k">with</span> <span class="n">OpenMP</span> <span class="n">support</span> <span class="p">(</span><span class="nb">max</span> <span class="mi">10</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">37</span><span class="p">]</span><span class="o">-------------------------</span>
+<span class="n">Rust</span> <span class="n">backend</span> <span class="p">(</span><span class="n">phonors</span><span class="p">)</span> <span class="n">using</span> <span class="n">rayon</span> <span class="p">(</span><span class="mi">18</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
 <span class="n">Running</span> <span class="ow">in</span> <span class="n">phonopy</span><span class="o">.</span><span class="n">load</span> <span class="n">mode</span><span class="o">.</span>
-<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.12.4</span>
-<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.4.0</span>
+<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.14.10</span>
+<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.8.1</span>
 
 <span class="n">Crystal</span> <span class="n">structure</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"phonopy_disp.yaml"</span><span class="o">.</span>
 <span class="n">Unit</span> <span class="n">of</span> <span class="n">length</span><span class="p">:</span> <span class="n">angstrom</span>
 <span class="n">Band</span> <span class="n">structure</span> <span class="n">mode</span>
 <span class="n">Settings</span><span class="p">:</span>
   <span class="n">Supercell</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span> <span class="mi">2</span> <span class="mi">2</span><span class="p">]</span>
-  <span class="n">Primitive</span> <span class="n">matrix</span> <span class="p">(</span><span class="n">Auto</span><span class="p">):</span>
+  <span class="n">Primitive</span> <span class="n">matrix</span><span class="p">:</span>
     <span class="p">[</span><span class="mf">0.</span>  <span class="mf">0.5</span> <span class="mf">0.5</span><span class="p">]</span>
     <span class="p">[</span><span class="mf">0.5</span> <span class="mf">0.</span>  <span class="mf">0.5</span><span class="p">]</span>
     <span class="p">[</span><span class="mf">0.5</span> <span class="mf">0.5</span> <span class="mf">0.</span> <span class="p">]</span>
@@ -632,11 +640,10 @@ be different.</p>
 <span class="n">Number</span> <span class="n">of</span> <span class="n">symmetry</span> <span class="n">operations</span> <span class="ow">in</span> <span class="n">supercell</span><span class="p">:</span> <span class="mi">1536</span>
 <span class="n">Use</span> <span class="o">-</span><span class="n">v</span> <span class="n">option</span> <span class="n">to</span> <span class="n">watch</span> <span class="n">primitive</span> <span class="n">cell</span><span class="p">,</span> <span class="n">unit</span> <span class="n">cell</span><span class="p">,</span> <span class="ow">and</span> <span class="n">supercell</span> <span class="n">structures</span><span class="o">.</span>
 
-<span class="n">NAC</span> <span class="n">params</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"BORN"</span><span class="o">.</span>
-<span class="n">Force</span> <span class="n">sets</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Displacements</span> <span class="n">were</span> <span class="n">overwritten</span> <span class="n">by</span> <span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="mf">0.040159</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span> <span class="mf">0.000009</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">translation</span><span class="p">:</span> <span class="mf">0.000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="mf">0.000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
+<span class="n">NAC</span> <span class="n">parameters</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"BORN"</span><span class="o">.</span>
+<span class="n">Displacement</span><span class="o">-</span><span class="n">force</span> <span class="n">dataset</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="mf">0.04015900</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span> <span class="mf">0.00000900</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">symfc</span> <span class="n">projector</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.00000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="o">-</span><span class="mf">0.00000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
 
 <span class="n">Reciprocal</span> <span class="n">space</span> <span class="n">paths</span> <span class="ow">in</span> <span class="n">reduced</span> <span class="n">coordinates</span><span class="p">:</span>
 <span class="p">[</span> <span class="mf">0.000</span>  <span class="mf">0.000</span>  <span class="mf">0.000</span><span class="p">]</span> <span class="o">--&gt;</span> <span class="p">[</span> <span class="mf">0.500</span>  <span class="mf">0.000</span>  <span class="mf">0.000</span><span class="p">]</span>
@@ -645,6 +652,7 @@ be different.</p>
 <span class="p">[</span> <span class="mf">0.000</span>  <span class="mf">0.000</span>  <span class="mf">0.000</span><span class="p">]</span> <span class="o">--&gt;</span> <span class="p">[</span> <span class="mf">0.500</span>  <span class="mf">0.500</span>  <span class="mf">0.500</span><span class="p">]</span>
 
 <span class="n">Summary</span> <span class="n">of</span> <span class="n">calculation</span> <span class="n">was</span> <span class="n">written</span> <span class="ow">in</span> <span class="s2">"phonopy.yaml"</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">38</span><span class="p">]</span><span class="o">-------------------------</span>
                  <span class="n">_</span>
    <span class="n">___</span> <span class="n">_</span> <span class="n">__</span>   <span class="n">__</span><span class="o">|</span> <span class="o">|</span>
   <span class="o">/</span> <span class="n">_</span> \ <span class="s1">'_ \ / _` |</span>
@@ -664,12 +672,13 @@ be different.</p>
  <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">||</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span>
  <span class="o">|</span> <span class="o">.</span><span class="n">__</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">.</span><span class="n">__</span><span class="o">/</span> \<span class="n">__</span><span class="p">,</span> <span class="o">|</span>
  <span class="o">|</span><span class="n">_</span><span class="o">|</span>                            <span class="o">|</span><span class="n">_</span><span class="o">|</span>    <span class="o">|</span><span class="n">___</span><span class="o">/</span>
-                                      <span class="mf">2.26.6</span>
+                                <span class="mf">4.14.1</span><span class="o">.</span><span class="n">dev59</span>
 
-<span class="n">Compiled</span> <span class="k">with</span> <span class="n">OpenMP</span> <span class="n">support</span> <span class="p">(</span><span class="nb">max</span> <span class="mi">10</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">38</span><span class="p">]</span><span class="o">-------------------------</span>
+<span class="n">Rust</span> <span class="n">backend</span> <span class="p">(</span><span class="n">phonors</span><span class="p">)</span> <span class="n">using</span> <span class="n">rayon</span> <span class="p">(</span><span class="mi">18</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
 <span class="n">Running</span> <span class="ow">in</span> <span class="n">phonopy</span><span class="o">.</span><span class="n">load</span> <span class="n">mode</span><span class="o">.</span>
-<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.12.4</span>
-<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.4.0</span>
+<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.14.10</span>
+<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.8.1</span>
 
 <span class="n">Crystal</span> <span class="n">structure</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"phonopy_disp.yaml"</span><span class="o">.</span>
 <span class="n">Unit</span> <span class="n">of</span> <span class="n">length</span><span class="p">:</span> <span class="n">angstrom</span>
@@ -677,7 +686,7 @@ be different.</p>
 <span class="n">Settings</span><span class="p">:</span>
   <span class="n">Sampling</span> <span class="n">mesh</span><span class="p">:</span> <span class="p">[</span><span class="mi">41</span> <span class="mi">41</span> <span class="mi">41</span><span class="p">]</span>
   <span class="n">Supercell</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span> <span class="mi">2</span> <span class="mi">2</span><span class="p">]</span>
-  <span class="n">Primitive</span> <span class="n">matrix</span> <span class="p">(</span><span class="n">Auto</span><span class="p">):</span>
+  <span class="n">Primitive</span> <span class="n">matrix</span><span class="p">:</span>
     <span class="p">[</span><span class="mf">0.</span>  <span class="mf">0.5</span> <span class="mf">0.5</span><span class="p">]</span>
     <span class="p">[</span><span class="mf">0.5</span> <span class="mf">0.</span>  <span class="mf">0.5</span><span class="p">]</span>
     <span class="p">[</span><span class="mf">0.5</span> <span class="mf">0.5</span> <span class="mf">0.</span> <span class="p">]</span>
@@ -685,11 +694,10 @@ be different.</p>
 <span class="n">Number</span> <span class="n">of</span> <span class="n">symmetry</span> <span class="n">operations</span> <span class="ow">in</span> <span class="n">supercell</span><span class="p">:</span> <span class="mi">1536</span>
 <span class="n">Use</span> <span class="o">-</span><span class="n">v</span> <span class="n">option</span> <span class="n">to</span> <span class="n">watch</span> <span class="n">primitive</span> <span class="n">cell</span><span class="p">,</span> <span class="n">unit</span> <span class="n">cell</span><span class="p">,</span> <span class="ow">and</span> <span class="n">supercell</span> <span class="n">structures</span><span class="o">.</span>
 
-<span class="n">NAC</span> <span class="n">params</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"BORN"</span><span class="o">.</span>
-<span class="n">Force</span> <span class="n">sets</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Displacements</span> <span class="n">were</span> <span class="n">overwritten</span> <span class="n">by</span> <span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="mf">0.040159</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span> <span class="mf">0.000009</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">translation</span><span class="p">:</span> <span class="mf">0.000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="mf">0.000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
+<span class="n">NAC</span> <span class="n">parameters</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"BORN"</span><span class="o">.</span>
+<span class="n">Displacement</span><span class="o">-</span><span class="n">force</span> <span class="n">dataset</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="mf">0.04015900</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span> <span class="mf">0.00000900</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">symfc</span> <span class="n">projector</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.00000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="o">-</span><span class="mf">0.00000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
 
 <span class="n">Mesh</span> <span class="n">numbers</span><span class="p">:</span> <span class="p">[</span><span class="mi">41</span> <span class="mi">41</span> <span class="mi">41</span><span class="p">]</span>
 <span class="n">Number</span> <span class="n">of</span> <span class="n">q</span><span class="o">-</span><span class="n">points</span> <span class="n">on</span> <span class="n">sampling</span> <span class="n">mesh</span><span class="p">:</span> <span class="mi">68921</span>
@@ -697,6 +705,7 @@ be different.</p>
 <span class="n">Calculating</span> <span class="n">projected</span> <span class="n">DOS</span><span class="o">...</span>
 
 <span class="n">Summary</span> <span class="n">of</span> <span class="n">calculation</span> <span class="n">was</span> <span class="n">written</span> <span class="ow">in</span> <span class="s2">"phonopy.yaml"</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">42</span><span class="p">]</span><span class="o">-------------------------</span>
                  <span class="n">_</span>
    <span class="n">___</span> <span class="n">_</span> <span class="n">__</span>   <span class="n">__</span><span class="o">|</span> <span class="o">|</span>
   <span class="o">/</span> <span class="n">_</span> \ <span class="s1">'_ \ / _` |</span>
@@ -717,12 +726,13 @@ be different.</p>
  <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="o">|</span> <span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">||</span> <span class="o">|</span><span class="n">_</span><span class="p">)</span> <span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span>
  <span class="o">|</span> <span class="o">.</span><span class="n">__</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="o">/|</span><span class="n">_</span><span class="o">|</span> <span class="o">|</span><span class="n">_</span><span class="o">|</span>\<span class="n">___</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="o">.</span><span class="n">__</span><span class="o">/</span> \<span class="n">__</span><span class="p">,</span> <span class="o">|</span>
  <span class="o">|</span><span class="n">_</span><span class="o">|</span>                            <span class="o">|</span><span class="n">_</span><span class="o">|</span>    <span class="o">|</span><span class="n">___</span><span class="o">/</span>
-                                      <span class="mf">2.26.6</span>
+                                <span class="mf">4.14.1</span><span class="o">.</span><span class="n">dev59</span>
 
-<span class="n">Compiled</span> <span class="k">with</span> <span class="n">OpenMP</span> <span class="n">support</span> <span class="p">(</span><span class="nb">max</span> <span class="mi">10</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">43</span><span class="p">]</span><span class="o">-------------------------</span>
+<span class="n">Rust</span> <span class="n">backend</span> <span class="p">(</span><span class="n">phonors</span><span class="p">)</span> <span class="n">using</span> <span class="n">rayon</span> <span class="p">(</span><span class="mi">18</span> <span class="n">threads</span><span class="p">)</span><span class="o">.</span>
 <span class="n">Running</span> <span class="ow">in</span> <span class="n">phonopy</span><span class="o">.</span><span class="n">load</span> <span class="n">mode</span><span class="o">.</span>
-<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.12.4</span>
-<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.4.0</span>
+<span class="n">Python</span> <span class="n">version</span> <span class="mf">3.14.10</span>
+<span class="n">Spglib</span> <span class="n">version</span> <span class="mf">2.8.1</span>
 
 <span class="n">Crystal</span> <span class="n">structure</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"phonopy_disp.yaml"</span><span class="o">.</span>
 <span class="n">Unit</span> <span class="n">of</span> <span class="n">length</span><span class="p">:</span> <span class="n">angstrom</span>
@@ -730,7 +740,7 @@ be different.</p>
 <span class="n">Settings</span><span class="p">:</span>
   <span class="n">Sampling</span> <span class="n">mesh</span><span class="p">:</span> <span class="p">[</span><span class="mi">41</span> <span class="mi">41</span> <span class="mi">41</span><span class="p">]</span>
   <span class="n">Supercell</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span> <span class="mi">2</span> <span class="mi">2</span><span class="p">]</span>
-  <span class="n">Primitive</span> <span class="n">matrix</span> <span class="p">(</span><span class="n">Auto</span><span class="p">):</span>
+  <span class="n">Primitive</span> <span class="n">matrix</span><span class="p">:</span>
     <span class="p">[</span><span class="mf">0.</span>  <span class="mf">0.5</span> <span class="mf">0.5</span><span class="p">]</span>
     <span class="p">[</span><span class="mf">0.5</span> <span class="mf">0.</span>  <span class="mf">0.5</span><span class="p">]</span>
     <span class="p">[</span><span class="mf">0.5</span> <span class="mf">0.5</span> <span class="mf">0.</span> <span class="p">]</span>
@@ -738,11 +748,10 @@ be different.</p>
 <span class="n">Number</span> <span class="n">of</span> <span class="n">symmetry</span> <span class="n">operations</span> <span class="ow">in</span> <span class="n">supercell</span><span class="p">:</span> <span class="mi">1536</span>
 <span class="n">Use</span> <span class="o">-</span><span class="n">v</span> <span class="n">option</span> <span class="n">to</span> <span class="n">watch</span> <span class="n">primitive</span> <span class="n">cell</span><span class="p">,</span> <span class="n">unit</span> <span class="n">cell</span><span class="p">,</span> <span class="ow">and</span> <span class="n">supercell</span> <span class="n">structures</span><span class="o">.</span>
 
-<span class="n">NAC</span> <span class="n">params</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"BORN"</span><span class="o">.</span>
-<span class="n">Force</span> <span class="n">sets</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Displacements</span> <span class="n">were</span> <span class="n">overwritten</span> <span class="n">by</span> <span class="s2">"FORCE_SETS"</span><span class="o">.</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="mf">0.040159</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span> <span class="mf">0.000009</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span>
-<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">translation</span><span class="p">:</span> <span class="mf">0.000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="mf">0.000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
+<span class="n">NAC</span> <span class="n">parameters</span> <span class="n">were</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"BORN"</span><span class="o">.</span>
+<span class="n">Displacement</span><span class="o">-</span><span class="n">force</span> <span class="n">dataset</span> <span class="n">was</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="s2">"FORCE_SETS"</span><span class="o">.</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">of</span> <span class="n">force</span> <span class="n">constants</span><span class="p">:</span> <span class="mf">0.04015900</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span> <span class="mf">0.00000900</span> <span class="p">(</span><span class="n">xx</span><span class="p">)</span>
+<span class="n">Max</span> <span class="n">drift</span> <span class="n">after</span> <span class="n">symmetrization</span> <span class="n">by</span> <span class="n">symfc</span> <span class="n">projector</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.00000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span> <span class="o">-</span><span class="mf">0.00000000</span> <span class="p">(</span><span class="n">zz</span><span class="p">)</span>
 
 <span class="n">Reciprocal</span> <span class="n">space</span> <span class="n">paths</span> <span class="ow">in</span> <span class="n">reduced</span> <span class="n">coordinates</span><span class="p">:</span>
 <span class="p">[</span> <span class="mf">0.000</span>  <span class="mf">0.000</span>  <span class="mf">0.000</span><span class="p">]</span> <span class="o">--&gt;</span> <span class="p">[</span> <span class="mf">0.500</span>  <span class="mf">0.000</span>  <span class="mf">0.000</span><span class="p">]</span>
@@ -755,6 +764,7 @@ be different.</p>
 <span class="n">Calculating</span> <span class="n">projected</span> <span class="n">DOS</span><span class="o">...</span>
 
 <span class="n">Summary</span> <span class="n">of</span> <span class="n">calculation</span> <span class="n">was</span> <span class="n">written</span> <span class="ow">in</span> <span class="s2">"phonopy.yaml"</span><span class="o">.</span>
+<span class="o">-------------------------</span><span class="p">[</span><span class="n">time</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">21</span> <span class="mi">09</span><span class="p">:</span><span class="mi">48</span><span class="p">:</span><span class="mi">47</span><span class="p">]</span><span class="o">-------------------------</span>
                  <span class="n">_</span>
    <span class="n">___</span> <span class="n">_</span> <span class="n">__</span>   <span class="n">__</span><span class="o">|</span> <span class="o">|</span>
   <span class="o">/</span> <span class="n">_</span> \ <span class="s1">'_ \ / _` |</span>
@@ -775,26 +785,30 @@ be different.</p>
 <span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="p">|</span>_<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="o">(</span>_<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="o">(</span>_<span class="o">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">|</span>_<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="p">|</span>_<span class="p">|</span><span class="w"> </span><span class="p">|</span>
 <span class="w"> </span><span class="p">|</span><span class="w"> </span>.__/<span class="p">|</span>_<span class="p">|</span><span class="w"> </span><span class="p">|</span>_<span class="p">|</span><span class="se">\_</span>__/<span class="p">|</span>_<span class="p">|</span><span class="w"> </span><span class="p">|</span>_<span class="p">|</span><span class="se">\_</span>__<span class="o">(</span>_<span class="o">)</span><span class="w"> </span>.__/<span class="w"> </span><span class="se">\_</span>_,<span class="w"> </span><span class="p">|</span>
 <span class="w"> </span><span class="p">|</span>_<span class="p">|</span><span class="w">                            </span><span class="p">|</span>_<span class="p">|</span><span class="w">    </span><span class="p">|</span>___/
-<span class="w">                     </span><span class="m">2</span>.26.6-rdev26+g1f6a3f81
+<span class="w">                                </span><span class="m">4</span>.14.1.dev59
 
-Compiled<span class="w"> </span>with<span class="w"> </span>OpenMP<span class="w"> </span>support<span class="w"> </span><span class="o">(</span>max<span class="w"> </span><span class="m">10</span><span class="w"> </span>threads<span class="o">)</span>.
+-------------------------<span class="o">[</span><span class="nb">time</span><span class="w"> </span><span class="m">2026</span>-12-21<span class="w"> </span><span class="m">13</span>:25:03<span class="o">]</span>-------------------------
+Rust<span class="w"> </span>backend<span class="w"> </span><span class="o">(</span>phonors<span class="o">)</span><span class="w"> </span>using<span class="w"> </span>rayon<span class="w"> </span><span class="o">(</span><span class="m">18</span><span class="w"> </span>threads<span class="o">)</span>.
 Running<span class="w"> </span><span class="k">in</span><span class="w"> </span>phonopy.load<span class="w"> </span>mode.
-Python<span class="w"> </span>version<span class="w"> </span><span class="m">3</span>.12.4
-Spglib<span class="w"> </span>version<span class="w"> </span><span class="m">2</span>.4.0
+Python<span class="w"> </span>version<span class="w"> </span><span class="m">3</span>.14.10
+Spglib<span class="w"> </span>version<span class="w"> </span><span class="m">2</span>.8.1
 
 Crystal<span class="w"> </span>structure<span class="w"> </span>was<span class="w"> </span><span class="nb">read</span><span class="w"> </span>from<span class="w"> </span><span class="s2">"phonopy_disp.yaml"</span>.
 Unit<span class="w"> </span>of<span class="w"> </span>length:<span class="w"> </span>angstrom
 Ir-representation<span class="w"> </span>mode
 Settings:
 <span class="w">  </span>Supercell:<span class="w"> </span><span class="o">[</span><span class="m">3</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">2</span><span class="o">]</span>
+<span class="w">  </span>Primitive<span class="w"> </span>matrix<span class="w"> </span><span class="o">(</span>Auto<span class="o">)</span>:
+<span class="w">    </span><span class="o">[</span><span class="m">1</span>.<span class="w"> </span><span class="m">0</span>.<span class="w"> </span><span class="m">0</span>.<span class="o">]</span>
+<span class="w">    </span><span class="o">[</span><span class="m">0</span>.<span class="w"> </span><span class="m">1</span>.<span class="w"> </span><span class="m">0</span>.<span class="o">]</span>
+<span class="w">    </span><span class="o">[</span><span class="m">0</span>.<span class="w"> </span><span class="m">0</span>.<span class="w"> </span><span class="m">1</span>.<span class="o">]</span>
 Spacegroup:<span class="w"> </span>P6/mmm<span class="w"> </span><span class="o">(</span><span class="m">191</span><span class="o">)</span>
 Number<span class="w"> </span>of<span class="w"> </span>symmetry<span class="w"> </span>operations<span class="w"> </span><span class="k">in</span><span class="w"> </span>supercell:<span class="w"> </span><span class="m">432</span>
 Use<span class="w"> </span>-v<span class="w"> </span>option<span class="w"> </span>to<span class="w"> </span>watch<span class="w"> </span>primitive<span class="w"> </span>cell,<span class="w"> </span>unit<span class="w"> </span>cell,<span class="w"> </span>and<span class="w"> </span>supercell<span class="w"> </span>structures.
 
-Force<span class="w"> </span>sets<span class="w"> </span>were<span class="w"> </span><span class="nb">read</span><span class="w"> </span>from<span class="w"> </span><span class="s2">"FORCE_SETS"</span>.
-Displacements<span class="w"> </span>were<span class="w"> </span>overwritten<span class="w"> </span>by<span class="w"> </span><span class="s2">"FORCE_SETS"</span>.
-Max<span class="w"> </span>drift<span class="w"> </span>of<span class="w"> </span>force<span class="w"> </span>constants:<span class="w"> </span>-0.039930<span class="w"> </span><span class="o">(</span>zz<span class="o">)</span><span class="w"> </span>-0.000007<span class="w"> </span><span class="o">(</span>zz<span class="o">)</span>
-Max<span class="w"> </span>drift<span class="w"> </span>after<span class="w"> </span>symmetrization<span class="w"> </span>by<span class="w"> </span>translation:<span class="w"> </span><span class="m">0</span>.000000<span class="w"> </span><span class="o">(</span>yy<span class="o">)</span><span class="w"> </span><span class="m">0</span>.000000<span class="w"> </span><span class="o">(</span>yy<span class="o">)</span>
+Displacement-force<span class="w"> </span>dataset<span class="w"> </span>was<span class="w"> </span><span class="nb">read</span><span class="w"> </span>from<span class="w"> </span><span class="s2">"FORCE_SETS"</span>.
+Max<span class="w"> </span>drift<span class="w"> </span>of<span class="w"> </span>force<span class="w"> </span>constants:<span class="w"> </span>-0.03993036<span class="w"> </span><span class="o">(</span>zz<span class="o">)</span><span class="w"> </span>-0.00000659<span class="w"> </span><span class="o">(</span>zz<span class="o">)</span>
+Max<span class="w"> </span>drift<span class="w"> </span>after<span class="w"> </span>symmetrization<span class="w"> </span>by<span class="w"> </span>symfc<span class="w"> </span>projector:<span class="w"> </span><span class="m">0</span>.00000000<span class="w"> </span><span class="o">(</span>yy<span class="o">)</span><span class="w"> </span><span class="m">0</span>.00000000<span class="w"> </span><span class="o">(</span>yy<span class="o">)</span>
 
 
 -------------------------------
@@ -802,6 +816,7 @@ Max<span class="w"> </span>drift<span class="w"> </span>after<span class="w"> </
 -------------------------------
 q-point:<span class="w"> </span><span class="o">[</span><span class="m">0</span>.<span class="w"> </span><span class="m">0</span>.<span class="w"> </span><span class="m">0</span>.<span class="o">]</span>
 Point<span class="w"> </span>group:<span class="w"> </span><span class="m">6</span>/mmm
+Point<span class="w"> </span>group<span class="w"> </span>at<span class="w"> </span>q-point:<span class="w"> </span><span class="m">6</span>/mmm
 
 Original<span class="w"> </span>rotation<span class="w"> </span>matrices:
 
@@ -835,7 +850,7 @@ Transformation<span class="w"> </span>matrix:
 <span class="w"> </span><span class="m">0</span>.000<span class="w">  </span><span class="m">1</span>.000<span class="w">  </span><span class="m">0</span>.000
 <span class="w"> </span><span class="m">0</span>.000<span class="w">  </span><span class="m">0</span>.000<span class="w">  </span><span class="m">1</span>.000
 
-Rotation<span class="w"> </span>matrices<span class="w"> </span>by<span class="w"> </span>transformation<span class="w"> </span>matrix:
+Rotation<span class="w"> </span>matrices<span class="w"> </span>after<span class="w"> </span>transformation<span class="w"> </span>matrix:
 
 <span class="w">     </span>E<span class="w">         </span>i<span class="w">        </span>C6<span class="w">        </span>S3<span class="w">        </span>C3<span class="w">        </span>S6
 <span class="w"> </span>--------<span class="w">  </span>--------<span class="w">  </span>--------<span class="w">  </span>--------<span class="w">  </span>--------<span class="w">  </span>--------
@@ -863,7 +878,7 @@ Rotation<span class="w"> </span>matrices<span class="w"> </span>by<span class="w
 
 <span class="s1">Character table:</span>
 
-<span class="s1">  1 (  -0.000): Not found. Try adjusting tolerance value in IRREPS.</span>
+<span class="s1">  1 (   0.000): Not found. Try SYMMETRY_ADAPTED (--symmetry-adapted).</span>
 <span class="s1">    ( 3,   0.0) ( 3, 180.0) ( 2,   0.0) ( 2, 180.0) ( 0,   0.0) ( 0,   0.0)</span>
 <span class="s1">    ( 1, 180.0) ( 1,   0.0) ( 0,   0.0) ( 0,   0.0) ( 2,   0.0) ( 2, 180.0)</span>
 <span class="s1">    ( 1, 180.0) ( 1,   0.0) ( 1, 180.0) ( 1,   0.0) ( 1, 180.0) ( 1,   0.0)</span>
@@ -895,6 +910,7 @@ Rotation<span class="w"> </span>matrices<span class="w"> </span>by<span class="w
 
 
 <span class="s1">Summary of calculation was written in "phonopy.yaml".</span>
+<span class="s1">-------------------------[time 2026-12-21 13:25:03]-------------------------</span>
 <span class="s1">                 _</span>
 <span class="s1">   ___ _ __   __| |</span>
 <span class="s1">  / _ \ '</span>_<span class="w"> </span><span class="se">\ </span>/<span class="w"> </span>_<span class="sb">`</span><span class="w"> </span><span class="p">|</span>
@@ -902,6 +918,11 @@ Rotation<span class="w"> </span>matrices<span class="w"> </span>by<span class="w
 <span class="w">  </span><span class="se">\_</span>__<span class="p">|</span>_<span class="p">|</span><span class="w"> </span><span class="p">|</span>_<span class="p">|</span><span class="se">\_</span>_,_<span class="p">|</span>
 </pre></div>
 </div>
+<p>The three acoustic modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> have frequencies close to zero, so
+bands 1 to 3 are taken as one degenerate set. Their characters are the sum of
+those of A2u and E1u, so no irreducible representation is found for them. With
+<code class="docutils literal notranslate"><span class="pre">--symmetry-adapted</span></code> (<a class="reference internal" href="setting-tags.html#irreps-symmetry-adapted-tag"><span class="std std-ref">SYMMETRY_ADAPTED with IRREPS</span></a>), band 1 is found as
+A2u and bands 2 and 3 as E1u.</p>
 </section>
 <section id="al-qha">
 <h2>Al-QHA<a class="headerlink" href="#al-qha" title="Link to this heading">#</a></h2>

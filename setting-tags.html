@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Setting tags &#8212; Phonopy v.4.14.0</title>
+    <title>Setting tags &#8212; Phonopy v.4.15.0</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=c6e2cd0a"></script>
+    <script src="_static/documentation_options.js?v=3a38f8e6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
     <link rel="prev" title="Output files" href="output-files.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="4.14" />
+  <meta name="docsearch:version" content="4.15" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -181,7 +181,7 @@
   
   
   
-    <p class="title logo__title">Phonopy v.4.14.0</p>
+    <p class="title logo__title">Phonopy v.4.15.0</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -458,7 +458,7 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mesh-sampling-tags">Mesh sampling tags</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mesh-tag"><code class="docutils literal notranslate"><span class="pre">MESH</span></code>, <code class="docutils literal notranslate"><span class="pre">MP</span></code>, or <code class="docutils literal notranslate"><span class="pre">MESH_NUMBERS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mesh-tag"><code class="docutils literal notranslate"><span class="pre">MESH</span></code> or <code class="docutils literal notranslate"><span class="pre">MESH_NUMBERS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mp-shift"><code class="docutils literal notranslate"><span class="pre">MP_SHIFT</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gamma-center-tag"><code class="docutils literal notranslate"><span class="pre">GAMMA_CENTER</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#write-mesh-tag"><code class="docutils literal notranslate"><span class="pre">WRITE_MESH</span></code></a></li>
@@ -510,6 +510,8 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tolerance-tag"><code class="docutils literal notranslate"><span class="pre">SYMMETRY_TOLERANCE</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry-tag"><code class="docutils literal notranslate"><span class="pre">SYMMETRY</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nomeshsym-tag"><code class="docutils literal notranslate"><span class="pre">MESH_SYMMETRY</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry-adapted-tag"><code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#v5-tag"><code class="docutils literal notranslate"><span class="pre">V5</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fc-symmetry-tag"><code class="docutils literal notranslate"><span class="pre">FC_SYMMETRY</span></code></a></li>
 </ul>
 </li>
@@ -545,7 +547,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#irreducible-representation-related-tags">Characters of irreducible representations</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irreps-tag"><code class="docutils literal notranslate"><span class="pre">IRREPS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#show-irreps-tag"><code class="docutils literal notranslate"><span class="pre">SHOW_IRREPS</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irreps-symmetry-adapted-tag"><code class="docutils literal notranslate"><span class="pre">IRREPS_SYMMETRY_ADAPTED</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irreps-symmetry-adapted-tag"><code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code> with <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#little-cogroup-tag"><code class="docutils literal notranslate"><span class="pre">LITTLE_COGROUP</span></code></a></li>
 </ul>
 </li>
@@ -927,7 +929,9 @@ large displacements. Therefore, it is safer to use this feature with
 a force constants calculator (see <a class="reference internal" href="#fc-calculator-tag"><span class="std std-ref">FC_CALCULATOR</span></a>) that enforces
 acoustic sum rule. It is also possible to ignore phonons with frequencies below
 cutoff frequency specified by <a class="reference internal" href="#cutoff-frequency-tags"><span class="std std-ref">CUTOFF_FREQUENCY</span></a> tag. Phonon
-frequencies of imaginary modes are treated as their absolute values.</p>
+frequencies of imaginary modes are treated as their absolute values. With
+<a class="reference internal" href="#exclude-gamma-acoustic-tag"><span class="std std-ref">EXCLUDE_GAMMA_ACOUSTIC</span></a>, the three acoustic
+modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> are ignored whatever the cutoff frequency is.</p>
 </section>
 <section id="random-seed-tag">
 <span id="random-seed"></span><h3><code class="docutils literal notranslate"><span class="pre">RANDOM_SEED</span></code><a class="headerlink" href="#random-seed-tag" title="Link to this heading">#</a></h3>
@@ -1007,7 +1011,8 @@ equal to or less than the value of <code class="docutils literal notranslate"><s
 <p>Mesh sampling tags are used commonly for calculations of thermal properties and
 density of states.</p>
 <section id="mesh-tag">
-<span id="mesh-mp-or-mesh-numbers"></span><h3><code class="docutils literal notranslate"><span class="pre">MESH</span></code>, <code class="docutils literal notranslate"><span class="pre">MP</span></code>, or <code class="docutils literal notranslate"><span class="pre">MESH_NUMBERS</span></code><a class="headerlink" href="#mesh-tag" title="Link to this heading">#</a></h3>
+<span id="mesh-or-mesh-numbers"></span><h3><code class="docutils literal notranslate"><span class="pre">MESH</span></code> or <code class="docutils literal notranslate"><span class="pre">MESH_NUMBERS</span></code><a class="headerlink" href="#mesh-tag" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">MP</span></code> is a deprecated name of <code class="docutils literal notranslate"><span class="pre">MESH</span></code>, and it will be removed in v5.0.</p>
 <p><code class="docutils literal notranslate"><span class="pre">MESH</span></code> numbers give uniform meshes in each axis. As the default behavior, the
 center of mesh is determined by the Monkhorst-Pack scheme, i.e., for odd number,
 a point comes to the center, and for even number, the center is shifted half in
@@ -1276,8 +1281,12 @@ purpose only, when a small amount of imaginary branches obtained.</p>
 </section>
 <section id="cutoff-frequency-tags">
 <span id="cutoff-frequency"></span><h3><code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code><a class="headerlink" href="#cutoff-frequency-tags" title="Link to this heading">#</a></h3>
-<p>This is given by a real value and the default value is 0. This tag works as
-follows.</p>
+<p>This is given by a real value in THz. It is used for the thermal properties and
+for the random displacements at a temperature
+(<a class="reference internal" href="#random-displacement-temperature-tag"><span class="std std-ref">RANDOM_DISPLACEMENT_TEMPERATURE</span></a>). The default is 0.01 THz, and 0
+with <a class="reference internal" href="#exclude-gamma-acoustic-tag"><span class="std std-ref">EXCLUDE_GAMMA_ACOUSTIC</span></a>. A negative
+value means the default. For the thermal displacements, use <code class="docutils literal notranslate"><span class="pre">FMIN</span></code> instead;
+phonopy stops with an error when <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> is given.</p>
 <p>Phonon thermal properties are computed as sum over phonon modes. See
 <a class="reference internal" href="formulation.html#thermal-properties-expressions"><span class="std std-ref">Thermodynamic properties</span></a>. When we treat imaginary frequencies as
 negative values by
@@ -1299,14 +1308,17 @@ excluded from the sums of the thermal properties. The default is <code class="do
 The frequencies that phonopy computes for them are, however, small numbers of
 either sign, even after the force constants are symmetrized. Without this tag,
 these modes are treated like the other modes: a mode is included in the sums
-when its frequency is larger than <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code>. With the default
-<code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> of 0, which of the three acoustic modes are included depends
-on these small values, and so do the thermal properties.</p>
+when its frequency is larger than <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code>. With
+<code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span> <span class="pre">=</span> <span class="pre">0</span></code>, which of the three acoustic modes are included depends
+on these small values, and so do the thermal properties. Without this tag, the
+default <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> is 0.01 THz, which leaves them out unless they are
+far from zero.</p>
 <p>With this tag, phonopy takes the three modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> with the
 smallest <span class="math notranslate nohighlight">\(|\nu|\)</span> as the acoustic modes and excludes them from the free
 energy, the entropy, the heat capacity and the zero-point energy. The
 frequencies written to <code class="docutils literal notranslate"><span class="pre">mesh.yaml</span></code> and used for the DOS stay as computed. A
-mesh that does not contain <span class="math notranslate nohighlight">\(\Gamma\)</span> is not changed.</p>
+mesh that does not contain <span class="math notranslate nohighlight">\(\Gamma\)</span> is not changed. With this tag, the
+default <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> is 0.</p>
 <p>Without this tag, phonopy prints a warning with the frequencies of the
 acoustic modes that entered the sums and their contribution to the free
 energy. When an acoustic frequency at <span class="math notranslate nohighlight">\(\Gamma\)</span> is larger than 0.1 THz,
@@ -1318,13 +1330,28 @@ translational invariance, whether or not this tag is set.</p>
 </div>
 <p>This tag also applies to the thermal displacements (<code class="docutils literal notranslate"><span class="pre">TDISP</span></code>) and the thermal
 displacement matrices (<code class="docutils literal notranslate"><span class="pre">TDISPMAT</span></code>). In these sums, a mode is included when its
-frequency is larger than <code class="docutils literal notranslate"><span class="pre">FMIN</span></code>, whose default is also 0. The contribution of a
+frequency is larger than <code class="docutils literal notranslate"><span class="pre">FMIN</span></code>, whose default is 0. The contribution of a
 mode increases as <span class="math notranslate nohighlight">\(1/\nu^2\)</span> at temperatures where <span class="math notranslate nohighlight">\(k_\text{B}T\)</span> is
 much larger than <span class="math notranslate nohighlight">\(h\nu\)</span>. An acoustic mode at <span class="math notranslate nohighlight">\(\Gamma\)</span> with a small
-positive frequency therefore makes the thermal displacements meaningless. The
-two warnings described above are printed only for the thermal properties. With
-this tag, the three acoustic modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> are excluded from the sums
-of the thermal displacements by the same rule as from the thermal properties.</p>
+positive frequency therefore makes the thermal displacements meaningless.
+Without this tag, phonopy prints a warning with the frequencies of the acoustic
+modes that entered the sums and their contribution to a mean square
+displacement. The warning on translational invariance is printed only for the
+thermal properties. With this tag, the three acoustic modes at <span class="math notranslate nohighlight">\(\Gamma\)</span>
+are excluded from the sums of the thermal displacements by the same rule as from
+the thermal properties.</p>
+<p>This tag also applies to the random displacements at a temperature
+(<a class="reference internal" href="#random-displacement-temperature-tag"><span class="std std-ref">RANDOM_DISPLACEMENT_TEMPERATURE</span></a>). There, a mode is given a random
+amplitude when its absolute frequency is larger than <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code>. The
+amplitude of a mode increases as <span class="math notranslate nohighlight">\(1/\nu\)</span> at temperatures where
+<span class="math notranslate nohighlight">\(k_\text{B}T\)</span> is much larger than <span class="math notranslate nohighlight">\(h\nu\)</span>. With
+<code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span> <span class="pre">=</span> <span class="pre">0</span></code>, an acoustic mode at <span class="math notranslate nohighlight">\(\Gamma\)</span> with a small
+positive frequency is given a huge amplitude. With this tag, the three acoustic
+modes at <span class="math notranslate nohighlight">\(\Gamma\)</span> are excluded whatever <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> is, and the
+default <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code> is 0. An imaginary mode with a small absolute
+frequency is then given a large amplitude. To leave such modes out, set
+<code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code>, for example to 0.01. Without this tag, phonopy prints a
+warning when an acoustic mode at <span class="math notranslate nohighlight">\(\Gamma\)</span> is given an amplitude.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">TDISPMAT</span> <span class="o">=</span> <span class="o">.</span><span class="n">TRUE</span><span class="o">.</span>
 <span class="n">EXCLUDE_GAMMA_ACOUSTIC</span> <span class="o">=</span> <span class="o">.</span><span class="n">TRUE</span><span class="o">.</span>
 </pre></div>
@@ -1577,6 +1604,50 @@ itself. This symmetry breaking may be also seen by the fact that <code class="do
 written in <code class="docutils literal notranslate"><span class="pre">mesh.yaml</span></code> can be different from possible order of product group of
 site-symmetry group and time reversal symmetry. Generally the difference becomes
 smaller when increasing the sampling mesh numbers.</p>
+</section>
+<section id="symmetry-adapted-tag">
+<span id="symmetry-adapted"></span><h3><code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code><a class="headerlink" href="#symmetry-adapted-tag" title="Link to this heading">#</a></h3>
+<p>When <code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span> <span class="pre">=</span> <span class="pre">.TRUE.</span></code>, phonopy finds the degenerate bands at each
+<em>q</em>-point from the symmetry of the <em>q</em>-point. The bands of one degenerate set
+then have the same frequency. Without this tag, the frequencies of degenerate
+bands differ by small numerical errors, as for the three acoustic modes at
+<span class="math notranslate nohighlight">\(\Gamma\)</span>.</p>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">.FALSE.</span></code>. This tag is used for the band structure (<code class="docutils literal notranslate"><span class="pre">BAND</span></code>), the
+mesh sampling (<code class="docutils literal notranslate"><span class="pre">MESH</span></code>), the calculation at given <em>q</em>-points (<code class="docutils literal notranslate"><span class="pre">QPOINTS</span></code>) and the
+irreducible representations (<code class="docutils literal notranslate"><span class="pre">IRREPS</span></code>, see <a class="reference internal" href="#irreps-symmetry-adapted-tag"><span class="std std-ref">SYMMETRY_ADAPTED with IRREPS</span></a>).
+The method is described in <a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>.</p>
+<p>Because of crystal symmetry, this tag cannot be used in the following cases,
+and the phonons are calculated as with <code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span> <span class="pre">=</span> <span class="pre">.FALSE.</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">NAC_METHOD</span> <span class="pre">=</span> <span class="pre">WANG</span></code> (<a class="reference internal" href="#nac-method-tag"><span class="std std-ref">NAC_METHOD</span></a>).</p></li>
+<li><p>The cell given by <code class="docutils literal notranslate"><span class="pre">PRIMITIVE_AXES</span></code> (<a class="reference internal" href="#primitive-axes-tag"><span class="std std-ref">PRIMITIVE_AXES</span></a>) as the
+primitive cell is not primitive.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">BAND</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="mf">0.5</span> <span class="mf">0.5</span> <span class="mf">0.0</span> <span class="mf">0.0</span> <span class="mf">0.0</span> <span class="mf">0.5</span> <span class="mf">0.5</span> <span class="mf">0.0</span>
+<span class="n">SYMMETRY_ADAPTED</span> <span class="o">=</span> <span class="o">.</span><span class="n">TRUE</span><span class="o">.</span>
+</pre></div>
+</div>
+</section>
+<section id="v5-tag">
+<span id="v5"></span><h3><code class="docutils literal notranslate"><span class="pre">V5</span></code><a class="headerlink" href="#v5-tag" title="Link to this heading">#</a></h3>
+<p>Some tags are <code class="docutils literal notranslate"><span class="pre">.FALSE.</span></code> by default in v4.x and will be <code class="docutils literal notranslate"><span class="pre">.TRUE.</span></code> by default in
+v5.0. <code class="docutils literal notranslate"><span class="pre">V5</span> <span class="pre">=</span> <span class="pre">.TRUE.</span></code> turns on all of them:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#exclude-gamma-acoustic-tag"><span class="std std-ref">EXCLUDE_GAMMA_ACOUSTIC</span></a></p></li>
+<li><p><a class="reference internal" href="#symmetry-adapted-tag"><span class="std std-ref">SYMMETRY_ADAPTED</span></a></p></li>
+</ul>
+<p>Because <code class="docutils literal notranslate"><span class="pre">EXCLUDE_GAMMA_ACOUSTIC</span></code> is turned on, the default <code class="docutils literal notranslate"><span class="pre">CUTOFF_FREQUENCY</span></code>
+becomes 0 instead of 0.01 THz.</p>
+<p>A tag in this list that is given explicitly takes priority over <code class="docutils literal notranslate"><span class="pre">V5</span></code>. For
+example, the following tags turn on <code class="docutils literal notranslate"><span class="pre">EXCLUDE_GAMMA_ACOUSTIC</span></code> and turn off
+<code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">V5</span> <span class="o">=</span> <span class="o">.</span><span class="n">TRUE</span><span class="o">.</span>
+<span class="n">SYMMETRY_ADAPTED</span> <span class="o">=</span> <span class="o">.</span><span class="n">FALSE</span><span class="o">.</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">--v5</span></code> option works in the same way, for example,
+<code class="docutils literal notranslate"><span class="pre">--v5</span> <span class="pre">--no-symmetry-adapted</span></code>. The changes of the results are described in
+<a class="reference internal" href="migration-v5.html#migration-v5"><span class="std std-ref">Migrating toward phonopy v5</span></a>. The Python API has no parameter that corresponds to <code class="docutils literal notranslate"><span class="pre">V5</span></code>.</p>
 </section>
 <section id="fc-symmetry-tag">
 <span id="fc-symmetry"></span><h3><code class="docutils literal notranslate"><span class="pre">FC_SYMMETRY</span></code><a class="headerlink" href="#fc-symmetry-tag" title="Link to this heading">#</a></h3>
@@ -1845,10 +1916,10 @@ shown but not at non-<span class="math notranslate nohighlight">\(\Gamma\)</span
 </div>
 </section>
 <section id="irreps-symmetry-adapted-tag">
-<span id="irreps-symmetry-adapted"></span><h3><code class="docutils literal notranslate"><span class="pre">IRREPS_SYMMETRY_ADAPTED</span></code><a class="headerlink" href="#irreps-symmetry-adapted-tag" title="Link to this heading">#</a></h3>
-<p>When this tag is <code class="docutils literal notranslate"><span class="pre">.TRUE.</span></code>, the degenerate bands in the <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code> calculation are
-found from the symmetry of the <em>q</em>-point, and not from how close their
-frequencies are. The default is <code class="docutils literal notranslate"><span class="pre">.FALSE.</span></code>.</p>
+<span id="symmetry-adapted-with-irreps"></span><h3><code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code> with <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code><a class="headerlink" href="#irreps-symmetry-adapted-tag" title="Link to this heading">#</a></h3>
+<p>When <code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span> <span class="pre">=</span> <span class="pre">.TRUE.</span></code> (<a class="reference internal" href="#symmetry-adapted-tag"><span class="std std-ref">SYMMETRY_ADAPTED</span></a>), the degenerate
+bands in the <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code> calculation are found from the symmetry of the <em>q</em>-point,
+and not from how close their frequencies are.</p>
 <p>By default, bands whose frequencies differ by less than the tolerance given as
 the fourth value of <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code> are taken as degenerate. Small numerical errors in
 the force constants can split bands that must be degenerate by symmetry, and
@@ -1862,12 +1933,15 @@ bands of each irreducible subspace as degenerate. The fourth value of <code clas
 is not used. Bands that are degenerate only together with time reversal, as on
 the Brillouin-zone boundary of some nonsymmorphic space groups, are found in one
 irreducible subspace. The equations are given in <a class="reference internal" href="symmetry-adapted-modes.html#symmetry-adapted-modes"><span class="std std-ref">Symmetry-adapted phonon modes</span></a>.</p>
-<p>This tag cannot be used together with <code class="docutils literal notranslate"><span class="pre">Q_DIRECTION</span></code> (<a class="reference internal" href="#q-direction-tag"><span class="std std-ref">Q_DIRECTION</span></a>)
-at <span class="math notranslate nohighlight">\(\Gamma\)</span>.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">Q_DIRECTION</span></code> (<a class="reference internal" href="#q-direction-tag"><span class="std std-ref">Q_DIRECTION</span></a>) at <span class="math notranslate nohighlight">\(\Gamma\)</span>, this tag is not
+used for <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code>. phonopy prints a warning and finds the degenerate bands from
+how close their frequencies are.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">IRREPS</span> <span class="o">=</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">0</span>
-<span class="n">IRREPS_SYMMETRY_ADAPTED</span> <span class="o">=</span> <span class="o">.</span><span class="n">TRUE</span><span class="o">.</span>
+<span class="n">SYMMETRY_ADAPTED</span> <span class="o">=</span> <span class="o">.</span><span class="n">TRUE</span><span class="o">.</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">IRREPS_SYMMETRY_ADAPTED</span></code> is a deprecated tag that does this only for <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code>,
+and it will be removed in v5.0. Use <code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code> instead.</p>
 </section>
 <section id="little-cogroup-tag">
 <span id="little-cogroup"></span><h3><code class="docutils literal notranslate"><span class="pre">LITTLE_COGROUP</span></code><a class="headerlink" href="#little-cogroup-tag" title="Link to this heading">#</a></h3>
@@ -2091,7 +2165,7 @@ file.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mesh-sampling-tags">Mesh sampling tags</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mesh-tag"><code class="docutils literal notranslate"><span class="pre">MESH</span></code>, <code class="docutils literal notranslate"><span class="pre">MP</span></code>, or <code class="docutils literal notranslate"><span class="pre">MESH_NUMBERS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mesh-tag"><code class="docutils literal notranslate"><span class="pre">MESH</span></code> or <code class="docutils literal notranslate"><span class="pre">MESH_NUMBERS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mp-shift"><code class="docutils literal notranslate"><span class="pre">MP_SHIFT</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gamma-center-tag"><code class="docutils literal notranslate"><span class="pre">GAMMA_CENTER</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#write-mesh-tag"><code class="docutils literal notranslate"><span class="pre">WRITE_MESH</span></code></a></li>
@@ -2143,6 +2217,8 @@ file.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tolerance-tag"><code class="docutils literal notranslate"><span class="pre">SYMMETRY_TOLERANCE</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry-tag"><code class="docutils literal notranslate"><span class="pre">SYMMETRY</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nomeshsym-tag"><code class="docutils literal notranslate"><span class="pre">MESH_SYMMETRY</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry-adapted-tag"><code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#v5-tag"><code class="docutils literal notranslate"><span class="pre">V5</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fc-symmetry-tag"><code class="docutils literal notranslate"><span class="pre">FC_SYMMETRY</span></code></a></li>
 </ul>
 </li>
@@ -2178,7 +2254,7 @@ file.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#irreducible-representation-related-tags">Characters of irreducible representations</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irreps-tag"><code class="docutils literal notranslate"><span class="pre">IRREPS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#show-irreps-tag"><code class="docutils literal notranslate"><span class="pre">SHOW_IRREPS</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irreps-symmetry-adapted-tag"><code class="docutils literal notranslate"><span class="pre">IRREPS_SYMMETRY_ADAPTED</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irreps-symmetry-adapted-tag"><code class="docutils literal notranslate"><span class="pre">SYMMETRY_ADAPTED</span></code> with <code class="docutils literal notranslate"><span class="pre">IRREPS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#little-cogroup-tag"><code class="docutils literal notranslate"><span class="pre">LITTLE_COGROUP</span></code></a></li>
 </ul>
 </li>

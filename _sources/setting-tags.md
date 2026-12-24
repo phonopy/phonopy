@@ -414,7 +414,9 @@ large displacements. Therefore, it is safer to use this feature with
 a force constants calculator (see {ref}`fc_calculator_tag`) that enforces
 acoustic sum rule. It is also possible to ignore phonons with frequencies below
 cutoff frequency specified by {ref}`cutoff_frequency_tags` tag. Phonon
-frequencies of imaginary modes are treated as their absolute values.
+frequencies of imaginary modes are treated as their absolute values. With
+{ref}`EXCLUDE_GAMMA_ACOUSTIC <exclude_gamma_acoustic_tag>`, the three acoustic
+modes at {math}`\Gamma` are ignored whatever the cutoff frequency is.
 
 (random_seed_tag)=
 
@@ -515,7 +517,9 @@ Mesh sampling tags are used commonly for calculations of thermal properties and
 density of states.
 
 (mesh_tag)=
-### `MESH`, `MP`, or `MESH_NUMBERS`
+### `MESH` or `MESH_NUMBERS`
+
+`MP` is a deprecated name of `MESH`, and it will be removed in v5.0.
 
 `MESH` numbers give uniform meshes in each axis. As the default behavior, the
 center of mesh is determined by the Monkhorst-Pack scheme, i.e., for odd number,
@@ -851,8 +855,12 @@ PRETEND_REAL = .TRUE.
 (cutoff_frequency_tags)=
 ### `CUTOFF_FREQUENCY`
 
-This is given by a real value and the default value is 0. This tag works as
-follows.
+This is given by a real value in THz. It is used for the thermal properties and
+for the random displacements at a temperature
+({ref}`random_displacement_temperature_tag`). The default is 0.01 THz, and 0
+with {ref}`EXCLUDE_GAMMA_ACOUSTIC <exclude_gamma_acoustic_tag>`. A negative
+value means the default. For the thermal displacements, use `FMIN` instead;
+phonopy stops with an error when `CUTOFF_FREQUENCY` is given.
 
 Phonon thermal properties are computed as sum over phonon modes. See
 {ref}`thermal_properties_expressions`. When we treat imaginary frequencies as
@@ -879,15 +887,18 @@ The frequencies of the three acoustic modes at {math}`\Gamma` should be zero.
 The frequencies that phonopy computes for them are, however, small numbers of
 either sign, even after the force constants are symmetrized. Without this tag,
 these modes are treated like the other modes: a mode is included in the sums
-when its frequency is larger than `CUTOFF_FREQUENCY`. With the default
-`CUTOFF_FREQUENCY` of 0, which of the three acoustic modes are included depends
-on these small values, and so do the thermal properties.
+when its frequency is larger than `CUTOFF_FREQUENCY`. With
+`CUTOFF_FREQUENCY = 0`, which of the three acoustic modes are included depends
+on these small values, and so do the thermal properties. Without this tag, the
+default `CUTOFF_FREQUENCY` is 0.01 THz, which leaves them out unless they are
+far from zero.
 
 With this tag, phonopy takes the three modes at {math}`\Gamma` with the
 smallest {math}`|\nu|` as the acoustic modes and excludes them from the free
 energy, the entropy, the heat capacity and the zero-point energy. The
 frequencies written to `mesh.yaml` and used for the DOS stay as computed. A
-mesh that does not contain {math}`\Gamma` is not changed.
+mesh that does not contain {math}`\Gamma` is not changed. With this tag, the
+default `CUTOFF_FREQUENCY` is 0.
 
 Without this tag, phonopy prints a warning with the frequencies of the
 acoustic modes that entered the sums and their contribution to the free
@@ -902,13 +913,29 @@ EXCLUDE_GAMMA_ACOUSTIC = .TRUE.
 
 This tag also applies to the thermal displacements (`TDISP`) and the thermal
 displacement matrices (`TDISPMAT`). In these sums, a mode is included when its
-frequency is larger than `FMIN`, whose default is also 0. The contribution of a
+frequency is larger than `FMIN`, whose default is 0. The contribution of a
 mode increases as {math}`1/\nu^2` at temperatures where {math}`k_\text{B}T` is
 much larger than {math}`h\nu`. An acoustic mode at {math}`\Gamma` with a small
-positive frequency therefore makes the thermal displacements meaningless. The
-two warnings described above are printed only for the thermal properties. With
-this tag, the three acoustic modes at {math}`\Gamma` are excluded from the sums
-of the thermal displacements by the same rule as from the thermal properties.
+positive frequency therefore makes the thermal displacements meaningless.
+Without this tag, phonopy prints a warning with the frequencies of the acoustic
+modes that entered the sums and their contribution to a mean square
+displacement. The warning on translational invariance is printed only for the
+thermal properties. With this tag, the three acoustic modes at {math}`\Gamma`
+are excluded from the sums of the thermal displacements by the same rule as from
+the thermal properties.
+
+This tag also applies to the random displacements at a temperature
+({ref}`random_displacement_temperature_tag`). There, a mode is given a random
+amplitude when its absolute frequency is larger than `CUTOFF_FREQUENCY`. The
+amplitude of a mode increases as {math}`1/\nu` at temperatures where
+{math}`k_\text{B}T` is much larger than {math}`h\nu`. With
+`CUTOFF_FREQUENCY = 0`, an acoustic mode at {math}`\Gamma` with a small
+positive frequency is given a huge amplitude. With this tag, the three acoustic
+modes at {math}`\Gamma` are excluded whatever `CUTOFF_FREQUENCY` is, and the
+default `CUTOFF_FREQUENCY` is 0. An imaginary mode with a small absolute
+frequency is then given a large amplitude. To leave such modes out, set
+`CUTOFF_FREQUENCY`, for example to 0.01. Without this tag, phonopy prints a
+warning when an acoustic mode at {math}`\Gamma` is given an amplitude.
 
 ```
 TDISPMAT = .TRUE.
@@ -1209,6 +1236,57 @@ itself. This symmetry breaking may be also seen by the fact that `weight`
 written in `mesh.yaml` can be different from possible order of product group of
 site-symmetry group and time reversal symmetry. Generally the difference becomes
 smaller when increasing the sampling mesh numbers.
+
+(symmetry_adapted_tag)=
+### `SYMMETRY_ADAPTED`
+
+When `SYMMETRY_ADAPTED = .TRUE.`, phonopy finds the degenerate bands at each
+_q_-point from the symmetry of the _q_-point. The bands of one degenerate set
+then have the same frequency. Without this tag, the frequencies of degenerate
+bands differ by small numerical errors, as for the three acoustic modes at
+{math}`\Gamma`.
+
+The default is `.FALSE.`. This tag is used for the band structure (`BAND`), the
+mesh sampling (`MESH`), the calculation at given _q_-points (`QPOINTS`) and the
+irreducible representations (`IRREPS`, see {ref}`irreps_symmetry_adapted_tag`).
+The method is described in {ref}`symmetry_adapted_modes`.
+
+Because of crystal symmetry, this tag cannot be used in the following cases,
+and the phonons are calculated as with `SYMMETRY_ADAPTED = .FALSE.`:
+
+- `NAC_METHOD = WANG` ({ref}`nac_method_tag`).
+- The cell given by `PRIMITIVE_AXES` ({ref}`primitive_axes_tag`) as the
+  primitive cell is not primitive.
+
+```
+BAND = 0.5 0.5 0.5 0.0 0.0 0.0 0.5 0.5 0.0
+SYMMETRY_ADAPTED = .TRUE.
+```
+
+(v5_tag)=
+### `V5`
+
+Some tags are `.FALSE.` by default in v4.x and will be `.TRUE.` by default in
+v5.0. `V5 = .TRUE.` turns on all of them:
+
+- {ref}`EXCLUDE_GAMMA_ACOUSTIC <exclude_gamma_acoustic_tag>`
+- {ref}`SYMMETRY_ADAPTED <symmetry_adapted_tag>`
+
+Because `EXCLUDE_GAMMA_ACOUSTIC` is turned on, the default `CUTOFF_FREQUENCY`
+becomes 0 instead of 0.01 THz.
+
+A tag in this list that is given explicitly takes priority over `V5`. For
+example, the following tags turn on `EXCLUDE_GAMMA_ACOUSTIC` and turn off
+`SYMMETRY_ADAPTED`:
+
+```
+V5 = .TRUE.
+SYMMETRY_ADAPTED = .FALSE.
+```
+
+The `--v5` option works in the same way, for example,
+`--v5 --no-symmetry-adapted`. The changes of the results are described in
+{ref}`migration_v5`. The Python API has no parameter that corresponds to `V5`.
 
 (fc_symmetry_tag)=
 ### `FC_SYMMETRY`
@@ -1531,11 +1609,11 @@ SHOW_IRREPS = .TRUE.
 ```
 
 (irreps_symmetry_adapted_tag)=
-### `IRREPS_SYMMETRY_ADAPTED`
+### `SYMMETRY_ADAPTED` with `IRREPS`
 
-When this tag is `.TRUE.`, the degenerate bands in the `IRREPS` calculation are
-found from the symmetry of the _q_-point, and not from how close their
-frequencies are. The default is `.FALSE.`.
+When `SYMMETRY_ADAPTED = .TRUE.` ({ref}`symmetry_adapted_tag`), the degenerate
+bands in the `IRREPS` calculation are found from the symmetry of the _q_-point,
+and not from how close their frequencies are.
 
 By default, bands whose frequencies differ by less than the tolerance given as
 the fourth value of `IRREPS` are taken as degenerate. Small numerical errors in
@@ -1552,13 +1630,17 @@ is not used. Bands that are degenerate only together with time reversal, as on
 the Brillouin-zone boundary of some nonsymmorphic space groups, are found in one
 irreducible subspace. The equations are given in {ref}`symmetry_adapted_modes`.
 
-This tag cannot be used together with `Q_DIRECTION` ({ref}`q_direction_tag`)
-at {math}`\Gamma`.
+With `Q_DIRECTION` ({ref}`q_direction_tag`) at {math}`\Gamma`, this tag is not
+used for `IRREPS`. phonopy prints a warning and finds the degenerate bands from
+how close their frequencies are.
 
 ```
 IRREPS = 0 0 0
-IRREPS_SYMMETRY_ADAPTED = .TRUE.
+SYMMETRY_ADAPTED = .TRUE.
 ```
+
+`IRREPS_SYMMETRY_ADAPTED` is a deprecated tag that does this only for `IRREPS`,
+and it will be removed in v5.0. Use `SYMMETRY_ADAPTED` instead.
 
 (little_cogroup_tag)=
 ### `LITTLE_COGROUP`

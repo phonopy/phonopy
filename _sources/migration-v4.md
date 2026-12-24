@@ -222,7 +222,7 @@ parses (so v3 command lines do not error) but emits a
 To keep using the C kernels (for example to compare against v3
 numerical output, or to work around a hypothetical phonors regression),
 pass `--legacy-backend` on the CLI or `lang="C"` in the Python API.
-The conf-file equivalent is `LEGACY_BACKEND = .true.`.
+The conf-file equivalent is `USE_LEGACY_BACKEND = .true.`.
 
 **v3 (or v4 with explicit opt-in):**
 

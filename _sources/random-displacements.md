@@ -169,7 +169,7 @@ Assuming `FORCE_SETS` for `phonopy_disp_orig.yaml` exists in the current
 directory:
 
 ```
-% phonopy phonopy_disp_orig.yaml --rd 1000 --temperature 300
+% phonopy phonopy_disp_orig.yaml --rd 1000 --rd-temperature 300
 ```
 
 will generate 1000 supercells with displacements at 300K.
