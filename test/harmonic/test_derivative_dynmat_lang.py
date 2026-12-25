@@ -84,7 +84,7 @@ def test_derivative_dynmat_matches_wang(is_compact_fc: bool, q):
 def test_derivative_dynmat_matches_gonze_lee(is_compact_fc: bool, q):
     """Rust and Python paths agree for Gonze-Lee NAC.
 
-    The C path raises ``NotImplementedError`` for Gonze-Lee, so Python
+    The C path is not used for Gonze-Lee, so Python
     (``force_python=True``) is used as the parity reference.
 
     """
@@ -96,12 +96,10 @@ def test_derivative_dynmat_matches_gonze_lee(is_compact_fc: bool, q):
     )
 
 
-def test_derivative_dynmat_gonze_lee_c_raises():
-    """The C path explicitly refuses Gonze-Lee dynmat to avoid silent wrong values."""
-    ph_c = _load("C")
-    dd = DerivativeOfDynamicalMatrix(ph_c.dynamical_matrix)
-    with pytest.raises(NotImplementedError):
-        dd.run([0.1, 0.2, 0.3])
+def test_derivative_dynmat_gonze_lee_c_uses_rust():
+    """Phonopy(lang="C") with Gonze-Lee NAC gives the derivative of Rust."""
+    q = [0.1, 0.2, 0.3]
+    np.testing.assert_allclose(_ddm(_load("C"), q), _ddm(_load("Rust"), q), atol=1e-13)
 
 
 def test_derivative_dynmat_with_q_direction_matches():

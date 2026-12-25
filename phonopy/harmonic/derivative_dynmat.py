@@ -10,6 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from phonopy._lang import log_dispatch
+from phonopy.harmonic.dipole_dipole import get_d_dipole_dipole
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     DynamicalMatrixGL,
@@ -25,14 +26,13 @@ class DerivativeOfDynamicalMatrix:
 
     Backend selection follows ``DynamicalMatrix``:
 
-    - C / Rust paths cover no-NAC and Wang NAC.  When given a
-      ``DynamicalMatrixGL`` instance, the compiled paths silently fall
-      through to the Wang-style kernel; use ``force_python=True`` on
-      ``run()`` (or invoke from a context that does) for the correct
-      Gonze-Lee derivative until a compiled kernel lands.
-    - The Python path covers no-NAC, Wang NAC, and Gonze-Lee NAC.  The
-      Gonze-Lee branch evaluates the analytic dipole-dipole derivative
-      (see ``dDdq/main.tex``) on top of the short-range part.
+    - The Rust path covers no-NAC, Wang NAC, and Gonze-Lee NAC.
+    - The C path covers no-NAC and Wang NAC.  For Gonze-Lee NAC, the Rust
+      path is used also when ``lang="C"``.
+    - The Python path covers no-NAC, Wang NAC, and Gonze-Lee NAC.  It is
+      used by ``force_python=True`` mainly to test the other paths.  For
+      Gonze-Lee NAC, the analytic derivative of the dipole-dipole part is
+      added to the derivative of the short-range part.
 
     Attributes
     ----------
@@ -56,13 +56,18 @@ class DerivativeOfDynamicalMatrix:
         lang : Literal["C", "Rust"], optional
             Backend implementation.  When None (default) the value is
             inherited from ``dynamical_matrix.lang``; pass an explicit
-            string to override.
+            string to override.  For Gonze-Lee NAC, "C" is the same as
+            "Rust".
 
         """
         self._dynmat = dynamical_matrix
-        self._lang: Literal["C", "Rust"] = (
-            lang if lang is not None else dynamical_matrix.lang
-        )
+        self._lang: Literal["C", "Rust"]
+        if isinstance(dynamical_matrix, DynamicalMatrixGL):
+            self._lang = "Rust"
+        elif lang is None:
+            self._lang = dynamical_matrix.lang
+        else:
+            self._lang = lang
         self._force_constants = self._dynmat.force_constants
         self._scell = self._dynmat.supercell
         self._pcell = self._dynmat.primitive
@@ -133,8 +138,8 @@ class DerivativeOfDynamicalMatrix:
             Reduced q-point coordinates.
             shape=(num_qpoints, 3), dtype='double'
         q_direction : array_like or None, optional
-            Reduced q-direction used to evaluate the non-analytical term.
-            It is used in the same way as in ``run`` at every q-point.
+            Reduced q-direction used to evaluate the non-analytical term at
+            Gamma in the same way as in ``run``.
         force_python : bool, optional, default=False
             Force the Python implementation regardless of ``self._lang``.
             Mainly intended for testing.
@@ -200,16 +205,11 @@ class DerivativeOfDynamicalMatrix:
     def _run_c(
         self, q: NDArray[np.double], q_direction: NDArray[np.double] | None = None
     ) -> None:
-        """Run the derivative through the C kernel."""
-        if isinstance(self._dynmat, DynamicalMatrixGL):
-            # The C kernel only knows the Wang-style NAC formula; applying it
-            # to a Gonze-Lee dynmat silently returns physically wrong values.
-            # Use the Rust path or force_python=True instead.
-            raise NotImplementedError(
-                "Gonze-Lee NAC derivative is not implemented in the C path. "
-                "Use lang='Rust' or call run(..., force_python=True)."
-            )
+        """Run the derivative through the C kernel.
 
+        This is not called for Gonze-Lee NAC (see ``__init__``).
+
+        """
         import phonopy._phonopy as phonoc  # type: ignore[import-untyped]
 
         log_dispatch("C", "DerivativeOfDynamicalMatrix._run_c")
@@ -384,7 +384,6 @@ class DerivativeOfDynamicalMatrix:
                 np.array(dynmat.born, dtype="double", order="C"),
                 np.array(dynmat.dielectric_constant, dtype="double", order="C"),
                 np.array(self._pcell.positions, dtype="double", order="C"),
-                dynmat._G_list,
                 dynmat.nac_factor,
                 dynmat._Lambda,
                 q_direction=q_direction,
@@ -460,10 +459,10 @@ class DerivativeOfDynamicalMatrix:
         dd = np.zeros((3, num_atom, 3, num_atom, 3), dtype=np.cdouble, order="C")
         phonors.derivative_recip_dipole_dipole(
             dd,
-            dm._G_list,
             q_cart,
             np.array(dm.born, dtype="double", order="C"),
             np.array(dm.dielectric_constant, dtype="double", order="C"),
+            np.array(rec_lat, dtype="double", order="C"),
             pos,
             dm.nac_factor,
             dm._Lambda,
@@ -487,7 +486,7 @@ class DerivativeOfDynamicalMatrix:
         compact force constants are supported.  For Gonze-Lee NAC, the
         short-range force constants are used for the real-space loop
         and the analytic dipole-dipole derivative is added on top (see
-        ``_gonze_lee_d_recip_dipole_dipole``).
+        ``_gonze_lee_d_dipole_dipole``).
 
         """
         fc, fc_nac, d_fc_nac, d_dd = self._prepare_py_inputs(q, q_direction)
@@ -570,11 +569,16 @@ class DerivativeOfDynamicalMatrix:
                 dm_gl.make_Gonze_nac_dataset()
             assert dm_gl.short_range_force_constants is not None
             fc = dm_gl.short_range_force_constants
-            d_dd = self._gonze_lee_d_recip_dipole_dipole(q, q_direction)
+            d_dd = self._gonze_lee_d_dipole_dipole(q, q_direction)
             return fc, None, None, d_dd
         if isinstance(self._dynmat, DynamicalMatrixWang):
             # Wang: full FC + (A_i (x) A_j)/B NAC term and its derivative.
-            q_for_nac = q if q_direction is None else q_direction
+            # The direction is used only at the Gamma point.
+            q_norm = np.linalg.norm(np.linalg.inv(self._pcell.cell) @ q)
+            if q_direction is not None and q_norm < self.Q_DIRECTION_TOLERANCE:
+                q_for_nac = q_direction
+            else:
+                q_for_nac = q
             fc_nac = self._wang_nac(q_for_nac)
             d_fc_nac = self._d_wang_nac(q_for_nac)
             return self._force_constants, fc_nac, d_fc_nac, None
@@ -586,35 +590,16 @@ class DerivativeOfDynamicalMatrix:
         return self._force_constants, None, None, None
 
     # --- Gonze-Lee NAC: analytical dD_DD/dq from the Ewald sum. ---
-    # See dDdq/main.tex for the derivation; the formula is
-    #
-    #   d D_DD[k,a; k',a']/d q_mu =
-    #     factor * (1/sqrt(m_k m_k')) *
-    #     sum_{beta,beta'} Z*[k,beta,a] Z*[k',beta',a'] *
-    #     sum_{Q=G+q} T_mu(Q;beta,beta') * exp(-B(Q)/(4 Lambda^2)) *
-    #     exp(i G . (R[k] - R[k'])),
-    #
-    # where
-    #   v_mu(Q) = (eps Q)_mu = sum_g eps[mu,g] Q[g],
-    #   B(Q)    = Q^T eps Q,
-    #   K_mu(Q) = v_mu(Q) * (2/B^2 + 1/(2 Lambda^2 B)),
-    #   T_mu(Q;beta,beta') =
-    #     (delta_{mu,beta} Q[beta'] + Q[beta] delta_{mu,beta'}) / B
-    #     - Q[beta] Q[beta'] K_mu(Q).
-    #
-    # The phase exp(i G . (R[k] - R[k'])) depends on G only and is not
-    # differentiated.  The translational-invariance correction
-    # (Eq. (52) of the review) is q-independent and contributes zero.
 
-    def _gonze_lee_d_recip_dipole_dipole(
+    def _gonze_lee_d_dipole_dipole(
         self,
         q_red: NDArray[np.double],
         q_direction: NDArray[np.double] | None,
     ) -> NDArray[np.cdouble]:
-        """Return analytical d/dq of the reciprocal dipole-dipole term.
+        """Return the derivative of the dipole-dipole part with respect to q.
 
-        Mass-weighted, summed over G, ready to be added to the
-        derivative of the short-range part.
+        See ``phonopy.harmonic.dipole_dipole`` for the equations.  The result is
+        divided by the square roots of the masses.
 
         Parameters
         ----------
@@ -631,70 +616,30 @@ class DerivativeOfDynamicalMatrix:
 
         """
         assert isinstance(self._dynmat, DynamicalMatrixGL)
-        dm = self._dynmat
 
-        pos = self._pcell.positions  # (num_atom, 3) Cartesian
-        num_atom = len(pos)
+        num_band = len(self._pcell) * 3
         rec_lat = np.linalg.inv(self._pcell.cell)
-        q_cart = np.array(np.dot(q_red, rec_lat.T), dtype="double")
-
-        G_list: NDArray[np.double] = dm._G_list
-        Lambda: float = dm._Lambda
-        born: NDArray[np.double] = dm.born  # (num_atom, 3, 3): Z*[k, beta, alpha]
-        eps: NDArray[np.double] = dm.dielectric_constant  # (3, 3)
-        factor: float = dm.nac_factor  # unit_conversion * 4*pi / V_c
+        q_cart = rec_lat @ q_red
 
         is_q_gamma = np.linalg.norm(q_cart) < self.Q_DIRECTION_TOLERANCE
         if is_q_gamma and q_direction is not None:
-            q_dir_cart = np.array(np.dot(q_direction, rec_lat.T), dtype="double")
+            q_dir_cart = rec_lat @ q_direction
             q_dir_cart = q_dir_cart / np.linalg.norm(q_dir_cart)
         else:
             q_dir_cart = None
 
-        d_dd = np.zeros((3, num_atom, 3, num_atom, 3), dtype="cdouble")
-
-        delta = np.eye(3)
-        for G in G_list:
-            Q = G + q_cart
-            if np.linalg.norm(Q) < self.Q_DIRECTION_TOLERANCE:
-                # G=0 at q=Gamma: undefined without a direction.  When a
-                # q_direction is supplied, evaluate the G=0 term along
-                # that direction (LO-TO convention).  Otherwise skip,
-                # matching the value-side convention.
-                if q_dir_cart is None:
-                    continue
-                Q = q_dir_cart
-
-            v = eps @ Q  # (3,)
-            B = float(Q @ v)
-            C = float(np.exp(-B / (4.0 * Lambda**2)))
-            K = v * (2.0 / B**2 + 1.0 / (2.0 * Lambda**2 * B))
-            # T[mu, beta, beta'] shape=(3, 3, 3)
-            T = (
-                delta[:, :, None] * Q[None, None, :]
-                + Q[None, :, None] * delta[:, None, :]
-            ) / B - np.outer(Q, Q)[None, :, :] * K[:, None, None]
-
-            # Contract Born tensors:
-            #   ZTZ[mu, k, a, kp, ap] =
-            #     sum_{b, c} Born[k, b, a] * T[mu, b, c] * Born[kp, c, ap]
-            ZTZ = np.einsum("kba,mbc,lcp->mkalp", born, T, born)
-
-            # Phase exp(2 pi i G . (R[k] - R[kp])) -- G_list follows the
-            # phonopy convention of rec_lat = inv(cell) without the 2 pi
-            # factor (see dynmat.c:694).
-            phase = np.exp(2j * np.pi * (pos @ G))  # (num_atom,)
-            phase_pair = np.outer(phase, phase.conj())  # (num_atom, num_atom)
-
-            d_dd += ZTZ * C * phase_pair[None, :, None, :, None]
-
-        # Mass weighting 1 / sqrt(m_k m_kp)
-        inv_sqrt_m = 1.0 / np.sqrt(self._dynmat.normalization_masses)
-        mass_pair = np.outer(inv_sqrt_m, inv_sqrt_m)
-        d_dd *= mass_pair[None, :, None, :, None]
-        d_dd *= factor
-
-        return d_dd.reshape(3, num_atom * 3, num_atom * 3)
+        d_dd = get_d_dipole_dipole(
+            q_cart,
+            self._dynmat.born,
+            self._dynmat.dielectric_constant,
+            rec_lat,
+            self._pcell.positions,
+            self._dynmat.nac_factor,
+            self._dynmat._Lambda,
+            q_direction_cart=q_dir_cart,
+        )
+        sqrt_masses = np.repeat(np.sqrt(self._dynmat.normalization_masses), 3)
+        return d_dd.reshape(3, num_band, num_band) / np.outer(sqrt_masses, sqrt_masses)
 
     # --- Wang NAC: analytical derivative of the (A_i (x) A_j) / B term. ---
     # The reciprocal-vector simple-pole form used here is specific to

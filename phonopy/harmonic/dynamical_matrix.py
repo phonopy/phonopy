@@ -12,15 +12,16 @@ import numpy as np
 from numpy.typing import NDArray
 
 from phonopy._lang import log_dispatch, resolve_lang
+from phonopy.harmonic.dipole_dipole import (
+    EXP_CUTOFF,
+    get_dipole_dipole,
+    get_dipole_dipole_q0,
+    get_symmetric_part,
+)
 from phonopy.harmonic.dynmat_to_fc import DynmatToForceConstants
 from phonopy.harmonic.force_constants import get_fc_index_maps
 from phonopy.structure.atoms import PhonopyAtoms
-from phonopy.structure.brillouin_zone import BrillouinZone
-from phonopy.structure.cells import (
-    Primitive,
-    get_reduced_bases,
-    sparse_to_dense_svecs,
-)
+from phonopy.structure.cells import Primitive, sparse_to_dense_svecs
 
 
 class _NacParamsBase(TypedDict):
@@ -48,13 +49,20 @@ class NacParams(_NacParamsBase, total=False):
     method : str, optional
         NAC method, either 'gonze' (Gonze-Lee, default) or 'wang'.
     G_cutoff : float, optional
-        Cutoff distance of reciprocal-space sampling used by the
-        Gonze-Lee method. When omitted, determined from the number of
-        G-points and the primitive cell volume.
+        Cutoff distance of the reciprocal-space sum of the Gonze-Lee
+        method, without the factor of 2 pi. The wave vectors q+G of the
+        sum are inside an ellipsoid whose shape is given by the
+        dielectric constant, and G_cutoff is the radius of the sphere
+        that has the same volume as the ellipsoid. When omitted,
+        determined so that the sum has about 300 terms. G_cutoff is
+        used only to determine Lambda, and it is ignored when Lambda is
+        given.
     Lambda : float, optional
-        Smearing parameter of the Ewald-like sum of the Gonze-Lee
-        method. When omitted, determined from G_cutoff and the
-        dielectric constant.
+        Parameter that divides the dipole-dipole interaction of the
+        Gonze-Lee method into the reciprocal-space sum and the
+        real-space sum. It determines the numbers of terms of the two
+        sums, and the results do not depend on it. When omitted,
+        determined from G_cutoff and the dielectric constant.
 
     """
 
@@ -273,7 +281,10 @@ class DynamicalMatrix:
         )
 
     def _run_py_dynamical_matrix(
-        self, q: NDArray[np.double], hermitianize: bool = True
+        self,
+        q: NDArray[np.double],
+        hermitianize: bool = True,
+        force_constants: NDArray[np.double] | None = None,
     ) -> NDArray[np.cdouble]:
         """Python implementation of building dynamical matrix at one q-point.
 
@@ -281,8 +292,11 @@ class DynamicalMatrix:
         for the non-NAC case. It is the per-q reference kernel reused by
         the batched ``get_dynamical_matrices_at_qpoints_py`` backend.
 
+        When ``force_constants`` is given, it is used instead of the supercell
+        force constants of this instance.
+
         """
-        fc = self._force_constants
+        fc = self._force_constants if force_constants is None else force_constants
         svecs = self._svecs
         multi = self._multi
         num_atom = len(self._pcell)
@@ -383,8 +397,9 @@ class DynamicalMatrixNAC(DynamicalMatrix):
             shape=(3,), dtype='double'
         q_direction : array_like
             q-point direction from Gamma-point in fractional coordinates of
-            reciprocal basis vectors. Only the direction is used, i.e.,
-            (q_direction / |q_direction|) is computed and used.
+            reciprocal basis vectors. The result does not depend on its length,
+            but NAC is not applied when the length in Cartesian coordinates is
+            smaller than Q_DIRECTION_TOLERANCE.
             shape=(3,), dtype='double'
 
         """
@@ -464,11 +479,30 @@ class DynamicalMatrixNAC(DynamicalMatrix):
         q_red: NDArray[np.double],
         q_direction: NDArray[np.double] | None,
     ) -> None:
-        raise NotImplementedError()
+        """Calculate dynamical matrix with NAC at a q-point.
+
+        The NAC method is chosen in ``get_dynamical_matrices_at_qpoints`` by the
+        class of this instance.
+
+        """
+        self._dynamical_matrix = get_dynamical_matrices_at_qpoints(
+            self,
+            q_red,
+            q_direction,
+            hermitianize=self._hermitianize,
+            lang=self._lang,
+        )
 
 
 class DynamicalMatrixGL(DynamicalMatrixNAC):
-    """Non analytical term correction (NAC) by Gonze and Lee."""
+    """Non analytical term correction (NAC) by Gonze and Lee.
+
+    The dipole-dipole part of the dynamical matrix is the sum of a
+    reciprocal-space sum and a real-space sum. It is calculated by phonors also
+    when lang="C" is given, because the C extension, which is deprecated, does
+    not have the real-space sum. The property lang is then "Rust".
+
+    """
 
     _method = "gonze"
 
@@ -479,7 +513,7 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
         force_constants: NDArray[np.double],
         nac_params: NacParams | None = None,
         num_G_points: int | None = None,  # For Gonze NAC
-        with_full_terms: bool = False,
+        with_full_terms: bool | None = None,  # REMOVE-AT-V5
         decimals: int | None = None,
         hermitianize: bool = True,
         log_level: int = 0,
@@ -500,9 +534,12 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
             shape=(supercell atoms, supercell atoms, 3, 3) for full FC.
             shape=(primitive atoms, supercell atoms, 3, 3) for compact FC.
             dtype='double'
+        num_G_points : int, optional, default=None
+            Approximate number of terms of the reciprocal-space sum, from which
+            G_cutoff is determined when nac_params has neither G_cutoff nor
+            Lambda. None gives 300.
         with_full_terms : bool, optional
-            When False, only reciprocal terms are considered for NAC. False is the
-            default and the reasonable choice.
+            Deprecated and ignored. The real-space sum is always included.
         decimals : int, optional, default=None
             Number of decimals. Use like dm.round(decimals).
         log_levelc : int, optional, default=0
@@ -510,9 +547,19 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
         use_openmp : bool, optional, default=False
             Use OpenMP in calculate dynamical matrix.
         lang : Literal["C", "Rust"], optional, default="Rust"
-            Backend implementation for compute-heavy kernels.
+            "C" is accepted for compatibility, and it is the same as "Rust".
 
         """
+        # REMOVE-AT-V5: with_full_terms
+        if with_full_terms is not None:
+            warnings.warn(
+                "with_full_terms is deprecated and ignored. The real-space sum of "
+                "the Gonze-Lee NAC is always included. with_full_terms will be "
+                "removed in phonopy v5.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+
         super().__init__(
             supercell,
             primitive,
@@ -521,24 +568,18 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
             hermitianize=hermitianize,
             log_level=log_level,
             use_openmp=use_openmp,
-            lang=lang,
+            lang="Rust",
         )
 
         # For the method by Gonze et al.
-        self._Gonze_force_constants = None
-        self._with_full_terms = with_full_terms
+        self._Gonze_force_constants: NDArray[np.double] | None = None
         if num_G_points is None:
             self._num_G_points = 300
         else:
             self._num_G_points = num_G_points
-        self._G_list: NDArray[np.double]
         self._G_cutoff: float
-        self._Lambda: float  # 4*Lambda**2 is stored.
+        self._Lambda: float
         self._dd_q0: NDArray[np.cdouble]
-        self._dd_real_q0: NDArray[np.cdouble]
-        self._dd_limiting: NDArray[np.double]
-        self._H: NDArray[np.double]
-        self._bz = BrillouinZone(self._rec_lat)
 
         if nac_params is not None:
             self.nac_params = nac_params
@@ -550,10 +591,22 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
         NDArray[np.double],
         NDArray[np.cdouble],
         float,
-        NDArray[np.double],
+        None,
         float,
     ]:
-        """Return Gonze-Lee NAC dataset."""
+        """Return Gonze-Lee NAC dataset.
+
+        Returns
+        -------
+        tuple
+            Short-range force constants, dd_q0, G_cutoff, None, and Lambda.
+            dd_q0 is given by ``phonors.recip_dipole_dipole_q0``. The fourth
+            element was the list of the reciprocal lattice vectors. It is None,
+            because the kernels of phonors select the vectors for each q-point
+            from Lambda. The short-range force constants and dd_q0 have to be
+            used with the kernels of phonors, which include the real-space sum.
+
+        """
         if self._Gonze_force_constants is None:
             raise ValueError(
                 "Gonze-Lee NAC dataset is not prepared. "
@@ -563,7 +616,7 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
             self._Gonze_force_constants,
             self._dd_q0,
             self._G_cutoff,
-            self._G_list,
+            None,
             self._Lambda,
         )
 
@@ -587,16 +640,12 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
     def make_Gonze_nac_dataset(self) -> None:
         """Prepare Gonze-Lee force constants.
 
-        Dipole-dipole interaction contribution is subtracted from
-        supercell force constants.
+        The dipole-dipole part is subtracted from the dynamical matrices of the
+        supercell force constants at the commensurate points, and the results
+        are transformed to the short-range force constants.
 
         """
         self._run_recip_dipole_dipole_q0()
-
-        if self._with_full_terms:
-            self._dd_limiting = self._run_limiting_dipole_dipole()
-            self._H = self._get_H()
-            self._run_real_dipole_dipole_q0()
 
         fc_shape = self._force_constants.shape
         d2f = DynmatToForceConstants(
@@ -606,39 +655,20 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
             use_openmp=self._use_openmp,
             lang=self._lang,
         )
-
-        # Bring commensurate points into first-BZ because
-        # Gonze-dipole-dipole is not, strictly speaking, periodict over G.
-        self._bz.run(d2f.commensurate_points)
-        comm_points_in_BZ = np.array(
-            [pts[0] for pts in self._bz.shortest_qpoints], dtype="double", order="C"
+        d2f.dynamical_matrices = self._get_short_range_dynamical_matrices(
+            d2f.commensurate_points
         )
-        d2f.commensurate_points = comm_points_in_BZ
-
-        dynmat = []
-        num_q = len(d2f.commensurate_points)
-        for i, q_red in enumerate(comm_points_in_BZ):
-            if self._log_level > 2:
-                print("%d/%d %s" % (i + 1, num_q, q_red))
-            self._run_without_NAC(q_red)
-            assert self._dynamical_matrix is not None
-            dm_dd = self._get_Gonze_dipole_dipole(q_red, None)
-            self._dynamical_matrix -= dm_dd
-            dynmat.append(self._dynamical_matrix)
-        d2f.dynamical_matrices = dynmat
         d2f.run()
-
         self._Gonze_force_constants = d2f.force_constants
-        self._Gonze_count = 0
 
     def show_nac_message(self) -> None:
         """Show message on Gonze-Lee NAC method."""
-        assert self._G_list is not None
-        print("Use NAC by Gonze et al. (no real space sum in current implementation)")
+        num_G = 4 * np.pi / 3 * self._G_cutoff**3 * self._pcell.volume
+        print("Use NAC by Gonze et al.")
         print("  PRB 50, 13035(R) (1994), PRB 55, 10355 (1997)")
         print(
-            "  G-cutoff distance: %4.2f, Number of G-points: %d, "
-            "Lambda: %4.2f" % (self._G_cutoff, len(self._G_list), self._Lambda)
+            "  G-cutoff distance: %4.2f, Number of G-points: about %d, "
+            "Lambda: %4.2f" % (self._G_cutoff, round(num_G), self._Lambda)
         )
 
     def _set_nac_params(self, nac_params: NacParams) -> None:
@@ -646,271 +676,155 @@ class DynamicalMatrixGL(DynamicalMatrixNAC):
 
         This is called via DynamicalMatrixNAC.nac_params.
 
+        Lambda divides the dipole-dipole interaction into the reciprocal-space
+        sum and the real-space sum.  The results do not depend on Lambda.  A
+        larger Lambda increases the number of terms of the reciprocal-space sum
+        and decreases that of the real-space sum.
+
+        With B(Q) = Q.eps.Q, the wave vectors Q = q+G for which
+        exp(-B(Q) / (4 * Lambda^2)) is larger than 1e-16 are included in the
+        reciprocal-space sum.  The other terms are negligible in double
+        precision.  These wave vectors are inside the ellipsoid
+        B(Q) < 4 * Lambda^2 * ln(1e16).  Its volume is equal to that of the
+        sphere with the radius G_cutoff when
+
+            4 * Lambda^2 * ln(1e16) = det(eps)^(1/3) * G_cutoff^2.
+
+        By default, Lambda is determined from G_cutoff by this equation, and the
+        number of terms is independent of the anisotropy of eps.  When Lambda is
+        given, G_cutoff is determined from Lambda.
+
         """
         self._set_basic_nac_params(nac_params)
-        if "G_cutoff" in nac_params:
-            self._G_cutoff = nac_params["G_cutoff"]
-        else:
-            self._G_cutoff = (
-                3 * self._num_G_points / (4 * np.pi) / self._pcell.volume
-            ) ** (1.0 / 3)
-        self._G_list = _get_G_list(self._pcell.cell, self._G_cutoff)
+        det_eps = np.linalg.det(get_symmetric_part(self._dielectric))
+        G_cutoff_per_Lambda = np.sqrt(-4 * np.log(EXP_CUTOFF) / np.cbrt(det_eps))
         if "Lambda" in nac_params:
             self._Lambda = nac_params["Lambda"]
+            self._G_cutoff = float(self._Lambda * G_cutoff_per_Lambda)
         else:
-            exp_cutoff = 1e-10
-            GeG = self._G_cutoff**2 * np.trace(self._dielectric) / 3
-            self._Lambda = np.sqrt(-GeG / 4 / np.log(exp_cutoff))
+            if "G_cutoff" in nac_params:
+                self._G_cutoff = nac_params["G_cutoff"]
+            else:
+                self._G_cutoff = (
+                    3 * self._num_G_points / (4 * np.pi) / self._pcell.volume
+                ) ** (1.0 / 3)
+            self._Lambda = float(self._G_cutoff / G_cutoff_per_Lambda)
 
-    def _compute_dynamical_matrix(
+    def _run_py_compute_dynamical_matrix(
         self,
         q_red: NDArray[np.double],
         q_direction: NDArray[np.double] | None,
     ) -> None:
-        if self._with_full_terms:
-            if self._Gonze_force_constants is None:
-                self.make_Gonze_nac_dataset()
-            assert self._Gonze_force_constants is not None
+        """Pure-numpy reference Gonze-Lee-NAC builder.
 
-            if self._log_level > 2:
-                print("%d %s" % (self._Gonze_count + 1, q_red))
-            self._Gonze_count += 1
-            fc = self._force_constants
-            self._force_constants = self._Gonze_force_constants
-            self._run_without_NAC(q_red)
-            assert self._dynamical_matrix is not None
-            self._force_constants = fc
-            dm_dd = self._get_Gonze_dipole_dipole(q_red, q_direction)
-            self._dynamical_matrix += dm_dd
-        else:
-            self._dynamical_matrix = get_dynamical_matrices_at_qpoints(
-                self,
-                q_red,
-                q_direction,
-                hermitianize=self._hermitianize,
-                lang=self._lang,
-            )
+        Kept as the readable counterpart to the Rust kernel
+        ``dynamical_matrices_at_qpoints_gonze``.  Not on the production path --
+        ``_compute_dynamical_matrix`` always dispatches through
+        ``get_dynamical_matrices_at_qpoints``.
 
-    def _get_Gonze_dipole_dipole(
-        self,
-        q_red: NDArray[np.double],
-        q_direction: NDArray[np.double] | None,
-    ) -> NDArray[np.cdouble]:
-        num_atom = len(self._pcell)
-        if q_direction is None:
-            q_dir_cart = None
-        else:
-            q_dir_cart = np.array(np.dot(q_direction, self._rec_lat.T), dtype="double")
-
-        C_recip = self._get_recip_dipole_dipole(q_red, q_dir_cart)
-
-        if self._with_full_terms:
-            for i in range(num_atom):
-                C_recip[i, :, i, :] += self._dd_limiting
-            C_recip += self._get_real_dipole_dipole(q_red)
-            drift = self._dd_q0 + self._dd_limiting * num_atom + self._dd_real_q0
-            for i in range(num_atom):
-                C_recip[i, :, i, :] -= drift[i]
-
-        # Mass weighted
-        mass = self.normalization_masses
-        for i in range(num_atom):
-            for j in range(num_atom):
-                C_recip[i, :, j, :] *= 1.0 / np.sqrt(mass[i] * mass[j])
-
-        C_dd = C_recip.reshape(num_atom * 3, num_atom * 3)
-
-        return C_dd
-
-    def _get_recip_dipole_dipole(
-        self,
-        q_red: NDArray[np.double],
-        q_dir_cart: NDArray[np.double] | None,
-    ) -> NDArray[np.cdouble]:
-        """Reciprocal part of Eq.(71) on the right hand side.
-
-        This is subtracted from supercell force constants to create
-        short-range force constants. Only once at commensurate points.
-
-        This is added to interpolated short range force constants
-        to create full force constants. Called many times.
-
-        Returns
-        -------
-        shape=(num_atom, 3, num_atom, 3), dtype="cdouble"
+        The dynamical matrix is the sum of that of the short-range force
+        constants and the dipole-dipole part divided by the square roots of the
+        masses.  The short-range force constants are those calculated by
+        ``make_Gonze_nac_dataset``, for which phonors is used.
 
         """
-        q_cart = np.array(np.dot(q_red, self._rec_lat.T), dtype="double")
-        pos = self._pcell.positions
-        num_atom = len(pos)
-        volume = self._pcell.volume
-        dd = np.zeros((num_atom, 3, num_atom, 3), dtype="cdouble", order="C")
+        if self._Gonze_force_constants is None:
+            self.make_Gonze_nac_dataset()
+        dm_short_range = self._run_py_dynamical_matrix(
+            q_red,
+            hermitianize=self._hermitianize,
+            force_constants=self._Gonze_force_constants,
+        )
 
-        if self._with_full_terms:
-            dd_q0 = np.zeros((len(pos), 3, 3), dtype="cdouble", order="C")
+        crystal = (
+            self._born,
+            self._dielectric,
+            self._rec_lat,
+            self._pcell.positions,
+        )
+        if q_direction is None:
+            q_direction_cart = None
         else:
-            dd_q0 = self._dd_q0
+            q_direction_cart = self._rec_lat @ q_direction
+        dd = get_dipole_dipole(
+            get_dipole_dipole_q0(*crystal, self._Lambda),
+            self._rec_lat @ q_red,
+            *crystal,
+            self.nac_factor,
+            self._Lambda,
+            q_direction_cart=q_direction_cart,
+        )
+        sqrt_masses = np.repeat(np.sqrt(self.normalization_masses), 3)
+        self._dynamical_matrix = dm_short_range + dd.reshape(
+            dm_short_range.shape
+        ) / np.outer(sqrt_masses, sqrt_masses)
 
-        factor = self._unit_conversion * 4.0 * np.pi / volume
+    def _get_short_range_dynamical_matrices(
+        self, qpoints: NDArray[np.double]
+    ) -> NDArray[np.cdouble]:
+        """Return D^FC(q) - D^DD(q).
 
-        if self._lang == "Rust":
-            log_dispatch("Rust", "DynamicalMatrixGL._get_recip_dipole_dipole")
-            import phonors  # type: ignore[import-untyped]
+        D^FC is calculated from the supercell force constants, and D^DD is the
+        dipole-dipole part.  The kernel of phonors returns the sum of the
+        dynamical matrix of the given force constants and the dipole-dipole part
+        multiplied by the given NAC factor.  With the negative of the NAC factor,
+        the dipole-dipole part is subtracted.
 
-            phonors.recip_dipole_dipole(
-                dd,
-                dd_q0,
-                self._G_list,
-                q_cart,
-                self._born,
-                self._dielectric,
-                pos,
-                factor,
-                self._Lambda,
-                q_dir_cart,
-            )
-        else:
-            log_dispatch("C", "DynamicalMatrixGL._get_recip_dipole_dipole")
-            import phonopy._phonopy as phonoc  # type: ignore
+        """
+        import phonors  # type: ignore[import-untyped]
 
-            if q_dir_cart is None:
-                is_nac_q_zero = True
-                _q_dir_cart = np.zeros(3, dtype="double")
-            else:
-                is_nac_q_zero = False
-                _q_dir_cart = q_dir_cart
+        log_dispatch("Rust", "DynamicalMatrixGL._get_short_range_dynamical_matrices")
 
-            phonoc.recip_dipole_dipole(
-                dd.view(dtype="double"),
-                dd_q0.view(dtype="double"),
-                self._G_list,
-                q_cart,
-                _q_dir_cart,
-                self._born,
-                self._dielectric,
-                pos,
-                is_nac_q_zero * 1,
-                factor,
-                self._Lambda,
-                self.Q_DIRECTION_TOLERANCE,
-                self._use_openmp * 1,
-            )
-        return dd
+        _qpoints = np.array(qpoints, dtype="double", order="C")
+        num_band = len(self._pcell) * 3
+        dynmats = np.zeros(
+            (len(_qpoints), num_band, num_band), dtype="cdouble", order="C"
+        )
+        fc_p2s, fc_s2p = get_fc_index_maps(self._force_constants, self._pcell)
+        phonors.dynamical_matrices_at_qpoints_gonze(
+            dynmats,
+            _qpoints,
+            self._force_constants,
+            self._svecs,
+            self._multi,
+            self.normalization_masses,
+            fc_p2s,
+            fc_s2p,
+            self._born,
+            self._dielectric,
+            self._rec_lat,
+            self._pcell.positions,
+            self._dd_q0,
+            -self.nac_factor,
+            self._Lambda,
+            None,
+            self._hermitianize,
+        )
+        return dynmats
 
     def _run_recip_dipole_dipole_q0(self) -> None:
-        """Reciprocal part of Eq.(71) second term on the right hand side.
+        """Calculate the correction of the dipole-dipole part at q=0.
 
-        Computed only once.
-
-        """
-        pos = self._pcell.positions
-        self._dd_q0 = np.zeros((len(pos), 3, 3), dtype="cdouble", order="C")
-
-        if self._lang == "Rust":
-            log_dispatch("Rust", "DynamicalMatrixGL._run_recip_dipole_dipole_q0")
-            import phonors  # type: ignore[import-untyped]
-
-            phonors.recip_dipole_dipole_q0(
-                self._dd_q0,
-                self._G_list,
-                self._born,
-                self._dielectric,
-                pos,
-                self._Lambda,
-            )
-        else:
-            log_dispatch("C", "DynamicalMatrixGL._run_recip_dipole_dipole_q0")
-            import phonopy._phonopy as phonoc  # type: ignore
-
-            phonoc.recip_dipole_dipole_q0(
-                self._dd_q0.view(dtype="double"),
-                self._G_list,
-                self._born,
-                self._dielectric,
-                pos,
-                self._Lambda,
-                self.Q_DIRECTION_TOLERANCE,
-                self._use_openmp * 1,
-            )
-
-    def _get_real_dipole_dipole(self, q_red: NDArray[np.double]) -> NDArray[np.cdouble]:
-        num_atom = len(self._pcell)
-        phase_all = np.exp(2j * np.pi * np.dot(self._svecs, q_red))
-        C_real = np.zeros((num_atom, 3, num_atom, 3), dtype="cdouble", order="C")
-        vals = (
-            -(self._Lambda**3)
-            * self._H
-            * phase_all
-            * np.linalg.det(self._dielectric) ** (-0.5)
-        )
-        for i_s in range(self._multi.shape[0]):
-            for i_p in range(self._multi.shape[1]):
-                m = self._multi[i_s, i_p]
-                C_real[self._s2pp_map[i_s], :, i_p, :] += (
-                    (vals[:, :, m[1]] + vals[:, :, m[1]].conj().T) / 2 / m[0]
-                )
-        return C_real
-
-    def _run_real_dipole_dipole_q0(self) -> None:
-        self._dd_real_q0 = np.zeros(
-            (len(self._pcell), 3, 3), dtype="cdouble", order="C"
-        )
-        vals = -(self._Lambda**3) * self._H * np.linalg.det(self._dielectric) ** (-0.5)
-        for i_s in range(self._multi.shape[0]):
-            for i_p in range(self._multi.shape[1]):
-                m = self._multi[i_s, i_p]
-                self._dd_real_q0[self._s2pp_map[i_s], :, :] += (
-                    (vals[:, :, m[1]] + vals[:, :, m[1]].conj().T) / 2 / m[0]
-                )
-
-    def _run_limiting_dipole_dipole(self) -> NDArray[np.double]:
-        """Calculate limiting contribution.
-
-        Calculated only once.
-
-        shape=(3, 3)
+        This is the Hermitian part of the sum of the 3x3 blocks of the
+        dipole-dipole part at q=0 over the second atom.  It is subtracted from
+        the diagonal blocks at every q.  When the sum is Hermitian, the uniform
+        displacement of all atoms then gives no force.  The correction is
+        independent of q and computed only once.
 
         """
-        inv_eps = np.linalg.inv(self._dielectric)
-        sqrt_det_eps = np.sqrt(np.linalg.det(self._dielectric))
-        return -4.0 / 3 / np.sqrt(np.pi) * inv_eps / sqrt_det_eps * self._Lambda**3
+        import phonors  # type: ignore[import-untyped]
 
-    def _get_H(self) -> NDArray[np.double]:
-        lat = self._scell.cell
-        cart_vecs = np.dot(self._svecs, lat)
-        eps_inv = np.linalg.inv(self._dielectric)
-        Delta = np.dot(cart_vecs, eps_inv.T)  # (N, 3)
-        D = np.sqrt((cart_vecs * Delta).sum(axis=1))  # (N,)
-        x = self._Lambda * Delta
-        y = self._Lambda * D
-        condition = y < 1e-10
-        y[condition] = 1  # dummy to avoid divergence
-        y2 = y**2
-        y3 = y**3
-        exp_y2 = np.exp(-y2)
-        eps_inv = np.linalg.inv(self._dielectric)
+        log_dispatch("Rust", "DynamicalMatrixGL._run_recip_dipole_dipole_q0")
 
-        try:
-            from scipy.special import erfc
-
-            erfc_y = erfc(y)
-        except ImportError:
-            from math import erfc
-
-            erfc_y = np.zeros_like(y)
-            for i in np.ndindex(y.shape):
-                erfc_y[i] = erfc(y[i])
-
-        A = np.where(
-            condition,
-            0,
-            (3 * erfc_y / y3 + 2 / np.sqrt(np.pi) * exp_y2 * (3 / y2 + 2)) / y2,
+        self._dd_q0 = np.zeros((len(self._pcell), 3, 3), dtype="cdouble", order="C")
+        phonors.recip_dipole_dipole_q0(
+            self._dd_q0,
+            self._born,
+            self._dielectric,
+            self._rec_lat,
+            self._pcell.positions,
+            self._Lambda,
         )
-        B = np.where(condition, 0, erfc_y / y3 + 2 / np.sqrt(np.pi) * exp_y2 / y2)
-        H = np.zeros((3, 3) + y.shape, dtype="double", order="C")
-        for i, j in np.ndindex((3, 3)):
-            H[i, j, :] = x[:, i] * x[:, j] * A - eps_inv[i, j] * B
-        return H
 
 
 class DynamicalMatrixWang(DynamicalMatrixNAC):
@@ -981,20 +895,6 @@ class DynamicalMatrixWang(DynamicalMatrixNAC):
         """
         self._set_basic_nac_params(nac_params)
 
-    def _compute_dynamical_matrix(
-        self,
-        q_red: NDArray[np.double],
-        q_direction: NDArray[np.double] | None,
-    ) -> None:
-        # Wang method (J. Phys.: Condens. Matter 22 (2010) 202201)
-        self._dynamical_matrix = get_dynamical_matrices_at_qpoints(
-            self,
-            q_red,
-            q_direction,
-            hermitianize=self._hermitianize,
-            lang=self._lang,
-        )
-
     def _run_py_compute_dynamical_matrix(
         self,
         q_red: NDArray[np.double],
@@ -1006,11 +906,13 @@ class DynamicalMatrixWang(DynamicalMatrixNAC):
         the production path -- ``_compute_dynamical_matrix`` always
         dispatches through ``get_dynamical_matrices_at_qpoints``.
 
+        ``q_direction`` is used only at the Gamma point.
+
         """
-        if q_direction is None:
-            q_cart = np.dot(q_red, self._rec_lat.T)
-        else:
-            q_cart = np.dot(q_direction, self._rec_lat.T)
+        q_cart = self._rec_lat @ q_red
+        is_q_gamma = np.linalg.norm(q_cart) < self.Q_DIRECTION_TOLERANCE
+        if is_q_gamma and q_direction is not None:
+            q_cart = self._rec_lat @ q_direction
 
         constant = self._get_constant_factor(
             q_cart, self._dielectric, self._pcell.volume, self._unit_conversion
@@ -1161,9 +1063,10 @@ def get_dynamical_matrices_at_qpoints(
         dtype='double', order='C'
     nac_q_direction : array_like, optional
         Direction of q from Gamma point given in reduced coordinates.
-        This is only activated when q-point->[0,0,0] case. For example,
-        this is used for q->[0,0,0] where the approaching direction is
-        known, e.g., band-structure calculation. Default is None.
+        This is used for q->[0,0,0] where the approaching direction is
+        known, e.g., band-structure calculation. With the Gonze-Lee NAC, this
+        is used also when q is another reciprocal lattice vector. Default is
+        None.
     is_nac : bool, optional
         True if NAC is considered. Default is None. If None, it is
         determined from ``isinstance(dm, DynamicalMatrixNAC)``.
@@ -1216,7 +1119,21 @@ def get_dynamical_matrices_at_qpoints_c(
     is_nac: bool | None = None,
     hermitianize: bool = True,
 ) -> NDArray[np.cdouble]:
-    """C backend for ``get_dynamical_matrices_at_qpoints``."""
+    """C backend for ``get_dynamical_matrices_at_qpoints``.
+
+    The Rust backend is called for the Gonze-Lee NAC, because the C kernel does
+    not have the real-space sum of the dipole-dipole part.
+
+    """
+    if isinstance(dm, DynamicalMatrixGL) and (is_nac is None or is_nac):
+        return get_dynamical_matrices_at_qpoints_rust(
+            dm,
+            qpoints,
+            nac_q_direction=nac_q_direction,
+            is_nac=is_nac,
+            hermitianize=hermitianize,
+        )
+
     import phonopy._phonopy as phonoc  # type: ignore
 
     log_dispatch("C", "get_dynamical_matrices_at_qpoints_c")
@@ -1243,7 +1160,7 @@ def get_dynamical_matrices_at_qpoints_c(
         args.rec_lattice,
         args.nac_factor,
         args.dd_q0,
-        args.G_list,
+        np.zeros((1, 3), dtype="double", order="C"),  # G_list, not used
         args.Lambda,
         args.is_nac * 1,
         args.is_nac_q_zero * 1,
@@ -1286,7 +1203,6 @@ def get_dynamical_matrices_at_qpoints_rust(
             args.rec_lattice,
             args.positions,
             args.dd_q0,
-            args.G_list,
             args.nac_factor,
             args.Lambda,
             args.nac_q_direction if not args.is_nac_q_zero else None,
@@ -1506,7 +1422,6 @@ class _DynmatQpointsArgs:
     is_nac: bool
     use_Wang_NAC: bool
     dd_q0: NDArray[np.double]
-    G_list: NDArray[np.double]
     Lambda: float
     p2s: NDArray[np.int64]
     s2p: NDArray[np.int64]
@@ -1560,22 +1475,21 @@ def _prepare_dynmat_qpoints_args(
         if isinstance(dm, DynamicalMatrixGL):
             if dm.short_range_force_constants is None:
                 dm.make_Gonze_nac_dataset()
-            (gonze_fc, dd_q0, _G_cutoff, G_list, Lambda) = dm.Gonze_nac_dataset
-            fc = gonze_fc
+            assert dm.short_range_force_constants is not None
+            fc = dm.short_range_force_constants
+            dd_q0 = dm._dd_q0
+            Lambda = dm._Lambda
         elif isinstance(dm, DynamicalMatrixWang):
             use_Wang_NAC = True
             dd_q0 = np.zeros((len(positions), 3, 3), dtype="double", order="C")
-            G_list = np.zeros((1, 3), dtype="double", order="C")
             Lambda = 0.0
             fc = dm.force_constants
         else:  # pragma: no cover - DynamicalMatrixNAC base, never instantiated
             dd_q0 = np.zeros((len(positions), 3, 3), dtype="double", order="C")
-            G_list = np.zeros((1, 3), dtype="double", order="C")
             Lambda = 0.0
             fc = dm.force_constants
     else:
         dd_q0 = np.zeros((len(positions), 3, 3), dtype="double", order="C")
-        G_list = np.zeros((1, 3), dtype="double", order="C")
         Lambda = 0.0
         fc = dm.force_constants
 
@@ -1605,7 +1519,6 @@ def _prepare_dynmat_qpoints_args(
         is_nac=_is_nac,
         use_Wang_NAC=use_Wang_NAC,
         dd_q0=dd_q0,
-        G_list=G_list,
         Lambda=Lambda,
         p2s=p2s,
         s2p=s2p,
@@ -1654,45 +1567,3 @@ def _extract_params(
         nac_factor,
         dielectric,
     )
-
-
-def _get_G_list(lattice: NDArray[np.double], G_cutoff: float) -> NDArray[np.double]:
-    """Return the reciprocal lattice vectors G with |G| < G_cutoff.
-
-    G = sum_j n_j b_j with integers n_j, where b_j are the reciprocal basis
-    vectors of the basis vectors a_i in the rows of lattice, a_i . b_j =
-    delta_ij (without the factor 2 pi).  Since n_i = a_i . G, every G in the
-    sphere satisfies |n_i| <= |a_i| |G| < |a_i| G_cutoff, and the integer
-    points in the box |n_i| <= ceil(|a_i| G_cutoff) are searched.  This holds
-    for any basis of the lattice, and the Delaunay-reduced basis, whose vectors
-    are short, is used so that the box does not grow for a skewed input basis.
-    When the Delaunay reduction fails, the input basis is used.
-
-    Parameters
-    ----------
-    lattice : ndarray
-        Basis vectors in rows.
-        shape=(3, 3), dtype='double'
-    G_cutoff : float
-        Radius of the sphere in the reciprocal space without the factor 2 pi.
-
-    Returns
-    -------
-    ndarray
-        G vectors in Cartesian coordinates.
-        shape=(num_G, 3), dtype='double', order='C'
-
-    """
-    try:
-        reduced_lattice = get_reduced_bases(lattice, method="delaunay")
-    except RuntimeError:
-        reduced_lattice = np.array(lattice, dtype="double")
-    box_radii = np.ceil(np.linalg.norm(reduced_lattice, axis=1) * G_cutoff).astype(
-        "int64"
-    )
-    indices = (
-        np.indices(tuple(2 * box_radii + 1), dtype="int64").reshape(3, -1).T - box_radii
-    )
-    G_vecs = indices @ np.linalg.inv(reduced_lattice).T
-    G_norm2 = (G_vecs**2).sum(axis=1)
-    return np.array(G_vecs[G_norm2 < G_cutoff**2], dtype="double", order="C")

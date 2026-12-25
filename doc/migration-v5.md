@@ -330,6 +330,10 @@ Remove them to use the Rust backend, which is the default. The functions
 and classes of the lower-level modules that take `lang` will not accept
 `"C"` in v5.0 either. They give no warning in v4.x.
 
+The non-analytical term correction of Gonze and Lee is calculated by the
+Rust backend also when `lang="C"` is given, because the C extension does
+not have the real-space sum of the dipole-dipole interaction.
+
 ## Moved modules: electronic states and free energies
 
 | Deprecated module | Replacement |
@@ -397,6 +401,7 @@ builds on the modules of phonopy. They will be removed in v5.0.
 | `keyword` of `phonopy.file_IO.is_file_phonopy_yaml` | `yaml_dict_keys` |
 | `is_vasp5=False` of `phonopy.interface.vasp.get_vasp_structure_lines` | `is_vasp4=True` |
 | `direct=False` of `phonopy.interface.vasp.get_vasp_structure_lines` | none |
+| `with_full_terms` of `DynamicalMatrixGL(...)` | none; the real-space sum is always included |
 | `DynamicalMatrix.is_nac()` | `isinstance(dynamical_matrix, DynamicalMatrixNAC)` |
 | `phonopy.harmonic.dynmat_to_fc.ph2fc` | `Phonopy.ph2ph` |
 | `dynamical_matrices`, `commensurate_points`, `eigenvalues` and `eigenvectors` of `DynmatToForceConstants(...)` | the attributes `dynamical_matrices` and `commensurate_points`, and the method `create_dynamical_matrices` |

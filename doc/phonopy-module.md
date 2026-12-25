@@ -528,8 +528,8 @@ following keys:
 | `'dielectric'` | array_like, shape=(3, 3) | High-frequency dielectric constant tensor in Cartesian coordinates. |
 | `'factor'` | float, optional | Unit conversion factor of the non-analytical term. When omitted, the value for the calculator interface is used (see {ref}`nac_default_value_interfaces`). |
 | `'method'` | str, optional | NAC method, either `'gonze'` (Gonze-Lee, default) or `'wang'`. |
-| `'G_cutoff'` | float, optional | Cutoff distance of reciprocal-space sampling of the Gonze-Lee method. When omitted, determined automatically. |
-| `'Lambda'` | float, optional | Smearing parameter of the Ewald-like sum of the Gonze-Lee method. When omitted, determined automatically. |
+| `'G_cutoff'` | float, optional | Cutoff distance of the reciprocal-space sum of the Gonze-Lee method, without the factor of {math}`2\pi`. The wave vectors {math}`\mathbf{q}+\mathbf{G}` of the sum are inside an ellipsoid whose shape is given by the dielectric constant, and `G_cutoff` is the radius of the sphere that has the same volume as the ellipsoid. When omitted, it is determined so that the sum has about 300 terms. `G_cutoff` is used only to determine `Lambda`, and it is ignored when `Lambda` is given. |
+| `'Lambda'` | float, optional | Parameter that divides the dipole-dipole interaction of the Gonze-Lee method into the reciprocal-space sum and the real-space sum, without the factor of {math}`2\pi`. It determines the numbers of terms of the two sums, and the results do not depend on it. When omitted, determined from `G_cutoff` and the dielectric constant. |
 
 ```python
 born = [

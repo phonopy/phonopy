@@ -72,9 +72,8 @@ ddm_ph_nacl_wang = [
     ],
 ]
 
-# Gonze-Lee NAC reference values (Rust kernel +
-# _gonze_lee_d_recip_dipole_dipole, validated against central FD in
-# test_ddm_gonze_lee_matches_fd).
+# Gonze-Lee NAC reference values, validated against central FD in
+# test_ddm_gonze_lee_matches_fd.
 ddm_ph_nacl_gonze = [
     [
         -0.2568989,
@@ -323,14 +322,11 @@ def test_run_at_qpoints(
 
 
 def test_run_at_qpoints_q_direction_is_used(ph_nacl_wang: Phonopy):
-    """Test that q_direction changes the results of run_at_qpoints.
+    """Test that q_direction is used only at the Gamma point.
 
     This confirms that test_run_at_qpoints can detect q_direction that is
-    not passed to the kernel.  With Wang's NAC, q_direction replaces q in
-    the NAC term at every q-point.  The Gamma points and the general
-    q-point are examined.  At the other q-points, the results do not depend
-    on q_direction: the NAC term vanishes at q-points commensurate with the
-    supercell, and [1, 0, 0] is parallel to one of the q-directions.
+    not passed to the kernel.  With Wang's NAC, the NAC term at the general
+    q-point would change if q_direction were used there.
 
     """
     dynmat = ph_nacl_wang.dynamical_matrix
@@ -339,19 +335,34 @@ def test_run_at_qpoints_q_direction_is_used(ph_nacl_wang: Phonopy):
     ddms = ddynmat.run_at_qpoints(_QPOINTS_FOR_BATCH)
     ddms_x = ddynmat.run_at_qpoints(_QPOINTS_FOR_BATCH, q_direction=[1, 0, 0])
     ddms_y = ddynmat.run_at_qpoints(_QPOINTS_FOR_BATCH, q_direction=[0, 1, 0])
-    for i in (0, 3, 5):
-        assert np.abs(ddms_x[i] - ddms[i]).max() > 1e-3
-        assert np.abs(ddms_x[i] - ddms_y[i]).max() > 1e-3
+    for i, q in enumerate(_QPOINTS_FOR_BATCH):
+        if q == [0, 0, 0]:
+            assert np.abs(ddms_x[i] - ddms[i]).max() > 1e-3
+            assert np.abs(ddms_x[i] - ddms_y[i]).max() > 1e-3
+        else:
+            np.testing.assert_allclose(ddms_x[i], ddms[i], rtol=0, atol=1e-12)
+            np.testing.assert_allclose(ddms_y[i], ddms[i], rtol=0, atol=1e-12)
 
 
-@pytest.mark.parametrize("q_direction", [None, [1, 0, 0]])
 @pytest.mark.parametrize(
-    "fixture_name", ["ph_nacl_nonac", "ph_nacl_nonac_compact_fc", "ph_nacl_wang"]
+    "fixture_name, q_direction",
+    [
+        ("ph_nacl_nonac", None),
+        ("ph_nacl_nonac", [1, 0, 0]),
+        ("ph_nacl_nonac_compact_fc", None),
+        ("ph_nacl_nonac_compact_fc", [1, 0, 0]),
+        ("ph_nacl_wang", None),
+    ],
 )
 def test_run_at_qpoints_c(
     request: pytest.FixtureRequest, fixture_name: str, q_direction: list[float] | None
 ):
-    """Test run_at_qpoints with the C backend against the Rust backend."""
+    """Test run_at_qpoints with the C backend against the Rust backend.
+
+    Wang's NAC is not compared with q_direction, because the C backend uses
+    q_direction at every q-point, not only at the Gamma point.
+
+    """
     pytest.importorskip("phonopy._phonopy")
     ph: Phonopy = request.getfixturevalue(fixture_name)
     dynmat = ph.dynamical_matrix
@@ -365,14 +376,49 @@ def test_run_at_qpoints_c(
     np.testing.assert_allclose(ddms_c, ddms_rust, rtol=0, atol=1e-12)
 
 
-def test_run_at_qpoints_c_gonze_lee_raises(ph_nacl: Phonopy):
-    """Test that the C backend refuses Gonze-Lee NAC in run_at_qpoints."""
-    pytest.importorskip("phonopy._phonopy")
+def test_run_at_qpoints_c_gonze_lee(ph_nacl: Phonopy):
+    """Test that the derivative with Gonze-Lee NAC is calculated by Rust.
+
+    This is the case also when lang="C" is given.
+
+    """
     dynmat = ph_nacl.dynamical_matrix
     assert dynmat is not None
-    ddynmat = DerivativeOfDynamicalMatrix(dynmat, lang="C")
-    with pytest.raises(NotImplementedError):
-        ddynmat.run_at_qpoints(_QPOINTS_FOR_BATCH)
+    ddms = [
+        DerivativeOfDynamicalMatrix(dynmat, lang=lang).run_at_qpoints(
+            _QPOINTS_FOR_BATCH
+        )
+        for lang in ("C", "Rust")
+    ]
+    np.testing.assert_array_equal(ddms[0], ddms[1])
+
+
+@pytest.mark.parametrize("Lambda_ratio", [0.5, 1, 2])
+def test_ddm_gonze_lee_python_matches_rust(ph_tio2: Phonopy, Lambda_ratio: float):
+    """Test the Python derivative with Gonze-Lee NAC against the Rust backend.
+
+    The dielectric constant is not that of TiO2.  It is strongly anisotropic and
+    has an antisymmetric part, which has no effect.  The last two q-points are
+    outside the first Brillouin zone.  With the small Lambda, most of the
+    derivative of the dipole-dipole part comes from the real-space sum.
+
+    """
+    ph = ph_tio2
+    assert ph.force_constants is not None
+    assert ph.nac_params is not None
+    dielectric = np.array([[6.0, 1.0, 0.0], [0.4, 5.0, 0.0], [0.0, 0.0, 1.2]])
+    nac_params = {**ph.nac_params, "dielectric": dielectric}
+    args = (ph.supercell, ph.primitive, ph.force_constants)
+    Lambda = DynamicalMatrixGL(*args, nac_params=nac_params)._Lambda
+    dynmat = DynamicalMatrixGL(
+        *args, nac_params={**nac_params, "Lambda": Lambda * Lambda_ratio}
+    )
+    ddynmat = DerivativeOfDynamicalMatrix(dynmat)
+    qpoints = [[0, 0, 0], [0.1, 0.2, 0.3], [0.5, 0, 0], [1.1, 0.2, 0.3], [-3, 2, 5.2]]
+    ddms = ddynmat.run_at_qpoints(qpoints)
+    ddms_py = ddynmat.run_at_qpoints(qpoints, force_python=True)
+    assert np.abs(ddms).max() > 1
+    np.testing.assert_allclose(ddms_py, ddms, rtol=0, atol=1e-10)
 
 
 def test_run_at_qpoints_wrong_shape(ph_nacl_nonac: Phonopy):
