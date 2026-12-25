@@ -28,8 +28,11 @@ jobs:
           auto-activate-base: false
           miniforge-version: latest
           python-version: ${{ matrix.python-version }}
+      # Rust 1.101.0 crashes on Windows when it compiles the numpy crate 0.28,
+      # which phonors uses (rust-lang/rust#164207).  Return to stable when it
+      # is fixed, or when phonors uses numpy 0.29 or later.
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.100.1
       - name: Install dependent packages
         run: |
           conda activate test
