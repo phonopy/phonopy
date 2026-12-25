@@ -2,6 +2,11 @@
 
 # Change Log
 
+## Dec-25-2026: Version 4.15.1
+
+- phonors 0.10 or later is excluded. The functions for Gonze-Lee NAC will change
+  in phonors 0.10, and they do not work with this version of phonopy.
+
 ## Dec-23-2026: Version 4.15.0
 
 - phonors 0.9.1 or later is required.

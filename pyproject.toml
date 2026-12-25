@@ -17,7 +17,7 @@ dependencies = [
     "h5py>=3.0",
     "spglib>=2.5",
     "symfc>=1.9",
-    "phonors>=0.9.1"
+    "phonors>=0.9.1,<0.10"
 ]
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
