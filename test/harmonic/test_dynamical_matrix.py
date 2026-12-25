@@ -15,6 +15,7 @@ from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     DynamicalMatrixGL,
     DynamicalMatrixNAC,
+    DynamicalMatrixWang,
     diagonalize_dynamical_matrices,
     get_dynamical_matrices_at_qpoints,
     get_dynamical_matrix,
@@ -1023,6 +1024,27 @@ def test_dynmat_wang(ph_nacl_wang: Phonopy):
     """Test with NAC by Wang et al."""
     dynmat = ph_nacl_wang.dynamical_matrix
     _test_dynmat_252525(dynmat, dynmat_wang_ref_252525)
+
+
+def test_wang_q_direction_only_at_gamma(ph_nacl_wang: Phonopy):
+    """Test that q_direction of Wang's NAC is used only at the Gamma point.
+
+    The dynamical matrices agree with those of the Python reference.
+
+    """
+    dm = ph_nacl_wang.dynamical_matrix
+    assert isinstance(dm, DynamicalMatrixWang)
+    q_direction = np.array([1.0, 0, 0])
+    for q in ([0.0, 0, 0], [0.1, 0.2, 0.3], [0.5, 0.25, 0.1]):
+        _q = np.array(q)
+        dynmat = get_dynamical_matrices_at_qpoints(dm, _q)
+        dynmat_dir = get_dynamical_matrices_at_qpoints(dm, _q, q_direction)
+        if q == [0, 0, 0]:
+            assert np.abs(dynmat_dir - dynmat).max() > 1e-2
+        else:
+            np.testing.assert_allclose(dynmat_dir, dynmat, rtol=0, atol=1e-14)
+        dm._run_py_compute_dynamical_matrix(_q, q_direction)
+        np.testing.assert_allclose(dm.dynamical_matrix, dynmat_dir, rtol=0, atol=1e-13)
 
 
 def _run_dynmat(dynmat: DynamicalMatrix, q: list, use_python: bool) -> None:

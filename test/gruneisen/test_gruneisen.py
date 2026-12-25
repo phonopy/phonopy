@@ -137,3 +137,29 @@ def test_gruneisen_band(ph_nacl_gruneisen):
     #     print(", ".join(["%.5f" % v for v in line]))
     for gammas_q, band_gammas_q in zip(gammas[0], band_gammas, strict=True):
         np.testing.assert_allclose(np.sort(gammas_q), np.sort(band_gammas_q), atol=1e-5)
+
+
+def test_gruneisen_band_wang_nac(ph_nacl_gruneisen):
+    """Test frequencies along a path that does not go through the Gamma point.
+
+    The direction of the path is given to the dynamical matrices at all the
+    q-points on the path.  It has to be ignored except at the Gamma point, and
+    the frequencies are equal to those of the ordinary phonon calculation.
+
+    """
+    phonons = []
+    for ph_orig in ph_nacl_gruneisen:
+        ph = ph_orig.replicate()
+        ph.nac_params = {**ph_orig.nac_params, "method": "wang"}
+        ph.force_constants = ph_orig.force_constants
+        phonons.append(ph)
+    phg = PhonopyGruneisen(*phonons)
+    phg.set_band_structure(np.linspace([[0.1, 0.2, 0.3]], [[0.4, 0.1, 0.2]], 5, axis=1))
+    qpoints, _, freqs, _, _ = phg.get_band_structure()
+    phonons[0].run_qpoints(qpoints[0])
+    np.testing.assert_allclose(
+        np.sort(freqs[0], axis=1),
+        np.sort(phonons[0].qpoints.frequencies, axis=1),
+        rtol=0,
+        atol=1e-8,
+    )

@@ -322,14 +322,11 @@ def test_run_at_qpoints(
 
 
 def test_run_at_qpoints_q_direction_is_used(ph_nacl_wang: Phonopy):
-    """Test that q_direction changes the results of run_at_qpoints.
+    """Test that q_direction is used only at the Gamma point.
 
     This confirms that test_run_at_qpoints can detect q_direction that is
-    not passed to the kernel.  With Wang's NAC, q_direction replaces q in
-    the NAC term at every q-point.  The Gamma points and the general
-    q-point are examined.  At the other q-points, the results do not depend
-    on q_direction: the NAC term vanishes at q-points commensurate with the
-    supercell, and [1, 0, 0] is parallel to one of the q-directions.
+    not passed to the kernel.  With Wang's NAC, the NAC term at the general
+    q-point would change if q_direction were used there.
 
     """
     dynmat = ph_nacl_wang.dynamical_matrix
@@ -338,19 +335,34 @@ def test_run_at_qpoints_q_direction_is_used(ph_nacl_wang: Phonopy):
     ddms = ddynmat.run_at_qpoints(_QPOINTS_FOR_BATCH)
     ddms_x = ddynmat.run_at_qpoints(_QPOINTS_FOR_BATCH, q_direction=[1, 0, 0])
     ddms_y = ddynmat.run_at_qpoints(_QPOINTS_FOR_BATCH, q_direction=[0, 1, 0])
-    for i in (0, 3, 5):
-        assert np.abs(ddms_x[i] - ddms[i]).max() > 1e-3
-        assert np.abs(ddms_x[i] - ddms_y[i]).max() > 1e-3
+    for i, q in enumerate(_QPOINTS_FOR_BATCH):
+        if q == [0, 0, 0]:
+            assert np.abs(ddms_x[i] - ddms[i]).max() > 1e-3
+            assert np.abs(ddms_x[i] - ddms_y[i]).max() > 1e-3
+        else:
+            np.testing.assert_allclose(ddms_x[i], ddms[i], rtol=0, atol=1e-12)
+            np.testing.assert_allclose(ddms_y[i], ddms[i], rtol=0, atol=1e-12)
 
 
-@pytest.mark.parametrize("q_direction", [None, [1, 0, 0]])
 @pytest.mark.parametrize(
-    "fixture_name", ["ph_nacl_nonac", "ph_nacl_nonac_compact_fc", "ph_nacl_wang"]
+    "fixture_name, q_direction",
+    [
+        ("ph_nacl_nonac", None),
+        ("ph_nacl_nonac", [1, 0, 0]),
+        ("ph_nacl_nonac_compact_fc", None),
+        ("ph_nacl_nonac_compact_fc", [1, 0, 0]),
+        ("ph_nacl_wang", None),
+    ],
 )
 def test_run_at_qpoints_c(
     request: pytest.FixtureRequest, fixture_name: str, q_direction: list[float] | None
 ):
-    """Test run_at_qpoints with the C backend against the Rust backend."""
+    """Test run_at_qpoints with the C backend against the Rust backend.
+
+    Wang's NAC is not compared with q_direction, because the C backend uses
+    q_direction at every q-point, not only at the Gamma point.
+
+    """
     pytest.importorskip("phonopy._phonopy")
     ph: Phonopy = request.getfixturevalue(fixture_name)
     dynmat = ph.dynamical_matrix

@@ -138,8 +138,8 @@ class DerivativeOfDynamicalMatrix:
             Reduced q-point coordinates.
             shape=(num_qpoints, 3), dtype='double'
         q_direction : array_like or None, optional
-            Reduced q-direction used to evaluate the non-analytical term.
-            It is used in the same way as in ``run`` at every q-point.
+            Reduced q-direction used to evaluate the non-analytical term at
+            Gamma in the same way as in ``run``.
         force_python : bool, optional, default=False
             Force the Python implementation regardless of ``self._lang``.
             Mainly intended for testing.
@@ -573,7 +573,12 @@ class DerivativeOfDynamicalMatrix:
             return fc, None, None, d_dd
         if isinstance(self._dynmat, DynamicalMatrixWang):
             # Wang: full FC + (A_i (x) A_j)/B NAC term and its derivative.
-            q_for_nac = q if q_direction is None else q_direction
+            # The direction is used only at the Gamma point.
+            q_norm = np.linalg.norm(np.linalg.inv(self._pcell.cell) @ q)
+            if q_direction is not None and q_norm < self.Q_DIRECTION_TOLERANCE:
+                q_for_nac = q_direction
+            else:
+                q_for_nac = q
             fc_nac = self._wang_nac(q_for_nac)
             d_fc_nac = self._d_wang_nac(q_for_nac)
             return self._force_constants, fc_nac, d_fc_nac, None

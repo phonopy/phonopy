@@ -906,11 +906,13 @@ class DynamicalMatrixWang(DynamicalMatrixNAC):
         the production path -- ``_compute_dynamical_matrix`` always
         dispatches through ``get_dynamical_matrices_at_qpoints``.
 
+        ``q_direction`` is used only at the Gamma point.
+
         """
-        if q_direction is None:
-            q_cart = np.dot(q_red, self._rec_lat.T)
-        else:
-            q_cart = np.dot(q_direction, self._rec_lat.T)
+        q_cart = self._rec_lat @ q_red
+        is_q_gamma = np.linalg.norm(q_cart) < self.Q_DIRECTION_TOLERANCE
+        if is_q_gamma and q_direction is not None:
+            q_cart = self._rec_lat @ q_direction
 
         constant = self._get_constant_factor(
             q_cart, self._dielectric, self._pcell.volume, self._unit_conversion
