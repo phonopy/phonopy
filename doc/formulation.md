@@ -415,13 +415,25 @@ By default the dynamical-matrix derivative
 {math}`\partial D(\mathbf{q})/\partial\mathbf{q}` is evaluated analytically.
 The non-NAC and Wang-NAC paths use the real-space sum of force constants
 weighted by the position-derivative phase factor.  The Gonze-Lee NAC path
-adds the analytical reciprocal dipole-dipole derivative obtained by
-differentiating Eq. (51) of Togo _et al._, J. Phys.: Condens. Matter
-**35**, 353001 (2023) with respect to {math}`\mathbf{q}`.  The
-dipole-dipole part of the dynamical matrix itself is
+adds the analytical derivative of the dipole-dipole part of the dynamical
+matrix.
+
+The dipole-dipole part is calculated by the Ewald method as the sum of a
+reciprocal-space sum and a real-space sum,
 
 ```{math}
 D^{\mathrm{DD}}_{\kappa\alpha,\kappa'\alpha'}(\mathbf{q})
+= D^{\mathrm{rec}}_{\kappa\alpha,\kappa'\alpha'}(\mathbf{q})
++ D^{\mathrm{real}}_{\kappa\alpha,\kappa'\alpha'}(\mathbf{q})
+- \delta_{\kappa\kappa'} A_{\kappa,\alpha\alpha'}.
+```
+
+The last term is independent of {math}`\mathbf{q}`.  It is determined so that
+the uniform displacement of all atoms gives no force.  The reciprocal-space sum
+is Eq. (51) of Togo _et al._, J. Phys.: Condens. Matter **35**, 353001 (2023),
+
+```{math}
+D^{\mathrm{rec}}_{\kappa\alpha,\kappa'\alpha'}(\mathbf{q})
 &= \frac{4\pi}{V_c}\frac{e^2}{4\pi\epsilon_0}
    \frac{1}{\sqrt{m_\kappa m_{\kappa'}}}
    \sum_{\beta\beta'} Z^{*}_{\kappa,\beta\alpha}\,
@@ -430,23 +442,93 @@ D^{\mathrm{DD}}_{\kappa\alpha,\kappa'\alpha'}(\mathbf{q})
 &\quad \times \sum_{\mathbf{Q}=\mathbf{G}+\mathbf{q}}
    \frac{Q_\beta Q_{\beta'}}{B(\mathbf{Q})}\,
    e^{i\mathbf{G}\cdot(\mathbf{R}^{0}_{0\kappa}-\mathbf{R}^{0}_{0\kappa'})}\,
-   \exp\!\left(-\frac{B(\mathbf{Q})}{4\Lambda^{2}}\right).
+   \exp\!\left(-\frac{B(\mathbf{Q})}{4\Lambda^{2}}\right),
 ```
 
-The {math}`\mathbf{q}`-derivative acts on
+where {math}`\epsilon` is the dielectric constant and
+
+```{math}
+B(\mathbf{Q}) = \sum_{\gamma\gamma'} Q_\gamma\,\epsilon_{\gamma\gamma'}\,
+                                     Q_{\gamma'}.
+```
+
+The sum is taken over the wave vectors {math}`\mathbf{Q}` that satisfy
+{math}`B(\mathbf{Q}) < 4\Lambda^2\ln 10^{16}`.  The exponential function of the
+other terms is {math}`10^{-16}` or smaller.  The value {math}`10^{-16}` is a
+constant in the code.  It is about the relative rounding error of
+double-precision numbers, and the omitted terms are therefore negligible.  With
+this value fixed, {math}`\Lambda` determines the range of {math}`\mathbf{Q}`.
+
+The wave vectors of the sum are inside an ellipsoid whose shape is given by the
+dielectric constant.  The number of terms is approximately the volume of the
+ellipsoid divided by the volume of the reciprocal primitive cell,
+
+```{math}
+N_\mathbf{G} = \frac{V_c}{6\pi^2}
+   \frac{(4\Lambda^2\ln 10^{16})^{3/2}}{\sqrt{\det\epsilon}}.
+```
+
+By default, {math}`\Lambda` is determined from this equation with
+{math}`N_\mathbf{G}=300`.
+
+Since the condition depends only on {math}`\mathbf{Q}`, the same wave vectors
+are included at {math}`\mathbf{q}` and at {math}`\mathbf{q}` shifted by a reciprocal lattice
+vector, and the phonon frequencies at these two q-points are equal.
+
+The real-space sum is
+
+```{math}
+D^{\mathrm{real}}_{\kappa\alpha,\kappa'\alpha'}(\mathbf{q})
+= -\frac{e^2}{4\pi\epsilon_0}
+   \frac{1}{\sqrt{m_\kappa m_{\kappa'}}}
+   \frac{\Lambda^3}{\sqrt{\det\epsilon}}
+   \sum_{\beta\beta'} Z^{*}_{\kappa,\beta\alpha}\,
+                      Z^{*}_{\kappa',\beta'\alpha'}
+   \sum_{\mathbf{r}} H_{\beta\beta'}(\mathbf{r})\,
+   e^{i\mathbf{q}\cdot\mathbf{r}},
+```
+
+where {math}`\mathbf{r}` is the vector from the atom {math}`\kappa` in the
+primitive cell at the origin to the atom {math}`\kappa'` in each primitive cell,
+and {math}`\mathbf{r}=\mathbf{0}` is not included.  The function
+{math}`H_{\beta\beta'}(\mathbf{r})` is
+
+```{math}
+H_{\beta\beta'}(\mathbf{r})
+&= \frac{x_\beta x_{\beta'}}{y^2}
+   \left[ \frac{3\,\mathrm{erfc}(y)}{y^3}
+   + \frac{2}{\sqrt{\pi}} e^{-y^2} \left( \frac{3}{y^2} + 2 \right) \right]
+   - (\epsilon^{-1})_{\beta\beta'}
+   \left[ \frac{\mathrm{erfc}(y)}{y^3}
+   + \frac{2}{\sqrt{\pi}} \frac{e^{-y^2}}{y^2} \right], \\
+\mathbf{x} &= \Lambda\,\epsilon^{-1}\mathbf{r}, \qquad
+y = \Lambda \sqrt{\mathbf{r}\cdot\epsilon^{-1}\mathbf{r}}.
+```
+
+The sum is taken over the vectors {math}`\mathbf{r}` that satisfy
+{math}`y^2 < \ln 10^{16}`.  The same value {math}`10^{-16}` is used for
+{math}`e^{-y^2}`.
+
+The parameter {math}`\Lambda` determines how the dipole-dipole interaction is
+divided into the two sums.  A larger {math}`\Lambda` increases the number of
+terms of the reciprocal-space sum and decreases that of the real-space sum.  The
+dipole-dipole part does not depend on {math}`\Lambda`.  The default value of
+{math}`N_\mathbf{G}` was chosen to make the calculation fast.
+
+In the reciprocal-space sum, the {math}`\mathbf{q}`-derivative acts on
 {math}`\mathbf{Q}=\mathbf{G}+\mathbf{q}` and gives
 
 ```{math}
-\frac{\partial D^{\mathrm{DD}}_{\kappa\alpha,\kappa'\alpha'}(\mathbf{q})}
+\frac{\partial D^{\mathrm{rec}}_{\kappa\alpha,\kappa'\alpha'}(\mathbf{q})}
      {\partial q_\mu}
 &= \frac{4\pi}{V_c}\frac{e^2}{4\pi\epsilon_0}
    \frac{1}{\sqrt{m_\kappa m_{\kappa'}}}
    \sum_{\beta\beta'} Z^{*}_{\kappa,\beta\alpha}\,
-                       Z^{*}_{\kappa',\beta'\alpha'}\,
-   e^{i\mathbf{G}\cdot(\mathbf{R}^{0}_{0\kappa}-\mathbf{R}^{0}_{0\kappa'})}
+                       Z^{*}_{\kappa',\beta'\alpha'}
    \\
 &\quad \times \sum_{\mathbf{Q}=\mathbf{G}+\mathbf{q}}
    T_\mu(\mathbf{Q};\beta,\beta')\,
+   e^{i\mathbf{G}\cdot(\mathbf{R}^{0}_{0\kappa}-\mathbf{R}^{0}_{0\kappa'})}\,
    \exp\!\left(-\frac{B(\mathbf{Q})}{4\Lambda^{2}}\right),
 ```
 
@@ -462,21 +544,33 @@ T_\mu(\mathbf{Q};\beta,\beta')
 \right),
 ```
 
-with the abbreviations
+with
 
 ```{math}
-B(\mathbf{Q}) = \sum_{\gamma\gamma'} Q_\gamma\,\epsilon_{\gamma\gamma'}\,
-                                     Q_{\gamma'},
-\qquad
 (\epsilon\mathbf{Q})_\mu = \sum_{\gamma}\epsilon_{\mu\gamma}\,Q_\gamma.
 ```
 
 The phase
 {math}`e^{i\mathbf{G}\cdot(\mathbf{R}^{0}_{0\kappa}-\mathbf{R}^{0}_{0\kappa'})}`
-depends on {math}`\mathbf{G}` only and is not differentiated.  The
-translational-invariance correction (Eq. (52) of the reference) is
-{math}`\mathbf{q}`-independent and contributes zero to the derivative,
-so the same expression holds for the NAC-corrected dynamical matrix.
+depends on {math}`\mathbf{G}` only and is not differentiated.
+
+In the real-space sum, only {math}`e^{i\mathbf{q}\cdot\mathbf{r}}` depends on
+{math}`\mathbf{q}`, and each term of the sum is multiplied by {math}`i r_\mu`,
+
+```{math}
+\frac{\partial D^{\mathrm{real}}_{\kappa\alpha,\kappa'\alpha'}(\mathbf{q})}
+     {\partial q_\mu}
+= -\frac{e^2}{4\pi\epsilon_0}
+   \frac{1}{\sqrt{m_\kappa m_{\kappa'}}}
+   \frac{\Lambda^3}{\sqrt{\det\epsilon}}
+   \sum_{\beta\beta'} Z^{*}_{\kappa,\beta\alpha}\,
+                      Z^{*}_{\kappa',\beta'\alpha'}
+   \sum_{\mathbf{r}} i r_\mu\, H_{\beta\beta'}(\mathbf{r})\,
+   e^{i\mathbf{q}\cdot\mathbf{r}}.
+```
+
+The term {math}`\delta_{\kappa\kappa'} A_{\kappa,\alpha\alpha'}` is independent
+of {math}`\mathbf{q}`, and its derivative is zero.
 
 ### Finite difference method
 

@@ -122,6 +122,9 @@ the C extension, pass `--legacy-backend` (conf-file equivalent:
 ```
 
 The command then prints a warning that the C extension is deprecated.
+The non-analytical term correction of Gonze and Lee is calculated by the
+Rust backend also in this case, because the C extension does not have
+the real-space sum of the dipole-dipole interaction.
 
 The old `--rust` flag still parses but does nothing, because the Rust
 backend is already active. The command prints a warning for it, and it

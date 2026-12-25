@@ -3,21 +3,25 @@
 
 from __future__ import annotations
 
+import pathlib
+
 import numpy as np
 import pytest
 from numpy.typing import NDArray
 
+import phonopy
 from phonopy import Phonopy
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     DynamicalMatrixGL,
     DynamicalMatrixNAC,
-    _get_G_list,
     diagonalize_dynamical_matrices,
     get_dynamical_matrices_at_qpoints,
     get_dynamical_matrix,
     get_phonons_at_qpoints,
 )
+
+cwd = pathlib.Path(__file__).parent.parent
 
 dynmat_ref_000 = [
     0.052897,
@@ -245,80 +249,6 @@ dynmat_gonze_lee_ref_252525 = [
     0.000000,
 ]
 
-dynmat_gonze_lee_full_ref_252525 = [
-    0.076944,
-    0.000000,
-    0.020251,
-    -0.000000,
-    0.020251,
-    0.000000,
-    -0.041523,
-    -0.000000,
-    -0.007221,
-    0.000000,
-    -0.007221,
-    0.000000,
-    0.020251,
-    0.000000,
-    0.076944,
-    0.000000,
-    0.020251,
-    0.000000,
-    -0.007221,
-    0.000000,
-    -0.041523,
-    -0.000000,
-    -0.007221,
-    0.000000,
-    0.020251,
-    -0.000000,
-    0.020251,
-    -0.000000,
-    0.076944,
-    0.000000,
-    -0.007221,
-    0.000000,
-    -0.007221,
-    0.000000,
-    -0.041523,
-    -0.000000,
-    -0.041523,
-    0.000000,
-    -0.007221,
-    -0.000000,
-    -0.007221,
-    -0.000000,
-    0.056774,
-    0.000000,
-    0.013874,
-    -0.000000,
-    0.013874,
-    0.000000,
-    -0.007221,
-    -0.000000,
-    -0.041523,
-    0.000000,
-    -0.007221,
-    -0.000000,
-    0.013874,
-    0.000000,
-    0.056774,
-    0.000000,
-    0.013874,
-    -0.000000,
-    -0.007221,
-    -0.000000,
-    -0.007221,
-    -0.000000,
-    -0.041523,
-    0.000000,
-    0.013874,
-    -0.000000,
-    0.013874,
-    0.000000,
-    0.056774,
-    0.000000,
-]
 
 dynmat_wang_ref_252525 = [
     0.081339,
@@ -1008,11 +938,11 @@ def test_dynmat_gonze_lee_short_range_fc(ph_nacl: Phonopy):
     ph_nacl.dynamical_matrix.make_Gonze_nac_dataset()
 
     assert ph_nacl.dynamical_matrix._G_cutoff == pytest.approx(1.1584988384375283)
-    assert ph_nacl.dynamical_matrix._G_list.shape == (307, 3)
+    assert ph_nacl.dynamical_matrix._Lambda == pytest.approx(0.14892840658607)
     np.testing.assert_allclose(
         ph_nacl.dynamical_matrix._dd_q0.view("double").ravel(),
         [
-            0.5509692730441111,
+            0.2883582,
             0.0,
             0.0,
             0.0,
@@ -1020,7 +950,7 @@ def test_dynmat_gonze_lee_short_range_fc(ph_nacl: Phonopy):
             0.0,
             0.0,
             0.0,
-            0.5509692730441109,
+            0.2883582,
             0.0,
             0.0,
             0.0,
@@ -1028,17 +958,9 @@ def test_dynmat_gonze_lee_short_range_fc(ph_nacl: Phonopy):
             0.0,
             0.0,
             0.0,
-            0.5509692730441113,
+            0.2883582,
             0.0,
-            0.5509692730441111,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.5509692730441109,
+            0.2883582,
             0.0,
             0.0,
             0.0,
@@ -1046,7 +968,15 @@ def test_dynmat_gonze_lee_short_range_fc(ph_nacl: Phonopy):
             0.0,
             0.0,
             0.0,
-            0.5509692730441113,
+            0.2883582,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.2883582,
             0.0,
         ],
         atol=1e-5,
@@ -1073,17 +1003,20 @@ def test_dynmat_gonze_lee_short_range_fc(ph_nacl: Phonopy):
     )
 
 
-def test_dynmat_gonze_lee_full_term(ph_nacl: Phonopy):
-    """Test with NAC by Gonze and Lee."""
+def test_dynmat_gonze_lee_with_full_terms(ph_nacl: Phonopy):
+    """Test that with_full_terms is deprecated and ignored."""
+    # REMOVE-AT-V5
     dynmat = ph_nacl.dynamical_matrix
-    _dynmat = DynamicalMatrixGL(
-        dynmat.supercell,
-        dynmat.primitive,
-        dynmat.force_constants,
-        nac_params=dynmat.nac_params,
-        with_full_terms=True,
-    )
-    _test_dynmat_252525(_dynmat, dynmat_gonze_lee_full_ref_252525)
+    for with_full_terms in (True, False):
+        with pytest.warns(DeprecationWarning, match="with_full_terms"):
+            _dynmat = DynamicalMatrixGL(
+                dynmat.supercell,
+                dynmat.primitive,
+                dynmat.force_constants,
+                nac_params=ph_nacl.nac_params,
+                with_full_terms=with_full_terms,
+            )
+        _test_dynmat_252525(_dynmat, dynmat_gonze_lee_ref_252525)
 
 
 def test_dynmat_wang(ph_nacl_wang: Phonopy):
@@ -1247,36 +1180,162 @@ def test_get_phonons_at_qpoints(ph_nacl: Phonopy):
     np.testing.assert_allclose(freqs_only, freqs, atol=1e-8)
 
 
-@pytest.mark.parametrize(
-    "lattice",
-    [
-        np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype="double") * 2.5,
-        np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], dtype="double") * 2.5,
-    ],
-    ids=["fcc", "bcc"],
-)
-def test_get_G_list(lattice: NDArray[np.double]):
-    """Test that _get_G_list returns every G in the sphere.
+def test_gonze_lee_lang_c(ph_nacl: Phonopy):
+    """Test that Gonze-Lee NAC is calculated by Rust also with lang="C".
 
-    The primitive basis vectors of fcc and bcc are not orthogonal, and with
-    G_cutoff for 3000 points, the box chosen from the shortest reciprocal
-    lattice vectors missed G inside the sphere.  The skewed basis gives the
-    same lattice.  The G vectors are compared by their integer coordinates in
-    the basis of lattice, sorted.
+    The C extension does not have the real-space sum.  This test does not need
+    the C extension.
 
     """
-    G_cutoff = (3 * 3000 / (4 * np.pi) / np.linalg.det(lattice)) ** (1.0 / 3)
-    box_radius = 30
-    npts = 2 * box_radius + 1
-    indices = np.array(list(np.ndindex((npts, npts, npts)))) - box_radius
-    G_vecs = indices @ np.linalg.inv(lattice).T
-    indices_ref = indices[(G_vecs**2).sum(axis=1) < G_cutoff**2]
-    indices_ref = indices_ref[np.lexsort(indices_ref.T)]
+    dm = ph_nacl.dynamical_matrix
+    dm_c = DynamicalMatrixGL(
+        dm.supercell,
+        dm.primitive,
+        dm.force_constants,
+        nac_params=ph_nacl.nac_params,
+        lang="C",
+    )
+    assert dm_c.lang == "Rust"
+    dynmats = get_dynamical_matrices_at_qpoints(dm, _PARITY_QPOINTS)
+    np.testing.assert_allclose(
+        get_dynamical_matrices_at_qpoints(dm_c, _PARITY_QPOINTS),
+        dynmats,
+        rtol=0,
+        atol=1e-14,
+    )
+    np.testing.assert_array_equal(
+        get_dynamical_matrices_at_qpoints(dm, _PARITY_QPOINTS, lang="C"), dynmats
+    )
 
-    skewed_lattice = lattice.copy()
-    skewed_lattice[2] += 3 * lattice[0] + 2 * lattice[1]
-    for test_lattice in (lattice, skewed_lattice):
-        G_list = _get_G_list(test_lattice, G_cutoff)
-        G_indices = np.rint(G_list @ lattice.T).astype("int64")
-        G_indices = G_indices[np.lexsort(G_indices.T)]
-        np.testing.assert_array_equal(G_indices, indices_ref)
+
+@pytest.mark.parametrize("dielectric", [None, np.diag([6.0, 6.0, 1.2])])
+def test_gonze_lee_independent_of_Lambda(
+    ph_tio2: Phonopy, dielectric: NDArray[np.double] | None
+):
+    """Test that the dynamical matrices do not depend on Lambda.
+
+    Lambda moves a part of the dipole-dipole interaction between the
+    reciprocal-space sum and the real-space sum.  With only one of the sums, the
+    dynamical matrices depend on Lambda.  The short-range force constants do not
+    depend on Lambda, either.
+
+    """
+    ph = ph_tio2
+    assert ph.force_constants is not None
+    assert ph.nac_params is not None
+    nac_params = dict(ph.nac_params)
+    if dielectric is not None:
+        nac_params["dielectric"] = dielectric
+
+    def run(**kwargs: float) -> tuple[DynamicalMatrixGL, NDArray, NDArray]:
+        dm = DynamicalMatrixGL(
+            ph.supercell,
+            ph.primitive,
+            ph.force_constants,
+            nac_params={**nac_params, **kwargs},
+        )
+        dynmats = get_dynamical_matrices_at_qpoints(dm, qpoints)
+        dynmat_at_gamma = get_dynamical_matrices_at_qpoints(
+            dm, [[0, 0, 0]], nac_q_direction=[1, 0.5, 0.2]
+        )
+        return dm, dynmats, dynmat_at_gamma
+
+    qpoints = np.random.default_rng(0).uniform(-1, 1, (10, 3))
+    dm_ref, dynmats_ref, dynmat_at_gamma_ref = run()
+    fc_ref = dm_ref.short_range_force_constants
+    assert np.abs(fc_ref - ph.force_constants).max() > 1e-2
+    for ratio in (0.6, 1.5, 2.5):
+        dm, dynmats, dynmat_at_gamma = run(Lambda=dm_ref._Lambda * ratio)
+        np.testing.assert_allclose(dynmats, dynmats_ref, rtol=0, atol=1e-12)
+        np.testing.assert_allclose(
+            dynmat_at_gamma, dynmat_at_gamma_ref, rtol=0, atol=1e-12
+        )
+        np.testing.assert_allclose(
+            dm.short_range_force_constants, fc_ref, rtol=0, atol=1e-11
+        )
+
+
+def test_gonze_lee_G_cutoff_and_Lambda(ph_tio2: Phonopy):
+    """Test the default Lambda of the Gonze-Lee method and its relation to G_cutoff.
+
+    The number of the wave vectors in the sum, for which the exponential function
+    is larger than 1e-16, is about 300 also for an anisotropic dielectric
+    constant.  They are inside an ellipsoid, and G_cutoff is the radius of the
+    sphere that has the same volume.  When Lambda is given, G_cutoff in
+    nac_params is ignored.
+
+    """
+    eps_diagonal = np.array([6.0, 6.0, 1.2])
+    ph = ph_tio2
+    assert ph.force_constants is not None
+    assert ph.nac_params is not None
+
+    def get_dynmat(**kwargs: float) -> DynamicalMatrixGL:
+        return DynamicalMatrixGL(
+            ph.supercell,
+            ph.primitive,
+            ph.force_constants,
+            nac_params={
+                **ph.nac_params,
+                "dielectric": np.diag(eps_diagonal),
+                **kwargs,
+            },
+        )
+
+    dm = get_dynmat()
+    npts = 41
+    indices = np.array(list(np.ndindex((npts, npts, npts)))) - npts // 2
+    Q = (indices + [0.1, 0.2, 0.3]) @ np.linalg.inv(ph.primitive.cell).T
+    num_terms = (np.exp(-(Q**2 @ eps_diagonal) / (4 * dm._Lambda**2)) > 1e-16).sum()
+    assert num_terms == pytest.approx(300, rel=0.05)
+    volume = 4 * np.pi / 3 * dm._G_cutoff**3
+    assert volume * ph.primitive.volume == pytest.approx(300)
+
+    dm_G_cutoff = get_dynmat(G_cutoff=2 * dm._G_cutoff)
+    assert dm_G_cutoff._G_cutoff == pytest.approx(2 * dm._G_cutoff)
+    assert dm_G_cutoff._Lambda == pytest.approx(2 * dm._Lambda)
+
+    for kwargs in ({}, {"G_cutoff": 1.0}):
+        dm_Lambda = get_dynmat(Lambda=3 * dm._Lambda, **kwargs)
+        assert dm_Lambda._Lambda == pytest.approx(3 * dm._Lambda)
+        assert dm_Lambda._G_cutoff == pytest.approx(3 * dm._G_cutoff)
+
+
+@pytest.mark.parametrize("dielectric", [None, np.diag([6.0, 6.0, 1.2])])
+def test_gonze_lee_phonons_at_equivalent_qpoints(
+    dielectric: NDArray[np.double] | None,
+):
+    """Test phonons at symmetrically equivalent q-points with Gonze-Lee NAC.
+
+    The frequencies at q, at the q-points rotated by the point group, and at q+G
+    are equal.  The group velocities at q and q+G are equal.  The q-points q+G are
+    outside the first Brillouin zone.  The dielectric constant given as the
+    parameter is not that of TiO2, and it is strongly anisotropic.
+
+    """
+    ph = phonopy.load(
+        cwd / "phonopy_disp_TiO2.yaml",
+        force_sets_filename=cwd / "FORCE_SETS_TiO2",
+        born_filename=cwd / "BORN_TiO2",
+        log_level=0,
+    )
+    assert ph.nac_params is not None
+    if dielectric is not None:
+        ph.nac_params = {**ph.nac_params, "dielectric": dielectric}
+
+    def run(qpoints: NDArray[np.double]) -> tuple[NDArray, NDArray]:
+        ph.run_qpoints(qpoints, with_group_velocities=True)
+        assert ph.qpoints is not None
+        assert ph.qpoints.group_velocities is not None
+        return ph.qpoints.frequencies, ph.qpoints.group_velocities
+
+    qpoints = np.random.default_rng(0).uniform(-0.5, 0.5, (10, 3))
+    freqs, group_velocities = run(qpoints)
+    for r in ph.primitive_symmetry.pointgroup_operations:
+        np.testing.assert_allclose(run(qpoints @ r)[0], freqs, rtol=0, atol=1e-10)
+    for G in ([1, 0, 0], [1, 1, 1], [-3, 2, 5]):
+        freqs_G, group_velocities_G = run(qpoints + G)
+        np.testing.assert_allclose(freqs_G, freqs, rtol=0, atol=1e-10)
+        np.testing.assert_allclose(
+            group_velocities_G, group_velocities, rtol=0, atol=1e-7
+        )

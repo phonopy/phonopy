@@ -1,11 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-"""Parity tests comparing Rust and C dispatch paths in DynamicalMatrix.
+"""Parity tests comparing Rust and C dispatch paths in DynamicalMatrixWang.
 
-Covers the dipole-dipole and Wang-NAC charge-sum dispatch sites:
-
-* ``DynamicalMatrixGL._run_c_recip_dipole_dipole_q0``
-* ``DynamicalMatrixGL._get_c_recip_dipole_dipole``
-* ``DynamicalMatrixWang._get_charge_sum``
+The Gonze-Lee NAC is not compared, because it is always calculated by phonors.
 
 The whole module is skipped when phonors is not importable.
 
@@ -22,7 +18,7 @@ from numpy.typing import NDArray
 
 import phonopy
 from phonopy import Phonopy
-from phonopy.harmonic.dynamical_matrix import DynamicalMatrixGL, DynamicalMatrixWang
+from phonopy.harmonic.dynamical_matrix import DynamicalMatrixWang
 
 pytest.importorskip("phonors")
 pytest.importorskip("phonopy._phonopy")
@@ -42,13 +38,6 @@ def _load_nacl(lang: Literal["C", "Rust"]) -> Phonopy:
     )
 
 
-def _load_gl(lang: Literal["C", "Rust"]) -> tuple[Phonopy, DynamicalMatrixGL]:
-    ph = _load_nacl(lang)
-    dm = ph.dynamical_matrix
-    assert isinstance(dm, DynamicalMatrixGL)
-    return ph, dm
-
-
 def _load_wang(lang: Literal["C", "Rust"]) -> tuple[Phonopy, DynamicalMatrixWang]:
     ph = _load_nacl(lang)
     nac = ph.nac_params
@@ -61,18 +50,6 @@ def _load_wang(lang: Literal["C", "Rust"]) -> tuple[Phonopy, DynamicalMatrixWang
 
 
 @pytest.fixture(scope="module")
-def gl_c() -> tuple[Phonopy, DynamicalMatrixGL]:
-    """NaCl Phonopy with Gonze-Lee NAC and lang='C'."""
-    return _load_gl("C")
-
-
-@pytest.fixture(scope="module")
-def gl_rust() -> tuple[Phonopy, DynamicalMatrixGL]:
-    """NaCl Phonopy with Gonze-Lee NAC and lang='Rust'."""
-    return _load_gl("Rust")
-
-
-@pytest.fixture(scope="module")
 def wang_c() -> tuple[Phonopy, DynamicalMatrixWang]:
     """NaCl Phonopy with Wang NAC and lang='C'."""
     return _load_wang("C")
@@ -82,131 +59,6 @@ def wang_c() -> tuple[Phonopy, DynamicalMatrixWang]:
 def wang_rust() -> tuple[Phonopy, DynamicalMatrixWang]:
     """NaCl Phonopy with Wang NAC and lang='Rust'."""
     return _load_wang("Rust")
-
-
-def test_recip_dipole_dipole_q0_rust_matches_c(
-    gl_c: tuple[Phonopy, DynamicalMatrixGL],
-    gl_rust: tuple[Phonopy, DynamicalMatrixGL],
-) -> None:
-    """phonors.recip_dipole_dipole_q0 must agree with the C kernel."""
-    _, dm_c = gl_c
-    _, dm_r = gl_rust
-    dm_c.make_Gonze_nac_dataset()
-    dm_r.make_Gonze_nac_dataset()
-    _, dd_q0_c, *_ = dm_c.Gonze_nac_dataset
-    _, dd_q0_r, *_ = dm_r.Gonze_nac_dataset
-    np.testing.assert_allclose(dd_q0_c, dd_q0_r, atol=1e-13)
-
-
-@pytest.mark.parametrize(
-    "q_red",
-    [
-        (0.1, 0.2, 0.3),
-        (0.5, 0.5, 0.0),
-        (0.25, 0.25, 0.25),
-        (0.0, 0.5, 0.0),
-    ],
-)
-@pytest.mark.parametrize("with_q_dir", [False, True])
-def test_recip_dipole_dipole_rust_matches_c(
-    gl_c: tuple[Phonopy, DynamicalMatrixGL],
-    gl_rust: tuple[Phonopy, DynamicalMatrixGL],
-    q_red: tuple[float, float, float],
-    with_q_dir: bool,
-) -> None:
-    """phonors.recip_dipole_dipole must agree with the C kernel.
-
-    Both ``q_dir_cart=None`` and an explicit direction array are
-    exercised because the two Rust paths differ
-    (``Option<arr>`` matching at the FFI boundary).
-
-    """
-    _, dm_c = gl_c
-    _, dm_r = gl_rust
-    dm_c.make_Gonze_nac_dataset()
-    dm_r.make_Gonze_nac_dataset()
-    rec_lat = np.linalg.inv(dm_c.primitive.cell)
-    q_cart = np.array(np.dot(q_red, rec_lat.T), dtype="double")
-    q_dir_cart: NDArray[np.double] | None = (
-        np.array([1.0, 0.0, 0.0]) if with_q_dir else None
-    )
-    dd_c = dm_c._get_recip_dipole_dipole(q_cart, q_dir_cart)
-    dd_r = dm_r._get_recip_dipole_dipole(q_cart, q_dir_cart)
-    np.testing.assert_allclose(dd_c, dd_r, atol=1e-13)
-
-
-def test_gonze_force_constants_rust_matches_c(
-    gl_c: tuple[Phonopy, DynamicalMatrixGL],
-    gl_rust: tuple[Phonopy, DynamicalMatrixGL],
-) -> None:
-    """The whole Gonze-Lee dataset (built across commensurate q) must agree."""
-    _, dm_c = gl_c
-    _, dm_r = gl_rust
-    dm_c.make_Gonze_nac_dataset()
-    dm_r.make_Gonze_nac_dataset()
-    np.testing.assert_allclose(
-        dm_c.short_range_force_constants,
-        dm_r.short_range_force_constants,
-        atol=1e-13,
-    )
-
-
-@pytest.mark.parametrize(
-    "q_red",
-    [(0.1, 0.2, 0.3), (0.5, 0.5, 0.0), (0.0, 0.0, 0.0)],
-)
-def test_dynmat_at_q_rust_matches_c(
-    gl_c: tuple[Phonopy, DynamicalMatrixGL],
-    gl_rust: tuple[Phonopy, DynamicalMatrixGL],
-    q_red: tuple[float, float, float],
-) -> None:
-    """End-to-end Gonze NAC dynamical matrix at q must agree."""
-    ph_c, _ = gl_c
-    ph_r, _ = gl_rust
-    dm_c = ph_c.run_qpoints([q_red], with_dynamical_matrices=True).dynamical_matrices
-    dm_r = ph_r.run_qpoints([q_red], with_dynamical_matrices=True).dynamical_matrices
-    assert dm_c is not None
-    assert dm_r is not None
-    np.testing.assert_allclose(dm_c[0], dm_r[0], atol=1e-13)
-
-
-def test_dynmat_gamma_with_q_direction_rust_matches_c(
-    gl_c: tuple[Phonopy, DynamicalMatrixGL],
-    gl_rust: tuple[Phonopy, DynamicalMatrixGL],
-) -> None:
-    """Gamma point with q_direction reaches the q_dir_cart != None branch."""
-    _, dm_c = gl_c
-    _, dm_r = gl_rust
-    q_dir = [1.0, 0.0, 0.0]
-    dm_c.run([0, 0, 0], q_direction=q_dir)
-    dm_r.run([0, 0, 0], q_direction=q_dir)
-    np.testing.assert_allclose(dm_c.dynamical_matrix, dm_r.dynamical_matrix, atol=1e-13)
-
-
-def test_with_full_terms_rust_matches_c(
-    gl_c: tuple[Phonopy, DynamicalMatrixGL],
-) -> None:
-    """The seldom-used with_full_terms=True branch must also agree."""
-    _, dm_base = gl_c
-    dm_c = DynamicalMatrixGL(
-        dm_base.supercell,
-        dm_base.primitive,
-        dm_base.force_constants,
-        nac_params=dm_base.nac_params,
-        with_full_terms=True,
-        lang="C",
-    )
-    dm_r = DynamicalMatrixGL(
-        dm_base.supercell,
-        dm_base.primitive,
-        dm_base.force_constants,
-        nac_params=dm_base.nac_params,
-        with_full_terms=True,
-        lang="Rust",
-    )
-    dm_c.run([0.25, 0.25, 0.25])
-    dm_r.run([0.25, 0.25, 0.25])
-    np.testing.assert_allclose(dm_c.dynamical_matrix, dm_r.dynamical_matrix, atol=1e-13)
 
 
 @pytest.mark.parametrize(

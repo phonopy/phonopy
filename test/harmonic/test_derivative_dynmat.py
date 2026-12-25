@@ -72,9 +72,8 @@ ddm_ph_nacl_wang = [
     ],
 ]
 
-# Gonze-Lee NAC reference values (Rust kernel +
-# _gonze_lee_d_recip_dipole_dipole, validated against central FD in
-# test_ddm_gonze_lee_matches_fd).
+# Gonze-Lee NAC reference values, validated against central FD in
+# test_ddm_gonze_lee_matches_fd.
 ddm_ph_nacl_gonze = [
     [
         -0.2568989,
@@ -365,14 +364,49 @@ def test_run_at_qpoints_c(
     np.testing.assert_allclose(ddms_c, ddms_rust, rtol=0, atol=1e-12)
 
 
-def test_run_at_qpoints_c_gonze_lee_raises(ph_nacl: Phonopy):
-    """Test that the C backend refuses Gonze-Lee NAC in run_at_qpoints."""
-    pytest.importorskip("phonopy._phonopy")
+def test_run_at_qpoints_c_gonze_lee(ph_nacl: Phonopy):
+    """Test that the derivative with Gonze-Lee NAC is calculated by Rust.
+
+    This is the case also when lang="C" is given.
+
+    """
     dynmat = ph_nacl.dynamical_matrix
     assert dynmat is not None
-    ddynmat = DerivativeOfDynamicalMatrix(dynmat, lang="C")
-    with pytest.raises(NotImplementedError):
-        ddynmat.run_at_qpoints(_QPOINTS_FOR_BATCH)
+    ddms = [
+        DerivativeOfDynamicalMatrix(dynmat, lang=lang).run_at_qpoints(
+            _QPOINTS_FOR_BATCH
+        )
+        for lang in ("C", "Rust")
+    ]
+    np.testing.assert_array_equal(ddms[0], ddms[1])
+
+
+@pytest.mark.parametrize("Lambda_ratio", [0.5, 1, 2])
+def test_ddm_gonze_lee_python_matches_rust(ph_tio2: Phonopy, Lambda_ratio: float):
+    """Test the Python derivative with Gonze-Lee NAC against the Rust backend.
+
+    The dielectric constant is not that of TiO2.  It is strongly anisotropic and
+    has an antisymmetric part, which has no effect.  The last two q-points are
+    outside the first Brillouin zone.  With the small Lambda, most of the
+    derivative of the dipole-dipole part comes from the real-space sum.
+
+    """
+    ph = ph_tio2
+    assert ph.force_constants is not None
+    assert ph.nac_params is not None
+    dielectric = np.array([[6.0, 1.0, 0.0], [0.4, 5.0, 0.0], [0.0, 0.0, 1.2]])
+    nac_params = {**ph.nac_params, "dielectric": dielectric}
+    args = (ph.supercell, ph.primitive, ph.force_constants)
+    Lambda = DynamicalMatrixGL(*args, nac_params=nac_params)._Lambda
+    dynmat = DynamicalMatrixGL(
+        *args, nac_params={**nac_params, "Lambda": Lambda * Lambda_ratio}
+    )
+    ddynmat = DerivativeOfDynamicalMatrix(dynmat)
+    qpoints = [[0, 0, 0], [0.1, 0.2, 0.3], [0.5, 0, 0], [1.1, 0.2, 0.3], [-3, 2, 5.2]]
+    ddms = ddynmat.run_at_qpoints(qpoints)
+    ddms_py = ddynmat.run_at_qpoints(qpoints, force_python=True)
+    assert np.abs(ddms).max() > 1
+    np.testing.assert_allclose(ddms_py, ddms, rtol=0, atol=1e-10)
 
 
 def test_run_at_qpoints_wrong_shape(ph_nacl_nonac: Phonopy):
