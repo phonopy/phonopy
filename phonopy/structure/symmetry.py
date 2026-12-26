@@ -506,17 +506,9 @@ def collect_unique_rotations(rotations: NDArray[np.int64]) -> NDArray[np.int64]:
         ``shape=(n_unique, 3, 3)``, ``dtype='int64'``, ``order='C'``.
 
     """
-    ptg_ops = []
-    for rot in rotations:
-        is_same = False
-        for tmp_rot in ptg_ops:
-            if (tmp_rot == rot).all():
-                is_same = True
-                break
-        if not is_same:
-            ptg_ops.append(rot)
-
-    return np.array(ptg_ops, dtype="int64", order="C")
+    rots = np.asarray(rotations, dtype="int64")
+    _, first_indices = np.unique(rots.reshape(-1, 9), axis=0, return_index=True)
+    return np.array(rots[np.sort(first_indices)], dtype="int64", order="C")
 
 
 def get_lattice_vector_equivalence(point_symmetry: NDArray[np.int64]) -> list[bool]:

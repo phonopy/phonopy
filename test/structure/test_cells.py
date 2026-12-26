@@ -211,6 +211,128 @@ def _test_compute_permutation(ph: Phonopy):
         assert ((np.dot(diff, plat) ** 2).sum(axis=1) < symprec).all()
 
 
+def _get_supercell_operations(ph: Phonopy, positions: NDArray | None = None) -> dict:
+    """Return the arguments of compute_all_sg_permutations for the supercell."""
+    operations = ph.symmetry.symmetry_operations
+    return {
+        "positions": ph.supercell.scaled_positions if positions is None else positions,
+        "rotations": operations["rotations"],
+        "translations": operations["translations"],
+        "lattice": ph.supercell.cell.T,
+        "symprec": ph.symmetry.tolerance,
+        "types": ph.supercell.numbers,
+    }
+
+
+def _match_each_operation(
+    positions: NDArray,
+    rotations: NDArray,
+    translations: NDArray,
+    lattice: NDArray,
+    symprec: float,
+    types: NDArray,
+) -> NDArray:
+    """Return permutations by matching atoms for each operation."""
+    perms = []
+    for r, t in zip(rotations, translations, strict=True):
+        perms.append(
+            compute_permutation_for_rotation(
+                positions, positions @ r.T + t, lattice, symprec, types
+            )
+        )
+    return np.array(perms)
+
+
+def _get_distorted_positions(ph: Phonopy, distance: float) -> NDArray:
+    """Return positions with every atom displaced in a random direction."""
+    directions = np.random.default_rng(0).normal(size=(len(ph.supercell), 3))
+    directions /= np.linalg.norm(directions, axis=1)[:, None]
+    shifts = distance * directions @ np.linalg.inv(ph.supercell.cell)
+    return ph.supercell.scaled_positions + shifts
+
+
+@pytest.mark.parametrize("ph_name", ["ph_nacl", "ph_sno2", "ph_tipn3"])
+def test_compute_all_sg_permutations_supercell(
+    ph_name: str, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+):
+    """Permutations must be those of matching each operation, by fewer matchings."""
+    operations = _get_supercell_operations(request.getfixturevalue(ph_name))
+    reference = _match_each_operation(**operations)
+
+    n_matchings = 0
+
+    def count(*args, **kwargs):
+        nonlocal n_matchings
+        n_matchings += 1
+        return compute_permutation_for_rotation(*args, **kwargs)
+
+    monkeypatch.setattr(
+        "phonopy.structure.cells.compute_permutation_for_rotation", count
+    )
+    np.testing.assert_array_equal(compute_all_sg_permutations(**operations), reference)
+    assert 0 < n_matchings < len(reference) / 2
+
+
+def test_compute_all_sg_permutations_colocated_atoms(ph_nacl: Phonopy):
+    """Atoms of different types at the same positions must not be mixed.
+
+    Every atom of NaCl is doubled by an atom of another type at its position.
+
+    """
+    n_atom = len(ph_nacl.supercell)
+    numbers = ph_nacl.supercell.numbers
+    types = np.concatenate([numbers, numbers + 100])
+    operations = _get_supercell_operations(
+        ph_nacl, positions=np.tile(ph_nacl.supercell.scaled_positions, (2, 1))
+    )
+    operations["types"] = types
+    perms = compute_all_sg_permutations(**operations)
+    np.testing.assert_array_equal(types[perms], np.tile(types, (len(perms), 1)))
+    np.testing.assert_array_equal(perms[:, :n_atom] + n_atom, perms[:, n_atom:])
+    np.testing.assert_array_equal(perms, _match_each_operation(**operations))
+
+
+@pytest.mark.parametrize("distance_per_symprec, warned", [(0.4, False), (0.9, True)])
+def test_compute_all_sg_permutations_distorted_supercell(
+    ph_nacl: Phonopy, distance_per_symprec: float, warned: bool
+):
+    """Distortion must be treated as in matching each operation.
+
+    With the larger distortion, some atoms are not within symprec. Matching
+    then warns, and composing the permutation must not hide it.
+
+    """
+    distance = distance_per_symprec * ph_nacl.symmetry.tolerance
+    operations = _get_supercell_operations(
+        ph_nacl, positions=_get_distorted_positions(ph_nacl, distance)
+    )
+    with warnings.catch_warnings(record=True) as expected:
+        warnings.simplefilter("always")
+        reference = _match_each_operation(**operations)
+    with warnings.catch_warnings(record=True) as found:
+        warnings.simplefilter("always")
+        perms = compute_all_sg_permutations(**operations)
+    np.testing.assert_array_equal(perms, reference)
+    np.testing.assert_array_equal(perms, ph_nacl.symmetry.atomic_permutations)
+    assert bool(expected) is warned
+    assert [str(w.message) for w in found] == [str(w.message) for w in expected]
+
+
+def test_compute_all_sg_permutations_not_symmetry_operation(ph_nacl: Phonopy):
+    """An operation that does not map the crystal onto itself must be refused.
+
+    The translation of the last operation is wrong by less than the rounding
+    of the pure translations, but by more than symprec in distance.
+
+    """
+    operations = _get_supercell_operations(ph_nacl)
+    translations = operations["translations"].copy()
+    translations[-1, 0] += 4e-6
+    operations["translations"] = translations
+    with pytest.raises(ValueError):
+        compute_all_sg_permutations(**operations)
+
+
 @pytest.mark.parametrize("nosnf", [True, False])
 def test_get_supercell_convcell_sio2(
     convcell_sio2: PhonopyAtoms, nosnf, helper_methods
