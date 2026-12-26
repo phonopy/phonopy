@@ -21,6 +21,28 @@ from phonopy.cui.phonopy_vasp_efe_script import (
 
 cwd = pathlib.Path(__file__).parent
 
+SCALE_FACTOR = 2.5
+
+
+@pytest.fixture(scope="module")
+def fe_ev_lines() -> tuple[list[str], list[str]]:
+    """Return the lines of fe-v.dat and e-v.dat of three volumes by default.
+
+    Integrating the three volumes is what the tests of this file spend their
+    time on, so the result is computed once and read by every test that needs
+    the default settings.
+
+    """
+    return get_fe_ev_lines(PhonopyVaspEfeMockArgs(filenames=_three_volumes()))
+
+
+@pytest.fixture(scope="module")
+def scaled_fe_ev_lines() -> tuple[list[str], list[str]]:
+    """Return the same lines as fe_ev_lines, computed with SCALE_FACTOR."""
+    return get_fe_ev_lines(
+        PhonopyVaspEfeMockArgs(filenames=_three_volumes(), scale_factor=SCALE_FACTOR)
+    )
+
 
 def test_phonopy_vasp_efe():
     """Test phonopy-vasp-efe command."""
@@ -96,11 +118,9 @@ def test_phonopy_vasp_efe_energy_sigma0_of_vasp6():
     assert states[0].internal_energy == pytest.approx(-21.13471091, abs=1e-8)
 
 
-def test_phonopy_vasp_efe_ev_values():
+def test_phonopy_vasp_efe_ev_values(fe_ev_lines: tuple[list[str], list[str]]):
     """Test e-v.dat numerical values."""
-    filenames = [cwd / f"vasprun.xmls/vasprun.xml-{i:02d}.xz" for i in range(3)]
-    args = PhonopyVaspEfeMockArgs(filenames=filenames)
-    _, lines_ev = get_fe_ev_lines(args)
+    _, lines_ev = fe_ev_lines
 
     data_lines = [line for line in lines_ev if not line.startswith("#")]
     assert len(data_lines) == 3
@@ -114,11 +134,9 @@ def test_phonopy_vasp_efe_ev_values():
     np.testing.assert_allclose(row2[1], -17.34336569, rtol=1e-6)
 
 
-def test_phonopy_vasp_efe_fe_values():
+def test_phonopy_vasp_efe_fe_values(fe_ev_lines: tuple[list[str], list[str]]):
     """Test fe-v.dat numerical values, integrated by the tetrahedron method."""
-    filenames = [cwd / f"vasprun.xmls/vasprun.xml-{i:02d}.xz" for i in range(3)]
-    args = PhonopyVaspEfeMockArgs(filenames=filenames)
-    lines_fe, _ = get_fe_ev_lines(args)
+    lines_fe, _ = fe_ev_lines
 
     data_lines = [line for line in lines_fe if not line.startswith("#")]
     assert len(data_lines) == 101  # T=0..1000 step 10
@@ -302,45 +320,38 @@ def test_get_free_energy_lines():
 
 
 def test_phonopy_vasp_efe_factor_default_is_one():
-    """Test that the default factor (1.0) leaves values unscaled."""
-    filenames = [cwd / f"vasprun.xmls/vasprun.xml-{i:02d}.xz" for i in range(3)]
-    args_default = PhonopyVaspEfeMockArgs(filenames=filenames)
-    args_one = PhonopyVaspEfeMockArgs(filenames=filenames, scale_factor=1.0)
-    assert args_default.scale_factor == 1.0
+    """Test that values are left unscaled unless a factor is given.
 
-    lines_fe_default, lines_ev_default = get_fe_ev_lines(args_default)
-    lines_fe_one, lines_ev_one = get_fe_ev_lines(args_one)
-    assert lines_fe_default == lines_fe_one
-    assert lines_ev_default == lines_ev_one
+    That a factor of 1.0 leaves them unscaled is what the pinned values of
+    test_phonopy_vasp_efe_ev_values and test_phonopy_vasp_efe_fe_values say.
+
+    """
+    assert PhonopyVaspEfeMockArgs().scale_factor == 1.0
 
 
-def test_phonopy_vasp_efe_factor_scales_ev_values():
+def test_phonopy_vasp_efe_factor_scales_ev_values(
+    fe_ev_lines: tuple[list[str], list[str]],
+    scaled_fe_ev_lines: tuple[list[str], list[str]],
+):
     """Test that scale_factor scales e-v.dat volumes and energies."""
-    filenames = [cwd / f"vasprun.xmls/vasprun.xml-{i:02d}.xz" for i in range(3)]
-    scale_factor = 2.5
-
-    _, lines_ev_ref = get_fe_ev_lines(PhonopyVaspEfeMockArgs(filenames=filenames))
-    _, lines_ev = get_fe_ev_lines(
-        PhonopyVaspEfeMockArgs(filenames=filenames, scale_factor=scale_factor)
-    )
+    _, lines_ev_ref = fe_ev_lines
+    _, lines_ev = scaled_fe_ev_lines
 
     ref_rows = _data_rows(lines_ev_ref)
     rows = _data_rows(lines_ev)
     assert len(rows) == len(ref_rows) == 3
     for ref_row, row in zip(ref_rows, rows, strict=True):
         # Both volume and energy columns are scaled by scale_factor.
-        np.testing.assert_allclose(row, np.array(ref_row) * scale_factor, rtol=1e-6)
+        np.testing.assert_allclose(row, np.array(ref_row) * SCALE_FACTOR, rtol=1e-6)
 
 
-def test_phonopy_vasp_efe_factor_scales_fe_values():
+def test_phonopy_vasp_efe_factor_scales_fe_values(
+    fe_ev_lines: tuple[list[str], list[str]],
+    scaled_fe_ev_lines: tuple[list[str], list[str]],
+):
     """Test that scale_factor scales fe-v.dat free energies but not temperatures."""
-    filenames = [cwd / f"vasprun.xmls/vasprun.xml-{i:02d}.xz" for i in range(3)]
-    scale_factor = 2.5
-
-    lines_fe_ref, _ = get_fe_ev_lines(PhonopyVaspEfeMockArgs(filenames=filenames))
-    lines_fe, _ = get_fe_ev_lines(
-        PhonopyVaspEfeMockArgs(filenames=filenames, scale_factor=scale_factor)
-    )
+    lines_fe_ref, _ = fe_ev_lines
+    lines_fe, _ = scaled_fe_ev_lines
 
     ref_rows = _data_rows(lines_fe_ref)
     rows = _data_rows(lines_fe)
@@ -350,13 +361,13 @@ def test_phonopy_vasp_efe_factor_scales_fe_values():
         np.testing.assert_allclose(row[0], ref_row[0], atol=1e-5)
         # Free energy columns are scaled by scale_factor.
         np.testing.assert_allclose(
-            row[1:], np.array(ref_row[1:]) * scale_factor, rtol=1e-6
+            row[1:], np.array(ref_row[1:]) * SCALE_FACTOR, rtol=1e-6
         )
 
     # The volume header line is also scaled.
     vol_ref = [float(v) for v in lines_fe_ref[0].split()[2:]]
     vol = [float(v) for v in lines_fe[0].split()[2:]]
-    np.testing.assert_allclose(vol, np.array(vol_ref) * scale_factor, rtol=1e-6)
+    np.testing.assert_allclose(vol, np.array(vol_ref) * SCALE_FACTOR, rtol=1e-6)
 
 
 def test_phonopy_vasp_efe_factor_main(tmp_path):
@@ -529,6 +540,10 @@ def test_phonopy_vasp_efe_write_electronic_states_rejects_scale_factor(tmp_path)
         _check_no_files()
     finally:
         os.chdir(original_cwd)
+
+
+def _three_volumes() -> list[pathlib.Path]:
+    return [cwd / f"vasprun.xmls/vasprun.xml-{i:02d}.xz" for i in range(3)]
 
 
 def _data_rows(lines: list[str]) -> list[list[float]]:

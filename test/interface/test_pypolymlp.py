@@ -536,8 +536,14 @@ def test_pypolymlp_develop(ph_nacl_rd: Phonopy):
     np.testing.assert_allclose(freqs.ravel(), freqs_ref, atol=5e-5)
 
 
-def _develop_small_mlp(ph_nacl_rd: Phonopy):
-    """Return an MLP fitted to a few structures, for the save tests."""
+@pytest.fixture(scope="module")
+def small_mlp(ph_nacl_rd: Phonopy):
+    """Return an MLP fitted to a few structures, for the save tests.
+
+    Saving only writes files, so one fit serves them all.
+
+    """
+    pytest.importorskip("pypolymlp", minversion="0.10.0")
     data = PypolymlpData(
         displacements=ph_nacl_rd.displacements,
         forces=ph_nacl_rd.forces,
@@ -551,18 +557,17 @@ def _develop_small_mlp(ph_nacl_rd: Phonopy):
     )
 
 
-def test_save_pypolymlp_optimal(ph_nacl_rd: Phonopy, tmp_path):
+def test_save_pypolymlp_optimal(small_mlp, tmp_path):
     """Test that the default writes one MLP and no log."""
-    pytest.importorskip("pypolymlp", minversion="0.10.0")
     filename = tmp_path / "polymlp.yaml"
-    save_pypolymlp(_develop_small_mlp(ph_nacl_rd), str(filename))
+    save_pypolymlp(small_mlp, str(filename))
 
     assert filename.exists()
     assert not list(tmp_path.glob("polymlp.yaml.v*"))
     assert not (tmp_path / "polymlp.log").exists()
 
 
-def test_save_pypolymlp_all(ph_nacl_rd: Phonopy, tmp_path):
+def test_save_pypolymlp_all(small_mlp, tmp_path):
     """Test that optimal=False writes every fitted MLP and a log beside them.
 
     The file name is passed as a Path: pypolymlp builds the versioned names by
@@ -571,7 +576,7 @@ def test_save_pypolymlp_all(ph_nacl_rd: Phonopy, tmp_path):
     """
     pytest.importorskip("pypolymlp", minversion="0.21.0")
     filename = tmp_path / "polymlp.yaml"
-    save_pypolymlp(_develop_small_mlp(ph_nacl_rd), filename, optimal=False)
+    save_pypolymlp(small_mlp, filename, optimal=False)
 
     versions = sorted(tmp_path.glob("polymlp.yaml.v*"))
     assert versions, "no MLP was written"
@@ -587,7 +592,7 @@ def test_save_pypolymlp_all(ph_nacl_rd: Phonopy, tmp_path):
     assert log.count("alpha:") == len(versions)
 
 
-def test_phonopy_save_mlp_all(ph_nacl_rd: Phonopy, tmp_path, monkeypatch):
+def test_phonopy_save_mlp_all(ph_nacl_rd: Phonopy, small_mlp, tmp_path, monkeypatch):
     """Test that optimal reaches pypolymlp through Phonopy.save_mlp."""
     pytest.importorskip("pypolymlp", minversion="0.21.0")
     ph = Phonopy(
@@ -595,7 +600,7 @@ def test_phonopy_save_mlp_all(ph_nacl_rd: Phonopy, tmp_path, monkeypatch):
         ph_nacl_rd.supercell_matrix,
         ph_nacl_rd.primitive_matrix,
     )
-    ph._mlp = PhonopyMLP(mlp=_develop_small_mlp(ph_nacl_rd))
+    ph._mlp = PhonopyMLP(mlp=small_mlp)
 
     # The log would land in the current directory if its name were not derived
     # from the file name, so run somewhere the pollution would be visible.

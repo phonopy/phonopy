@@ -13,6 +13,7 @@ from phonopy.phonon.random_displacements import (
     RandomDisplacements,
     bose_einstein_dist,
 )
+from phonopy.physical_units import get_physical_units
 from phonopy.structure.atoms import PhonopyAtoms
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -749,236 +750,6 @@ disp_ref_TiPN3_eigenvector = [
     0.0294196,
 ]
 
-# This is just a record of the histgram of NaCl 2x2x2 calculation.
-# ph_nacl, number_of_snapshots=100000, temperature=500, nbins=101
-disp_bins = np.linspace(0, 1, 101)
-h_Na = [
-    131,
-    884,
-    2439,
-    4680,
-    7670,
-    11344,
-    15492,
-    20375,
-    25447,
-    31250,
-    36869,
-    42855,
-    49056,
-    54910,
-    60854,
-    66522,
-    72224,
-    77071,
-    81986,
-    86454,
-    90295,
-    93479,
-    96001,
-    97900,
-    99001,
-    99978,
-    100033,
-    99898,
-    99001,
-    97994,
-    95998,
-    93555,
-    90986,
-    87959,
-    85552,
-    81545,
-    77635,
-    74093,
-    69226,
-    65031,
-    61404,
-    57073,
-    53036,
-    49600,
-    45360,
-    41963,
-    38282,
-    34505,
-    31644,
-    28668,
-    25958,
-    23186,
-    20969,
-    18672,
-    16734,
-    14703,
-    12958,
-    11162,
-    10009,
-    8643,
-    7596,
-    6604,
-    5821,
-    4872,
-    4199,
-    3644,
-    3089,
-    2707,
-    2200,
-    1932,
-    1553,
-    1292,
-    1101,
-    929,
-    751,
-    623,
-    543,
-    424,
-    384,
-    303,
-    244,
-    197,
-    146,
-    132,
-    92,
-    85,
-    65,
-    43,
-    50,
-    35,
-    34,
-    18,
-    23,
-    13,
-    11,
-    12,
-    5,
-    11,
-    4,
-    3,
-]
-h_Cl = [
-    178,
-    1347,
-    3693,
-    7469,
-    11766,
-    17497,
-    23524,
-    30447,
-    38050,
-    45919,
-    53889,
-    62269,
-    70103,
-    77359,
-    84780,
-    92006,
-    97850,
-    103442,
-    108053,
-    111876,
-    113442,
-    115291,
-    116398,
-    116577,
-    114803,
-    112641,
-    110651,
-    108045,
-    103658,
-    99194,
-    95266,
-    89463,
-    85213,
-    78880,
-    73102,
-    68533,
-    62582,
-    57701,
-    52733,
-    47538,
-    42725,
-    38592,
-    34362,
-    30343,
-    26928,
-    23748,
-    20681,
-    18026,
-    15670,
-    13572,
-    11624,
-    10202,
-    8609,
-    7016,
-    6147,
-    5131,
-    4403,
-    3454,
-    3007,
-    2426,
-    1927,
-    1661,
-    1284,
-    1031,
-    890,
-    702,
-    577,
-    448,
-    342,
-    264,
-    222,
-    189,
-    147,
-    105,
-    65,
-    57,
-    38,
-    42,
-    31,
-    20,
-    15,
-    18,
-    8,
-    5,
-    6,
-    2,
-    4,
-    2,
-    1,
-    0,
-    2,
-    0,
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-]
-
-
-def _test_random_displacements_NaCl(ph_nacl):
-    """Compare histgram of NaCl 2x2x2 displacements.
-
-    answer gives the highest histgram bins of two atoms.
-
-    """
-    answer = (16, 14)
-    argmaxs = _test_random_displacements(ph_nacl, answer, ntimes=20, d_max=0.8)
-    assert argmaxs == answer
-
-
-def _test_random_displacements_SnO2(ph_sno2):
-    """Compare histgram of SnO2 2x2x3 displacements.
-
-    answer gives the highest histgram bins of two atoms.
-
-    """
-    answer = (19, 14)
-    argmaxs = _test_random_displacements(ph_sno2, answer, ntimes=30, d_max=0.3)
-    assert argmaxs == answer
-
 
 def test_random_displacements_Zr3N4(ph_zr3n4):
     """Test init and run for Zr3N4 1x1x1.
@@ -991,34 +762,88 @@ def test_random_displacements_Zr3N4(ph_zr3n4):
     ph.get_random_displacements_at_temperature(300, 10)
 
 
-def _test_random_displacements(ph, answer, ntimes=30, d_max=1, nbins=51):
-    hist = np.zeros((2, nbins - 1), dtype=int)
-    for i in range(100):
-        ph.generate_displacements(number_of_snapshots=5000, temperature=500)
-        h_1, h_2 = _generate_random_displacements(ph, d_max, nbins)
-        hist[0] += h_1
-        hist[1] += h_2
-        argmaxs = (np.argmax(hist[0]), np.argmax(hist[1]))
-        print(hist[0])
-        print(hist[1])
-        print(i, argmaxs)
-        if i >= ntimes and argmaxs == answer:
-            break
-    return argmaxs
+def _sampling_covariance(rd: RandomDisplacements, temperature: float) -> np.ndarray:
+    """Return the covariance of the displacements that run() draws, exactly.
+
+    The displacements are linear in the standard normals, u = A z, so their
+    covariance is A A^T. Giving the unit vectors as the normals, one per
+    snapshot, makes run() return the columns of A. No random number is
+    involved and the result carries no sampling noise.
+
+    """
+    n_ii, n_band, n_ij, _ = rd._normals_shape()
+    size = (n_ii + 2 * n_ij) * n_band
+    unit_vectors = np.eye(size)
+    split = n_ii * n_band
+    normals_ii = unit_vectors[:, :split].reshape(size, n_ii, n_band)
+    normals_ij = unit_vectors[:, split:].reshape(size, n_ij, 2, n_band)
+    rd.run(
+        temperature,
+        standard_normals=(
+            normals_ii.transpose(1, 0, 2),
+            normals_ij.transpose(1, 2, 0, 3),
+        ),
+    )
+    assert rd.u is not None
+    response = rd.u.reshape(size, -1)
+    return response.T @ response
 
 
-def _generate_random_displacements(ph, d_max, nbins):
-    _disp_bins = np.linspace(0, d_max, nbins)
-    natom1 = ph.supercell.symbols.count(ph.supercell.symbols[0])
-    d_1 = np.linalg.norm(ph.displacements[:, :natom1].reshape(-1, 3), axis=1)
-    d_2 = np.linalg.norm(ph.displacements[:, natom1:].reshape(-1, 3), axis=1)
-    h_1, bin_d = np.histogram(d_1, bins=_disp_bins)
-    h_2, bin_d = np.histogram(d_2, bins=_disp_bins)
-    # for line in h_1.reshape(-1, 10):
-    #     print("".join(["%d, " % n for n in line]))
-    # for line in h_2.reshape(-1, 10):
-    #     print("".join(["%d, " % n for n in line]))
-    return h_1, h_2
+def _harmonic_covariance(ph: Phonopy, temperature: float) -> np.ndarray:
+    """Return <u u^T> of the quantum harmonic oscillators of the supercell.
+
+    The mass-weighted force constants of the whole supercell are diagonalized
+    at once, and the mean square amplitude of a mode of frequency w is
+
+        hbar / (2 w) coth(hbar w / (2 k_B T)).
+
+    Neither commensurate q-points nor the amplitudes of RandomDisplacements
+    are used, which makes this an independent reference. The three
+    translations are left out.
+
+    """
+    units = get_physical_units()
+    hbar = units.Hbar * units.EV
+    size = len(ph.supercell) * 3
+    masses = np.repeat(ph.supercell.masses, 3) * units.AMU
+    hessian = ph.force_constants.transpose(0, 2, 1, 3).reshape(size, size)
+    hessian = hessian * units.EV / units.Angstrom**2
+    eigvals, eigvecs = np.linalg.eigh(hessian / np.sqrt(np.outer(masses, masses)))
+    modes = np.argsort(np.abs(eigvals))[3:]
+    assert eigvals[modes].min() > 0
+    omega = np.sqrt(eigvals[modes])
+    amplitudes = (
+        hbar
+        / (2 * omega)
+        / np.tanh(hbar * omega / (2 * units.KB * units.EV * temperature))
+    )
+    vectors = eigvecs[:, modes] / np.sqrt(masses)[:, None]
+    return (vectors * amplitudes) @ vectors.T / units.Angstrom**2
+
+
+@pytest.mark.parametrize("temperature", [10.0, 300.0])
+@pytest.mark.parametrize("ph_name", ["ph_nacl", "ph_tipn3"])
+def test_random_displacements_covariance(
+    ph_name: str, temperature: float, request: pytest.FixtureRequest
+):
+    """The displacements must follow the canonical ensemble at the temperature.
+
+    They are Gaussian by construction, so the covariance is all there is to
+    their distribution. At 300 K it is nearly proportional to the temperature,
+    and at 10 K it is mostly the zero-point motion.
+
+    Both supercells have self-conjugate commensurate points and conjugate
+    pairs, which are sampled by separate code.
+
+    """
+    ph = request.getfixturevalue(ph_name)
+    rd = RandomDisplacements(ph.supercell, ph.primitive, ph.force_constants)
+    assert rd._ii and rd._ij
+    covariance = _sampling_covariance(rd, temperature)
+    reference = _harmonic_covariance(ph, temperature)
+    np.testing.assert_allclose(
+        covariance, reference, rtol=0, atol=1e-5 * np.abs(reference).max()
+    )
 
 
 def test_random_displacements_all_atoms_TiPN3(ph_tipn3: Phonopy):
