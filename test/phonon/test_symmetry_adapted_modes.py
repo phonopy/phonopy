@@ -36,6 +36,8 @@ from phonopy.phonon.symmetry_adapted_modes import (
     get_phonons_at_qpoints_by_symmetry,
     get_symmetry_adapted_unavailable_reason,
 )
+from phonopy.structure.atoms import PhonopyAtoms
+from phonopy.structure.cells import apply_site_mixture
 
 data_dir = pathlib.Path(__file__).parent
 
@@ -100,6 +102,44 @@ def test_operations_leave_dynamical_matrix_invariant(case):
             )
 
 
+def test_operations_do_not_mix_colocated_species():
+    """Operations must send an atom onto an atom of the same species.
+
+    Ge and Sn share the cation sites of the rock-salt structure, where the
+    positions alone do not tell them apart. The conventional unit cell is
+    doubled along a, because the mix-up was found only in cells of more than
+    16 atoms.
+
+    """
+    cations = np.array([[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]])
+    sites = np.concatenate([cations, cations + 0.5])
+    sites = np.concatenate([sites, sites + [1, 0, 0]]) / [2, 1, 1]
+    is_cation = np.tile(np.repeat([True, False], 4), 2)
+    unitcell = apply_site_mixture(
+        PhonopyAtoms(
+            cell=np.diag([11.2, 5.6, 5.6]),
+            scaled_positions=np.concatenate(
+                [sites[is_cation], sites[is_cation], sites[~is_cation]]
+            ),
+            symbols=["Ge"] * 8 + ["Sn"] * 8 + ["O"] * 8,
+        ),
+        [0.7] * 8 + [0.3] * 8 + [1.0] * 8,
+    )
+    phonon = Phonopy(
+        unitcell,
+        supercell_matrix=np.eye(3, dtype=int),
+        primitive_matrix="P",
+        site_mixture_scheme="split",
+    )
+    species = phonon.primitive.species_ids
+    operations = get_little_group_operations(
+        [0, 0, 0], phonon.primitive, phonon.primitive_symmetry
+    )
+    assert len(species) == 24
+    for op in operations:
+        np.testing.assert_array_equal(species[op.permutation], species)
+
+
 def test_operations_rotate_complex_displacements(case):
     """Test T(S) against the rotation of a displacement field in real space.
 
@@ -121,7 +161,12 @@ def test_operations_rotate_complex_displacements(case):
     translations = symmetry.symmetry_operations["translations"]
     lattice = _get_symmetrized_lattice(primitive.cell, rotations)
     positions = _get_symmetrized_positions(
-        primitive.scaled_positions, lattice, rotations, translations, symmetry.tolerance
+        primitive.scaled_positions,
+        lattice,
+        rotations,
+        translations,
+        symmetry.tolerance,
+        primitive.permutation_types,
     )
     num_atom = len(positions)
     rng = np.random.default_rng(0)

@@ -365,13 +365,14 @@ def _get_space_group_data(
         primitive_symmetry.symmetry_operations["translations"], dtype="double"
     )
     lattice = _get_symmetrized_lattice(primitive.cell, rotations)
+    types = primitive.permutation_types
     positions = _get_symmetrized_positions(
-        primitive.scaled_positions, lattice, rotations, translations, symprec
+        primitive.scaled_positions, lattice, rotations, translations, symprec, types
     )
     permutations = np.array(
         [
             compute_permutation_for_rotation(
-                positions, positions @ r.T + t, lattice.T, symprec, None
+                positions, positions @ r.T + t, lattice.T, symprec, types
             )
             for r, t in zip(rotations, translations, strict=True)
         ],
@@ -679,6 +680,7 @@ def _get_symmetrized_positions(
     rotations: NDArray[np.int64],
     translations: NDArray[np.double],
     symprec: float,
+    types: NDArray[np.int64] | None,
 ) -> NDArray[np.double]:
     """Return positions averaged over the images by the space group.
 
@@ -700,6 +702,12 @@ def _get_symmetrized_positions(
         shape=(num_ops, 3, 3), dtype=int64
     translations : ndarray
         shape=(num_ops, 3), dtype=double
+    symprec : float
+        Symmetry tolerance of the distance unit.
+    types : ndarray or None
+        Atoms are matched only within the same type. See
+        PhonopyAtoms.permutation_types.
+        shape=(num_atom,), dtype=int64
 
     Returns
     -------
@@ -711,7 +719,7 @@ def _get_symmetrized_positions(
     for r, t in zip(rotations, translations, strict=True):
         images = positions @ r.T + t
         permutation = compute_permutation_for_rotation(
-            positions, images, lattice.T, symprec, None
+            positions, images, lattice.T, symprec, types
         )
         images += np.rint(positions[permutation] - images)
         pos_sum[permutation] += images
