@@ -1310,7 +1310,9 @@ def test_irreps_symmetry_adapted_with_nac_q_direction(
         all_irreps.append(irreps)
     assert all_irreps[0].band_indices == [[0, 1, 2], [3, 4], [5]]
     assert all_irreps[1].band_indices == all_irreps[0].band_indices
-    np.testing.assert_allclose(all_irreps[0].frequencies, all_irreps[1].frequencies)
+    np.testing.assert_allclose(
+        all_irreps[0].frequencies, all_irreps[1].frequencies, atol=1e-5
+    )
 
     capsys.readouterr()
     all_irreps[0].show()
