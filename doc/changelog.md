@@ -2,6 +2,20 @@
 
 # Change Log
 
+## Dec-26-2026: Version 4.16.0
+
+- phonors 0.10 is required.
+- The dipole-dipole part of the Gonze-Lee NAC and its derivative with respect to
+  _q_ are calculated as the sum of a reciprocal-space sum and a real-space sum.
+  The real-space sum was omitted before. The equations are given in
+  {ref}`dipole_dipole_interaction`.
+- Bug fix: With the NAC method of Wang, the direction given for the
+  {math}`\Gamma` point was used also at the other _q_-points. The mode Grueneisen
+  parameters along band paths that do not go through {math}`\Gamma` were wrong,
+  and so were the results of `Phonopy.run_qpoints` with `nac_q_direction` at
+  _q_-points other than {math}`\Gamma`.
+- The symmetry search of large supercells is faster.
+
 ## Dec-25-2026: Version 4.15.1
 
 - phonors 0.10 or later is excluded. The functions for Gonze-Lee NAC will change
