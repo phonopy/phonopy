@@ -1,17 +1,169 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Tests for MLP SSCHA."""
 
+from __future__ import annotations
+
 import pathlib
+from collections.abc import Sequence
 
 import numpy as np
 import pytest
+from numpy.typing import NDArray
 
 from phonopy import Phonopy
+from phonopy.harmonic.force_constants import compact_fc_to_full_fc
 from phonopy.interface.mlp import PhonopyMLP
 from phonopy.physical_units import get_physical_units
 from phonopy.sscha.core import MLPSSCHA
+from phonopy.structure.atoms import PhonopyAtoms
 
 cwd = pathlib.Path(__file__).parent
+
+
+class HarmonicPotential(PhonopyMLP):
+    """Harmonic potential of given force constants in place of an MLP.
+
+    The SSCHA solution of a harmonic potential is known: its own force
+    constants and their harmonic free energy, whatever displacements are
+    sampled. Tests with it need neither a tolerance for the sampling noise
+    nor pypolymlp.
+
+    """
+
+    def __init__(
+        self, supercell: PhonopyAtoms, force_constants: NDArray[np.double]
+    ) -> None:
+        super().__init__()
+        self._supercell = supercell
+        self._force_constants = force_constants
+
+    def evaluate(
+        self, supercells_with_displacements: Sequence[PhonopyAtoms | None]
+    ) -> tuple[NDArray[np.double], NDArray[np.double], NDArray[np.double]]:
+        """Return energies, forces, and zero stresses.
+
+        The energy without displacements is set to a non-zero value because
+        SSCHA has to subtract it.
+
+        """
+        energies = []
+        forces = []
+        for supercell in supercells_with_displacements:
+            assert supercell is not None
+            diff = supercell.scaled_positions - self._supercell.scaled_positions
+            u = (diff - np.rint(diff)) @ self._supercell.cell
+            f = -np.einsum("ijab,jb->ia", self._force_constants, u)
+            energies.append(-3.0 - (f * u).sum() / 2)
+            forces.append(f)
+        return np.array(energies), np.array(forces), np.zeros((len(forces), 6))
+
+
+@pytest.fixture(scope="module")
+def ph_harmonic(ph_nacl_rd_symfc: Phonopy) -> Phonopy:
+    """Return NaCl with full force constants, those of the harmonic potential.
+
+    They were fitted by symfc, so that symfc can represent them exactly.
+
+    """
+    ph = ph_nacl_rd_symfc.replicate(log_level=0)
+    fc = ph_nacl_rd_symfc.force_constants
+    assert fc is not None
+    ph.force_constants = compact_fc_to_full_fc(ph.primitive, fc)
+    return ph
+
+
+@pytest.mark.parametrize("scale", [None, 0.8])
+def test_MLPSSCHA_solves_a_harmonic_potential(
+    ph_harmonic: Phonopy, scale: float | None
+) -> None:
+    """The force constants and the free energy must be the exact ones.
+
+    The run starts without force constants or from those of the potential
+    scaled by 0.8. From the latter, the first iteration samples with wrong
+    force constants and has a finite anharmonic part, and its refit corrects
+    them for the second.
+
+    """
+    temperature = 500.0
+    mesh = 20.0
+    potential_fc = ph_harmonic.force_constants
+    assert potential_fc is not None
+    ph = ph_harmonic.replicate()
+    if scale is not None:
+        ph.force_constants = potential_fc * scale
+
+    sscha = MLPSSCHA(
+        ph,
+        HarmonicPotential(ph.supercell, potential_fc),
+        number_of_snapshots=2,
+        max_iterations=2,
+        temperature=temperature,
+        random_seed=42,
+        mesh=mesh,
+    )
+    for iteration in sscha:
+        if iteration == 1 and scale is not None:
+            u = sscha.phonopy.displacements
+            assert isinstance(u, np.ndarray)
+            harmonic_energies = np.einsum("ijab,mia,mjb->m", potential_fc, u, u) / 2
+            n_cell = len(ph.supercell) / len(ph.primitive)
+            anharmonic = (1 - scale) * harmonic_energies.mean() / n_cell
+            assert anharmonic > 1e-3
+            assert sscha.history[0].anharmonic == pytest.approx(anharmonic, rel=1e-8)
+
+    np.testing.assert_allclose(sscha.force_constants, potential_fc, atol=1e-10)
+
+    ph_ref = ph_harmonic.replicate()
+    ph_ref.force_constants = potential_fc
+    ph_ref.run_mesh(mesh)
+    ph_ref.run_thermal_properties(
+        temperatures=[temperature], exclude_gamma_acoustic=True
+    )
+    assert ph_ref.thermal_properties is not None
+    free_energy = ph_ref.thermal_properties.free_energy
+    assert free_energy is not None
+    result = sscha.history[-1]
+    assert result.iteration == 2
+    assert result.anharmonic == pytest.approx(0, abs=1e-10)
+    assert result.free_energy == pytest.approx(
+        free_energy[0] / get_physical_units().EvTokJmol, rel=1e-8
+    )
+
+
+def test_MLPSSCHA_samples_at_the_given_temperature(ph_harmonic: Phonopy) -> None:
+    """The temperature must reach the sampling.
+
+    test_MLPSSCHA_solves_a_harmonic_potential cannot tell, because its
+    solution does not depend on the displacements. That the displacements
+    follow the canonical ensemble at the temperature they are asked for is
+    tested in test_random_displacements.py.
+
+    """
+    fc = ph_harmonic.force_constants
+    assert fc is not None
+
+    def generate(temperature: float, random_seed: int | None) -> NDArray[np.double]:
+        ph = ph_harmonic.replicate()
+        ph.force_constants = fc
+        ph.generate_displacements(
+            number_of_snapshots=2, temperature=temperature, random_seed=random_seed
+        )
+        assert isinstance(ph.displacements, np.ndarray)
+        return ph.displacements
+
+    sscha = MLPSSCHA(
+        ph_harmonic,
+        HarmonicPotential(ph_harmonic.supercell, fc),
+        number_of_snapshots=2,
+        temperature=500,
+        random_seed=42,
+    )
+    sscha.sample_supercells()
+    seed = sscha._sampling_seed()
+    displacements = sscha.phonopy.displacements
+    np.testing.assert_allclose(displacements, generate(500, seed), atol=1e-10)
+    # 300 K is the default of MLPSSCHA.
+    assert not np.allclose(displacements, generate(300, seed), atol=1e-3)
 
 
 @pytest.fixture(scope="module")
@@ -27,7 +179,7 @@ def sscha_result(ph_kcl: Phonopy, mlp_kcl: PhonopyMLP) -> MLPSSCHA:
     sscha = MLPSSCHA(
         ph_kcl,
         mlp_kcl,
-        number_of_snapshots=50,
+        number_of_snapshots=10,
         max_iterations=3,
         temperature=300,
         random_seed=42,
@@ -90,28 +242,30 @@ def test_MLPSSCHA_force_constants_diagonal_block(sscha_result: MLPSSCHA) -> None
 def test_MLPSSCHA_force_constants_values(sscha_result: MLPSSCHA) -> None:
     """Force constants should come out at the magnitude expected for KCl.
 
-    The tolerance covers the sampling noise of the 50 supercells per iteration
-    used here, which moves the value whenever the random stream changes, and
-    the differences between platforms that come from BLAS implementations and
-    floating-point ordering. Exact reproducibility from a given seed is
-    checked by test_MLPSSCHA_iterations_do_not_share_random_numbers.
+    This is a rough check that the MLP is used properly. The exact one is
+    test_MLPSSCHA_solves_a_harmonic_potential.
+
+    Over 30 random seeds with the 10 supercells per iteration used here, the
+    value was 2.12 with a standard deviation of 0.03. The tolerance covers
+    that, and leaves out 1.90, the value after the initialization step, so
+    that the iterations are known to have changed the force constants.
 
     """
     fc = sscha_result.force_constants
-    fc00 = np.eye(3) * 2.1
-    assert np.allclose(fc[0, 0], fc00, atol=0.1)
-    print(fc[0, 0])
+    np.testing.assert_allclose(fc[0, 0], np.eye(3) * 2.12, atol=0.15)
 
 
 def test_MLPSSCHA_free_energy(sscha_result: MLPSSCHA) -> None:
-    """free_energy should be finite and match value reproduced by random_seed=42."""
+    """Free energy should come out at the magnitude expected for KCl.
+
+    This is a rough check as test_MLPSSCHA_force_constants_values is. Over the
+    same random seeds, the value was -0.0981 with a standard deviation of
+    0.0007.
+
+    """
     sscha_result.calculate_free_energy()
     assert isinstance(sscha_result.free_energy, float)
-    assert np.isfinite(sscha_result.free_energy)
-    # Values differ slightly between platforms due to differences in BLAS
-    # implementations and floating-point ordering.
-    assert np.isclose(sscha_result.free_energy, -0.0986, atol=1e-3)
-    print(sscha_result.free_energy)
+    assert sscha_result.free_energy == pytest.approx(-0.0981, abs=5e-3)
     # The error is a standard error of the mean over the sampled supercells,
     # so its value depends on the random numbers.
     assert np.isfinite(sscha_result.free_energy_error)
