@@ -2140,6 +2140,20 @@ def compute_all_sg_permutations(
 
     See 'compute_permutation_for_rotation' for more info.
 
+    Matching atoms is slow, and in a supercell many operations share a rotation
+    and differ only by a lattice translation. The permutation of such an
+    operation is therefore composed of known ones. Let (R, t_R) be the first
+    operation with the rotation R. Since (R, t) is (R, t_R) followed by the
+    pure translation t - t_R,
+
+        perm(R, t) = perm(1, t - t_R)[perm(R, t_R)],
+
+    where perm(1, t - t_R) does not depend on R. Atoms are matched for the
+    first operation of each rotation and for the first operation of each pure
+    translation, which gives perm(1, t - t_R) by the same equation. A composed
+    permutation is used only if it brings every atom within symprec. Otherwise
+    atoms are matched for that operation, too.
+
     Parameters
     ----------
     positions : ndarray
@@ -2170,15 +2184,51 @@ def compute_all_sg_permutations(
         shape=(len(operations), len(positions)), dtype='int64', order='C'
 
     """
-    out = []  # Finally the shape is fixed as (num_sym, num_pos_of_supercell).
-    for sym, t in zip(rotations, translations, strict=True):
-        rotated_positions = np.dot(positions, sym.T) + t
-        out.append(
-            compute_permutation_for_rotation(
+
+    def is_within_symprec(
+        perm: NDArray[np.int64], rotated_positions: NDArray[np.double]
+    ) -> bool:
+        diffs = positions[perm] - rotated_positions
+        diffs -= np.rint(diffs)
+        distances = np.linalg.norm(np.dot(diffs, lattice.T), axis=1)
+        return bool((distances < symprec).all())
+
+    perms = []  # Finally the shape is fixed as (num_sym, num_pos_of_supercell).
+    # R -> t_R and perm(R, t_R)
+    first_operations: dict[bytes, tuple[NDArray[np.double], NDArray[np.int64]]] = {}
+    # t - t_R -> perm(1, t - t_R), permutation by the pure translation
+    pure_trans_perms: dict[tuple[float, ...], NDArray[np.int64]] = {}
+    for rotation, translation in zip(rotations, translations, strict=True):
+        rotated_positions = np.dot(positions, rotation.T) + translation
+        rotation_key = rotation.tobytes()
+        if rotation_key not in first_operations:
+            perm = compute_permutation_for_rotation(
                 positions, rotated_positions, lattice, symprec, types, lang=lang
             )
-        )
-    return np.array(out, dtype="int64", order="C")
+            first_operations[rotation_key] = (translation, perm)
+        else:
+            first_translation, first_perm = first_operations[rotation_key]
+            # Lattice vectors of the supercell are removed.
+            pure_trans = translation - first_translation
+            pure_trans -= np.floor(pure_trans)
+            # Key tolerant to numerical noise. Equal translations may still be
+            # rounded differently, e.g., to 0 and 1, which only costs another
+            # matching.
+            pure_trans_key = tuple(pure_trans.round(5))
+            if pure_trans_key in pure_trans_perms and is_within_symprec(
+                pure_trans_perms[pure_trans_key][first_perm], rotated_positions
+            ):
+                perm = pure_trans_perms[pure_trans_key][first_perm]
+            else:
+                perm = compute_permutation_for_rotation(
+                    positions, rotated_positions, lattice, symprec, types, lang=lang
+                )
+                # The rotation is cancelled by the inverse of perm(R, t_R), which
+                # argsort gives:
+                # perm(1, t - t_R) = perm(R, t)[inverse of perm(R, t_R)]
+                pure_trans_perms[pure_trans_key] = perm[np.argsort(first_perm)]
+        perms.append(perm)
+    return np.array(perms, dtype="int64", order="C")
 
 
 def compute_permutation_for_rotation(

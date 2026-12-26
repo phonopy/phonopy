@@ -355,6 +355,16 @@ def test_collect_unique_rotations(ph_nacl: Phonopy):
     assert len(ptg) == len(ph_nacl.symmetry.pointgroup_operations)
 
 
+def test_collect_unique_rotations_keeps_order():
+    """Rotations are returned in the order of their first appearance."""
+    identity = np.eye(3, dtype="int64")
+    fourfold = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]], dtype="int64")
+    rotations = np.array([identity, fourfold, -identity, fourfold, identity])
+    np.testing.assert_array_equal(
+        collect_unique_rotations(rotations), [identity, fourfold, -identity]
+    )
+
+
 def test_reciprocal_operations(ph_zr3n4: Phonopy):
     """Test reciprocal operations.
 
