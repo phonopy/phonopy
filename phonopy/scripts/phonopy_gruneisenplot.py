@@ -3,6 +3,8 @@ import sys
 
 import numpy as np
 
+from phonopy.cui.plot_helper import require_matplotlib
+
 try:
     import yaml
 except ImportError:
@@ -198,6 +200,9 @@ def get_options():
 def run():
     """Run phonopy-gruneisenplot."""
     args = get_options()
+
+    if not args.is_gnuplot:
+        require_matplotlib()
 
     if args.is_hdf5:
         try:

@@ -14,8 +14,9 @@
 # 4 5 6 : X Y Z of the 2nd atom,
 # ...
 
-import matplotlib.pyplot as plt
 import numpy as np
+
+from phonopy.cui.plot_helper import require_matplotlib
 
 
 def get_options():
@@ -77,6 +78,9 @@ def get_options():
 def run():
     """Run phonopy-pdosplot."""
     args = get_options()
+
+    require_matplotlib()
+    import matplotlib.pyplot as plt
 
     frequencies = []
     dos = []

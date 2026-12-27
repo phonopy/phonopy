@@ -75,3 +75,53 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           verbose: true
+
+  # matplotlib is needed only to draw figures. ase is not installed here,
+  # because it requires matplotlib.
+  build-linux-without-matplotlib:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -l {0}
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          activate-environment: test
+          auto-activate-base: false
+          miniforge-version: latest
+          python-version: "3.14"
+      - name: Install dependencies
+        run: |
+          conda activate test
+          conda install --yes -c conda-forge python=3.14 pyyaml scipy numpy spglib h5py pip pytest pytest-xdist maturin
+      - name: Setup symfc
+        run: |
+          conda activate test
+          git clone https://github.com/symfc/symfc.git
+          cd symfc
+          pip install -e . -vvv
+      - name: Build and install phonors
+        run: |
+          conda activate test
+          git clone https://github.com/phonopy/phonors.git
+          cd phonors
+          maturin develop --release
+      # REMOVE-AT-V5: --no-deps, which keeps pip from installing matplotlib.
+      - name: Setup phonopy
+        run: |
+          conda activate test
+          pip install -e . --no-deps -vvv
+      - name: Check that matplotlib is not installed
+        run: |
+          conda activate test
+          ! python -c "import matplotlib"
+      # The tests run in 4 processes, so each process uses a single thread.
+      - name: Test with pytest
+        env:
+          OMP_NUM_THREADS: 1
+          RAYON_NUM_THREADS: 1
+        run: |
+          conda activate test
+          pytest -n 4 --dist loadfile test

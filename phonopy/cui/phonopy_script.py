@@ -43,6 +43,7 @@ from phonopy.cui.phonopy_argparse import (
     resolve_symmetry_args,
     show_deprecated_option_warnings,  # REMOVE-AT-V5
 )
+from phonopy.cui.plot_helper import require_matplotlib
 from phonopy.cui.settings import (
     PhonopyConfParser,
     PhonopySettings,
@@ -1736,7 +1737,11 @@ def _start_phonopy(load_phonopy_yaml: bool = False, mode: str | None = None):
     if args.log_level is not None:
         log_level = args.log_level
 
-    if getattr(args, "is_graph_save", False):
+    is_graph_save = getattr(args, "is_graph_save", False)
+    if is_graph_save or getattr(args, "is_graph_plot", False):
+        require_matplotlib()
+
+    if is_graph_save:
         import matplotlib
 
         matplotlib.use("Agg")

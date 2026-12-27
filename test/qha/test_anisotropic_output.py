@@ -179,9 +179,7 @@ def test_provenance_explicit_mesh(result: AnisotropicQHAResult) -> None:
 
 def test_plot_functions(result: AnisotropicQHAResult) -> None:
     """The single-quantity plots build a figure and return the pyplot module."""
-    import matplotlib
-
-    matplotlib.use("Agg")
+    pytest.importorskip("matplotlib")
 
     for func in (
         aniso_plot.plot_lattice_parameters,
@@ -201,10 +199,7 @@ def test_plot_anisotropic_qha_returns_figure(result: AnisotropicQHAResult) -> No
     carries a twin axis, and both must be populated.
 
     """
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    plt = pytest.importorskip("matplotlib.pyplot")
 
     fig = aniso_plot.plot_anisotropic_qha(result)
     assert isinstance(fig, plt.Figure)
@@ -221,10 +216,7 @@ def test_plot_anisotropic_qha_returns_figure(result: AnisotropicQHAResult) -> No
 
 def test_plot_lattice_smoothing(result: AnisotropicQHAResult) -> None:
     """The smoothing plot is a column per free DOF, and needs a smoothed result."""
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    plt = pytest.importorskip("matplotlib.pyplot")
 
     with pytest.raises(ValueError, match="was not smoothed"):
         aniso_plot.plot_lattice_smoothing(result)
@@ -252,9 +244,7 @@ def test_contour_plots_write_one_file_per_temperature(
     them without importing the command-line script.
 
     """
-    import matplotlib
-
-    matplotlib.use("Agg")
+    pytest.importorskip("matplotlib")
     monkeypatch.chdir(tmp_path)
 
     # The shared fixture puts every cell at the same lattice, which the output

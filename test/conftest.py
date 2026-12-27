@@ -3,10 +3,10 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 from collections.abc import Callable
 
-import matplotlib
 import numpy as np
 import pytest
 
@@ -15,9 +15,10 @@ from phonopy import Phonopy
 from phonopy.interface.phonopy_yaml import read_cell_yaml
 from phonopy.structure.atoms import PhonopyAtoms
 
-# Use the non-interactive Agg backend for the whole test session,
-# consistent with MPLBACKEND=Agg on CI.
-matplotlib.use("Agg")
+# Use the non-interactive Agg backend for the whole test session. matplotlib
+# reads this variable when it is imported. It is not imported here, because
+# it may not be installed.
+os.environ["MPLBACKEND"] = "Agg"
 
 cwd = pathlib.Path(__file__).parent
 

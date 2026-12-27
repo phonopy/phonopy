@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
-import matplotlib.pyplot as plt
+import pytest
 
 from phonopy import Phonopy
+
+plt = pytest.importorskip("matplotlib.pyplot")
 
 _BAND_PATHS = [[[0, 0, 0], [0.25, 0, 0.25], [0.5, 0, 0.5]]]
 

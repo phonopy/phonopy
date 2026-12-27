@@ -8,6 +8,8 @@ import sys
 
 import numpy as np
 
+from phonopy.cui.plot_helper import require_matplotlib
+
 try:
     import yaml
 except ImportError:
@@ -104,6 +106,7 @@ def run():
             "Heat capacity [J/K/mol] Energy [kJ/mol]"
         )
     else:
+        require_matplotlib()
         import matplotlib.pyplot as plt
 
         if (

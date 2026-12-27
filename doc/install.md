@@ -84,7 +84,7 @@ Prepare the following Python libraries:
 
 - Python (>=3.11) and its header files
 - numpy (>=1.17)
-- matplotlib (>=2.2.2)
+- matplotlib (>=2.2.2), to draw figures
 - python-yaml (pyyaml>=5.3)
 - python-h5py (h5py>=3.0)
 - scipy
@@ -117,6 +117,12 @@ Here `phonors` is the Rust backend, installed as a pre-built binary from conda;
 usually this is all that is needed. Only when a development version of `phonors`
 is required is it necessary to build `phonors` from source; see
 {ref}`rust_backend`.
+
+% REMOVE-AT-V5: say that matplotlib is installed only with the plot extra.
+
+matplotlib is used only to draw figures. From v5.0, `pip install phonopy` will
+not install it, and `pip install "phonopy[plot]"` will. See
+{ref}`migration_v5_matplotlib`.
 
 (install_setup_py)=
 

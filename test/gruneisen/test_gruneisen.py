@@ -2,7 +2,6 @@
 """Tests for mode Grueneisen parameter calculations."""
 # ruff: noqa: E501  # tabular reference data in g_mesh has long lines
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
@@ -172,6 +171,7 @@ def test_gruneisen_band_wang_nac(ph_nacl_gruneisen):
 
 def test_plot_band_structure(ph_nacl_gruneisen):
     """Test that each band is drawn once in each of the two panels."""
+    plt = pytest.importorskip("matplotlib.pyplot")
     phg = PhonopyGruneisen(*ph_nacl_gruneisen)
     phg.run_band_structure([np.linspace([0.05, 0.05, 0.05], [0.5, 0.5, 0.5], 5)])
     phg.plot_band_structure()

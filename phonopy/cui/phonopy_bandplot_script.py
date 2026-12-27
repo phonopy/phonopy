@@ -12,6 +12,7 @@ from typing import Any
 import h5py
 import numpy as np
 
+from phonopy.cui.plot_helper import require_matplotlib
 from phonopy.phonon.band_structure import BandPlot
 from phonopy.phonon.dos import plot_projected_dos, plot_total_dos
 from phonopy.physical_units import get_physical_units
@@ -696,6 +697,7 @@ def main(**argparse_control: PhonopyBandplotMockArgs) -> None:
         _write_gnuplot_data(params)
         sys.exit(1)
 
+    require_matplotlib()
     if params.output_filename:
         import matplotlib
 

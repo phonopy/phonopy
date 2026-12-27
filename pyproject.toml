@@ -13,7 +13,7 @@ dependencies = [
     "numpy>=1.17.0",
     "scipy",
     "PyYAML>=5.3",
-    "matplotlib>=2.2.2",
+    "matplotlib>=2.2.2",  # REMOVE-AT-V5: only in the plot extra.
     "h5py>=3.0",
     "spglib>=2.5",
     "symfc>=1.9",
@@ -27,6 +27,7 @@ Homepage = "https://phonopy.github.io/phonopy/"
 Repository = "https://github.com/phonopy/phonopy"
 
 [project.optional-dependencies]
+plot = ["matplotlib>=2.2.2"]
 cp2k = ["cp2k-input-tools"]
 seekpath = ["seekpath"]
 pypolymlp = ["pypolymlp>=0.21.3"]

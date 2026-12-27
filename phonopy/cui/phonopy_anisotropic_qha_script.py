@@ -20,11 +20,11 @@ from __future__ import annotations
 from argparse import ArgumentParser, BooleanOptionalAction, Namespace
 from collections.abc import Sequence
 
-import matplotlib.pyplot as plt
 import numpy as np
 from numpy.typing import NDArray
 
 from phonopy import Phonopy, run_anisotropic_qha, run_qha
+from phonopy.cui.plot_helper import require_matplotlib
 from phonopy.qha import anisotropic_output, anisotropic_plot
 from phonopy.qha.anisotropic import AnisotropicQHAResult
 from phonopy.qha.anisotropic_dataset import read_aniso_qha_dataset
@@ -252,6 +252,8 @@ def compare_thermal_expansion_eos(
             f"mean|diff| = {np.nanmean(np.abs(diff)):.3e} /K"
         )
 
+    import matplotlib.pyplot as plt
+
     fig, axes = plt.subplots(3, 1, figsize=(6, 9), sharex=True)
     for ax, name, ya, yv in zip(axes, labels, aniso, vinet, strict=True):
         ax.plot(t, ya * 1e6, "-", label="anisotropic 2D")
@@ -458,6 +460,7 @@ def main() -> None:
             f"free energies with that method and give them with "
             f"--phonon-free-energies; see the anisotropic QHA documentation."
         )
+    require_matplotlib()
     indices = [point.index for point in dataset.grid_points]
 
     # Read before the force constants are built, so a mismatched file is
@@ -583,6 +586,8 @@ def main() -> None:
     anisotropic_output.write_axial_thermal_expansion(result, provenance=provenance)
     anisotropic_output.write_volume_temperature(result, provenance=provenance)
     anisotropic_output.write_free_energy_temperature(result, provenance=provenance)
+    import matplotlib.pyplot as plt
+
     fig = anisotropic_plot.plot_anisotropic_qha(result)
     fig.savefig(f"anisotropic_qha.{args.plot_format}")
     plt.close(fig)
