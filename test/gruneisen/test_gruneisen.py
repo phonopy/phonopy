@@ -2,6 +2,7 @@
 """Tests for mode Grueneisen parameter calculations."""
 # ruff: noqa: E501  # tabular reference data in g_mesh has long lines
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 from phonopy.api_gruneisen import PhonopyGruneisen
@@ -163,3 +164,12 @@ def test_gruneisen_band_wang_nac(ph_nacl_gruneisen):
         rtol=0,
         atol=1e-8,
     )
+
+
+def test_plot_band_structure(ph_nacl_gruneisen):
+    """Test that each band is drawn once in each of the two panels."""
+    phg = PhonopyGruneisen(*ph_nacl_gruneisen)
+    phg.set_band_structure([np.linspace([0.05, 0.05, 0.05], [0.5, 0.5, 0.5], 5)])
+    phg.plot_band_structure()
+    assert [len(ax.lines) for ax in plt.gcf().axes] == [6, 6]
+    plt.close("all")
