@@ -31,7 +31,8 @@ Some of command-line options are equivalent to respective setting tags:
   `--no-exclude-gamma-acoustic` (`EXCLUDE_GAMMA_ACOUSTIC = .FALSE.`)
   [{ref}`exclude_gamma_acoustic_tag`]
 - `--factor` (`FREQUENCY_CONVERSION_FACTOR`)
-  [{ref}`frequency_conversion_factor_tag`] **Deprecated at v2.44**
+  [{ref}`frequency_conversion_factor_tag`] **Deprecated at v2.44, and will be
+  removed in v5.0**
 - `--fc-calc` (`FC_CALCULATOR`) [{ref}`fc_calculator_tag`]
 - `--fc-calc-opt` (`FC_CALCULATOR_OPTIONS`) [{ref}`fc_calculator_options_tag`]
 - `--fc-symmetry` (`FC_SYMMETRY = .TRUE.`) [{ref}`fc_symmetry_tag`]

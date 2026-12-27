@@ -273,6 +273,7 @@ def test_v5(
             ["--moment-order", "0"],
             "moment_order",
         ),
+        # REMOVE-AT-V5
         ("SSCHA_ITERATIONS = 5\n", ["--sscha", "0"], "sscha_iterations"),
         (
             "TDISPMAT_CIF = 300\n",
@@ -295,6 +296,7 @@ def test_option_value_zero(conf: str, options: list[str], attr: str, tmp_path):
 
 _positive_tags = [
     ("FPITCH", "--freq-pitch", "frequency_pitch"),
+    # REMOVE-AT-V5
     ("FREQUENCY_CONVERSION_FACTOR", "--factor", "frequency_conversion_factor"),
     ("GV_DELTA_Q", "--gv-delta-q", "group_velocity_delta_q"),
     ("SYMMETRY_TOLERANCE", "--tolerance", "symmetry_tolerance"),

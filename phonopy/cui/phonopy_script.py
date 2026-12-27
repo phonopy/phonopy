@@ -853,13 +853,8 @@ def _prepare_pypolymlp(phonon: Phonopy, settings: PhonopySettings, log_level: in
         sys.exit(1)
 
 
+# REMOVE-AT-V5
 def _run_MLPSSCHA(phonon: Phonopy, settings: PhonopySettings, log_level: int):
-    print("")
-    print("WARNING: '--sscha' is deprecated. Use 'phonopy-mlpsscha' instead,")
-    print("which takes the potential as a file: write it with 'phonopy")
-    print("--pypolymlp ...' first, then run 'phonopy-mlpsscha'.")
-    print("")
-
     if log_level:
         print(
             "------------------------------- SSCHA start "
@@ -1960,6 +1955,19 @@ def _show_deprecated_settings(
             "deprecated and will be removed in phonopy v5.0. Use SYMMETRY_ADAPTED "
             "(--symmetry-adapted) instead."
         )
+    if settings.frequency_conversion_factor is not None:
+        messages.append(
+            "WARNING: FREQUENCY_CONVERSION_FACTOR (--factor) is deprecated and will "
+            "be removed in phonopy v5.0. To plot a band structure in another unit "
+            "than THz, use the --factor option of phonopy-bandplot. In Python, use "
+            "Phonopy.unit_conversion_factor."
+        )
+    if settings.sscha_iterations is not None:
+        messages.append(
+            "WARNING: SSCHA_ITERATIONS (--sscha) is deprecated and will be removed "
+            "in phonopy v5.0. Use phonopy-mlpsscha instead. It reads the potential "
+            "from polymlp.yaml, which phonopy --pypolymlp writes."
+        )
     if getattr(args, "temperature", None) is not None:
         messages.append(
             "WARNING: --temperature is deprecated and will be removed in phonopy "
@@ -2139,6 +2147,7 @@ def _init_phonopy(
             site_mixture_scheme=_get_site_mixture_scheme(settings, cell_info),
             is_symmetry_adapted=settings.is_symmetry_adapted,
         )
+        # REMOVE-AT-V5
         if settings.frequency_conversion_factor is not None:
             phonon.unit_conversion_factor = settings.frequency_conversion_factor
 
@@ -2673,6 +2682,7 @@ def main(**argparse_control: bool | PhonopyMockArgs):
     ##############################
     # MLPSSCHA (pypolymlp-sscha) #
     ##############################
+    # REMOVE-AT-V5
     if settings.use_pypolymlp and settings.sscha_iterations:
         # Reading force constants (--readfc) skips the block above, and with it
         # the MLP preparation, so the MLP is prepared here instead. This is the
@@ -2687,7 +2697,7 @@ def main(**argparse_control: bool | PhonopyMockArgs):
     # Create random displacements at finite temperature and then exit #
     ###################################################################
     if (
-        not settings.sscha_iterations
+        not settings.sscha_iterations  # REMOVE-AT-V5
         and settings.random_displacements
         and settings.random_displacement_temperature is not None
     ):

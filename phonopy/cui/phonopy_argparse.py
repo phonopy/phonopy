@@ -328,7 +328,7 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         default=None,
         help=("Exclude born effective charge and dielectric tensor in phonopy.yaml"),
     )
-    add_option(parser, "--factor", prog="phonopy")
+    add_option(parser, "--factor", prog="phonopy")  # REMOVE-AT-V5
     add_option(parser, "--fc-calculator", prog="phonopy")
     add_option(parser, "--fc-calculator-options", prog="phonopy")
     parser.add_argument(
@@ -602,12 +602,16 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         prog="phonopy",
         help="Smearing width for DOS",
     )
+    # REMOVE-AT-V5
     parser.add_argument(
         "--sscha",
         dest="sscha_iterations",
         type=int,
         default=None,
-        help="Number of iterations in SSCHA calculation",
+        help=(
+            "Deprecated and will be removed in v5.0. Use phonopy-mlpsscha. "
+            "Number of iterations in SSCHA calculation"
+        ),
     )
     parser.add_argument(
         "-t",

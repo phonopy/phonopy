@@ -751,8 +751,8 @@ of `sqrt(EV/AMU)/Angstrom/(2*pi)/1e12` is made. `EV`, `AMU`, `Angstrom` are the
 values to convert them to those in the SI base unit, i.e., to Joule, kg, and
 metre, respectively. These values implemented in phonopy are found at
 [a phonopy github page](https://github.com/phonopy/phonopy/blob/master/phonopy/units.py).
-This unit conversion factor can be manually specified. See
-{ref}`frequency_conversion_factor_tag`.
+In Python, this unit conversion factor can be changed by
+`Phonopy.unit_conversion_factor`.
 
 The unit conversion factor in the `BORN` file is multiplied with the second term
 of the right hand side of the equation in
