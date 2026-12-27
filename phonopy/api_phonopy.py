@@ -2429,11 +2429,12 @@ class Phonopy:
             Default is "Normal".
         symmetrize_tetrahedra : bool, optional
             Average the weights of the tetrahedron method over the point
-            group. Symmetrically equivalent atoms then have the same projected
-            DOS when it is calculated from the irreducible q-points. This has
-            no effect with ``is_mesh_symmetry=False`` of ``run_mesh`` and on
-            the smearing method, and is not available with ``lang="C"``.
-            Default is False, and it will be True in v5.0.
+            group. The sum of the projected DOS over the atoms is then the
+            same as the total DOS from all q-points, when it is calculated
+            from the irreducible q-points. This has no effect with
+            ``is_mesh_symmetry=False`` of ``run_mesh`` and on the smearing
+            method, and is not available with ``lang="C"``. Default is False,
+            and it will be True in v5.0.
 
         Returns
         -------
