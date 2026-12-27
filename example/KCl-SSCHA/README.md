@@ -24,7 +24,7 @@ example directory serves as precomputed data for KCl. To develop the MLPs using
 this file, run:
 
 ```
-% phonopy-load phonopy_mlpsscha_params_KCl-120.yaml.xz --pypolymlp --mlp-params="ntrain=100, ntest=20"
+% phonopy phonopy_mlpsscha_params_KCl-120.yaml.xz --pypolymlp --mlp-params="ntrain=100, ntest=20"
 ```
 
 This command generates the `polymlp.yaml` file, which contains the developed
@@ -32,7 +32,7 @@ MLPs. This file under current directory is read when running phonopy with the
 `--pypolymlp` option. To perform the SSCHA calculation, execute:
 
 ```
-% phonopy-load phonopy_mlpsscha_params_KCl-120.yaml.xz --pypolymlp --sscha 10 --rd-temperature 300 --rd 1000
+% phonopy phonopy_mlpsscha_params_KCl-120.yaml.xz --pypolymlp --sscha 10 --rd-temperature 300 --rd 1000
 ```
 
 The calculated SSCHA force constants are stored in
@@ -44,9 +44,9 @@ phonon band structures corresponding to these force constants can be plotted and
 compared using the following command:
 
 ```
-% phonopy-load phonopy_sscha_fc_JPCM2022.yaml.xz --band auto
+% phonopy phonopy_sscha_fc_JPCM2022.yaml.xz --band auto
 % mv band.yaml band-JPCM2022.yaml
-% phonopy-load phonopy_sscha_fc_10.yaml.xz --band auto
+% phonopy phonopy_sscha_fc_10.yaml.xz --band auto
 % phonopy-bandplot band.yaml band-JPCM2022.yaml
 ```
 

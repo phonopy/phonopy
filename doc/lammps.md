@@ -15,7 +15,7 @@ forces on every atom, and phonopy collects them into `FORCE_SETS`.
 3. Compute forces with LAMMPS for each supercell
    ({ref}`lammps_force_calculation`).
 4. Create `FORCE_SETS` with `phonopy-init -f` ({ref}`lammps_force_calculation`).
-5. Run the phonon calculation (band structure, DOS, ...) with `phonopy-load`.
+5. Run the phonon calculation (band structure, DOS, ...) with `phonopy`.
 
 Assumptions:
 
@@ -216,12 +216,12 @@ Forces parsed from LAMMPS output were rotated by F=R.F(lammps) with R:
 
 ## Running the phonon calculation
 
-Once `FORCE_SETS` exists, run phonopy with `phonopy-load`, which reads
+Once `FORCE_SETS` exists, run the `phonopy` command, which reads
 `phonopy_disp.yaml` and `FORCE_SETS` automatically, e.g. to plot the band
 structure:
 
 ```
-% phonopy-load phonopy_disp.yaml --config band.conf -p
+% phonopy phonopy_disp.yaml --config band.conf -p
 ```
 
 ## Examples

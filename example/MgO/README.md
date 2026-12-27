@@ -7,5 +7,5 @@ The rocksalt-type MgO phonon calculation. Forces were calculated using VASP with
 Phonon band structure is drawn using Seek-path (`pip install seekpath`) by
 
 ```bash
-% phonopy-load --band auto -p
+% phonopy --band auto -p
 ```

@@ -10,7 +10,7 @@ found at the Brillouin zone boundary due to the screw symmetry operation. This
 can be watched by
 
 ```bash
-% phonopy-load --band "0 0 0  0 0 1" -p
+% phonopy --band "0 0 0  0 0 1" -p
 ```
 
 where Z=(0, 0, 1/2). Non-zero slope indicates non-zero group velocity. But
@@ -19,7 +19,7 @@ example of wrongly calculated group velocity is shown as follows. We obtain the
 group velocity by
 
 ```bash
-% phonopy-load --band="0 0 0  0 0 1" --gv
+% phonopy --band="0 0 0  0 0 1" --gv
 ```
 
 For the group velocity calculation, depending on cases, the degenerated bands

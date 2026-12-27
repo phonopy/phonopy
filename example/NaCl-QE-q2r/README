@@ -24,7 +24,7 @@ How to run phonopy q2r.x output parser
 
 About make_fc_q2r.py, see https://phonopy.github.io/phonopy/qe.html.
 
-% phonopy-load phonopy_params_q2r.yaml --band auto -p
+% phonopy phonopy_params_q2r.yaml --band auto -p
 
 How to obtain BORN
 -------------------
@@ -48,4 +48,4 @@ default
 
 About make_born_q2r.py, see https://phonopy.github.io/phonopy/qe.html.
 
-% phonopy-load phonopy_params_q2r.yaml --band auto -p
+% phonopy phonopy_params_q2r.yaml --band auto -p
