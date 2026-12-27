@@ -5,7 +5,7 @@
 Phonopy v5.0 will change parts of the Python API, the commands and some
 default values. This page lists the planned changes, so that scripts
 and calculations can be updated on v4.x before v5.0 is released. The
-changes are of three kinds:
+changes are of two kinds:
 
 - Deprecated features. They still work in v4.x and give a warning. Most
   of them will be removed in v5.0. The `get_*_dict()` methods, some
@@ -14,8 +14,6 @@ changes are of three kinds:
 - Changed defaults. Some options that are off in v4.x will be on in
   v5.0. The section of each option says how to get the v5.0 result now
   and how to keep the v4.x result.
-- An optional dependency. matplotlib will no longer be installed together
-  with phonopy by `pip`, see {ref}`migration_v5_matplotlib`.
 
 Many of the deprecated `Phonopy` methods are replaced by result
 objects. Each analysis returns a self-contained result object, and the
@@ -409,30 +407,6 @@ and classes of the lower-level modules that take `lang` will not accept
 The non-analytical term correction of Gonze and Lee is calculated by the
 Rust backend also when `lang="C"` is given, because the C extension does
 not have the real-space sum of the dipole-dipole interaction.
-
-(migration_v5_matplotlib)=
-
-## Optional dependency: matplotlib
-
-In v5.0, matplotlib will not be a required dependency of phonopy. It is
-used only to draw figures. To install it together with phonopy, write
-
-```bash
-% pip install "phonopy[plot]"
-```
-
-This command already works in v4.x, where `pip install phonopy` installs
-matplotlib too. Updating phonopy does not remove matplotlib from an
-environment that already has it.
-
-Without matplotlib, the calculations and the output files other than
-figures are not affected. The commands and options that draw figures, such
-as `phonopy -p` and `phonopy-bandplot`, stop at the start with a message on
-how to install matplotlib. The `plot_*` methods of `Phonopy` raise
-`ModuleNotFoundError`.
-
-A package that uses matplotlib and depends on phonopy should list
-matplotlib in its own dependencies.
 
 ## Moved modules: electronic states and free energies
 

@@ -17,6 +17,6 @@ def require_matplotlib() -> None:
         raise SystemExit(
             "matplotlib is required to draw figures, but it could not be imported "
             f"({exc}).\n"
-            "Install it by 'pip install \"phonopy[plot]\"' or "
+            "Install it by 'pip install matplotlib' or "
             "'conda install -c conda-forge matplotlib-base'."
         ) from exc

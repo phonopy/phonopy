@@ -69,6 +69,27 @@ In this case, setting the following environment variable may solve the problem:
 export HDF5_USE_FILE_LOCKING=FALSE
 ```
 
+(install_without_matplotlib)=
+
+## Using phonopy without matplotlib
+
+matplotlib is installed together with phonopy, but it is used only to draw
+figures. Phonopy also works in an environment without matplotlib, for example on
+a server that only runs calculations. To make such an environment with `pip`,
+first install the packages listed in `dependencies` of `pyproject.toml` except
+matplotlib, with the versions given there. Then install phonopy without its
+dependencies:
+
+```bash
+% pip install --no-deps phonopy
+```
+
+The calculations and the output files other than figures do not need matplotlib.
+The commands and options that draw figures, such as `phonopy-bandplot` and
+`phonopy -p`, stop with a message on how to install it, and the `plot_*` methods
+of `Phonopy` raise `ModuleNotFoundError`. `pip check` reports that matplotlib is
+missing.
+
 (install_from_source)=
 
 ## Installation from source code
@@ -117,12 +138,6 @@ Here `phonors` is the Rust backend, installed as a pre-built binary from conda;
 usually this is all that is needed. Only when a development version of `phonors`
 is required is it necessary to build `phonors` from source; see
 {ref}`rust_backend`.
-
-% REMOVE-AT-V5: say that matplotlib is installed only with the plot extra.
-
-matplotlib is used only to draw figures. From v5.0, `pip install phonopy` will
-not install it, and `pip install "phonopy[plot]"` will. See
-{ref}`migration_v5_matplotlib`.
 
 (install_setup_py)=
 

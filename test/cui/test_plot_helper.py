@@ -14,7 +14,7 @@ from phonopy.cui.plot_helper import require_matplotlib
 def test_require_matplotlib(monkeypatch: pytest.MonkeyPatch):
     """Without matplotlib, the message tells how to install it."""
     monkeypatch.setitem(sys.modules, "matplotlib", None)
-    with pytest.raises(SystemExit, match=r"pip install \"phonopy\[plot\]\""):
+    with pytest.raises(SystemExit, match="pip install matplotlib"):
         require_matplotlib()
 
 

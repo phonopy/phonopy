@@ -108,7 +108,7 @@ jobs:
           git clone https://github.com/phonopy/phonors.git
           cd phonors
           maturin develop --release
-      # REMOVE-AT-V5: --no-deps, which keeps pip from installing matplotlib.
+      # --no-deps keeps pip from installing matplotlib.
       - name: Setup phonopy
         run: |
           conda activate test
