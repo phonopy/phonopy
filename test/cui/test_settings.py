@@ -209,7 +209,7 @@ def test_symmetrize_tetrahedra(conf: str, options: list[str], expected: bool, tm
         ("", False),
         ("SYMMETRIZE_TETRAHEDRA = .FALSE.\n", False),
         ("SYMMETRIZE_TETRAHEDRA = .TRUE.\n", True),
-        ("V5 = .TRUE.\n", True),
+        ("V5 = .TRUE.\n", True),  # REMOVE-AT-V6
         ("SYMMETRIZE_TETRAHEDRA = .TRUE.\nMESH_SYMMETRY = .FALSE.\n", False),
         ("SYMMETRIZE_TETRAHEDRA = .TRUE.\nMOMENT = .TRUE.\n", False),
     ],
@@ -223,6 +223,8 @@ def test_mesh_symmetry_of_projected_dos(tag: str, conf: str, expected: bool, tmp
     assert settings.is_eigenvectors
 
 
+# CHANGE-AT-V5: V5 and --v5 have no effect and print a warning.
+# REMOVE-AT-V6
 @pytest.mark.parametrize(
     "conf,options,exclude_gamma_acoustic,symmetry_adapted,symmetrize_tetrahedra",
     [

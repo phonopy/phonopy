@@ -90,7 +90,8 @@ to a model where analyses return self-contained result objects and
   the marker `CHANGE-AT-V<N>` and the new value, for example
   `# CHANGE-AT-V5: default True`. When it is the default of a setting
   tag, the tag is also added to `PhonopyConfParser.v5_default_keys`, so
-  that `--v5` turns it on.
+  that `--v5` turns it on. For another change of behavior in a major
+  version, the comment says what changes.
 - Example: `Phonopy.copy` is deprecated in v4.x in favor of
   `Phonopy.replicate`, which constructs a new instance from the same
   init parameters without carrying over internal state.

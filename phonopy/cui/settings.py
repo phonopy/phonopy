@@ -155,7 +155,7 @@ class ConfParser(Generic[TSettings]):
 
     """
 
-    v5_default_keys: tuple[str, ...] = ()
+    v5_default_keys: tuple[str, ...] = ()  # REMOVE-AT-V6
 
     def __init__(self) -> None:
         """Init method."""
@@ -190,6 +190,8 @@ class ConfParser(Generic[TSettings]):
             )
         return val
 
+    # CHANGE-AT-V5: only print a warning that V5 and --v5 have no effect.
+    # REMOVE-AT-V6: delete this method.
     def _set_v5_defaults(self) -> None:
         """Turn on the options that will be on by default in v5.0.
 
@@ -314,7 +316,7 @@ class ConfParser(Generic[TSettings]):
                     ".true." if args.is_symmetry_adapted else ".false."
                 )
 
-        if "v5" in arg_list:
+        if "v5" in arg_list:  # REMOVE-AT-V6
             if args.v5:
                 self._confs["v5"] = ".true."
 
@@ -1336,6 +1338,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
 
     """
 
+    # REMOVE-AT-V6
     v5_default_keys = (
         "exclude_gamma_acoustic",
         "symmetrize_tetrahedra",
@@ -1354,7 +1357,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
             self._read_file(filename)
         if args is not None:
             self._read_options(args)
-        self._set_v5_defaults()
+        self._set_v5_defaults()  # REMOVE-AT-V6
         self._parse_conf()
         self.settings = PhonopySettings(load_phonopy_yaml=load_phonopy_yaml)
         self._set_settings(self.settings)

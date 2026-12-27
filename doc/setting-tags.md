@@ -1316,6 +1316,9 @@ BAND = 0.5 0.5 0.5 0.0 0.0 0.0 0.5 0.5 0.0
 SYMMETRY_ADAPTED = .TRUE.
 ```
 
+% CHANGE-AT-V5: say that this tag has no effect.
+% REMOVE-AT-V6: delete this section.
+
 (v5_tag)=
 ### `V5`
 
@@ -1341,6 +1344,10 @@ SYMMETRY_ADAPTED = .FALSE.
 The `--v5` option works in the same way, for example,
 `--v5 --no-symmetry-adapted`. The changes of the results are described in
 {ref}`migration_v5`. The Python API has no parameter that corresponds to `V5`.
+
+In v5.0, these tags will be `.TRUE.` by default. `V5` and `--v5` will still be
+accepted there, but they will have no effect and a warning will be printed. They
+will be removed in v6.0.
 
 (fc_symmetry_tag)=
 ### `FC_SYMMETRY`
