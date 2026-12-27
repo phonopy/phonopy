@@ -84,13 +84,13 @@ def test_run_qha_matches_phonopy_qha(
     ev_to_jmol = get_physical_units().EvTokJmol * 1000.0
     to_gpa = get_physical_units().EVAngstromToGPa
     np.testing.assert_allclose(
-        result.entropy_temperature,
+        result.entropies,
         ref.entropy_temperature / ev_to_jmol,
         rtol=0,
         atol=1e-12,
     )
     np.testing.assert_allclose(
-        result.enthalpy_temperature, ref.enthalpy_temperature, rtol=0, atol=1e-12
+        result.enthalpies, ref.enthalpy_temperature, rtol=0, atol=1e-12
     )
     np.testing.assert_allclose(
         result.bulk_moduli,
@@ -287,8 +287,8 @@ def test_run_qha_electronic_structures(nacl_qha_phonopys: list[Phonopy]) -> None
         _ = ref.entropy_temperature
     # S is in eV/K alongside G in eV, so H = G + TS needs no conversion.
     np.testing.assert_allclose(
-        result.enthalpy_temperature,
-        result.gibbs_free_energies + result.temperatures * result.entropy_temperature,
+        result.enthalpies,
+        result.gibbs_free_energies + result.temperatures * result.entropies,
         rtol=0,
         atol=1e-12,
     )

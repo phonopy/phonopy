@@ -141,10 +141,10 @@ class QHAResult:
         Equilibrium volumes V_0 at temperatures in angstrom^3. shape=(N,)
     gibbs_free_energies : ndarray
         Gibbs free energies at temperatures in eV. shape=(N,)
-    entropy_temperature : ndarray
+    entropies : ndarray
         System entropy at constant pressure in eV/K, S(T, V_eq(T, p))
         from a degree-4 S(V) fit. shape=(N,)
-    enthalpy_temperature : ndarray
+    enthalpies : ndarray
         System enthalpy at constant pressure in eV, H = G + T S.
         shape=(N,)
     bulk_moduli : ndarray
@@ -171,8 +171,8 @@ class QHAResult:
     eos_parameters: NDArray[np.double]
     equilibrium_volumes: NDArray[np.double]
     gibbs_free_energies: NDArray[np.double]
-    entropy_temperature: NDArray[np.double]
-    enthalpy_temperature: NDArray[np.double]
+    entropies: NDArray[np.double]
+    enthalpies: NDArray[np.double]
     bulk_moduli: NDArray[np.double]
     thermal_expansion: NDArray[np.double]
     gruneisen_parameters: NDArray[np.double]
@@ -188,6 +188,7 @@ def run_qha(
     phonopys: Sequence[Phonopy],
     temperatures: Sequence[float] | NDArray[np.double],
     internal_energies: Sequence[float] | NDArray[np.double] | None = None,
+    *,
     electronic_structures: Sequence[ElectronicStates] | None = None,
     mesh: float | Sequence[int] | NDArray[np.int64] = 100.0,
     pressure: float | None = None,
@@ -368,8 +369,8 @@ def run_qha(
         eos_parameters=eos_parameters[:n],
         equilibrium_volumes=equilibrium_volumes[:n],
         gibbs_free_energies=gibbs_free_energies[:n],
-        entropy_temperature=entropy_enthalpy.entropy[:n],
-        enthalpy_temperature=entropy_enthalpy.enthalpy[:n],
+        entropies=entropy_enthalpy.entropy[:n],
+        enthalpies=entropy_enthalpy.enthalpy[:n],
         bulk_moduli=bulk_moduli[:n],
         thermal_expansion=thermal_expansion,
         gruneisen_parameters=gruneisen_parameters,

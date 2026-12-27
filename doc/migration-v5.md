@@ -199,8 +199,8 @@ lattice-parameter output. `PhonopyQHA` is kept until v6.0.
 | `PhonopyQHA(volumes, ...)`   | `run_qha(phonopys, ...)` (`QHAResult`)     |
 | `volume_temperature`         | `QHAResult.equilibrium_volumes`            |
 | `gibbs_temperature`          | `QHAResult.gibbs_free_energies`            |
-| `entropy_temperature`        | `QHAResult.entropy_temperature`            |
-| `enthalpy_temperature`       | `QHAResult.enthalpy_temperature`           |
+| `entropy_temperature`        | `QHAResult.entropies`                      |
+| `enthalpy_temperature`       | `QHAResult.enthalpies`                     |
 | `bulk_modulus_temperature`   | `QHAResult.bulk_moduli`                    |
 | `thermal_expansion`          | `QHAResult.thermal_expansion`              |
 | `heat_capacity_P_polyfit`    | `QHAResult.heat_capacity_P.heat_capacities`|
@@ -211,7 +211,7 @@ lattice-parameter output. `PhonopyQHA` is kept until v6.0.
 | `plot_*` methods             | functions in `phonopy.qha.plot`            |
 | `bulk_modulus` (E-V fitting) | `phonopy.qha.core.BulkModulus`             |
 
-Three of these replacements change units. `QHAResult.entropy_temperature`
+Three of these replacements change units. `QHAResult.entropies`
 and `QHAResult.heat_capacity_P.heat_capacities` are in eV/K where
 `PhonopyQHA` reported J/K/mol, and `QHAResult.bulk_moduli` is in
 eV/angstrom^3 where `bulk_modulus_temperature` reported GPa. `QHAResult` is

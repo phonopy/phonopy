@@ -178,8 +178,8 @@ def test_provenance_explicit_mesh(result: AnisotropicQHAResult) -> None:
 
 
 def test_plot_functions(result: AnisotropicQHAResult) -> None:
-    """The single-quantity plots build a figure and return the pyplot module."""
-    pytest.importorskip("matplotlib")
+    """The single-quantity plots build and return a Figure."""
+    plt = pytest.importorskip("matplotlib.pyplot")
 
     for func in (
         aniso_plot.plot_lattice_parameters,
@@ -187,8 +187,9 @@ def test_plot_functions(result: AnisotropicQHAResult) -> None:
         aniso_plot.plot_axial_thermal_expansion,
         aniso_plot.plot_free_energy_temperature,
     ):
-        plt = func(result)
-        plt.close("all")
+        fig = func(result)
+        assert isinstance(fig, plt.Figure)
+        plt.close(fig)
 
 
 def test_plot_anisotropic_qha_returns_figure(result: AnisotropicQHAResult) -> None:

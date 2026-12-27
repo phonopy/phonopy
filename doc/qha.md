@@ -362,9 +362,11 @@ computes mesh sampling and thermal properties internally on a given
 temperature grid, fits the total free energy to an equation of state at each
 temperature, and returns an immutable `QHAResult` dataclass. File writers
 live in `phonopy.qha.output` and plotting functions in `phonopy.qha.plot`;
-both take a `QHAResult` as the first argument.
+both take a `QHAResult` as the first argument. The plotting functions return a
+matplotlib `Figure`.
 
 ```python
+import matplotlib.pyplot as plt
 import numpy as np
 import phonopy
 from phonopy import run_qha
@@ -383,7 +385,9 @@ print(result.equilibrium_volumes)  # V(T)
 write_volume_temperature(result)  # volume-temperature.dat
 if result.lattice is not None:
     write_lattice_parameters_temperature(result)
-plot_qha(result).show()
+fig = plot_qha(result)
+fig.savefig("qha.pdf")
+plt.show()
 ```
 
 Remarks:
@@ -411,12 +415,13 @@ Remarks:
   `phonopy.physical_units.get_physical_units`.
 - {math}`C_p` is computed by the polynomial-fitting method (see
   {ref}`phonopy_qha_output_files`) and is available as
-  `result.heat_capacity_P.heat_capacities`. The
+  `result.heat_capacity_P.heat_capacities`. `write_heat_capacity_P` writes it
+  in `Cp-temperature_polyfit.dat`, as `phonopy-qha` does. The
   {math}`-T\partial^2 G/\partial T^2` variant of the legacy API is not
   provided.
 - System entropy and enthalpy at constant pressure are
-  `result.entropy_temperature` (eV/K) and
-  `result.enthalpy_temperature` (eV). They are obtained from a
+  `result.entropies` (eV/K) and
+  `result.enthalpies` (eV). They are obtained from a
   degree-4 polynomial fit of {math}`S(V)` evaluated at {math}`V_eq(T,p)`,
   not from a numerical derivative of {math}`G(T)`. Then
   {math}`H = G + TS`. The deprecated `PhonopyQHA` exposes the same
@@ -550,8 +555,8 @@ is:
 | ---------------------------- | ------------------------------------------ |
 | `volume_temperature`         | `QHAResult.equilibrium_volumes`            |
 | `gibbs_temperature`          | `QHAResult.gibbs_free_energies`            |
-| `entropy_temperature`        | `QHAResult.entropy_temperature`            |
-| `enthalpy_temperature`       | `QHAResult.enthalpy_temperature`           |
+| `entropy_temperature`        | `QHAResult.entropies`                      |
+| `enthalpy_temperature`       | `QHAResult.enthalpies`                     |
 | `bulk_modulus_temperature`   | `QHAResult.bulk_moduli`                    |
 | `thermal_expansion`          | `QHAResult.thermal_expansion`              |
 | `heat_capacity_P_polyfit`    | `QHAResult.heat_capacity_P.heat_capacities`|
@@ -562,7 +567,7 @@ is:
 | `plot_*` methods             | functions in `phonopy.qha.plot`            |
 | `bulk_modulus` (E-V fitting) | `phonopy.qha.core.BulkModulus`             |
 
-Three of these replacements change units. `QHAResult.entropy_temperature`
+Three of these replacements change units. `QHAResult.entropies`
 and `QHAResult.heat_capacity_P.heat_capacities` are in eV/K where
 `PhonopyQHA` reported J/K/mol, and `QHAResult.bulk_moduli` is in
 eV/angstrom^3 where `bulk_modulus_temperature` reported GPa. Code that

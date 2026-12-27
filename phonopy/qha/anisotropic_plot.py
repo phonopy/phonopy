@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Plotting functions for anisotropic QHA results.
 
-All functions take an AnisotropicQHAResult as the first argument. The
-single-quantity plots return the matplotlib.pyplot module with the created
-figure active; plot_anisotropic_qha returns the Figure, and the contour
-functions write one file per temperature and return the names written. No
+All functions take an AnisotropicQHAResult as the first argument and return
+the created matplotlib Figure, except for the contour functions, which write
+one file per temperature and return the names written. The figures are made
+with matplotlib.pyplot, so that matplotlib.pyplot.show() displays them. No
 global rcParams are modified.
 
 """
@@ -14,13 +14,16 @@ from __future__ import annotations
 import functools
 import pathlib
 from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from numpy.typing import NDArray
 
 from phonopy.qha.anisotropic import AnisotropicQHAResult, FreeEnergySurfaceFit
 from phonopy.qha.thermal import compute_electronic_thermal_properties_from_states
+
+if TYPE_CHECKING:
+    from matplotlib.figure import Figure
 
 # Free energies are handled in eV throughout and converted only for plotting.
 _EV_TO_MEV = 1000.0
@@ -236,16 +239,16 @@ def _as_strain(values: NDArray[np.double], reference: float) -> NDArray[np.doubl
     return (np.asarray(values, dtype="double") / reference - 1.0) * 100.0
 
 
-def plot_lattice_parameters(result: AnisotropicQHAResult) -> Any:
-    """Return pyplot of equilibrium lattice parameters vs temperature."""
+def plot_lattice_parameters(result: AnisotropicQHAResult) -> Figure:
+    """Return a Figure of equilibrium lattice parameters vs temperature."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
     _draw_lattice_parameters(ax, result)
-    return plt
+    return fig
 
 
-def plot_lattice_smoothing(result: AnisotropicQHAResult) -> Any:
+def plot_lattice_smoothing(result: AnisotropicQHAResult) -> Figure:
     """Return a Figure showing the smoothing against the minima it was fitted to.
 
     One column per free lattice DOF, since those are the lengths the surface
@@ -299,30 +302,30 @@ def plot_lattice_smoothing(result: AnisotropicQHAResult) -> Any:
     return fig
 
 
-def plot_volume_temperature(result: AnisotropicQHAResult) -> Any:
-    """Return pyplot of equilibrium volume vs temperature."""
+def plot_volume_temperature(result: AnisotropicQHAResult) -> Figure:
+    """Return a Figure of equilibrium volume vs temperature."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
     _draw_volume_temperature(ax, result)
-    return plt
+    return fig
 
 
-def plot_axial_thermal_expansion(result: AnisotropicQHAResult) -> Any:
-    """Return pyplot of axial thermal expansion coefficients vs temperature."""
+def plot_axial_thermal_expansion(result: AnisotropicQHAResult) -> Figure:
+    """Return a Figure of axial thermal expansion coefficients vs temperature."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
     _draw_axial_thermal_expansion(ax, result)
-    return plt
+    return fig
 
 
 def plot_free_energy_temperature(
     result: AnisotropicQHAResult,
     xlabel: str = "Temperature (K)",
     ylabel: str = "Free energy (eV)",
-) -> Any:
-    """Return pyplot of the minimized free energy vs temperature."""
+) -> Figure:
+    """Return a Figure of the minimized free energy vs temperature."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
@@ -330,7 +333,7 @@ def plot_free_energy_temperature(
     ax.set_xlim(result.temperatures[0], result.temperatures[-1])
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    return plt
+    return fig
 
 
 def _draw_lattice_parameters(ax: Any, result: AnisotropicQHAResult) -> None:
@@ -715,7 +718,7 @@ def plot_component_contours(
     return written
 
 
-def plot_anisotropic_qha(result: AnisotropicQHAResult) -> Any:
+def plot_anisotropic_qha(result: AnisotropicQHAResult) -> Figure:
     """Three-panel QHA summary with a dual-scale lattice-parameter panel.
 
     Lattice parameters, V(T) and axial thermal expansion, but the leftmost
