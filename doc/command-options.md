@@ -8,6 +8,7 @@ phonopy v5.
 
 % REMOVE-AT-V5: remove `--factor` and `--gv-delta-q` from the list, and the
 % sentence on underscores above.
+% REMOVE-AT-V6: remove `--v5` from the list.
 
 Some of command-line options are equivalent to respective setting tags:
 

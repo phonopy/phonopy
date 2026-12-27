@@ -717,6 +717,12 @@ An option given explicitly takes priority over `--v5`. For example,
 `--v5 --no-symmetry-adapted` turns on `EXCLUDE_GAMMA_ACOUSTIC` and
 `SYMMETRIZE_TETRAHEDRA`, and turns off `SYMMETRY_ADAPTED`. See {ref}`V5 <v5_tag>`.
 
+In v5.0, these options will be on by default. `--v5` and `V5` will still be
+accepted there, so that a script with `--v5` runs without changes. They will
+have no effect in v5.0 and a warning will be printed. They will be removed in
+v6.0. After updating to v5.0, delete them from the scripts and the
+configuration files.
+
 `phonopy-vasp-efe` and `phonopy-anisotropic-qha` do not have `--v5`. Add
 `--symmetrize-tetrahedra` to these commands.
 

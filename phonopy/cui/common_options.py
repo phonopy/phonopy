@@ -434,6 +434,8 @@ OPTION_SPECS: dict[str, OptionSpec] = {
         default=None,
         help="Calculated temperature step",
     ),
+    # CHANGE-AT-V5: say in the help that this option has no effect.
+    # REMOVE-AT-V6
     "--v5": _spec(
         "--v5",
         dest="v5",
