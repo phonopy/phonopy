@@ -5,7 +5,7 @@ import numpy as np
 import phonopy
 
 phonon = phonopy.load(unitcell_filename="POSCAR-unitcell", supercell_matrix=[3, 3, 2])
-print("Space group: %s" % phonon.symmetry.get_international_table())
+print("Space group: %s" % phonon.symmetry.international_table)
 
 # Character table
 ct = phonon.run_irreps([1.0 / 3, 1.0 / 3, 0], degeneracy_tolerance=1e-4)

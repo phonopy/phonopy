@@ -7,7 +7,7 @@ import phonopy
 phonon = phonopy.load(
     unitcell_filename="POSCAR-unitcell", supercell_matrix=[2, 2, 1], log_level=1
 )
-print("Space group: %s" % phonon.symmetry.get_international_table())
+print("Space group: %s" % phonon.symmetry.international_table)
 
 # Example to obtain dynamical matrix
 qpts = phonon.run_qpoints([[0, 0, 0]], with_dynamical_matrices=True)

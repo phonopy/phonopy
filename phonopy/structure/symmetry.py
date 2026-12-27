@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import dataclasses
+import warnings
 from collections.abc import Sequence
 from typing import Literal, TypedDict
 
@@ -184,19 +185,57 @@ class Symmetry:
         """Return the Hermann-Mauguin symbol of the crystallographic point group."""
         return self._pointgroup_symbol
 
-    def get_international_table(self) -> str | None:
+    @property
+    def international_table(self) -> str | None:
         """Return the international symbol of the space group.
 
         Returns a string like ``"Fm-3m (225)"`` (Hermann-Mauguin symbol
-        followed by the space-group number), or ``None`` when symmetry
-        analysis has been disabled.
+        followed by the space-group number).  This is ``"P1 (1)"`` when
+        ``is_symmetry=False``, and ``None`` for cells with magnetic moments.
 
         """
         return self._international_table
 
-    def get_Wyckoff_letters(self) -> list[str] | None:
-        """Return Wyckoff letters of the atoms, or ``None`` if not available."""
+    def get_international_table(self) -> str | None:
+        """Return the ``international_table`` property.
+
+        .. deprecated::
+            Use the ``international_table`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "Symmetry.get_international_table() is deprecated and will be removed in "
+            "phonopy v6.0. Use the international_table property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.international_table
+
+    @property
+    def wyckoff_letters(self) -> list[str] | None:
+        """Return Wyckoff letters of the atoms.
+
+        This is ``None`` for cells with magnetic moments.
+
+        """
         return self._wyckoff_letters
+
+    def get_Wyckoff_letters(self) -> list[str] | None:
+        """Return the ``wyckoff_letters`` property.
+
+        .. deprecated::
+            Use the ``wyckoff_letters`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "Symmetry.get_Wyckoff_letters() is deprecated and will be removed in "
+            "phonopy v6.0. Use the wyckoff_letters property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.wyckoff_letters
 
     @property
     def dataset(self) -> SpglibDataset | SpglibMagneticDataset | NosymDataset:
@@ -209,7 +248,8 @@ class Symmetry:
         """
         return self._dataset
 
-    def get_independent_atoms(self) -> NDArray[np.int64]:
+    @property
+    def independent_atoms(self) -> NDArray[np.int64]:
         """Return indices of symmetrically inequivalent atoms.
 
         ``shape=(n_independent,)``, ``dtype='int64'``.
@@ -217,7 +257,24 @@ class Symmetry:
         """
         return self._independent_atoms
 
-    def get_map_atoms(self) -> NDArray[np.int64]:
+    def get_independent_atoms(self) -> NDArray[np.int64]:
+        """Return the ``independent_atoms`` property.
+
+        .. deprecated::
+            Use the ``independent_atoms`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "Symmetry.get_independent_atoms() is deprecated and will be removed in "
+            "phonopy v6.0. Use the independent_atoms property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.independent_atoms
+
+    @property
+    def map_atoms(self) -> NDArray[np.int64]:
         """Return ``equivalent_atoms`` of the spglib dataset.
 
         For each atom, returns the index of the symmetrically
@@ -229,7 +286,24 @@ class Symmetry:
         """
         return self._map_atoms
 
-    def get_map_operations(self) -> NDArray[np.int64]:
+    def get_map_atoms(self) -> NDArray[np.int64]:
+        """Return the ``map_atoms`` property.
+
+        .. deprecated::
+            Use the ``map_atoms`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "Symmetry.get_map_atoms() is deprecated and will be removed in "
+            "phonopy v6.0. Use the map_atoms property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.map_atoms
+
+    @property
+    def map_operations(self) -> NDArray[np.int64]:
         """Return per-atom indices of operations mapping to the representative atom.
 
         Returns
@@ -244,6 +318,22 @@ class Symmetry:
 
         """
         return self._map_operations
+
+    def get_map_operations(self) -> NDArray[np.int64]:
+        """Return the ``map_operations`` property.
+
+        .. deprecated::
+            Use the ``map_operations`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "Symmetry.get_map_operations() is deprecated and will be removed in "
+            "phonopy v6.0. Use the map_operations property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.map_operations
 
     def get_site_symmetry(self, atom_number: int) -> NDArray[np.int64]:
         """Return matrix parts of site-symmetry operations of one atom.
@@ -829,9 +919,7 @@ def _extract_independent_atoms(
         lang=lang,
     )
     p_sym = Symmetry(pcell, is_symmetry=is_symmetry, symprec=symprec, lang=lang)
-    s_indep_atoms = np.array(
-        pcell.p2s_map[p_sym.get_independent_atoms()], dtype="int64"
-    )
+    s_indep_atoms = np.array(pcell.p2s_map[p_sym.independent_atoms], dtype="int64")
     u_indep_atoms = [scell.u2u_map[x] for x in s_indep_atoms]
 
     return s_indep_atoms, u_indep_atoms

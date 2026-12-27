@@ -194,9 +194,9 @@ def _get_symmetry_yaml(cell: PhonopyAtoms, symmetry: Symmetry, phonopy_version=N
     rotations = symmetry.symmetry_operations["rotations"]
     translations = symmetry.symmetry_operations["translations"]
 
-    atom_sets = symmetry.get_map_atoms()
-    independent_atoms = symmetry.get_independent_atoms()
-    wyckoffs = symmetry.get_Wyckoff_letters()
+    atom_sets = symmetry.map_atoms
+    independent_atoms = symmetry.independent_atoms
+    wyckoffs = symmetry.wyckoff_letters
 
     lines = []
 
@@ -204,7 +204,7 @@ def _get_symmetry_yaml(cell: PhonopyAtoms, symmetry: Symmetry, phonopy_version=N
         lines.append("phonopy_version: '%s'" % phonopy_version)
 
     if cell.magnetic_moments is None:
-        spg_symbol, spg_number = symmetry.get_international_table().split()
+        spg_symbol, spg_number = symmetry.international_table.split()
         spg_number = int(spg_number.replace("(", "").replace(")", ""))
         lines.append("space_group_type: '%s'" % spg_symbol)
         lines.append("space_group_number: %d" % spg_number)

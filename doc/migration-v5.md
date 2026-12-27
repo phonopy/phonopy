@@ -8,8 +8,9 @@ and calculations can be updated on v4.x before v5.0 is released. The
 changes are of two kinds:
 
 - Deprecated features. They still work in v4.x and give a warning. Most
-  of them will be removed in v5.0. The `get_*_dict()` methods and the
-  `PhonopyQHA` class will be removed in v6.0.
+  of them will be removed in v5.0. The `get_*_dict()` methods, some
+  methods of `Symmetry` and the `PhonopyQHA` class will be removed in
+  v6.0.
 - Changed defaults. Some options that are off in v4.x will be on in
   v5.0. The section of each option says how to get the v5.0 result now
   and how to keep the v4.x result.
@@ -129,6 +130,19 @@ frequencies = ph.run_qpoints([q]).frequencies[0]
 | `generate_displacements(..., is_trigonal=...)` | none; the parameter was for development |
 | `run_irreps(..., symmetry_adapted=...)` | `is_symmetry_adapted` of `Phonopy(...)` or `phonopy.load(...)` |
 | `set_force_constants_zero_with_radius(cutoff_radius)` | `phonopy.harmonic.force_constants.cutoff_force_constants`, then set the `force_constants` setter |
+
+## Deprecated methods of `Symmetry`
+
+These methods take no arguments, and are replaced by properties that
+give the same values. They will be removed in v6.0.
+
+| Deprecated method | Replacement |
+|-------------------|-------------|
+| `Symmetry.get_international_table()` | `Symmetry.international_table` |
+| `Symmetry.get_Wyckoff_letters()` | `Symmetry.wyckoff_letters` |
+| `Symmetry.get_independent_atoms()` | `Symmetry.independent_atoms` |
+| `Symmetry.get_map_atoms()` | `Symmetry.map_atoms` |
+| `Symmetry.get_map_operations()` | `Symmetry.map_operations` |
 
 ## Deprecated class: `PhonopyQHA` to `run_qha`
 

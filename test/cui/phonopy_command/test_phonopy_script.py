@@ -1114,7 +1114,7 @@ def test_pdos_symmetrize_tetrahedra(
         num_qpoints = yaml.safe_load(f)["nqpoint"]
     assert (num_qpoints < 5**3) is symmetrize_tetrahedra
     pdos = np.loadtxt("projected_dos.dat")[:, 1:].T
-    map_atoms = ph_zr3n4.primitive_symmetry.get_map_atoms()
+    map_atoms = ph_zr3n4.primitive_symmetry.map_atoms
     difference = np.abs(pdos - pdos[map_atoms]).max() / pdos.max()
     if symmetrize_tetrahedra:
         assert difference < 1e-6

@@ -389,8 +389,8 @@ def test_symmetry_GeSn_50_50_co_located():
     assert len(symmetry.symmetry_operations["rotations"]) == 48
     # Ge@A is equivalent to Ge@B; likewise for Sn. One independent atom
     # per species.
-    np.testing.assert_array_equal(symmetry.get_map_atoms(), [0, 1, 0, 1])
-    np.testing.assert_array_equal(symmetry.get_independent_atoms(), [0, 1])
+    np.testing.assert_array_equal(symmetry.map_atoms, [0, 1, 0, 1])
+    np.testing.assert_array_equal(symmetry.independent_atoms, [0, 1])
 
 
 def test_symmetry_permutations_do_not_mix_species():

@@ -18,20 +18,20 @@ from phonopy.structure.symmetry import (
 )
 
 
-def test_get_map_operations(nacl_unitcell_order1: PhonopyAtoms):
-    """Test get_map_operations()."""
+def test_map_operations(nacl_unitcell_order1: PhonopyAtoms):
+    """Test map_operations property."""
     symprec = 1e-5
     cell = nacl_unitcell_order1
     scell = get_supercell(cell, np.diag([2, 2, 2]), symprec=symprec)
     symmetry = Symmetry(scell, symprec=symprec)
-    map_ops = symmetry.get_map_operations().copy()
+    map_ops = symmetry.map_operations.copy()
     # start = time.time()
     # symmetry._set_map_operations()
     # end = time.time()
     # print(end - start)
-    # map_ops_old = symmetry.get_map_operations().copy()
+    # map_ops_old = symmetry.map_operations.copy()
     # assert (map_ops == map_ops_old).all()
-    map_atoms = symmetry.get_map_atoms()
+    map_atoms = symmetry.map_atoms
     positions = scell.scaled_positions
     rotations = symmetry.symmetry_operations["rotations"]
     translations = symmetry.symmetry_operations["translations"]
@@ -42,23 +42,62 @@ def test_get_map_operations(nacl_unitcell_order1: PhonopyAtoms):
         assert (diff < symprec).all()
 
 
+def test_symmetry_properties(ph_nacl: Phonopy, convcell_cr: PhonopyAtoms):
+    """Test properties of Symmetry with, without and with magnetic symmetry."""
+    symmetry = Symmetry(ph_nacl.unitcell)
+    assert symmetry.international_table == "Fm-3m (225)"
+    assert symmetry.wyckoff_letters == ["a"] * 4 + ["b"] * 4
+    np.testing.assert_array_equal(symmetry.map_atoms, [0] * 4 + [4] * 4)
+    np.testing.assert_array_equal(symmetry.independent_atoms, [0, 4])
+    assert symmetry.map_operations.shape == (8,)
+
+    symmetry_nosym = Symmetry(ph_nacl.unitcell, is_symmetry=False)
+    assert symmetry_nosym.international_table == "P1 (1)"
+    assert symmetry_nosym.wyckoff_letters == ["a"] * 8
+    np.testing.assert_array_equal(symmetry_nosym.independent_atoms, np.arange(8))
+
+    convcell_cr.magnetic_moments = [1, -1]
+    symmetry_magnetic = Symmetry(convcell_cr)
+    assert symmetry_magnetic.international_table is None
+    assert symmetry_magnetic.wyckoff_letters is None
+
+
+# REMOVE-AT-V6
+@pytest.mark.parametrize(
+    "method, property_name",
+    [
+        ("get_international_table", "international_table"),
+        ("get_Wyckoff_letters", "wyckoff_letters"),
+        ("get_independent_atoms", "independent_atoms"),
+        ("get_map_atoms", "map_atoms"),
+        ("get_map_operations", "map_operations"),
+    ],
+)
+def test_deprecated_symmetry_getters(ph_nacl: Phonopy, method: str, property_name: str):
+    """Test that deprecated methods warn and return values of the properties."""
+    symmetry = ph_nacl.symmetry
+    with pytest.warns(DeprecationWarning, match=f"Use the {property_name} property"):
+        value = getattr(symmetry, method)()
+    np.testing.assert_array_equal(value, getattr(symmetry, property_name))
+
+
 def test_collinear_magnetic_symmetry(convcell_cr: PhonopyAtoms):
     """Test symmetry search with collinear magnetic moments."""
     symprec = 1e-5
     symmetry_nonspin = Symmetry(convcell_cr, symprec=symprec)
-    atom_map_nonspin = symmetry_nonspin.get_map_atoms()
+    atom_map_nonspin = symmetry_nonspin.map_atoms
     len_sym_nonspin = len(symmetry_nonspin.symmetry_operations["rotations"])
 
     cell_withspin = convcell_cr.copy()
     cell_withspin.magnetic_moments = [1, -1]
     symmetry_withspin = Symmetry(cell_withspin, symprec=symprec)
-    atom_map_withspin = symmetry_withspin.get_map_atoms()
+    atom_map_withspin = symmetry_withspin.map_atoms
     len_sym_withspin = len(symmetry_withspin.symmetry_operations["rotations"])
 
     cell_brokenspin = convcell_cr.copy()
     cell_brokenspin.magnetic_moments = [1, -2]
     symmetry_brokenspin = Symmetry(cell_brokenspin, symprec=symprec)
-    atom_map_brokenspin = symmetry_brokenspin.get_map_atoms()
+    atom_map_brokenspin = symmetry_brokenspin.map_atoms
     len_sym_brokenspin = len(symmetry_brokenspin.symmetry_operations["rotations"])
 
     assert (atom_map_nonspin == atom_map_withspin).all()
@@ -72,7 +111,7 @@ def test_non_collinear_magnetic_symmetry(convcell_cr: PhonopyAtoms, is_flat: boo
     """Test symmetry search with non-collinear magnetic moments."""
     symprec = 1e-5
     symmetry_nonspin = Symmetry(convcell_cr, symprec=symprec)
-    atom_map_nonspin = symmetry_nonspin.get_map_atoms()
+    atom_map_nonspin = symmetry_nonspin.map_atoms
     len_sym_nonspin = len(symmetry_nonspin.symmetry_operations["rotations"])
 
     cell_withspin = convcell_cr.copy()
@@ -81,7 +120,7 @@ def test_non_collinear_magnetic_symmetry(convcell_cr: PhonopyAtoms, is_flat: boo
     else:
         cell_withspin.magnetic_moments = [[0, 0, 1], [0, 0, -1]]
     symmetry_withspin = Symmetry(cell_withspin, symprec=symprec)
-    atom_map_withspin = symmetry_withspin.get_map_atoms()
+    atom_map_withspin = symmetry_withspin.map_atoms
     len_sym_withspin = len(symmetry_withspin.symmetry_operations["rotations"])
 
     cell_brokenspin = convcell_cr.copy()
@@ -90,7 +129,7 @@ def test_non_collinear_magnetic_symmetry(convcell_cr: PhonopyAtoms, is_flat: boo
     else:
         cell_brokenspin.magnetic_moments = [[1, 1, 1], [-2, -2, -2]]
     symmetry_brokenspin = Symmetry(cell_brokenspin, symprec=symprec)
-    atom_map_brokenspin = symmetry_brokenspin.get_map_atoms()
+    atom_map_brokenspin = symmetry_brokenspin.map_atoms
     len_sym_brokenspin = len(symmetry_brokenspin.symmetry_operations["rotations"])
 
     assert (atom_map_nonspin == atom_map_withspin).all()
@@ -412,14 +451,14 @@ def test_symbol_suffix_does_not_affect_symmetry_by_default():
     """Suffixed symbols are calculator labels; symmetry sees atomic numbers."""
     symmetry = Symmetry(_get_cu1_cu2_fcc_cell())
     assert symmetry.dataset.number == 225  # Fm-3m, all Cu equivalent
-    np.testing.assert_array_equal(symmetry.get_map_atoms(), [0, 0, 0, 0])
+    np.testing.assert_array_equal(symmetry.map_atoms, [0, 0, 0, 0])
 
 
 def test_distinguish_symbol_index_lowers_symmetry():
     """With distinguish_symbol_index=True, Cu1/Cu2 are distinct species."""
     symmetry = Symmetry(_get_cu1_cu2_fcc_cell(), distinguish_symbol_index=True)
     assert symmetry.dataset.number == 123  # P4/mmm (CuAu-I like ordering)
-    np.testing.assert_array_equal(symmetry.get_map_atoms(), [0, 0, 2, 2])
+    np.testing.assert_array_equal(symmetry.map_atoms, [0, 0, 2, 2])
 
 
 def _get_nac_params_in_unitcell(ph: Phonopy):

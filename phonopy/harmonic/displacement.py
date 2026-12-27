@@ -151,7 +151,7 @@ def get_least_displacements(
     if log_level > 2:
         print("Site point symmetry:")
 
-    for atom_num in symmetry.get_independent_atoms():
+    for atom_num in symmetry.independent_atoms:
         site_symmetry = symmetry.get_site_symmetry(atom_num)
 
         if log_level > 2:

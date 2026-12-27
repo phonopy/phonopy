@@ -170,7 +170,7 @@ def write_supercells_with_displacements(
         )
         print(
             "Number of non-equivalent atoms in %s: %d"
-            % (filename, len(symmetry.get_independent_atoms()))
+            % (filename, len(symmetry.independent_atoms))
         )
         write_wein2k(filename, cell, npts_super, r0s_super, rmts_super)
 
@@ -342,15 +342,15 @@ def _distribute_forces(
     positions = supercell.positions + disp
     cell = PhonopyAtoms(cell=lattice, positions=positions, symbols=symbols)
     symmetry = Symmetry(cell, symprec)
-    independent_atoms = symmetry.get_independent_atoms()
+    independent_atoms = symmetry.independent_atoms
 
     # Rotation matrices in Cartesian
     rotations = []
     for r in symmetry.symmetry_operations["rotations"]:
         rotations.append(similarity_transformation(lattice.T, r))
 
-    map_operations = symmetry.get_map_operations()
-    map_atoms = symmetry.get_map_atoms()
+    map_operations = symmetry.map_operations
+    map_atoms = symmetry.map_atoms
 
     atoms_in_dot_scf = _get_independent_atoms_in_dot_scf(filename)
 
