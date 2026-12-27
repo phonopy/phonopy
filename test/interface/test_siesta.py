@@ -121,6 +121,17 @@ def test_read_siesta_lattice_constant_after_number(tmp_path):
     np.testing.assert_allclose(cell.cell, expected, atol=1e-10)
 
 
+def test_read_siesta_tags_not_shared_between_files(tmp_path):
+    """Values of a file are not used for another file that lacks the tags."""
+    fdf = _NACL_FDF.replace("LatticeConstant 1.0 Bohr", "LatticeConstant 2.0 Bohr")
+    cell = read_siesta(_write_tmp(fdf, tmp_path, "with_tag.fdf"))
+    np.testing.assert_allclose(cell.cell, np.diag([11.28] * 3), atol=1e-10)
+
+    fdf = _NACL_FDF.replace("LatticeConstant 1.0 Bohr", "")
+    cell = read_siesta(_write_tmp(fdf, tmp_path, "without_tag.fdf"))
+    np.testing.assert_allclose(cell.cell, np.diag([5.64] * 3), atol=1e-10)
+
+
 def test_read_siesta_positions_fractional(tmp_path):
     """read_siesta with Fractional format sets correct scaled positions."""
     fpath = _write_tmp(_NACL_FDF, tmp_path, "NaCl.fdf")

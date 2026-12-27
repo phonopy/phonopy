@@ -141,18 +141,19 @@ class SiestaIn:
     """Class to create SIESTA input file."""
 
     _num_regex: str = r"([+-]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)"
-    _tags: dict[str, Any] = {
-        "latticeconstant": 1.0,
-        "latticeconstantunit": None,
-        "chemicalspecieslabel": None,
-        "atomiccoordinatesformat": None,
-        "atomicnumbers": None,
-        "atomicspecies": None,
-        "atomiccoordinates": None,
-    }
 
     def __init__(self, lines: str) -> None:
         """Init method."""
+        self._tags: dict[str, Any] = {
+            "latticeconstant": 1.0,
+            "latticeconstantunit": None,
+            "chemicalspecieslabel": None,
+            "atomiccoordinatesformat": None,
+            "atomicnumbers": None,
+            "atomicspecies": None,
+            "atomiccoordinates": None,
+            "latticevectors": None,
+        }
         self._collect(lines)
 
     def _collect(self, lines: str) -> None:
