@@ -1,28 +1,24 @@
 #!/usr/bin/env python
-"""Calculate SSCHA free energies from saved phonopy_sscha_fc_*.yaml.xz files.
+"""Calculate SSCHA free energies of force constants in phonopy.yaml-like files.
 
-The saved files contain force constants only, so the anharmonic part of the
-free energy is re-evaluated here by sampling displacements from the canonical
-ensemble of the given force constants and evaluating supercell energies by the
+The files contain force constants only, so the anharmonic part of the free
+energy is evaluated here by sampling displacements from the canonical ensemble
+of the given force constants and evaluating supercell energies by the
 polynomial MLPs in polymlp.yaml. The displacements are sampled from the force
 constants in the file itself, so the value obtained is the SSCHA free energy of
 those force constants.
 
-``phonopy --sscha`` records the free energy of every iteration in
-sscha_free_energies.yaml, and the value of an iteration belongs to the force
-constants that iteration sampled, that is, the ones the previous iteration
-wrote. Running this script on phonopy_sscha_fc_{n-1}.yaml.xz therefore
-reproduces the value recorded for iteration n, to within the statistical
-uncertainty, the two being computed from different random samples. The force
-constants of the last iteration are the one set with no recorded value, and
-obtaining their free energy is what this script is for.
+``phonopy-mlpsscha`` records the free energy of every iteration in
+mlpsscha.hdf5, and the value of an iteration belongs to the force constants
+that iteration sampled. This script is for other force constants, such as those
+averaged over the iterations.
 
 The sampling mesh has to match the one of the run being compared with, since
 the harmonic part of the free energy is sampled on it.
 
 Usage:
 
-    % python sscha_free_energy.py phonopy_sscha_fc_{1..10}.yaml.xz -t 300
+    % python sscha_free_energy.py phonopy_sscha_fc.yaml.xz -t 300
 
 """
 
@@ -71,7 +67,9 @@ def calculate_free_energy(
 def main() -> None:
     """Calculate SSCHA free energies of the files given in the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("filenames", nargs="+", help="phonopy_sscha_fc_*.yaml.xz")
+    parser.add_argument(
+        "filenames", nargs="+", help="phonopy.yaml-like files with force constants"
+    )
     parser.add_argument(
         "--mlp", default="polymlp.yaml", help="MLP file (default: polymlp.yaml)"
     )

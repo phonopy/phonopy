@@ -161,6 +161,7 @@ OPTION_SPECS: dict[str, OptionSpec] = {
             "frequencies do not change the results."
         ),
     ),
+    # REMOVE-AT-V5: phono3py also has this option. Tell phono3py before removing it.
     "--factor": _spec(
         "--factor",
         dest="frequency_conversion_factor",

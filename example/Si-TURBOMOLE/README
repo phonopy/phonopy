@@ -29,9 +29,5 @@ PRIMITIVE_AXES is defined in band.conf to create the phonon dispersions for the 
 4) Calculate phonon dispersion data into band.yaml and create band.pdf in THz units:
    phonopy -p -s --config band.conf
 
-   Plot the phonon dispersion in cm^{-1} units:
-   (factor = TurbomoleToTHz * THzToCm = 154.10794 * 33.356410)
-   phonopy -p -s --factor=5140.48763 --config band.conf
-
-   Create a formatted plot (here band.yaml is in cm^{-1) units):
-   phonopy-bandplot --fmin=0 --line --ylabel="Frequency (cm\$^{-1}\$)" --band-labels "`grep BAND_LABELS band.conf | cut -d= -f2-`" -o dispersion.pdf
+   Create a formatted plot in cm^{-1} units (factor = THzToCm = 33.356410):
+   phonopy-bandplot --factor=33.356410 --fmin=0 --ylabel="Frequency (cm\$^{-1}\$)" -o dispersion.pdf

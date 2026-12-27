@@ -299,6 +299,31 @@ option will be removed in v5.0. Use the `SYMMETRY_ADAPTED` tag or the
 symmetry in the other phonon calculations too, see
 {ref}`SYMMETRY_ADAPTED <symmetry_adapted_tag>`.
 
+The `FREQUENCY_CONVERSION_FACTOR` tag and the `--factor` option of the
+`phonopy` command will be removed in v5.0. The default factor of each
+calculator gives frequencies in THz, and thermal properties are wrong in
+other units. To plot a band structure in another unit, use the `--factor`
+option of `phonopy-bandplot`, which stays. For example, the factor from
+THz to cm{math}`^{-1}` is 33.35641:
+
+```bash
+% phonopy-bandplot --factor=33.35641 band.yaml
+```
+
+In Python, set `Phonopy.unit_conversion_factor`.
+
+The `SSCHA_ITERATIONS` tag and the `--sscha` option will be removed in
+v5.0. Use the `phonopy-mlpsscha` command instead. It reads the potential
+from `polymlp.yaml`, which `phonopy --pypolymlp` writes, and writes the
+results to `mlpsscha.hdf5`:
+
+```bash
+% phonopy phonopy_params.yaml --pypolymlp
+% phonopy-mlpsscha phonopy_params.yaml -t 300 --snapshots 1000 --iterations 10
+```
+
+For how to read `mlpsscha.hdf5`, see {ref}`polymlp-sscha`.
+
 In v4.x, the `phonopy` command prints a warning for each of these names.
 
 ## Deprecated command: `phonopy-load`

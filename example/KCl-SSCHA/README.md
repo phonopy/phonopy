@@ -28,58 +28,78 @@ this file, run:
 ```
 
 This command generates the `polymlp.yaml` file, which contains the developed
-MLPs. This file under current directory is read when running phonopy with the
-`--pypolymlp` option. To perform the SSCHA calculation, execute:
+MLPs. The `phonopy-mlpsscha` command reads this file in the current directory.
+To perform the SSCHA calculation at 300 K, execute:
 
 ```
-% phonopy phonopy_mlpsscha_params_KCl-120.yaml.xz --pypolymlp --sscha 10 --rd-temperature 300 --rd 1000
+% phonopy-mlpsscha phonopy_mlpsscha_params_KCl-120.yaml.xz -t 300 --snapshots 1000 --iterations 10 --all-force-constants -v
 ```
 
-The calculated SSCHA force constants are stored in
-`phonopy_sscha_fc_10.yaml.xz`, where `10` indicates the final iteration number.
-The free energies of the iterations are collected in `sscha_free_energies.yaml`.
+The free energies and the force constants of the iterations are stored in
+`mlpsscha.hdf5`. With the `-v` option, the free energies are listed at the end:
+
+```
+  iter       F [meV]   error [meV]   (F - mean)/error
+     1*      13.5704        0.2825             +395.9
+     2      -98.4754        0.0889               -2.2
+     3      -98.2497        0.0711               +0.4
+...
+```
+
+The iterations marked by `*` are left out of the mean as the transient. When
+another iteration is far from the mean compared with its error, more iterations
+have to be left out.
+
+The following Python script averages the free energies and the force constants
+over the iterations after the first one, and stores the averaged force constants
+in `phonopy_sscha_fc.yaml.xz`:
+
+```python
+import phonopy
+from phonopy.sscha.trace import read_sscha_trace_hdf5
+
+transient = 1  # number of iterations left out of the average
+
+run = read_sscha_trace_hdf5("mlpsscha.hdf5")
+average = run.averaged(transient)
+print(f"{average.free_energy * 1e3:.4f} +/- {average.error * 1e3:.4f} meV")
+
+ph = phonopy.load("phonopy_mlpsscha_params_KCl-120.yaml.xz", produce_fc=False)
+ph.force_constants = run.averaged_force_constants(transient)
+ph.save(
+    "phonopy_sscha_fc.yaml",
+    settings={"force_sets": False, "displacements": False, "force_constants": True},
+    compression=True,
+)
+```
+
 These SSCHA force constants can be compared with
-`phonopy_sscha_fc_JPCM2022.yaml.xz`, which is explained in the next section. The
+`phonopy_sscha_fc_JPCM2022.yaml.xz`, which is explained in the last section. The
 phonon band structures corresponding to these force constants can be plotted and
-compared using the following command:
+compared using the following commands:
 
 ```
 % phonopy phonopy_sscha_fc_JPCM2022.yaml.xz --band auto
 % mv band.yaml band-JPCM2022.yaml
-% phonopy phonopy_sscha_fc_10.yaml.xz --band auto
+% phonopy phonopy_sscha_fc.yaml.xz --band auto
 % phonopy-bandplot band.yaml band-JPCM2022.yaml
 ```
 
+The calculation is explained in more detail in the phonopy documentation, on the
+page "Temperature dependent force constants using pypolymlp and symfc".
+
 ## SSCHA free energy of saved force constants
 
-`sscha_free_energies.yaml` reports the free energy of each iteration, and that value
-belongs to the force constants the iteration sampled, i.e. the ones written by
-the previous iteration. The force constants of the last iteration therefore have
-no reported value. `sscha_free_energy.py` evaluates it, by sampling
-displacements from the force constants in a given file and evaluating the
-supercell energies with the MLPs, so `polymlp.yaml` has to be present:
+The free energy of an iteration in `mlpsscha.hdf5` belongs to the force
+constants that the iteration sampled. The averaged force constants are not those
+of any iteration, so their free energy is not in the file. `sscha_free_energy.py`
+calculates it. It samples displacements from the force constants in a given file
+and evaluates the supercell energies with the MLPs, so `polymlp.yaml` has to be
+present:
 
 ```
-% python sscha_free_energy.py phonopy_sscha_fc_10.yaml.xz -t 300 --rd 1000
+% python sscha_free_energy.py phonopy_sscha_fc.yaml.xz -t 300 --rd 1000
 ```
-
-Applied to `phonopy_sscha_fc_9.yaml.xz`, the same command reproduces the value
-reported for iteration 10, to within the statistical uncertainty of the two
-samples.
-
-`sscha_average.py` averages the free energies of the iterations recorded in
-`sscha_free_energies.yaml` and reports the two estimates of the error of that
-average, whose agreement is the condition for averaging to be legitimate:
-
-```
-% python sscha_average.py sscha_free_energies.yaml
-# free energies in meV per primitive cell
-    T(K)    K         mean   reported    scatter   ratio  file
-   300.0   10     -98.3180     0.0233     0.0257    1.10  sscha_free_energies.yaml
-```
-
-`--skip` drops leading iterations, which is how a transient is excluded from
-the average.
 
 ## Comparison with the reported result
 

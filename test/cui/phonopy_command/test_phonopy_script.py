@@ -440,6 +440,7 @@ def test_phonopy_load(load_phonopy_yaml: bool):
 @pytest.mark.parametrize("load_phonopy_yaml", [False, True])
 def test_unit_conversion_factor(load_phonopy_yaml: bool):
     """Test unit_conversion_factor using phonopy/phonopy-load command."""
+    # REMOVE-AT-V5
     with tempfile.TemporaryDirectory() as temp_dir:
         original_cwd = pathlib.Path.cwd()
         os.chdir(temp_dir)
@@ -2075,6 +2076,16 @@ def test_phonopy_run_mode_accepts_pypolymlp_displacements(
             (),
         ),
         ("MP = 2 2 2\n", "WARNING: MP (--mp) is deprecated", ("mesh.yaml",)),
+        (
+            "FREQUENCY_CONVERSION_FACTOR = 100\n",
+            "WARNING: FREQUENCY_CONVERSION_FACTOR (--factor) is deprecated",
+            (),
+        ),
+        (
+            "SSCHA_ITERATIONS = 5\n",
+            "WARNING: SSCHA_ITERATIONS (--sscha) is deprecated",
+            (),
+        ),
     ],
 )
 def test_deprecated_settings_warning(
@@ -2133,6 +2144,16 @@ def test_deprecated_settings_warning(
         (
             ["--cutoff-radius", "5"],
             "WARNING: CUTOFF_RADIUS (--cutoff-radius) is deprecated",
+            (),
+        ),
+        (
+            ["--factor", "100"],
+            "WARNING: FREQUENCY_CONVERSION_FACTOR (--factor) is deprecated",
+            (),
+        ),
+        (
+            ["--sscha", "5"],
+            "WARNING: SSCHA_ITERATIONS (--sscha) is deprecated",
             (),
         ),
     ],

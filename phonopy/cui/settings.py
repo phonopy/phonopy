@@ -93,7 +93,7 @@ class Settings:
         self.fc_decimals: int | None = None
         self.fc_symmetry: bool = load_phonopy_yaml
         self.frequency_pitch: float | None = None
-        self.frequency_conversion_factor: float | None = None
+        self.frequency_conversion_factor: float | None = None  # REMOVE-AT-V5
         self.frequency_scale_factor: float | None = None
         self.group_velocity_delta_q: float | None = None
         self.hdf5_compression: Literal["gzip", "lzf"] | int | None = "gzip"
@@ -337,6 +337,8 @@ class ConfParser(Generic[TSettings]):
             if args.fpitch is not None:
                 self._confs["fpitch"] = args.fpitch
 
+        # REMOVE-AT-V5: the warning is printed by phonopy_script.
+        # phono3py also reads this setting: tell phono3py before removing it.
         if "frequency_conversion_factor" in arg_list:
             freq_factor = args.frequency_conversion_factor
             if freq_factor is not None:
@@ -742,6 +744,7 @@ class ConfParser(Generic[TSettings]):
                     "frequency_scale_factor", float(confs["frequency_scale_factor"])
                 )
 
+            # REMOVE-AT-V5
             if conf_key == "frequency_conversion_factor":
                 val = self._read_positive_float(
                     "frequency_conversion_factor", "--factor"
@@ -1080,6 +1083,7 @@ class ConfParser(Generic[TSettings]):
         if "fc_symmetry" in params:
             settings.fc_symmetry = params["fc_symmetry"]
 
+        # REMOVE-AT-V5
         # Frequency unit conversion factor
         if "frequency_conversion_factor" in params:
             settings.frequency_conversion_factor = params["frequency_conversion_factor"]
@@ -1296,7 +1300,7 @@ class PhonopySettings(Settings):
         self.readfc_format: str = "text"
         self.run_mode: str | None = None
         self.show_irreps: bool = False
-        self.sscha_iterations: int | None = None
+        self.sscha_iterations: int | None = None  # REMOVE-AT-V5
         self.store_dense_svecs: bool = True
         self.symmetrize_tetrahedra: bool = False  # CHANGE-AT-V5: default True
         self.thermal_atom_pairs: list[list[int]] | None = None
@@ -1574,6 +1578,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
                     # Dummy 'dim' setting not to exit by no-dim check.
                     self._confs["dim"] = "1 1 1"
 
+        # REMOVE-AT-V5: the warning is printed by phonopy_script.
         if "sscha_iterations" in arg_list:
             if args.sscha_iterations is not None:
                 self._confs["sscha_iterations"] = args.sscha_iterations
@@ -1906,6 +1911,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
                 elif confs["store_dense_svecs"].lower() == ".false.":
                     self._set_parameter("store_dense_svecs", False)
 
+            # REMOVE-AT-V5
             # SSCHA
             if conf_key == "sscha_iterations":
                 val = int(confs["sscha_iterations"])
@@ -2234,6 +2240,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
         if "mesh_numbers" in params and "band_paths" in params:
             settings.run_mode = "band_mesh"
 
+        # REMOVE-AT-V5
         # SSCHA
         if "sscha_iterations" in params:
             settings.sscha_iterations = params["sscha_iterations"]

@@ -226,7 +226,11 @@ See {ref}`cell_filename_option`.
 (frequency_conversion_factor_tag)=
 ### `FREQUENCY_CONVERSION_FACTOR`
 
-**This tag was deprecated at v2.44.**
+% REMOVE-AT-V5: delete this section.
+
+**This tag was deprecated at v2.44, and will be removed in v5.0.** To plot a
+band structure in another unit than THz, use the `--factor` option of
+`phonopy-bandplot`.
 
 ```{note}
 For unsupported force calculators, displacement-force dataset with displacements
@@ -1114,7 +1118,7 @@ cell.
 The physical unit of dynamical matrix is
 `[unit of force] / ([unit of displacement] * [unit of mass])`, i.e., square of
 the unit of phonon frequency before multiplying the unit conversion factor (see
-{ref}`frequency_conversion_factor_tag`).
+{ref}`physical_unit_conversion`).
 
 ```{math}
 D = \begin{pmatrix} D_{11} & D_{12} & D_{13} & \\ D_{21} & D_{22} & D_{23} &

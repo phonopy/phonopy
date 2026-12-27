@@ -33,5 +33,10 @@ python get_born_cp2k.py -i DISP-0000/polar.out -m force.out
 Plot bandstrucutre
 
 ```bash
-% phonopy --band=auto -s -p --factor=3739.4256801
+% phonopy --band=auto -s -p
+```
+Plot it in cm^-1. The factor converts THz to cm^-1.
+
+```bash
+% phonopy-bandplot --factor=33.356410 --ylabel="Frequency (cm\$^{-1}\$)" -o band-cm.pdf
 ```
