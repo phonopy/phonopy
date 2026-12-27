@@ -531,6 +531,35 @@ From Python, pass `symmetrize_tetrahedra=True` to
 or to `run_qha`. To keep the v4.x result after v5.0, use
 `--no-symmetrize-tetrahedra` or `symmetrize_tetrahedra=False`.
 
+## Changed default: averaged tetrahedra for the total phonon DOS
+
+The total phonon DOS is calculated by the linear tetrahedron method from
+the irreducible _q_-points. As in the electronic free energy above, the
+tetrahedra are cut along one diagonal, and the result depends on which
+diagonal was cut.
+
+The option `symmetrize_tetrahedra` averages the tetrahedron weights over
+the point group. With the option on, the total DOS from the irreducible
+_q_-points is the same as that from all _q_-points. It is described under
+{ref}`SYMMETRIZE_TETRAHEDRA <symmetrize_tetrahedra_tag>`. It is off by
+default in v4.x and will be on by default in v5.0.
+
+The size of the change depends on the crystal and the sampling mesh. The
+Debye frequency obtained from the total DOS can also change. The projected
+DOS and the DOS by the smearing method do not change.
+
+To get the v5.0 result now, add `--symmetrize-tetrahedra` to the command,
+or `SYMMETRIZE_TETRAHEDRA = .TRUE.` to the configuration file:
+
+```bash
+% phonopy --mesh 31 31 31 --dos --symmetrize-tetrahedra
+```
+
+From Python, pass `symmetrize_tetrahedra=True` to
+`Phonopy.run_total_dos`. To keep the v4.x result after v5.0, use
+`--no-symmetrize-tetrahedra`, `SYMMETRIZE_TETRAHEDRA = .FALSE.` or
+`symmetrize_tetrahedra=False`.
+
 ## Changed default: degenerate bands found by symmetry
 
 Bands that are degenerate by symmetry should have the same frequency,
@@ -584,15 +613,15 @@ From Python, pass `is_symmetry_adapted=True` to `Phonopy` or to
 
 To get the v5.0 result of the `phonopy` command now, add `--v5` to the
 command, or `V5 = .TRUE.` to the configuration file. They turn on
-`EXCLUDE_GAMMA_ACOUSTIC` and `SYMMETRY_ADAPTED`:
+`EXCLUDE_GAMMA_ACOUSTIC`, `SYMMETRIZE_TETRAHEDRA` and `SYMMETRY_ADAPTED`:
 
 ```bash
 % phonopy --mesh 31 31 31 -t --v5
 ```
 
 An option given explicitly takes priority over `--v5`. For example,
-`--v5 --no-symmetry-adapted` turns on `EXCLUDE_GAMMA_ACOUSTIC` and turns
-off `SYMMETRY_ADAPTED`. See {ref}`V5 <v5_tag>`.
+`--v5 --no-symmetry-adapted` turns on `EXCLUDE_GAMMA_ACOUSTIC` and
+`SYMMETRIZE_TETRAHEDRA`, and turns off `SYMMETRY_ADAPTED`. See {ref}`V5 <v5_tag>`.
 
 `phonopy-vasp-efe` and `phonopy-anisotropic-qha` do not have `--v5`. Add
 `--symmetrize-tetrahedra` to these commands.
@@ -603,7 +632,7 @@ From Python, pass each parameter:
 - `exclude_gamma_acoustic=True` to the methods of `Phonopy` that calculate
   the thermal properties, the thermal displacements and the random
   displacements, and to `run_qha`.
-- `symmetrize_tetrahedra=True` to `run_qha` and
+- `symmetrize_tetrahedra=True` to `Phonopy.run_total_dos`, `run_qha` and
   `phonopy.electron.tetrahedron.compute_thermal_properties_by_tetrahedron`.
 
 ## Finding deprecated calls in existing code

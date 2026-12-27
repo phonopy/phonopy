@@ -2183,6 +2183,7 @@ class Phonopy:
         freq_pitch: float | None = None,
         use_tetrahedron_method: bool = True,
         smearing_function: Literal["Normal", "Cauchy"] = "Normal",
+        symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     ) -> TotalDos:
         """Run total DOS calculation.
 
@@ -2202,6 +2203,12 @@ class Phonopy:
             Distribution used by the smearing method. "Normal" is a normal
             distribution and "Cauchy" is a Cauchy (Lorentzian) distribution.
             Default is "Normal".
+        symmetrize_tetrahedra : bool, optional
+            Average the weights of the tetrahedron method over the point
+            group. The sum over the irreducible q-points then gives the same
+            DOS as the sum over all q-points. This has no effect on the
+            smearing method, and is not available with ``lang="C"``. Default
+            is False, and it will be True in v5.0.
 
         Returns
         -------
@@ -2223,6 +2230,7 @@ class Phonopy:
             use_tetrahedron_method=use_tetrahedron_method,
             smearing_function=smearing_function,
             lang=self._lang,
+            symmetrize_tetrahedra=symmetrize_tetrahedra,
         )
         total_dos.set_draw_area(freq_min, freq_max, freq_pitch)
         total_dos.run()

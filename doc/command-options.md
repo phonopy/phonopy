@@ -80,6 +80,9 @@ Some of command-line options are equivalent to respective setting tags:
 - `--show-irreps` (`SHOW_IRREPS`) [{ref}`show_irreps_tag`]
 - `--sigma` (`SIGMA`) [{ref}`sigma_tag`]
 - `--symfc` (`FC_CALCULATOR = SYMFC`) [{ref}`fc_calculator_symfc_tag`]
+- `--symmetrize-tetrahedra` (`SYMMETRIZE_TETRAHEDRA = .TRUE.`),
+  `--no-symmetrize-tetrahedra` (`SYMMETRIZE_TETRAHEDRA = .FALSE.`)
+  [{ref}`symmetrize_tetrahedra_tag`]
 - `--symmetry-adapted` (`SYMMETRY_ADAPTED = .TRUE.`),
   `--no-symmetry-adapted` (`SYMMETRY_ADAPTED = .FALSE.`)
   [{ref}`symmetry_adapted_tag`]

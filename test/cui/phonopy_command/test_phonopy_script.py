@@ -17,6 +17,7 @@ import pytest
 import yaml
 
 import phonopy
+from phonopy import Phonopy
 from phonopy.cui.phonopy_argparse import (
     PhonopyMockArgs,
     get_collect_parser,
@@ -1017,6 +1018,45 @@ def test_total_dos():
 
         finally:
             os.chdir(original_cwd)
+
+
+@pytest.mark.parametrize("symmetrize_tetrahedra", [True, False])
+def test_total_dos_symmetrize_tetrahedra(
+    symmetrize_tetrahedra: bool,
+    ph_srtio3: Phonopy,
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """SYMMETRIZE_TETRAHEDRA is passed to the calculation of the total DOS."""
+    monkeypatch.chdir(tmp_path)
+    conf_file = tmp_path / "dos.conf"
+    conf_file.write_text(
+        "DOS = .TRUE.\nMESH = 7 7 7\nDOS_RANGE = 0 25 0.2\nWRITE_MESH = .FALSE.\n"
+        f"SYMMETRIZE_TETRAHEDRA = .{symmetrize_tetrahedra}.\n"
+    )
+    argparse_control = _get_phonopy_args(
+        filename=cwd / ".." / ".." / "phonopy_SrTiO3.yaml.xz",
+        conf_filename=conf_file,
+        load_phonopy_yaml=True,
+    )
+    with pytest.raises(SystemExit) as excinfo:
+        main(**argparse_control)
+    assert excinfo.value.code == 0
+
+    ph_srtio3.run_mesh([7, 7, 7])
+    dos_ref = {
+        symmetrize: ph_srtio3.run_total_dos(
+            freq_min=0,
+            freq_max=25,
+            freq_pitch=0.2,
+            symmetrize_tetrahedra=symmetrize,
+        ).dos
+        for symmetrize in (True, False)
+    }
+    tolerance = dos_ref[True].max() * 1e-3
+    assert np.abs(dos_ref[True] - dos_ref[False]).max() > tolerance * 10
+    dos = np.loadtxt("total_dos.dat")[:, 1]
+    np.testing.assert_allclose(dos, dos_ref[symmetrize_tetrahedra], atol=tolerance)
 
 
 def test_pdos():
