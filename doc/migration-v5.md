@@ -489,6 +489,7 @@ builds on the modules of phonopy. They will be removed in v5.0.
 | `rotations_cartesian` and `reciprocal_operations` of `VelocityMatrix(...)` | project the group velocities by `phonopy.phonon.group_velocity.get_little_group_projector` |
 | `perturbation` and `degeneracy_lifting_direction` of `VelocityMatrix.run` | give `frequencies` and `eigenvectors` in the basis of choice |
 | `VelocityMatrix.group_velocities` | `GroupVelocity`, or the diagonal of `velocity_matrices` projected by `get_little_group_projector` |
+| `phonopy.spectrum.velocity.Velocity` | none |
 
 % REMOVE-AT-V5: delete this section.
 
