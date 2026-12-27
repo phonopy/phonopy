@@ -5,7 +5,7 @@ magnetic moments. Supercells with displacements can be created by running
 following command:
 
 ```bash
-% phonopy -d --dim 2 2 2 --pa "-1/2 1/2 1/2 1/2 -1/2 1/2 1/2 1/2 -1/2" --magmom "1 -1" -c POSCAR-unitcell
+% phonopy-init -d --dim 2 2 2 --pa "-1/2 1/2 1/2 1/2 -1/2 1/2 1/2 1/2 -1/2" --magmom "1 -1" -c POSCAR-unitcell
 ```
 
 `--magmom` option has to be specified to correctly recognize the magnetic
@@ -19,11 +19,11 @@ Running force calculation (350 eV, 0.1 eV smearing, 20x20x20 k-points for unit
 cell), we obtain vasprun.xml. With this, FORCE_SETS is created by
 
 ```bash
-% phonopy -f vasprun.xml.xz
+% phonopy-init -f vasprun.xml.xz
 ```
 
 Then phonon calculation is achieved by, e.g.,
 
 ```bash
-% phonopy-load --band "1/2 -1/2 1/2 0 0 0 1/4 1/4 1/4" -p
+% phonopy --band "1/2 -1/2 1/2 0 0 0 1/4 1/4 1/4" -p
 ```

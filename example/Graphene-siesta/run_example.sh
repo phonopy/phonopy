@@ -56,7 +56,7 @@ AtomicCoordinatesFormat NotScaledCartesianAng
 echo "$head" > Gr.fdf
 echo "$kgrid_uc" >> Gr.fdf
 echo "$atoms_uc" >> Gr.fdf
-phonopy --siesta -d --dim="3 3 1" -c Gr.fdf --amplitude=0.02
+phonopy-init --siesta -d --dim="3 3 1" -c Gr.fdf --amplitude=0.02
 mkdir disp-001
 cp C.psf supercell-001.fdf disp-001
 cd disp-001
@@ -66,11 +66,10 @@ echo "LatticeConstant 1.0 Bohr">> Gr.fdf
 echo "%include supercell-001.fdf" >> Gr.fdf
 #siesta < Gr.fdf
 cd ..
-phonopy --siesta -f disp-001/Gr.FA -c Gr.fdf
+phonopy-init --siesta -f disp-001/Gr.FA
 cat > band.conf << EOF
 ATOM_NAME = C
-DIM =  3 3 1
 BAND_POINTS = 50
 BAND = 0.0 0.0 0.0 1/4 0.0 0.0  0.5 0.0 0.0  2/3 -1/3 1/2 1/3 -1/6 0.0  0.0 0.0 0.0
 EOF
-phonopy --siesta -p band.conf -c Gr.fdf
+phonopy -p --config band.conf

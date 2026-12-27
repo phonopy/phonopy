@@ -9,12 +9,12 @@ tensors (lines) have to be written in BORN file.
 The displacements are created by
 
 ```bash
-% phonopy -d --dim="2 2 2" --nosym -c POSCAR-unitcell
+% phonopy-init -d --dim="2 2 2" --pa P --nosym -c POSCAR-unitcell
 ```
 
 48 `POSCAR`s are created. `FORCE_SETS` is created from the forces on atoms of
 these structures. Then DOS is calculated by
 
 ```bash
-% phonopy-load --mesh 50 --nosym -p
+% phonopy --mesh 50 --nosym -p
 ```

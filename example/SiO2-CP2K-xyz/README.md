@@ -22,7 +22,7 @@ then copy WFN file in all DISP directories to use as initial guess.
 Collect forces after CP2K calculations is done:
 
 ```bash
-%phonopy --cp2k -f DISP-{0001..0012}/SiO2-forces-1_0.xyz
+% phonopy-init --cp2k -f DISP-{0001..0012}/SiO2-forces-1_0.xyz
 ```
 
 Generate BORN file to take non-analitical term into account:
@@ -33,5 +33,5 @@ python get_born_cp2k.py -i DISP-0000/polar.out -m force.out
 Plot bandstrucutre
 
 ```bash
-phonopy --cp2k -c Punitcell.inp --dim="2 2 2" --band=auto -s -p --factor=3739.4256801 --nac
+% phonopy --band=auto -s -p --factor=3739.4256801
 ```

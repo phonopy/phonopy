@@ -3,7 +3,7 @@ This is an example of PWmat interface.
 To create supercells with displacements:
 
 ```bash
-% phonopy --pwmat -c atom.config -d --dim 2 2 2 --pa F
+% phonopy-init --pwmat -c atom.config -d --dim 2 2 2 --pa F
 ```
 
 A perfect 2x2x2 supercell (`supercell.config`) and two 2x2x2 supercells
@@ -13,7 +13,7 @@ calculations with the crystal structures in `supercell-xxx.config`, it is needed
 create `FORCE_SETS` file by
 
 ```bash
-% phonopy -f OUT.FORCE-001
+% phonopy-init -f OUT.FORCE-001
 ```
 
 Here `OUT.FORCE-*` files are the output of the PWmat calculations and are supposed to
@@ -21,7 +21,7 @@ contain the forces on atoms calculated by PWmat. The `phonopy_disp.yaml` file ha
 to be put in the current directory. Now you can run phonon calculation, e.g.,
 
 ```bash
-% phonopy -p band.conf
+% phonopy -p --config band.conf
 ```
 with `mesh` tag or `--mesh` option and `-t` option:
 

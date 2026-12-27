@@ -6,5 +6,5 @@ mesh for the unit cell.
 Character table is shown by
 
 ```bash
-% phonopy-load --irreps 0 0 0
+% phonopy --irreps 0 0 0
 ```

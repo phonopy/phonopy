@@ -83,7 +83,7 @@ def check_symmetry(phonon: Phonopy, cell_info: PhonopyCellInfoResult):
                 [
                     "Standardized primitive cell, unit cell, and supercell have been "
                     "written in ",
-                    '"phonopy_supercell.yaml". This file can be read by "phonopy-load" '
+                    '"phonopy_supercell.yaml". This file can be read by the "phonopy" '
                     "command.",
                 ]
             )

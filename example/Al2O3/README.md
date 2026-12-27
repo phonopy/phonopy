@@ -6,19 +6,19 @@ effective charge tensors were calculated with the hexagonal unit cell.
 The Wyckoff positions are c and e, respectively, which can be found by
 
 ```bash
-% phonopy -c POSCAR-unitcell --symmetry --pa=auto
+% phonopy-init -c POSCAR-unitcell --symmetry --pa=auto
 ```
 
 `phonopy_disp.yaml` is created by
 
 ```bash
-% phonopy -d --dim 2 2 1 --pa auto -c POSCAR-unitcell
+% phonopy-init -d --dim 2 2 1 --pa auto -c POSCAR-unitcell
 ```
 
 The band structure is plotted using seekpath by
 
 ```bash
-% phonopy-load --band auto -p
+% phonopy --band auto -p
 ```
 
 where seekpath can be installed by `pip install seekpath`.

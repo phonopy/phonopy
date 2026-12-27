@@ -9,7 +9,7 @@ The Si crystal structure is defined with the conventional unit cell (eight atoms
 PRIMITIVE_AXES is defined in band.conf to create the phonon dispersions for the primitive cell.
 
 1) Create displaced supercells:
-   phonopy --turbomole --dim="3 3 3" -d
+   phonopy-init --turbomole --dim="3 3 3" -d
 
    The displaced supercells are created in subdirectories "supercell-NNN".
    Complete TURBOMOLE inputs need to be prepared manually in the subdirectories.
@@ -24,14 +24,14 @@ PRIMITIVE_AXES is defined in band.conf to create the phonon dispersions for the 
    cp example-001/* supercell-001
 
 3) Collect forces:
-   phonopy --turbomole -f supercell-*
+   phonopy-init --turbomole -f supercell-*
 
 4) Calculate phonon dispersion data into band.yaml and create band.pdf in THz units:
-   phonopy --turbomole --dim="3 3 3" -p -s band.conf
+   phonopy -p -s --config band.conf
 
    Plot the phonon dispersion in cm^{-1} units:
    (factor = TurbomoleToTHz * THzToCm = 154.10794 * 33.356410)
-   phonopy --turbomole --dim="3 3 3" -p -s --factor=5140.48763 band.conf
+   phonopy -p -s --factor=5140.48763 --config band.conf
 
    Create a formatted plot (here band.yaml is in cm^{-1) units):
    phonopy-bandplot --fmin=0 --line --ylabel="Frequency (cm\$^{-1}\$)" --band-labels "`grep BAND_LABELS band.conf | cut -d= -f2-`" -o dispersion.pdf

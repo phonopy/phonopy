@@ -63,7 +63,7 @@ LatticeConstant     5.430 Ang
 echo "$head" > Si.fdf
 echo "$kgrid_uc" >> Si.fdf
 echo "$atoms_uc" >> Si.fdf
-phonopy --siesta -d --dim="3 3 3" -c Si.fdf --amplitude=0.04
+phonopy-init --siesta -d --dim="3 3 3" -c Si.fdf --amplitude=0.04
 mkdir disp-001
 cp Si.psf supercell-001.fdf disp-001
 cd disp-001
@@ -73,11 +73,10 @@ echo "LatticeConstant 1.0 Bohr">> Si.fdf
 echo "%include supercell-001.fdf" >> Si.fdf
 siesta < Si.fdf
 cd ..
-phonopy --siesta -f disp-001/Si.FA -c Si.fdf
+phonopy-init --siesta -f disp-001/Si.FA
 cat > band.conf << EOF
 ATOM_NAME = Si O
-DIM =  3 3 3
 BAND_POINTS = 100
 BAND = 1/2 1/2 1/2  0.0 0.0 0.0  0.0 1/2 1/2  1.0 1.0 1.0
 EOF
-phonopy --siesta -p band.conf -c Si.fdf
+phonopy -p --config band.conf
