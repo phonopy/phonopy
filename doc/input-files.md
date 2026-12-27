@@ -376,7 +376,11 @@ coordinate of reciprocal space of the input unit cell.
 
 ## `BORN` (optional)
 
-This file is used with the `--nac` option or `NAC` tag.
+This file contains the parameters of the non-analytical term correction (NAC).
+The `phonopy` command reads `BORN` in the current directory and applies the
+correction. When the `phonopy.yaml`-type input file contains the NAC parameters,
+those parameters are used and `BORN` is not read. The `--nonac` option turns off
+the correction.
 
 The formula implemented is refered to
 {ref}`non_analytical_term_correction_theory`.

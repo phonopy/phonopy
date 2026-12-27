@@ -59,15 +59,8 @@ def test_modulation_properties(ph_nacl: Phonopy, helper_methods):
     mod = ph.modulation
     assert mod is not None
 
-    # Properties agree with the legacy getters.
-    cells = mod.get_modulated_supercells()
-    cells_prop = mod.modulated_supercells
-    assert len(cells_prop) == 2
-    for cell, cell_prop in zip(cells, cells_prop, strict=True):
-        helper_methods.compare_cells_with_order(cell_prop, cell)
-    u, supercell = mod.get_modulations_and_supercell()
-    np.testing.assert_array_equal(mod.modulations, u)
-    helper_methods.compare_cells_with_order(mod.supercell, supercell)
+    supercell = mod.supercell
+    assert len(mod.modulated_supercells) == 2
     assert mod.modulations.shape == (2, len(supercell), 3)
 
     # Combined cell carries the displacements of all modes summed.
@@ -81,6 +74,20 @@ def test_modulation_properties(ph_nacl: Phonopy, helper_methods):
     assert mod.frequencies.shape == (2,)
     assert (mod.frequencies > 0).all()
     assert mod.eigenvectors.shape == (2, len(ph.primitive) * 3)
+
+
+# REMOVE-AT-V6
+def test_deprecated_getters(ph_nacl: Phonopy, helper_methods):
+    """The deprecated getters warn and return the values of the properties."""
+    mod = ph_nacl.run_modulations([2, 2, 2], [[[0, 0.5, 0.5], 2, 2, 0]])
+    with pytest.warns(DeprecationWarning, match="modulated_supercells property"):
+        cells = mod.get_modulated_supercells()
+    assert len(cells) == 1
+    helper_methods.compare_cells_with_order(cells[0], mod.modulated_supercells[0])
+    with pytest.warns(DeprecationWarning, match="modulations and supercell"):
+        u, supercell = mod.get_modulations_and_supercell()
+    np.testing.assert_array_equal(u, mod.modulations)
+    helper_methods.compare_cells_with_order(supercell, mod.supercell)
 
 
 # Eigenvectors of Si at W, q=(1/4, 3/4, 1/2), rotated along [1, 2, 3] in
