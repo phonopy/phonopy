@@ -9,8 +9,8 @@ changes are of two kinds:
 
 - Deprecated features. They still work in v4.x and give a warning. Most
   of them will be removed in v5.0. The `get_*_dict()` methods, some
-  methods of `Symmetry` and `PhonopyGruneisen`, and the `PhonopyQHA`
-  class will be removed in v6.0.
+  methods of `Symmetry`, `Modulation` and `PhonopyGruneisen`, and the
+  `PhonopyQHA` class will be removed in v6.0.
 - Changed defaults. Some options that are off in v4.x will be on in
   v5.0. The section of each option says how to get the v5.0 result now
   and how to keep the v4.x result.
@@ -130,6 +130,11 @@ frequencies = ph.run_qpoints([q]).frequencies[0]
 | `generate_displacements(..., is_trigonal=...)` | none; the parameter was for development |
 | `run_irreps(..., symmetry_adapted=...)` | `is_symmetry_adapted` of `Phonopy(...)` or `phonopy.load(...)` |
 | `set_force_constants_zero_with_radius(cutoff_radius)` | `phonopy.harmonic.force_constants.cutoff_force_constants`, then set the `force_constants` setter |
+
+The `Modulation` object that `run_modulations()` returns also has the
+methods `get_modulated_supercells()` and `get_modulations_and_supercell()`.
+They are deprecated with the same replacements, and will be removed in
+v6.0.
 
 ## Deprecated methods of `Symmetry`
 

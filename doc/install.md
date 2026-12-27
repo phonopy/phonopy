@@ -86,9 +86,16 @@ dependencies:
 
 The calculations and the output files other than figures do not need matplotlib.
 The commands and options that draw figures, such as `phonopy-bandplot` and
-`phonopy -p`, stop with a message on how to install it, and the `plot_*` methods
-of `Phonopy` raise `ModuleNotFoundError`. `pip check` reports that matplotlib is
-missing.
+`phonopy -p`, need matplotlib. Without it, they stop before the calculation and
+print
+
+```
+matplotlib is required to draw figures, but it could not be imported (No module named 'matplotlib').
+Install it by 'pip install matplotlib' or 'conda install -c conda-forge matplotlib-base'.
+```
+
+The `plot_*` methods of `Phonopy` raise `ModuleNotFoundError`. `pip check`
+reports that phonopy requires matplotlib, which is not installed.
 
 (install_from_source)=
 

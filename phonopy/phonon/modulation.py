@@ -224,13 +224,37 @@ class Modulation:
         return self._eigvecs
 
     def get_modulated_supercells(self) -> list[PhonopyAtoms]:
-        """Return supercells modulated by respective phonon modes."""
+        """Return supercells modulated by respective phonon modes.
+
+        .. deprecated::
+            Use the ``modulated_supercells`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "Modulation.get_modulated_supercells() is deprecated and will be "
+            "removed in v6.0. Use the modulated_supercells property.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         return self.modulated_supercells
 
     def get_modulations_and_supercell(
         self,
     ) -> tuple[NDArray[np.cdouble], PhonopyAtoms]:
-        """Return modulations and perfect supercell."""
+        """Return modulations and perfect supercell.
+
+        .. deprecated::
+            Use the ``modulations`` and ``supercell`` properties instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "Modulation.get_modulations_and_supercell() is deprecated and will be "
+            "removed in v6.0. Use the modulations and supercell properties.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         return self._u, self._supercell
 
     def write(
