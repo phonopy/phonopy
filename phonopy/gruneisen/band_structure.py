@@ -6,6 +6,7 @@ from __future__ import annotations
 import gzip
 import lzma
 import os
+import warnings
 from collections.abc import Sequence
 from typing import IO, Any, Literal
 
@@ -107,29 +108,83 @@ class GruneisenBandStructure(GruneisenBase):
         ):
             self._labels = labels
 
-    def get_qpoints(self) -> list[NDArray[np.double]]:
-        """Return q-points."""
+    @property
+    def qpoints(self) -> list[NDArray[np.double]]:
+        """Return q-points of each path."""
         return [path[0] for path in self._paths]
 
-    def get_distances(self) -> list[NDArray[np.double]]:
-        """Return distances."""
+    @property
+    def distances(self) -> list[NDArray[np.double]]:
+        """Return distances of each path, which continue from path to path."""
         return [path[6] for path in self._paths]
 
-    def get_gruneisen(self) -> list[NDArray[np.double]]:  # type: ignore[override]
-        """Return mode Gruneisen parameters."""
+    @property
+    def gruneisen(self) -> list[NDArray[np.double]]:  # type: ignore[override]
+        """Return mode Grueneisen parameters of each path."""
         return [path[2] for path in self._paths]
 
-    def get_eigenvalues(self) -> list[NDArray[np.double]]:  # type: ignore[override]
-        """Return eigenvalues."""
+    @property
+    def eigenvalues(self) -> list[NDArray[np.double]]:  # type: ignore[override]
+        """Return eigenvalues of each path."""
         return [path[3] for path in self._paths]
 
-    def get_eigenvectors(self) -> list[NDArray[np.cdouble]]:  # type: ignore[override]
-        """Return eigenvectors."""
+    @property
+    def eigenvectors(self) -> list[NDArray[np.cdouble]]:  # type: ignore[override]
+        """Return eigenvectors of each path."""
         return [path[4] for path in self._paths]
 
-    def get_frequencies(self) -> list[NDArray[np.double]]:
-        """Return frequencies."""
+    @property
+    def frequencies(self) -> list[NDArray[np.double]]:
+        """Return frequencies of each path."""
         return [path[5] for path in self._paths]
+
+    def get_qpoints(self) -> list[NDArray[np.double]]:
+        """Return the ``qpoints`` property.
+
+        .. deprecated::
+            Use the ``qpoints`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_qpoints() is deprecated and will be removed in phonopy v6.0. "
+            "Use the qpoints property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.qpoints
+
+    def get_distances(self) -> list[NDArray[np.double]]:
+        """Return the ``distances`` property.
+
+        .. deprecated::
+            Use the ``distances`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_distances() is deprecated and will be removed in phonopy v6.0. "
+            "Use the distances property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.distances
+
+    def get_frequencies(self) -> list[NDArray[np.double]]:
+        """Return the ``frequencies`` property.
+
+        .. deprecated::
+            Use the ``frequencies`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_frequencies() is deprecated and will be removed in phonopy v6.0. "
+            "Use the frequencies property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.frequencies
 
     def write_yaml(
         self,

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 
 import numpy as np
@@ -52,17 +53,68 @@ class GruneisenBase:
         self._qpoints = qpoints
         self._set_gruneisen()
 
-    def get_gruneisen(self) -> NDArray[np.double] | None:
+    @property
+    def gruneisen(self) -> NDArray[np.double] | None:
         """Return mode Grueneisen parameters."""
         return self._gruneisen
 
-    def get_eigenvalues(self) -> NDArray[np.double] | None:
+    @property
+    def eigenvalues(self) -> NDArray[np.double] | None:
         """Return eigenvalues."""
         return self._eigenvalues
 
-    def get_eigenvectors(self) -> NDArray[np.cdouble] | None:
+    @property
+    def eigenvectors(self) -> NDArray[np.cdouble] | None:
         """Return eigenvectors."""
         return self._eigenvectors
+
+    def get_gruneisen(self) -> NDArray[np.double] | None:
+        """Return the ``gruneisen`` property.
+
+        .. deprecated::
+            Use the ``gruneisen`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_gruneisen() is deprecated and will be removed in phonopy v6.0. "
+            "Use the gruneisen property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.gruneisen
+
+    def get_eigenvalues(self) -> NDArray[np.double] | None:
+        """Return the ``eigenvalues`` property.
+
+        .. deprecated::
+            Use the ``eigenvalues`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_eigenvalues() is deprecated and will be removed in phonopy v6.0. "
+            "Use the eigenvalues property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.eigenvalues
+
+    def get_eigenvectors(self) -> NDArray[np.cdouble] | None:
+        """Return the ``eigenvectors`` property.
+
+        .. deprecated::
+            Use the ``eigenvectors`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_eigenvectors() is deprecated and will be removed in phonopy v6.0. "
+            "Use the eigenvectors property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.eigenvectors
 
     def _set_gruneisen(self) -> None:
         assert self._qpoints is not None

@@ -18,7 +18,7 @@ from phonopy.phonon.band_structure import get_band_qpoints
 def _make_mesh(ph_nacl_gruneisen) -> PhonopyGruneisen:
     ph0, ph_minus, ph_plus = ph_nacl_gruneisen
     phg = PhonopyGruneisen(ph0, ph_minus, ph_plus)
-    phg.set_mesh([4, 4, 4])
+    phg.run_mesh([4, 4, 4])
     return phg
 
 
@@ -26,7 +26,7 @@ def _make_band(ph_nacl_gruneisen) -> PhonopyGruneisen:
     paths = get_band_qpoints([[[0.05, 0.05, 0.05], [0.5, 0.5, 0.5]]], npoints=10)
     ph0, ph_minus, ph_plus = ph_nacl_gruneisen
     phg = PhonopyGruneisen(ph0, ph_minus, ph_plus)
-    phg.set_band_structure(paths)
+    phg.run_band_structure(paths)
     return phg
 
 

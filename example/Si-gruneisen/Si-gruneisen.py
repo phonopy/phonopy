@@ -32,9 +32,8 @@ for vol in ("orig", "plus", "minus"):
 
 gruneisen = PhonopyGruneisen(phonons["orig"], phonons["plus"], phonons["minus"])
 
-gruneisen.set_mesh([2, 2, 2])
-q_points, _, frequencies, _, gammas = gruneisen.get_mesh()
-for q, freq, g in zip(q_points, frequencies, gammas, strict=True):
+mesh = gruneisen.run_mesh([2, 2, 2])
+for q, freq, g in zip(mesh.qpoints, mesh.frequencies, mesh.gruneisen, strict=True):
     print(
         ("%5.2f %5.2f %5.2f " + (" %7.3f" * len(freq)))
         % ((q[0], q[1], q[2]) + tuple(freq))
@@ -44,11 +43,14 @@ for q, freq, g in zip(q_points, frequencies, gammas, strict=True):
 bands: list[list] = []
 _append_band(bands, [0.5, 0.5, 0.0], [0.0, 0.0, 0.0])
 _append_band(bands, [0.0, 0.0, 0.0], [0.5, 0.5, 0.5])
-gruneisen.set_band_structure(bands)
+band_structure = gruneisen.run_band_structure(bands)
 
-q_points, distances, frequencies, _, gammas = gruneisen.get_band_structure()
 for q_path, d_path, freq_path, g_path in zip(
-    q_points, distances, frequencies, gammas, strict=True
+    band_structure.qpoints,
+    band_structure.distances,
+    band_structure.frequencies,
+    band_structure.gruneisen,
+    strict=True,
 ):
     for q, d, freq, g in zip(q_path, d_path, freq_path, g_path, strict=True):
         print(

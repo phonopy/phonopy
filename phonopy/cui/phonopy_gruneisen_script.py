@@ -392,7 +392,7 @@ def main(**argparse_control: PhonopyGruneisenMockArgs):
                 sys.exit(1)
             band_paths.append(paths.reshape(-1, 3))
         bands = get_band_qpoints(band_paths, npoints=args.band_points)
-        gruneisen.set_band_structure(bands)
+        gruneisen.run_band_structure(bands)
         gruneisen.write_yaml_band_structure()
         if args.plot_graph:
             plt = gruneisen.plot_band_structure(
@@ -403,7 +403,7 @@ def main(**argparse_control: PhonopyGruneisenMockArgs):
 
     elif args.sampling_mesh:
         mesh_numbers = np.array([int(x) for x in args.sampling_mesh.split()])
-        gruneisen.set_mesh(
+        gruneisen.run_mesh(
             mesh_numbers,
             is_gamma_center=args.is_gamma_center,
             is_mesh_symmetry=args.is_mesh_symmetry,

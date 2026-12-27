@@ -9,8 +9,8 @@ changes are of two kinds:
 
 - Deprecated features. They still work in v4.x and give a warning. Most
   of them will be removed in v5.0. The `get_*_dict()` methods, some
-  methods of `Symmetry` and the `PhonopyQHA` class will be removed in
-  v6.0.
+  methods of `Symmetry` and `PhonopyGruneisen`, and the `PhonopyQHA`
+  class will be removed in v6.0.
 - Changed defaults. Some options that are off in v4.x will be on in
   v5.0. The section of each option says how to get the v5.0 result now
   and how to keep the v4.x result.
@@ -143,6 +143,41 @@ give the same values. They will be removed in v6.0.
 | `Symmetry.get_independent_atoms()` | `Symmetry.independent_atoms` |
 | `Symmetry.get_map_atoms()` | `Symmetry.map_atoms` |
 | `Symmetry.get_map_operations()` | `Symmetry.map_operations` |
+
+## Deprecated methods of `PhonopyGruneisen`
+
+As in `Phonopy`, the `run_*` methods calculate the mode Grüneisen
+parameters and return a result object, which is also given by the
+property. The deprecated methods will be removed in v6.0.
+
+| Deprecated method | Replacement |
+|-------------------|-------------|
+| `get_phonon()` | `phonon` |
+| `set_mesh(...)` | `run_mesh(...)` |
+| `get_mesh()` | `mesh` (`GruneisenMesh`): `qpoints`, `weights`, `frequencies`, `eigenvectors`, `gruneisen` |
+| `set_band_structure(bands)` | `run_band_structure(paths)` |
+| `get_band_structure()` | `band_structure` (`GruneisenBandStructure`): `qpoints`, `distances`, `frequencies`, `eigenvectors`, `gruneisen` |
+
+When force constants are not set, `run_mesh` raises a `RuntimeError`,
+whereas `set_mesh` prints a message and returns `False`. The `get_*`
+methods of `GruneisenMesh` and `GruneisenBandStructure` are also
+replaced by properties without `get_`, for example `get_weights()` by
+`weights`.
+
+**Deprecated:**
+
+```python
+gruneisen.set_mesh([10, 10, 10])
+qpoints, weights, frequencies, _, gammas = gruneisen.get_mesh()
+```
+
+**Recommended:**
+
+```python
+mesh = gruneisen.run_mesh([10, 10, 10])
+frequencies = mesh.frequencies
+gammas = mesh.gruneisen
+```
 
 ## Deprecated class: `PhonopyQHA` to `run_qha`
 
