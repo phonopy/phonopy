@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from phonopy import Phonopy
-from phonopy._lang import have_c_ext
+from phonopy._lang import have_c_ext  # REMOVE-AT-V5
 from phonopy.phonon.thermal_properties import ThermalProperties, bose_einstein_dist
 from phonopy.physical_units import get_physical_units
 
@@ -120,6 +120,7 @@ def test_thermal_properties_at_low_temperature(ph_nacl):
     np.testing.assert_allclose(cv[-1], 47.838756, atol=1e-5)
 
 
+# REMOVE-AT-V5
 @pytest.mark.skipif(not have_c_ext(), reason="the C extension is not built")
 def test_thermal_properties_at_low_temperature_c_matches_python(ph_nacl):
     """Test that the C path agrees with the Python path down to 0.01 K."""

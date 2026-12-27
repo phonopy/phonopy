@@ -710,6 +710,8 @@ matrix, which is given in {ref}`dipole_dipole_interaction`.
 
 ### Finite difference method
 
+% REMOVE-AT-V5: delete `GV_DELTA_Q` and `--gv_delta_q` in this section.
+
 The finite-difference path is still available and is activated by `q_length`
 of `phonopy.phonon.group_velocity.GroupVelocity`, or by the `GV_DELTA_Q` tag
 or the `--gv_delta_q` option, which are deprecated and will be removed in

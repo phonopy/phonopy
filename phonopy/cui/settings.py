@@ -74,6 +74,7 @@ class Settings:
 
     def __init__(self, load_phonopy_yaml: bool = False) -> None:
         """Init method."""
+        # Deprecated in phonopy, but kept in v5.0, because phono3py reads this setting.
         self.band_indices: list | None = None
         self.band_paths: list[NDArray] | Literal["auto"] | None = None
         self.band_points: int | None = None
@@ -95,6 +96,8 @@ class Settings:
         self.frequency_pitch: float | None = None
         self.frequency_conversion_factor: float | None = None  # REMOVE-AT-V5
         self.frequency_scale_factor: float | None = None
+        # REMOVE-AT-V5
+        # phono3py also reads this setting: tell phono3py before removing it.
         self.group_velocity_delta_q: float | None = None
         self.hdf5_compression: Literal["gzip", "lzf"] | int | None = "gzip"
         self.irreps_symmetry_adapted: bool | None = None  # REMOVE-AT-V5
@@ -135,7 +138,7 @@ class Settings:
         self.min_temperature: float = 0
         self.temperature_step: float = 10
         self.use_pypolymlp: bool = False
-        self.use_legacy_backend: bool = False
+        self.use_legacy_backend: bool = False  # REMOVE-AT-V5
 
 
 # Parse phonopy setting filen
@@ -298,6 +301,7 @@ class ConfParser(Generic[TSettings]):
                     ".true." if args.exclude_gamma_acoustic else ".false."
                 )
 
+        # REMOVE-AT-V5
         if "irreps_symmetry_adapted" in arg_list:
             if args.irreps_symmetry_adapted is not None:
                 self._confs["irreps_symmetry_adapted"] = (
@@ -349,6 +353,7 @@ class ConfParser(Generic[TSettings]):
             if freq_scale is not None:
                 self._confs["frequency_scale_factor"] = freq_scale
 
+        # REMOVE-AT-V5
         if "gv_delta_q" in arg_list:
             if args.gv_delta_q is not None:
                 self._confs["gv_delta_q"] = args.gv_delta_q
@@ -577,6 +582,7 @@ class ConfParser(Generic[TSettings]):
             if args.use_pypolymlp:
                 self._confs["use_pypolymlp"] = ".true."
 
+        # REMOVE-AT-V5
         if "use_legacy_backend" in arg_list:
             if args.use_legacy_backend:
                 self._confs["use_legacy_backend"] = ".true."
@@ -709,6 +715,7 @@ class ConfParser(Generic[TSettings]):
                     self._set_parameter("exclude_gamma_acoustic", False)
 
             # Determine degenerate bands of irreps from the little group of q
+            # REMOVE-AT-V5
             if conf_key == "irreps_symmetry_adapted":
                 if confs["irreps_symmetry_adapted"].lower() == ".true.":
                     self._set_parameter("irreps_symmetry_adapted", True)
@@ -756,6 +763,7 @@ class ConfParser(Generic[TSettings]):
                 self._set_parameter("fpitch", val)
 
             # Group velocity finite difference
+            # REMOVE-AT-V5
             if conf_key == "gv_delta_q":
                 val = self._read_positive_float("gv_delta_q", "--gv-delta-q")
                 self._set_parameter("gv_delta_q", val)
@@ -984,6 +992,7 @@ class ConfParser(Generic[TSettings]):
                 elif confs["use_pypolymlp"].lower() == ".false.":
                     self._set_parameter("use_pypolymlp", False)
 
+            # REMOVE-AT-V5
             if conf_key == "use_legacy_backend":
                 if confs["use_legacy_backend"].lower() == ".true.":
                     self._set_parameter("use_legacy_backend", True)
@@ -1059,6 +1068,7 @@ class ConfParser(Generic[TSettings]):
             settings.exclude_gamma_acoustic = params["exclude_gamma_acoustic"]
 
         # Determine degenerate bands of irreps from the little group of q
+        # REMOVE-AT-V5
         if "irreps_symmetry_adapted" in params:
             settings.irreps_symmetry_adapted = params["irreps_symmetry_adapted"]
 
@@ -1099,6 +1109,7 @@ class ConfParser(Generic[TSettings]):
             settings.frequency_pitch = params["fpitch"]
 
         # Group velocity finite difference
+        # REMOVE-AT-V5
         if "gv_delta_q" in params:
             settings.group_velocity_delta_q = params["gv_delta_q"]
 
@@ -1229,6 +1240,7 @@ class ConfParser(Generic[TSettings]):
             settings.use_pypolymlp = params["use_pypolymlp"]
 
         # Opt-in for legacy C-extension backend (default is Rust in v4)
+        # REMOVE-AT-V5
         if "use_legacy_backend" in params:
             settings.use_legacy_backend = params["use_legacy_backend"]
 

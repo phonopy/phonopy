@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Tests for routines in tetrahedron_method.py."""
 
+# REMOVE-AT-V5: delete this file with the C extension.
+
 import numpy as np
 import pytest
 

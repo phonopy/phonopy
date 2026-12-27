@@ -444,6 +444,7 @@ class DynmatToForceConstants:
         else:
             self._inverse_transformation_c()
 
+    # REMOVE-AT-V5
     def _inverse_transformation_c(self) -> None:
         """Run the inverse transformation through the C kernel."""
         import phonopy._phonopy as phonoc  # type: ignore

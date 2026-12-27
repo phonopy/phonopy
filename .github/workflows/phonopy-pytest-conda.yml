@@ -27,6 +27,7 @@ jobs:
           auto-activate-base: false
           miniforge-version: latest
           python-version: ${{ matrix.python-version }}
+      # REMOVE-AT-V5: cmake and nanobind, which are used only for the C extension.
       - name: Install dependencies
         run: |
           conda activate test
@@ -49,6 +50,7 @@ jobs:
         run: |
           conda activate test
           pip install -e . -vvv
+      # REMOVE-AT-V5: delete this step.
       # pip does not build the C extension.  Build it in place as in
       # "Building the C extension" of doc/install.md, so that the tests
       # comparing lang="C" with lang="Rust" run.

@@ -76,6 +76,8 @@ recommended to compress it.
 
 ## Relation to `phonopy-load`
 
+% REMOVE-AT-V5: delete this section.
+
 `phonopy-load` is the historical name of this command and is kept as a
 deprecated alias.  It emits a warning and otherwise behaves identically to
 `phonopy`.  Use `phonopy` in new scripts.

@@ -7,6 +7,8 @@ The whole module is skipped when phonors is not importable.
 
 """
 
+# REMOVE-AT-V5: delete this file with the C extension.
+
 from __future__ import annotations
 
 import pathlib

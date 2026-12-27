@@ -1,4 +1,5 @@
 prune .github
 prune doc
 prune tools
+# REMOVE-AT-V5: cmake-format.py
 exclude .gitignore .pre-commit-config.yaml cmake-format.py requirements.txt

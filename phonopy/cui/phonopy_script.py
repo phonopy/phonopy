@@ -90,7 +90,7 @@ from phonopy.physical_units import (
     get_physical_units,
 )
 from phonopy.sscha.core import MLPSSCHA
-from phonopy.sscha.output import write_sscha_yaml
+from phonopy.sscha.output import write_sscha_yaml  # REMOVE-AT-V5
 from phonopy.structure.atomic_data import (
     get_atomic_data,
     set_ASE_atomic_masses_iupac2016,
@@ -1748,6 +1748,7 @@ def _start_phonopy(load_phonopy_yaml: bool = False, mode: str | None = None):
         # Rust (phonors) is the default backend in v4. Only report OpenMP
         # threads when --legacy-backend was requested and the C extension
         # is available; otherwise report rayon threads from phonors.
+        # REMOVE-AT-V5
         use_legacy = getattr(args, "use_legacy_backend", False)
         if use_legacy and have_c_ext():
             max_threads = c_omp_max_threads()
@@ -2109,6 +2110,7 @@ def _init_phonopy(
     log_level: int,
 ):
     """Prepare phonopy object."""
+    # REMOVE-AT-V5
     lang = "C" if settings.use_legacy_backend else "Rust"
     if (
         settings.create_displacements

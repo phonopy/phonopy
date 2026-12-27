@@ -19,6 +19,7 @@ repos:
     args: [ "--fix", "--show-fixes" ]
   - id: ruff-format
 
+# REMOVE-AT-V5
 - repo: https://github.com/cheshirekow/cmake-format-precommit
   rev: v0.6.13
   hooks:

@@ -1,3 +1,5 @@
+# REMOVE-AT-V5: delete this file, cmake-format.py and the directory c.
+
 cmake_minimum_required(VERSION 3.20)
 
 if(NOT SKBUILD_PROJECT_NAME)

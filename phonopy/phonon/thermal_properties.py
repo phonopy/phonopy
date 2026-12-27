@@ -564,6 +564,7 @@ class ThermalProperties(ThermalPropertiesBase):
 
         self._warn_gamma_acoustic_included(self._temperatures)
         _lang = lang if lang is not None else self._lang
+        # REMOVE-AT-V5
         if _lang == "C":
             self._run_c_thermal_properties()
         else:
@@ -579,6 +580,7 @@ class ThermalProperties(ThermalPropertiesBase):
         with open(filename, "w") as w:
             w.write("\n".join(lines))
 
+    # REMOVE-AT-V5
     def _run_c_thermal_properties(self) -> None:
         import phonopy._phonopy as phonoc
 

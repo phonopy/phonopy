@@ -1924,6 +1924,7 @@ class ShortestPairs:
                 self._symprec,
             )
         else:
+            # REMOVE-AT-V5
             import phonopy._phonopy as phonoc  # type: ignore
 
             phonoc.gsv_set_smallest_vectors_dense(
@@ -2017,6 +2018,7 @@ class ShortestPairs:
                 self._symprec,
             )
         else:
+            # REMOVE-AT-V5
             import phonopy._phonopy as phonoc  # type: ignore
 
             phonoc.gsv_set_smallest_vectors_sparse(
@@ -2386,6 +2388,7 @@ def _compute_permutation(
             log_dispatch(lang, "_compute_permutation")
             kernel = phonors.compute_permutation
         else:
+            # REMOVE-AT-V5
             import phonopy._phonopy as phonoc  # type: ignore
 
             log_dispatch(lang, "_compute_permutation")

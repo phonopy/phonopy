@@ -142,6 +142,8 @@ it is built with setuptools. No C/C++ compiler is needed.
    For development, the editable install (`pip install -e . -vvv`) can be used
    instead.
 
+% REMOVE-AT-V5: delete the sentences on the C extension.
+
 The computationally heavy parts of phonopy run in `phonors`, the Rust backend.
 `phonors` is a required dependency, and `pip install` installs it
 automatically. `pip install` does not build the C extension of phonopy. The C
@@ -153,6 +155,8 @@ extension is deprecated and will be removed in v5.0.
 (install_c_extension)=
 
 ### Building the C extension
+
+% REMOVE-AT-V5: delete this section.
 
 The C extension of phonopy consists of the modules `phonopy._phonopy` and
 `phonopy._recgrid`. It is the legacy backend, and phonopy uses it only when
@@ -266,6 +270,8 @@ really need. Then logout from the current shell (terminal) and open new shell
 <https://github.com/phonopy/phonopy/issues/123>.
 
 ### Missing or unknown CXX compiler
+
+% REMOVE-AT-V5: delete this section.
 
 When the C extension is built ({ref}`install_c_extension`), CMake errors may
 occur related to the CXX compiler.

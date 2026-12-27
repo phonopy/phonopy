@@ -84,8 +84,8 @@ to a model where analyses return self-contained result objects and
   `REMOVE-AT-V<N>`, where N is the major version of the removal, for
   example `REMOVE-AT-V5`. In the documentation, the comment is a MyST
   comment line, such as `% REMOVE-AT-V5: delete this section.`
-  `grep -rn REMOVE-AT-V5 phonopy test doc` then lists all the places to
-  change for v5.0.
+  `git grep -n REMOVE-AT-V5` then lists all the places to change for v5.0,
+  also in the build files and the workflows of GitHub Actions.
 - A default value that changes in a major version has a comment with
   the marker `CHANGE-AT-V<N>` and the new value, for example
   `# CHANGE-AT-V5: default True`. When it is the default of a setting

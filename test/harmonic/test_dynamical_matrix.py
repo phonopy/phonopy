@@ -1202,6 +1202,7 @@ def test_get_phonons_at_qpoints(ph_nacl: Phonopy):
     np.testing.assert_allclose(freqs_only, freqs, atol=1e-8)
 
 
+# REMOVE-AT-V5
 def test_gonze_lee_lang_c(ph_nacl: Phonopy):
     """Test that Gonze-Lee NAC is calculated by Rust also with lang="C".
 

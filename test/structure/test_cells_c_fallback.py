@@ -9,6 +9,8 @@ run where it is built.
 
 """
 
+# REMOVE-AT-V5: delete this file with the C extension.
+
 from __future__ import annotations
 
 import logging
