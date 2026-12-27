@@ -1298,6 +1298,7 @@ class PhonopySettings(Settings):
         self.show_irreps: bool = False
         self.sscha_iterations: int | None = None
         self.store_dense_svecs: bool = True
+        self.symmetrize_tetrahedra: bool = False  # CHANGE-AT-V5: default True
         self.thermal_atom_pairs: list[list[int]] | None = None
         self.thermal_displacement_matrix_temperature: float | None = None
         self.write_dynamical_matrices: bool = False
@@ -1319,7 +1320,11 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
 
     """
 
-    v5_default_keys = ("exclude_gamma_acoustic", "symmetry_adapted")
+    v5_default_keys = (
+        "exclude_gamma_acoustic",
+        "symmetrize_tetrahedra",
+        "symmetry_adapted",
+    )
 
     def __init__(
         self,
@@ -1378,6 +1383,12 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
         if "xyz_projection" in arg_list:
             if args.xyz_projection:
                 self._confs["xyz_projection"] = ".true."
+
+        if "symmetrize_tetrahedra" in arg_list:
+            if args.symmetrize_tetrahedra is not None:
+                self._confs["symmetrize_tetrahedra"] = (
+                    ".true." if args.symmetrize_tetrahedra else ".false."
+                )
 
         if "fc_spg_symmetry" in arg_list:
             if args.fc_spg_symmetry:
@@ -1747,6 +1758,12 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
                 elif confs["xyz_projection"].lower() == ".false.":
                     self._set_parameter("xyz_projection", False)
 
+            if conf_key == "symmetrize_tetrahedra":
+                if confs["symmetrize_tetrahedra"].lower() == ".true.":
+                    self._set_parameter("symmetrize_tetrahedra", True)
+                elif confs["symmetrize_tetrahedra"].lower() == ".false.":
+                    self._set_parameter("symmetrize_tetrahedra", False)
+
             if conf_key == "dos":
                 if confs["dos"].lower() == ".true.":
                     self._set_parameter("dos", True)
@@ -2078,6 +2095,10 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
             settings.frequency_pitch = fpitch
         if "dos" in params:
             settings.is_dos_mode = params["dos"]
+
+        # Average tetrahedron weights of total DOS over the point group
+        if "symmetrize_tetrahedra" in params:
+            settings.symmetrize_tetrahedra = params["symmetrize_tetrahedra"]
 
         if "fits_debye_model" in params:
             settings.fits_Debye_model = params["fits_debye_model"]

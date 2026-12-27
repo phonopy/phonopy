@@ -517,6 +517,17 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
     )
     add_option(parser, "--exclude-gamma-acoustic", prog="phonopy")
     parser.add_argument(
+        "--symmetrize-tetrahedra",
+        dest="symmetrize_tetrahedra",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "Average the tetrahedron weights of the total DOS over the point "
+            "group, so that the sum over irreducible q-points equals the sum "
+            "over all of them (default: off)"
+        ),
+    )
+    parser.add_argument(
         "--symmetry-adapted",
         dest="is_symmetry_adapted",
         action=argparse.BooleanOptionalAction,

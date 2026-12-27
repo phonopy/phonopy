@@ -1492,6 +1492,7 @@ def _run_total_dos(
         freq_max=settings.max_frequency,
         freq_pitch=settings.frequency_pitch,
         use_tetrahedron_method=settings.is_tetrahedron_method,
+        symmetrize_tetrahedra=settings.symmetrize_tetrahedra,
     )
     if log_level:
         print("Calculating DOS...")

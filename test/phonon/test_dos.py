@@ -102,6 +102,34 @@ def test_total_dos_sigma_overrides_tetrahedron(ph_nacl_nofcsym: Phonopy):
     np.testing.assert_allclose(dos_default, dos_smearing, atol=1e-12)
 
 
+@pytest.mark.parametrize("fixture_name", ["ph_srtio3", "ph_tipn3", "ph_zr3n4"])
+def test_total_dos_symmetrize_tetrahedra(
+    fixture_name: str, request: pytest.FixtureRequest
+):
+    """Symmetrized tetrahedra give the DOS of all q-points from the irreducible ones.
+
+    Without symmetrizing the tetrahedra, the two sums are different in these
+    crystals, so that the comparison is able to fail.
+
+    """
+    phonon: Phonopy = request.getfixturevalue(fixture_name)
+    dos = {}
+    for is_mesh_symmetry in (True, False):
+        phonon.run_mesh([7, 7, 7], is_mesh_symmetry=is_mesh_symmetry)
+        for symmetrize_tetrahedra in (True, False):
+            dos[is_mesh_symmetry, symmetrize_tetrahedra] = phonon.run_total_dos(
+                freq_min=0,
+                freq_max=30,
+                freq_pitch=0.2,
+                symmetrize_tetrahedra=symmetrize_tetrahedra,
+            ).dos
+    dos_all_qpoints = dos[False, False]
+    dos_max = dos_all_qpoints.max()
+    np.testing.assert_allclose(dos[True, True], dos_all_qpoints, atol=dos_max * 1e-6)
+    np.testing.assert_allclose(dos[False, True], dos_all_qpoints, atol=dos_max * 1e-6)
+    assert np.abs(dos[True, False] - dos_all_qpoints).max() > dos_max * 1e-2
+
+
 def test_projected_dos_sigma_overrides_tetrahedron(ph_nacl_nofcsym: Phonopy):
     """Sigma selects the smearing method even with use_tetrahedron_method=True.
 

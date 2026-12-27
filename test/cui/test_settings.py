@@ -181,18 +181,42 @@ def test_symmetry_adapted(conf: str, options: list[str], expected: bool, tmp_pat
 
 
 @pytest.mark.parametrize(
-    "conf,options,exclude_gamma_acoustic,symmetry_adapted",
+    "conf,options,expected",
     [
-        ("", [], False, False),
-        ("", ["--v5"], True, True),
-        ("V5 = .TRUE.\n", [], True, True),
-        ("V5 = .FALSE.\n", [], False, False),
-        ("V5 = .FALSE.\n", ["--v5"], True, True),
-        ("", ["--v5", "--no-exclude-gamma-acoustic"], False, True),
-        ("", ["--no-symmetry-adapted", "--v5"], True, False),
-        ("V5 = .TRUE.\nSYMMETRY_ADAPTED = .FALSE.\n", [], True, False),
-        ("EXCLUDE_GAMMA_ACOUSTIC = .FALSE.\n", ["--v5"], False, True),
-        ("V5 = .TRUE.\n", ["--no-symmetry-adapted"], True, False),
+        ("", [], False),
+        ("SYMMETRIZE_TETRAHEDRA = .TRUE.\n", [], True),
+        ("SYMMETRIZE_TETRAHEDRA = .FALSE.\n", [], False),
+        ("", ["--symmetrize-tetrahedra"], True),
+        ("", ["--no-symmetrize-tetrahedra"], False),
+        ("SYMMETRIZE_TETRAHEDRA = .TRUE.\n", ["--no-symmetrize-tetrahedra"], False),
+        ("SYMMETRIZE_TETRAHEDRA = .FALSE.\n", ["--symmetrize-tetrahedra"], True),
+    ],
+)
+def test_symmetrize_tetrahedra(conf: str, options: list[str], expected: bool, tmp_path):
+    """SYMMETRIZE_TETRAHEDRA tag and the option, the option taking priority."""
+    conf_filename = tmp_path / "phonopy.conf"
+    conf_filename.write_text(conf)
+    parser, _ = get_run_parser()  # REMOVE-AT-V5
+    args = parser.parse_args(options)
+    settings = PhonopyConfParser(filename=conf_filename, args=args).settings
+    assert settings.symmetrize_tetrahedra is expected
+
+
+@pytest.mark.parametrize(
+    "conf,options,exclude_gamma_acoustic,symmetry_adapted,symmetrize_tetrahedra",
+    [
+        ("", [], False, False, False),
+        ("", ["--v5"], True, True, True),
+        ("V5 = .TRUE.\n", [], True, True, True),
+        ("V5 = .FALSE.\n", [], False, False, False),
+        ("V5 = .FALSE.\n", ["--v5"], True, True, True),
+        ("", ["--v5", "--no-exclude-gamma-acoustic"], False, True, True),
+        ("", ["--no-symmetry-adapted", "--v5"], True, False, True),
+        ("", ["--v5", "--no-symmetrize-tetrahedra"], True, True, False),
+        ("V5 = .TRUE.\nSYMMETRY_ADAPTED = .FALSE.\n", [], True, False, True),
+        ("V5 = .TRUE.\nSYMMETRIZE_TETRAHEDRA = .FALSE.\n", [], True, True, False),
+        ("EXCLUDE_GAMMA_ACOUSTIC = .FALSE.\n", ["--v5"], False, True, True),
+        ("V5 = .TRUE.\n", ["--no-symmetry-adapted"], True, False, True),
     ],
 )
 def test_v5(
@@ -200,6 +224,7 @@ def test_v5(
     options: list[str],
     exclude_gamma_acoustic: bool,
     symmetry_adapted: bool,
+    symmetrize_tetrahedra: bool,
     tmp_path,
 ):
     """V5 tag and --v5 turn on the options that are not given explicitly."""
@@ -210,6 +235,7 @@ def test_v5(
     settings = PhonopyConfParser(filename=conf_filename, args=args).settings
     assert settings.exclude_gamma_acoustic is exclude_gamma_acoustic
     assert settings.is_symmetry_adapted is symmetry_adapted
+    assert settings.symmetrize_tetrahedra is symmetrize_tetrahedra
 
 
 @pytest.mark.parametrize(

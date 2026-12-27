@@ -738,6 +738,34 @@ minimum frequencies divided by 100.
 SIGMA = 0.1
 ```
 
+(symmetrize_tetrahedra_tag)=
+### `SYMMETRIZE_TETRAHEDRA`
+
+When this tag is `.TRUE.`, the weights of the tetrahedron method are averaged
+over the point group in the calculation of the total DOS. The default is
+`.FALSE.`.
+
+The tetrahedron method divides each cell of the sampling mesh into tetrahedra
+along one of the four main diagonals of the cell. The same diagonal is used in
+all the cells. A point-group operation of the crystal can rotate this diagonal
+to another one, so the tetrahedra do not always have the symmetry of the
+crystal. The total DOS is calculated from the irreducible _q_-points. Without
+this tag, it can therefore differ from the total DOS calculated from all
+_q_-points with `MESH_SYMMETRY = .FALSE.`.
+
+With this tag, the tetrahedra are rotated by each point-group operation, and the
+weights are averaged over the different sets of rotated tetrahedra. The total DOS
+from the irreducible _q_-points is then the same as that from all _q_-points.
+
+This tag does not change `PDOS`, which is calculated from all _q_-points. It does
+not change the DOS by the smearing method ({ref}`sigma_tag`) either. This tag
+cannot be used together with the C extension (`--legacy-backend`).
+
+```
+DOS = .TRUE.
+SYMMETRIZE_TETRAHEDRA = .TRUE.
+```
+
 (debye_model_tag)=
 ### `DEBYE_MODEL`
 
@@ -1270,14 +1298,15 @@ Some tags are `.FALSE.` by default in v4.x and will be `.TRUE.` by default in
 v5.0. `V5 = .TRUE.` turns on all of them:
 
 - {ref}`EXCLUDE_GAMMA_ACOUSTIC <exclude_gamma_acoustic_tag>`
+- {ref}`SYMMETRIZE_TETRAHEDRA <symmetrize_tetrahedra_tag>`
 - {ref}`SYMMETRY_ADAPTED <symmetry_adapted_tag>`
 
 Because `EXCLUDE_GAMMA_ACOUSTIC` is turned on, the default `CUTOFF_FREQUENCY`
 becomes 0 instead of 0.01 THz.
 
 A tag in this list that is given explicitly takes priority over `V5`. For
-example, the following tags turn on `EXCLUDE_GAMMA_ACOUSTIC` and turn off
-`SYMMETRY_ADAPTED`:
+example, the following tags turn on `EXCLUDE_GAMMA_ACOUSTIC` and
+`SYMMETRIZE_TETRAHEDRA`, and turn off `SYMMETRY_ADAPTED`:
 
 ```
 V5 = .TRUE.

@@ -158,8 +158,21 @@ class TotalDos(Dos):
         use_tetrahedron_method: bool = False,
         smearing_function: Literal["Normal", "Cauchy"] = "Normal",
         lang: Literal["C", "Rust"] = "Rust",
+        symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
-        """Init method."""
+        """Init method.
+
+        Parameters
+        ----------
+        mesh_object, sigma, use_tetrahedron_method, smearing_function, lang :
+            See ``Dos``.
+        symmetrize_tetrahedra : bool, optional
+            Average the tetrahedron weights over the point group. The sum over
+            the irreducible q-points then gives the same DOS as the sum over
+            all q-points. This has no effect on the smearing method, and is
+            not available with ``lang="C"``. Default is False.
+
+        """
         super().__init__(
             mesh_object,
             sigma=sigma,
@@ -167,6 +180,7 @@ class TotalDos(Dos):
             smearing_function=smearing_function,
             lang=lang,
         )
+        self._symmetrize_tetrahedra = symmetrize_tetrahedra
         self._dos: NDArray[np.double] | None = None
         self._freq_Debye: float | None = None
         self._Debye_fit_coef = None
@@ -280,6 +294,7 @@ class TotalDos(Dos):
             ir_grid_map=self._mesh_object.grid_mapping_table,
             sampling_points=self._frequency_points,
             lang=self._lang,
+            symmetrize_tetrahedra=self._symmetrize_tetrahedra,
         ).result
         # res.density shape: (1, n_sampling, 1) for plain DOS.
         self._dos = res.density[0, :, 0]
@@ -438,6 +453,13 @@ class ProjectedDos(Dos):
                 ).sum()
 
     def _run_tetrahedron_method_dos(self) -> None:
+        """Calculate projected DOS by the tetrahedron method.
+
+        The tetrahedron weights are not averaged over the point group. The mesh
+        is made without the point-group operations, because projected DOS needs
+        all q-points, and the average would not change the weights.
+
+        """
         # Projections cannot be copied over a star, so the mesh has to hold
         # every grid point.
         num_grid_points = int(np.prod(self._mesh_object.mesh_numbers))
@@ -454,6 +476,7 @@ class ProjectedDos(Dos):
             mode_property=mode_property,
             sampling_points=self._frequency_points,
             lang=self._lang,
+            symmetrize_tetrahedra=False,
         ).result
         # res.density shape: (1, n_sampling, num_pdos) -> (num_pdos, n_sampling).
         self._projected_dos = res.density[0].T
