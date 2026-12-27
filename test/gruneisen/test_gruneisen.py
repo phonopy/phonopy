@@ -4,6 +4,7 @@
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pytest
 
 from phonopy.api_gruneisen import PhonopyGruneisen
 from phonopy.phonon.band_structure import get_band_qpoints
@@ -107,11 +108,13 @@ def test_gruneisen_mesh(ph_nacl_gruneisen):
     """Test of mode Grueneisen parameter calculation on sampling mesh."""
     ph0, ph_minus, ph_plus = ph_nacl_gruneisen
     phg = PhonopyGruneisen(ph0, ph_minus, ph_plus)
-    phg.set_mesh([4, 4, 4])
-    # qpoints, weights, freqs, eigvecs, gamma = phg.get_mesh()
+    mesh = phg.run_mesh([4, 4, 4])
+    assert phg.mesh is mesh
     weights = []
     g_mesh_vals = np.reshape(np.asarray(g_mesh.split(), dtype="double"), (-1, 15))
-    for i, (qpt, w, freqs, _, gammas) in enumerate(zip(*phg.get_mesh(), strict=True)):
+    for i, (qpt, w, freqs, gammas) in enumerate(
+        zip(mesh.qpoints, mesh.weights, mesh.frequencies, mesh.gruneisen, strict=True)
+    ):
         weights.append(w)
         # print(" ".join(["%.5f" % v for v in qpt]))
         # print(" ".join(["%.5f" % v for v in freqs]))
@@ -125,18 +128,18 @@ def test_gruneisen_band(ph_nacl_gruneisen):
     paths = get_band_qpoints([[[0.05, 0.05, 0.05], [0.5, 0.5, 0.5]]], npoints=10)
     ph0, ph_minus, ph_plus = ph_nacl_gruneisen
     phg = PhonopyGruneisen(ph0, ph_minus, ph_plus)
-    phg.set_band_structure(paths)
-    qpoints, distances, freqs, _, gammas = phg.get_band_structure()
-    # print(", ".join(["%.5f" % v for v in distances[0]]))
-    np.testing.assert_allclose(distances[0], band_distances, atol=1e-5)
-    np.testing.assert_allclose(qpoints[0], band_qpoints, atol=1e-5)
-    # for line in freqs[0].reshape(-1, 6):
+    band = phg.run_band_structure(paths)
+    assert phg.band_structure is band
+    # print(", ".join(["%.5f" % v for v in band.distances[0]]))
+    np.testing.assert_allclose(band.distances[0], band_distances, atol=1e-5)
+    np.testing.assert_allclose(band.qpoints[0], band_qpoints, atol=1e-5)
+    # for line in band.frequencies[0].reshape(-1, 6):
     #     print(", ".join(["%.5f" % v for v in line]))
-    for freqs_q, band_freqs_q in zip(freqs[0], band_freqs, strict=True):
+    for freqs_q, band_freqs_q in zip(band.frequencies[0], band_freqs, strict=True):
         np.testing.assert_allclose(np.sort(freqs_q), np.sort(band_freqs_q), atol=1e-5)
-    # for line in gammas[0].reshape(-1, 6):
+    # for line in band.gruneisen[0].reshape(-1, 6):
     #     print(", ".join(["%.5f" % v for v in line]))
-    for gammas_q, band_gammas_q in zip(gammas[0], band_gammas, strict=True):
+    for gammas_q, band_gammas_q in zip(band.gruneisen[0], band_gammas, strict=True):
         np.testing.assert_allclose(np.sort(gammas_q), np.sort(band_gammas_q), atol=1e-5)
 
 
@@ -155,11 +158,12 @@ def test_gruneisen_band_wang_nac(ph_nacl_gruneisen):
         ph.force_constants = ph_orig.force_constants
         phonons.append(ph)
     phg = PhonopyGruneisen(*phonons)
-    phg.set_band_structure(np.linspace([[0.1, 0.2, 0.3]], [[0.4, 0.1, 0.2]], 5, axis=1))
-    qpoints, _, freqs, _, _ = phg.get_band_structure()
-    phonons[0].run_qpoints(qpoints[0])
+    band = phg.run_band_structure(
+        np.linspace([[0.1, 0.2, 0.3]], [[0.4, 0.1, 0.2]], 5, axis=1)
+    )
+    phonons[0].run_qpoints(band.qpoints[0])
     np.testing.assert_allclose(
-        np.sort(freqs[0], axis=1),
+        np.sort(band.frequencies[0], axis=1),
         np.sort(phonons[0].qpoints.frequencies, axis=1),
         rtol=0,
         atol=1e-8,
@@ -169,7 +173,70 @@ def test_gruneisen_band_wang_nac(ph_nacl_gruneisen):
 def test_plot_band_structure(ph_nacl_gruneisen):
     """Test that each band is drawn once in each of the two panels."""
     phg = PhonopyGruneisen(*ph_nacl_gruneisen)
-    phg.set_band_structure([np.linspace([0.05, 0.05, 0.05], [0.5, 0.5, 0.5], 5)])
+    phg.run_band_structure([np.linspace([0.05, 0.05, 0.05], [0.5, 0.5, 0.5], 5)])
     phg.plot_band_structure()
     assert [len(ax.lines) for ax in plt.gcf().axes] == [6, 6]
     plt.close("all")
+
+
+def test_run_without_force_constants(ph_nacl_gruneisen):
+    """Test that run methods raise an error when force constants are not set."""
+    ph0, ph_minus, ph_plus = ph_nacl_gruneisen
+    phg = PhonopyGruneisen(ph0, ph_plus, ph_minus.replicate())
+    assert phg.mesh is None
+    assert phg.band_structure is None
+    with pytest.raises(RuntimeError, match="Dynamical matrix has not yet built"):
+        phg.run_mesh([4, 4, 4])
+    with pytest.raises(RuntimeError, match="Dynamical matrix has not yet built"):
+        phg.run_band_structure([[[0.1, 0.1, 0.1], [0.5, 0.5, 0.5]]])
+
+
+# REMOVE-AT-V6
+def test_deprecated_methods(ph_nacl_gruneisen, capsys):
+    """Test that deprecated methods warn and give the same values."""
+    ph0, ph_minus, ph_plus = ph_nacl_gruneisen
+    phg = PhonopyGruneisen(ph0, ph_plus, ph_minus)
+    with pytest.warns(DeprecationWarning, match="Use the phonon property"):
+        assert phg.get_phonon() is phg.phonon
+
+    with pytest.warns(DeprecationWarning, match="Use run_mesh"):
+        assert phg.set_mesh([4, 4, 4])
+    with pytest.warns(DeprecationWarning, match="attributes of the mesh property"):
+        values = phg.get_mesh()
+    names = ("qpoints", "weights", "frequencies", "eigenvectors", "gruneisen")
+    for name, value in zip(names, values, strict=True):
+        np.testing.assert_array_equal(value, getattr(phg.mesh, name))
+
+    paths = get_band_qpoints(
+        [[[0, 0, 0], [0.5, 0.5, 0.5]], [[0.5, 0.5, 0.5], [0.5, 0, 0.5]]], npoints=5
+    )
+    with pytest.warns(DeprecationWarning, match="Use run_band_structure"):
+        phg.set_band_structure(paths)
+    with pytest.warns(DeprecationWarning, match="attributes of the band_structure"):
+        values = phg.get_band_structure()
+    names = ("qpoints", "distances", "frequencies", "eigenvectors", "gruneisen")
+    for name, value in zip(names, values, strict=True):
+        np.testing.assert_array_equal(value, getattr(phg.band_structure, name))
+
+    phg = PhonopyGruneisen(ph0, ph_plus, ph_minus.replicate())
+    with pytest.warns(DeprecationWarning, match="Use run_mesh"):
+        assert not phg.set_mesh([4, 4, 4])
+    assert "Dynamical matrix has not yet built" in capsys.readouterr().out
+
+
+# REMOVE-AT-V6
+def test_deprecated_methods_of_results(ph_nacl_gruneisen):
+    """Test deprecated get methods of GruneisenMesh and GruneisenBandStructure."""
+    ph0, ph_minus, ph_plus = ph_nacl_gruneisen
+    phg = PhonopyGruneisen(ph0, ph_plus, ph_minus)
+    mesh = phg.run_mesh([4, 4, 4])
+    band = phg.run_band_structure([[[0.1, 0.1, 0.1], [0.5, 0.5, 0.5]]])
+    names = ["qpoints", "frequencies", "eigenvalues", "eigenvectors", "gruneisen"]
+    for result, extra_names in (
+        (mesh, ["weights", "mesh_numbers"]),
+        (band, ["distances"]),
+    ):
+        for name in names + extra_names:
+            with pytest.warns(DeprecationWarning, match=f"Use the {name} property"):
+                value = getattr(result, f"get_{name}")()
+            np.testing.assert_array_equal(value, getattr(result, name))

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import os
+import warnings
 from collections.abc import Sequence
 from typing import Any
 
@@ -13,6 +14,7 @@ from numpy.typing import NDArray
 from phonopy.api_phonopy import Phonopy
 from phonopy.gruneisen.band_structure import GruneisenBandStructure
 from phonopy.gruneisen.mesh import GruneisenMesh
+from phonopy.harmonic.dynamical_matrix import DynamicalMatrix
 
 
 class PhonopyGruneisen:
@@ -44,9 +46,90 @@ class PhonopyGruneisen:
         self._mesh: GruneisenMesh | None = None
         self._band_structure: GruneisenBandStructure | None = None
 
-    def get_phonon(self) -> Phonopy:
+    @property
+    def phonon(self) -> Phonopy:
         """Return Phonopy class instance at dV=0."""
         return self._phonon
+
+    @property
+    def mesh(self) -> GruneisenMesh | None:
+        """Return the result of ``run_mesh``, or None before it is run."""
+        return self._mesh
+
+    @property
+    def band_structure(self) -> GruneisenBandStructure | None:
+        """Return the result of ``run_band_structure``, or None before it is run."""
+        return self._band_structure
+
+    def get_phonon(self) -> Phonopy:
+        """Return the ``phonon`` property.
+
+        .. deprecated::
+            Use the ``phonon`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "PhonopyGruneisen.get_phonon() is deprecated and will be removed in "
+            "phonopy v6.0. Use the phonon property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.phonon
+
+    def run_mesh(
+        self,
+        mesh: Sequence[int] | NDArray[np.int64],
+        shift: Sequence[float] | NDArray[np.double] | None = None,
+        is_time_reversal: bool = True,
+        is_gamma_center: bool = False,
+        is_mesh_symmetry: bool = True,
+    ) -> GruneisenMesh:
+        """Calculate mode Grueneisen parameters on a sampling mesh.
+
+        Parameters
+        ----------
+        mesh : array_like
+            Mesh numbers along the reciprocal basis vectors.
+            shape=(3,), dtype='int64'
+        shift : array_like, optional
+            Shifts of the mesh along the reciprocal basis vectors with respect to
+            neighboring grid points. 0.5 gives a half-grid shift.
+            shape=(3,), dtype='double'. Default is None (no additional shift).
+        is_time_reversal : bool, optional
+            Whether time reversal symmetry is used to reduce the q-points.
+            Default is True.
+        is_gamma_center : bool, optional
+            Whether the mesh is centered at the Gamma point. Default is False.
+        is_mesh_symmetry : bool, optional
+            Whether crystal symmetry is used to reduce the q-points. Default is
+            True.
+
+        Returns
+        -------
+        GruneisenMesh
+            Its attributes are ``qpoints``, ``weights``, ``frequencies``,
+            ``eigenvectors``, ``gruneisen``, and so on. The same object is also
+            accessible through the ``mesh`` property.
+
+        """
+        dynmat, dynmat_plus, dynmat_minus = self._get_dynamical_matrices()
+        # The symmetry of phonon_minus is used, because a strained crystal can
+        # have lower symmetry than the crystal at dV=0.
+        self._mesh = GruneisenMesh(
+            dynmat,
+            dynmat_plus,
+            dynmat_minus,
+            mesh,
+            delta_strain=self._delta_strain,
+            shift=shift,
+            is_time_reversal=is_time_reversal,
+            is_gamma_center=is_gamma_center,
+            is_mesh_symmetry=is_mesh_symmetry,
+            primitive_symmetry=self._phonon_minus.primitive_symmetry,
+            factor=self._phonon.unit_conversion_factor,
+        )
+        return self._mesh
 
     def set_mesh(
         self,
@@ -56,27 +139,31 @@ class PhonopyGruneisen:
         is_gamma_center: bool = False,
         is_mesh_symmetry: bool = True,
     ) -> bool:
-        """Set sampling mesh."""
+        """Set sampling mesh.
+
+        .. deprecated::
+            Use ``run_mesh`` instead, which raises RuntimeError when force
+            constants are not set.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "PhonopyGruneisen.set_mesh() is deprecated and will be removed in "
+            "phonopy v6.0. Use run_mesh() instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         for phonon in (self._phonon, self._phonon_plus, self._phonon_minus):
             if phonon.dynamical_matrix is None:
                 print("Warning: Dynamical matrix has not yet built.")
                 return False
 
-        assert self._phonon.dynamical_matrix is not None
-        assert self._phonon_plus.dynamical_matrix is not None
-        assert self._phonon_minus.dynamical_matrix is not None
-        self._mesh = GruneisenMesh(
-            self._phonon.dynamical_matrix,
-            self._phonon_plus.dynamical_matrix,
-            self._phonon_minus.dynamical_matrix,
+        self.run_mesh(
             mesh,
-            delta_strain=self._delta_strain,
             shift=shift,
             is_time_reversal=is_time_reversal,
             is_gamma_center=is_gamma_center,
             is_mesh_symmetry=is_mesh_symmetry,
-            primitive_symmetry=phonon.primitive_symmetry,
-            factor=self._phonon.unit_conversion_factor,
         )
         return True
 
@@ -92,16 +179,28 @@ class PhonopyGruneisen:
         ]
         | None
     ):
-        """Return mode Grueneisen parameters calculated on sampling mesh."""
+        """Return mode Grueneisen parameters calculated on sampling mesh.
+
+        .. deprecated::
+            Use the attributes of the object that ``run_mesh`` returns.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "PhonopyGruneisen.get_mesh() is deprecated and will be removed in "
+            "phonopy v6.0. Use the attributes of the mesh property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         if self._mesh is None:
             return None
         else:
             return (
-                self._mesh.get_qpoints(),
-                self._mesh.get_weights(),
-                self._mesh.get_frequencies(),
-                self._mesh.get_eigenvectors(),
-                self._mesh.get_gruneisen(),
+                self._mesh.qpoints,
+                self._mesh.weights,
+                self._mesh.frequencies,
+                self._mesh.eigenvectors,
+                self._mesh.gruneisen,
             )
 
     def write_yaml_mesh(
@@ -148,22 +247,56 @@ class PhonopyGruneisen:
         )
         return plt
 
+    def run_band_structure(
+        self,
+        paths: Sequence[Sequence[Sequence[float]]] | Sequence[NDArray[np.double]],
+    ) -> GruneisenBandStructure:
+        """Calculate mode Grueneisen parameters along band paths.
+
+        Parameters
+        ----------
+        paths : list of array_like
+            Sets of q-points of the band paths. The number of q-points can differ
+            between paths. The shape of each array is ``(qpoints, 3)``.
+
+        Returns
+        -------
+        GruneisenBandStructure
+            Its attributes are ``qpoints``, ``distances``, ``frequencies``,
+            ``eigenvectors``, ``gruneisen``, and so on, each of which is a list
+            with one array for each path. The same object is also accessible
+            through the ``band_structure`` property.
+
+        """
+        dynmat, dynmat_plus, dynmat_minus = self._get_dynamical_matrices()
+        self._band_structure = GruneisenBandStructure(
+            paths,
+            dynmat,
+            dynmat_plus,
+            dynmat_minus,
+            delta_strain=self._delta_strain,
+            factor=self._phonon.unit_conversion_factor,
+        )
+        return self._band_structure
+
     def set_band_structure(
         self,
         bands: Sequence[Sequence[Sequence[float]]] | Sequence[NDArray[np.double]],
     ) -> None:
-        """Set band structure paths."""
-        assert self._phonon.dynamical_matrix is not None
-        assert self._phonon_plus.dynamical_matrix is not None
-        assert self._phonon_minus.dynamical_matrix is not None
-        self._band_structure = GruneisenBandStructure(
-            bands,
-            self._phonon.dynamical_matrix,
-            self._phonon_plus.dynamical_matrix,
-            self._phonon_minus.dynamical_matrix,
-            delta_strain=self._delta_strain,
-            factor=self._phonon.unit_conversion_factor,
+        """Set band structure paths.
+
+        .. deprecated::
+            Use ``run_band_structure`` instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "PhonopyGruneisen.set_band_structure() is deprecated and will be "
+            "removed in phonopy v6.0. Use run_band_structure() instead.",
+            DeprecationWarning,
+            stacklevel=2,
         )
+        self.run_band_structure(bands)
 
     def get_band_structure(
         self,
@@ -174,17 +307,30 @@ class PhonopyGruneisen:
         list[NDArray[np.cdouble]],
         list[NDArray[np.double]],
     ]:
-        """Return band structure calculation results."""
+        """Return band structure calculation results.
+
+        .. deprecated::
+            Use the attributes of the object that ``run_band_structure`` returns.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "PhonopyGruneisen.get_band_structure() is deprecated and will be "
+            "removed in phonopy v6.0. Use the attributes of the band_structure "
+            "property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         self._assert_band_structure()
         assert self._band_structure is not None
 
         band = self._band_structure
         return (
-            band.get_qpoints(),
-            band.get_distances(),
-            band.get_frequencies(),
-            band.get_eigenvectors(),
-            band.get_gruneisen(),
+            band.qpoints,
+            band.distances,
+            band.frequencies,
+            band.eigenvectors,
+            band.gruneisen,
         )
 
     def write_yaml_band_structure(
@@ -212,6 +358,17 @@ class PhonopyGruneisen:
             ax.yaxis.set_tick_params(which="both", direction="in")
         self._band_structure.plot(axarr, epsilon=epsilon, color_scheme=color_scheme)
         return plt
+
+    def _get_dynamical_matrices(
+        self,
+    ) -> tuple[DynamicalMatrix, DynamicalMatrix, DynamicalMatrix]:
+        """Return dynamical matrices at dV=0, +dV, and -dV."""
+        dynmat = self._phonon.dynamical_matrix
+        dynmat_plus = self._phonon_plus.dynamical_matrix
+        dynmat_minus = self._phonon_minus.dynamical_matrix
+        if dynmat is None or dynmat_plus is None or dynmat_minus is None:
+            raise RuntimeError("Dynamical matrix has not yet built.")
+        return dynmat, dynmat_plus, dynmat_minus
 
     def _assert_band_structure(self) -> None:
         if self._band_structure is None:

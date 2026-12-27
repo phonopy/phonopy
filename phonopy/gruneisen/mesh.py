@@ -6,6 +6,7 @@ from __future__ import annotations
 import gzip
 import lzma
 import os
+import warnings
 from collections.abc import Sequence
 from typing import Any, Literal, TextIO
 
@@ -69,36 +70,107 @@ class GruneisenMesh(GruneisenBase):
             np.sqrt(abs(self._eigenvalues)) * np.sign(self._eigenvalues) * self._factor
         )
 
-    def get_gruneisen(self) -> NDArray[np.double]:
+    @property
+    def gruneisen(self) -> NDArray[np.double]:
         """Return mode Grueneisen parameters."""
         return self._gamma
 
-    def get_mesh_numbers(self) -> NDArray[np.int64]:
+    @property
+    def mesh_numbers(self) -> NDArray[np.int64]:
         """Return mesh numbers."""
         return self._mesh
 
-    def get_qpoints(self) -> NDArray[np.double]:
+    @property
+    def qpoints(self) -> NDArray[np.double]:
         """Return (irreducible) q-points."""
         assert self._qpoints is not None
         return self._qpoints
 
-    def get_weights(self) -> NDArray[np.int64]:
+    @property
+    def weights(self) -> NDArray[np.int64]:
         """Return weights of (irreducible) q-points."""
         return self._weights
 
-    def get_eigenvalues(self) -> NDArray[np.double]:
+    @property
+    def eigenvalues(self) -> NDArray[np.double]:
         """Return eigenvalues of dynamical matrices."""
         assert self._eigenvalues is not None
         return self._eigenvalues
 
-    def get_eigenvectors(self) -> NDArray[np.cdouble]:
+    @property
+    def eigenvectors(self) -> NDArray[np.cdouble]:
         """Return phonon eigenvectors."""
         assert self._eigenvectors is not None
         return self._eigenvectors
 
-    def get_frequencies(self) -> NDArray[np.double]:
+    @property
+    def frequencies(self) -> NDArray[np.double]:
         """Return phonon frequencies."""
         return self._frequencies
+
+    def get_mesh_numbers(self) -> NDArray[np.int64]:
+        """Return the ``mesh_numbers`` property.
+
+        .. deprecated::
+            Use the ``mesh_numbers`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_mesh_numbers() is deprecated and will be removed in phonopy v6.0. "
+            "Use the mesh_numbers property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.mesh_numbers
+
+    def get_qpoints(self) -> NDArray[np.double]:
+        """Return the ``qpoints`` property.
+
+        .. deprecated::
+            Use the ``qpoints`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_qpoints() is deprecated and will be removed in phonopy v6.0. "
+            "Use the qpoints property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.qpoints
+
+    def get_weights(self) -> NDArray[np.int64]:
+        """Return the ``weights`` property.
+
+        .. deprecated::
+            Use the ``weights`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_weights() is deprecated and will be removed in phonopy v6.0. "
+            "Use the weights property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.weights
+
+    def get_frequencies(self) -> NDArray[np.double]:
+        """Return the ``frequencies`` property.
+
+        .. deprecated::
+            Use the ``frequencies`` property instead.
+
+        """
+        # REMOVE-AT-V6
+        warnings.warn(
+            "get_frequencies() is deprecated and will be removed in phonopy v6.0. "
+            "Use the frequencies property instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.frequencies
 
     def write_yaml(
         self,
