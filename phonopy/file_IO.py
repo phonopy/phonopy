@@ -869,6 +869,12 @@ def get_born_parameters(
 ) -> NacParams:
     """Parse BORN file text.
 
+    The file has Born effective charges of all atoms in the primitive cell or
+    only those of the symmetry-independent atoms. The two are distinguished by
+    the number of atoms in the file. The former are used as they are written.
+    From the latter, those of the other atoms are made by the symmetry of the
+    primitive cell.
+
     Parameters
     ----------
     f :
@@ -910,32 +916,29 @@ def get_born_parameters(
         raise BORNFileParseError("BORN file format of line 2 is incorrect")
     dielectric = np.reshape([float(x) for x in line], (3, 3))
 
-    # Read Born effective charge
-    independent_atoms = prim_symmetry.get_independent_atoms()
-    borns = np.zeros((len(primitive), 3, 3), dtype="double", order="C")
-
-    for i in independent_atoms:
-        line = f.readline().split()
-        if len(line) == 0:
-            raise BORNFileParseError(
-                "Number of lines for Born effect charge is not enough."
-            )
+    # Read Born effective charges
+    tensors = []
+    while line := f.readline().split():
         if not len(line) == 9:
             raise BORNFileParseError(
-                "BORN file format of line %d is incorrect" % (i + 3)
+                "BORN file format of line %d is incorrect" % (len(tensors) + 3)
             )
-        borns[i] = np.reshape([float(x) for x in line], (3, 3))
+        tensors.append(np.reshape([float(x) for x in line], (3, 3)))
 
-    # Check that the number of atoms in the BORN file was correct
-    line = f.readline().split()
-    if len(line) > 0:
-        msg = (
-            "Too many atoms in the BORN file (it should only contain "
-            "symmetry-independent atoms)"
+    independent_atoms = prim_symmetry.get_independent_atoms()
+    borns = np.zeros((len(primitive), 3, 3), dtype="double", order="C")
+    if len(tensors) == len(primitive):
+        borns[:] = tensors
+    elif len(tensors) == len(independent_atoms):
+        borns[independent_atoms] = tensors
+        _expand_borns(borns, primitive, prim_symmetry)
+    else:
+        raise BORNFileParseError(
+            f"BORN file has Born effective charges of {len(tensors)} atoms. It has "
+            f"to have those of all {len(primitive)} atoms in the primitive cell or "
+            f"those of the {len(independent_atoms)} symmetry-independent atoms."
         )
-        raise BORNFileParseError(msg)
 
-    _expand_borns(borns, primitive, prim_symmetry)
     non_anal: NacParams = {
         "born": borns,
         "dielectric": dielectric,
