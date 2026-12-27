@@ -121,7 +121,9 @@ def get_symmetrized_tetrahedra_relative_grid_address(
         shape=(24 * n, 4, 3), dtype='int64', order='C'
 
     """
-    relative_grid_address = get_tetrahedra_relative_gr_grid_address(bz_grid, lang=lang)
+    relative_grid_address = get_tetrahedra_relative_gr_grid_address(
+        bz_grid, symmetrize_tetrahedra=False, lang=lang
+    )
     tetrahedra_sets: dict[frozenset, NDArray[np.int64]] = {}
     for r in bz_grid.rotations:
         rotated = relative_grid_address @ r.T
