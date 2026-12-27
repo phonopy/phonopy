@@ -531,22 +531,32 @@ From Python, pass `symmetrize_tetrahedra=True` to
 or to `run_qha`. To keep the v4.x result after v5.0, use
 `--no-symmetrize-tetrahedra` or `symmetrize_tetrahedra=False`.
 
-## Changed default: averaged tetrahedra for the total phonon DOS
+## Changed default: averaged tetrahedra for the phonon DOS
 
-The total phonon DOS is calculated by the linear tetrahedron method from
-the irreducible _q_-points. As in the electronic free energy above, the
-tetrahedra are cut along one diagonal, and the result depends on which
-diagonal was cut.
+The phonon DOS is calculated by the linear tetrahedron method. As in the
+electronic free energy above, the tetrahedra are cut along one diagonal,
+and this cut does not have the point-group symmetry of the crystal. The
+total DOS, which is calculated from the irreducible _q_-points, depends on
+which diagonal was cut. The projected DOS is calculated from all
+_q_-points, and symmetrically equivalent atoms can have different
+projected DOS.
 
 The option `symmetrize_tetrahedra` averages the tetrahedron weights over
 the point group. With the option on, the total DOS from the irreducible
-_q_-points is the same as that from all _q_-points. It is described under
+_q_-points is the same as that from all _q_-points, and symmetrically
+equivalent atoms have the same projected DOS. It is described under
 {ref}`SYMMETRIZE_TETRAHEDRA <symmetrize_tetrahedra_tag>`. It is off by
 default in v4.x and will be on by default in v5.0.
 
 The size of the change depends on the crystal and the sampling mesh. The
-Debye frequency obtained from the total DOS can also change. The projected
-DOS and the DOS by the smearing method do not change.
+Debye frequency obtained from the total DOS can also change. The DOS by the
+smearing method does not depend on the tetrahedra.
+
+With the option on, the `phonopy` command and `Phonopy.auto_projected_dos`
+calculate the projected DOS from the irreducible _q_-points. The files
+`mesh.yaml` and `mesh.hdf5` written in this calculation then have only the
+irreducible _q_-points. To write all _q_-points after v5.0, use
+`--nomeshsym` or `MESH_SYMMETRY = .FALSE.`.
 
 To get the v5.0 result now, add `--symmetrize-tetrahedra` to the command,
 or `SYMMETRIZE_TETRAHEDRA = .TRUE.` to the configuration file:
@@ -555,10 +565,19 @@ or `SYMMETRIZE_TETRAHEDRA = .TRUE.` to the configuration file:
 % phonopy --mesh 31 31 31 --dos --symmetrize-tetrahedra
 ```
 
-From Python, pass `symmetrize_tetrahedra=True` to
-`Phonopy.run_total_dos`. To keep the v4.x result after v5.0, use
-`--no-symmetrize-tetrahedra`, `SYMMETRIZE_TETRAHEDRA = .FALSE.` or
-`symmetrize_tetrahedra=False`.
+From Python, pass `symmetrize_tetrahedra=True` to `Phonopy.run_total_dos`
+and `Phonopy.run_projected_dos`. For the projected DOS, call `run_mesh`
+without `is_mesh_symmetry=False`:
+
+```python
+ph.run_mesh([31, 31, 31], with_eigenvectors=True)
+pdos = ph.run_projected_dos(symmetrize_tetrahedra=True)
+```
+
+To keep the v4.x result after v5.0, use `--no-symmetrize-tetrahedra`,
+`SYMMETRIZE_TETRAHEDRA = .FALSE.` or `symmetrize_tetrahedra=False`. A
+projected DOS calculated after `run_mesh` with `is_mesh_symmetry=False`
+does not change.
 
 ## Changed default: degenerate bands found by symmetry
 
@@ -632,7 +651,8 @@ From Python, pass each parameter:
 - `exclude_gamma_acoustic=True` to the methods of `Phonopy` that calculate
   the thermal properties, the thermal displacements and the random
   displacements, and to `run_qha`.
-- `symmetrize_tetrahedra=True` to `Phonopy.run_total_dos`, `run_qha` and
+- `symmetrize_tetrahedra=True` to `Phonopy.run_total_dos`,
+  `Phonopy.run_projected_dos`, `run_qha` and
   `phonopy.electron.tetrahedron.compute_thermal_properties_by_tetrahedron`.
 
 ## Finding deprecated calls in existing code

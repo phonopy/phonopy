@@ -522,9 +522,9 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         action=argparse.BooleanOptionalAction,
         default=None,
         help=(
-            "Average the tetrahedron weights of the total DOS over the point "
-            "group, so that the sum over irreducible q-points equals the sum "
-            "over all of them (default: off)"
+            "Average the tetrahedron weights of the DOS over the point group. "
+            "The projected DOS is then calculated from the irreducible "
+            "q-points (default: off)"
         ),
     )
     parser.add_argument(

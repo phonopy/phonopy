@@ -2249,15 +2249,21 @@ class Phonopy:
         with_tight_frequency_range=False,
         write_dat=False,
         filename="total_dos.dat",
+        symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     ) -> Any | None:
-        """Conveniently calculate and draw total DOS."""
+        """Conveniently calculate and draw total DOS.
+
+        See the docstring of ``Phonopy.run_total_dos`` for
+        ``symmetrize_tetrahedra``.
+
+        """
         self.run_mesh(
             mesh=mesh,
             is_time_reversal=is_time_reversal,
             is_mesh_symmetry=is_mesh_symmetry,
             is_gamma_center=is_gamma_center,
         )
-        self.run_total_dos()
+        self.run_total_dos(symmetrize_tetrahedra=symmetrize_tetrahedra)
         if write_dat:
             self.write_total_dos(filename=filename)
         if plot:
@@ -2390,8 +2396,13 @@ class Phonopy:
         direction: Sequence[float] | NDArray[np.double] | None = None,
         xyz_projection: bool = False,
         smearing_function: Literal["Normal", "Cauchy"] = "Normal",
+        symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     ) -> ProjectedDos:
         """Run projected DOS calculation.
+
+        ``run_mesh`` has to be called with ``with_eigenvectors=True`` before.
+        The projected DOS is calculated from the irreducible q-points, or from
+        all q-points when ``is_mesh_symmetry=False`` is given to ``run_mesh``.
 
         Parameters
         ----------
@@ -2416,6 +2427,13 @@ class Phonopy:
             Distribution used by the smearing method. "Normal" is a normal
             distribution and "Cauchy" is a Cauchy (Lorentzian) distribution.
             Default is "Normal".
+        symmetrize_tetrahedra : bool, optional
+            Average the weights of the tetrahedron method over the point
+            group. Symmetrically equivalent atoms then have the same projected
+            DOS when it is calculated from the irreducible q-points. This has
+            no effect with ``is_mesh_symmetry=False`` of ``run_mesh`` and on
+            the smearing method, and is not available with ``lang="C"``.
+            Default is False, and it will be True in v5.0.
 
         Returns
         -------
@@ -2438,10 +2456,6 @@ class Phonopy:
             msg = "run_mesh has to be called with with_eigenvectors=True."
             raise RuntimeError(msg)
 
-        if np.prod(self._mesh.mesh_numbers) != len(self._mesh.ir_grid_points):
-            msg = "run_mesh has to be done with is_mesh_symmetry=False."
-            raise RuntimeError(msg)
-
         if direction is not None:
             direction_cart = np.dot(direction, self._primitive.cell)
         else:
@@ -2454,6 +2468,7 @@ class Phonopy:
             xyz_projection=xyz_projection,
             smearing_function=smearing_function,
             lang=self._lang,
+            symmetrize_tetrahedra=symmetrize_tetrahedra,
         )
         self._pdos.set_draw_area(freq_min, freq_max, freq_pitch)
         self._pdos.run()
@@ -2474,6 +2489,7 @@ class Phonopy:
         with_tight_frequency_range: bool = False,
         write_dat: bool = False,
         filename: str | os.PathLike = "projected_dos.dat",
+        symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     ) -> Any | None:
         """Conveniently calculate and draw projected DOS.
 
@@ -2496,16 +2512,21 @@ class Phonopy:
         filename : str, optional
             File name used to write the ``projected_dos.dat`` like file.
             Default is ``projected_dos.dat``.
+        symmetrize_tetrahedra : bool, optional
+            With setting True, PDOS is calculated from the irreducible q-points
+            with the weights of the tetrahedron method averaged over the point
+            group. Otherwise, it is calculated from all q-points. Default is
+            False, and it will be True in v5.0.
 
         """
         self.run_mesh(
             mesh=mesh,
             is_time_reversal=is_time_reversal,
-            is_mesh_symmetry=False,
+            is_mesh_symmetry=symmetrize_tetrahedra,
             with_eigenvectors=True,
             is_gamma_center=is_gamma_center,
         )
-        self.run_projected_dos()
+        self.run_projected_dos(symmetrize_tetrahedra=symmetrize_tetrahedra)
         if write_dat:
             self.write_projected_dos(filename=filename)
         if plot:

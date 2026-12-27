@@ -202,6 +202,27 @@ def test_symmetrize_tetrahedra(conf: str, options: list[str], expected: bool, tm
     assert settings.symmetrize_tetrahedra is expected
 
 
+@pytest.mark.parametrize("tag", ["PDOS = 1, 2", "PROJECTION_DIRECTION = 1 0 0"])
+@pytest.mark.parametrize(
+    "conf,expected",
+    [
+        ("", False),
+        ("SYMMETRIZE_TETRAHEDRA = .FALSE.\n", False),
+        ("SYMMETRIZE_TETRAHEDRA = .TRUE.\n", True),
+        ("V5 = .TRUE.\n", True),
+        ("SYMMETRIZE_TETRAHEDRA = .TRUE.\nMESH_SYMMETRY = .FALSE.\n", False),
+        ("SYMMETRIZE_TETRAHEDRA = .TRUE.\nMOMENT = .TRUE.\n", False),
+    ],
+)
+def test_mesh_symmetry_of_projected_dos(tag: str, conf: str, expected: bool, tmp_path):
+    """Projected DOS uses irreducible q-points with SYMMETRIZE_TETRAHEDRA."""
+    conf_filename = tmp_path / "phonopy.conf"
+    conf_filename.write_text(f"{tag}\n{conf}")
+    settings = PhonopyConfParser(filename=conf_filename).settings
+    assert settings.is_mesh_symmetry is expected
+    assert settings.is_eigenvectors
+
+
 @pytest.mark.parametrize(
     "conf,options,exclude_gamma_acoustic,symmetry_adapted,symmetrize_tetrahedra",
     [

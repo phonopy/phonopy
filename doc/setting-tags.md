@@ -689,10 +689,15 @@ PDOS = AUTO
 
 `EIGENVECTORS = .TRUE.` and `MESH_SYMMETRY = .FALSE.` are automatically set,
 therefore the calculation takes much more time than usual DOS calculation. With
-a very dense sampling mesh, writing data into `mesh.yaml` or `mesh.hdf5` can be
-unexpectedly huge. If only PDOS is necessary but these output files are
-unnecessary, then it is good to consider using `WRITE_MESH = .FALSE.`
-({ref}`write_mesh_tag`).
+`SYMMETRIZE_TETRAHEDRA = .TRUE.` ({ref}`symmetrize_tetrahedra_tag`),
+`MESH_SYMMETRY = .FALSE.` is not set, and PDOS is calculated from the
+irreducible _q_-points in a shorter time. With a very dense sampling mesh,
+writing data into `mesh.yaml` or `mesh.hdf5` can be unexpectedly huge. If only
+PDOS is necessary but these output files are unnecessary, then it is good to
+consider using `WRITE_MESH = .FALSE.` ({ref}`write_mesh_tag`).
+
+The definition of PDOS and its calculation from the irreducible _q_-points are
+described in {ref}`density_of_states`.
 
 (projection_direction_tag)=
 ### `PROJECTION_DIRECTION`
@@ -742,8 +747,8 @@ SIGMA = 0.1
 ### `SYMMETRIZE_TETRAHEDRA`
 
 When this tag is `.TRUE.`, the weights of the tetrahedron method are averaged
-over the point group in the calculation of the total DOS. The default is
-`.FALSE.`.
+over the point group in the calculation of the total DOS and PDOS. The default
+is `.FALSE.`.
 
 The tetrahedron method divides each cell of the sampling mesh into tetrahedra
 along one of the four main diagonals of the cell. The same diagonal is used in
@@ -757,9 +762,19 @@ With this tag, the tetrahedra are rotated by each point-group operation, and the
 weights are averaged over the different sets of rotated tetrahedra. The total DOS
 from the irreducible _q_-points is then the same as that from all _q_-points.
 
-This tag does not change `PDOS`, which is calculated from all _q_-points. It does
-not change the DOS by the smearing method ({ref}`sigma_tag`) either. This tag
-cannot be used together with the C extension (`--legacy-backend`).
+PDOS is calculated from all _q_-points without this tag, and from the
+irreducible _q_-points with this tag. Without this tag, the PDOS of
+symmetrically equivalent atoms can differ, because the tetrahedra do not always
+have the symmetry of the crystal. With this tag, symmetrically equivalent atoms
+have the same PDOS, and the sum of the PDOS over the atoms is the same as the
+total DOS. `mesh.yaml` and `mesh.hdf5` then have only the irreducible
+_q_-points. When `MESH_SYMMETRY = .FALSE.` is also given, PDOS is calculated
+from all _q_-points, and this tag does not change it.
+
+This tag does not change the DOS by the smearing method ({ref}`sigma_tag`),
+except for small numerical differences in PDOS, which is calculated from the
+irreducible _q_-points. This tag cannot be used together with the C extension
+(`--legacy-backend`).
 
 ```
 DOS = .TRUE.

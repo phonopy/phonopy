@@ -364,6 +364,114 @@ In the real-space sum, only {math}`e^{i\mathbf{q}\cdot\mathbf{r}}` depends on
 The term {math}`\delta_{\kappa\kappa'} A_{\kappa,\alpha\alpha'}` is independent
 of {math}`\mathbf{q}`, and its derivative is zero.
 
+(density_of_states)=
+## Density of states
+
+### Total and projected density of states
+
+The phonon density of states (DOS) per primitive cell is
+
+```{math}
+g(\omega) = \frac{1}{N} \sum_{\mathbf{q}\nu}
+\delta(\omega - \omega_\nu(\mathbf{q})),
+```
+
+where {math}`N` is the number of _q_-points of the sampling mesh. The projected
+DOS (PDOS) of atom {math}`j` along a unit vector {math}`\hat{\mathbf{n}}` is
+
+```{math}
+g_j(\omega, \hat{\mathbf{n}}) = \frac{1}{N} \sum_{\mathbf{q}\nu}
+|\hat{\mathbf{n}} \cdot \mathbf{e}_\nu(j,\mathbf{q})|^2
+\delta(\omega - \omega_\nu(\mathbf{q})),
+```
+
+where {math}`\mathbf{e}_\nu(j,\mathbf{q})` is the part of the eigenvector for
+atom {math}`j`. The PDOS of atom {math}`j` is the sum of
+{math}`g_j(\omega, \hat{\mathbf{n}})` over the three Cartesian directions. Its
+sum over the atoms is {math}`g(\omega)`, because the eigenvectors are
+normalized.
+
+(pdos_from_irreducible_qpoints)=
+### Projected density of states from irreducible _q_-points
+
+Let a space-group operation {math}`\{\mathrm{R}|\tau\}` send atom {math}`j'` to
+atom {math}`j`. An eigenvector at {math}`\mathrm{R}\mathbf{q}` is obtained from
+that at {math}`\mathbf{q}` by Eq. {eq}`phirreps_gamma` in
+{ref}`phirreps_space_group_operation`. Its part for atom {math}`j` is
+{math}`\mathrm{R}\mathbf{e}_\nu(j',\mathbf{q})` times a phase factor. The phase
+factor vanishes in the squared projection,
+
+```{math}
+|\hat{\mathbf{n}} \cdot \mathbf{e}_\nu(j,\mathrm{R}\mathbf{q})|^2 =
+|(\mathrm{R}^\mathsf{T}\hat{\mathbf{n}}) \cdot
+\mathbf{e}_\nu(j',\mathbf{q})|^2, \qquad
+\mathrm{R}\mathbf{r}(j'l') + \tau = \mathbf{r}(jl),
+```
+
+where {math}`\mathbf{r}(jl)` is the position of atom {math}`j` in the
+{math}`l`-th unit cell. When bands are degenerate, the equation on the left
+holds for the sum over the degenerate bands. Time reversal gives the complex
+conjugate of the eigenvector at {math}`-\mathbf{q}`, and does not change the
+squared projection.
+
+The PDOS is therefore calculated from the irreducible _q_-points as
+
+```{math}
+g_j(\omega, \hat{\mathbf{n}}) = \frac{1}{N}
+\sum_{\mathbf{q}}^{\mathrm{ir}} w_\mathbf{q} \sum_\nu
+\left[ \frac{1}{|\mathcal{P}|} \sum_{\mathrm{R}\in\mathcal{P}}
+|(\mathrm{R}^\mathsf{T}\hat{\mathbf{n}}) \cdot
+\mathbf{e}_\nu(j'(\mathrm{R}),\mathbf{q})|^2 \right]
+\delta(\omega - \omega_\nu(\mathbf{q})),
+```
+
+where {math}`w_\mathbf{q}` is the number of _q_-points equivalent to
+{math}`\mathbf{q}`, {math}`\mathcal{P}` is the point group of the crystal, and
+{math}`j'(\mathrm{R})` is the atom that the operation with the rotation
+{math}`\mathrm{R}` sends to atom {math}`j`. In the tetrahedron method, the delta
+function is replaced by the tetrahedron weights, and this equation holds when
+the weights have the symmetry of the crystal ({ref}`symmetrize_tetrahedra_tag`).
+
+The sum over the rotations does not depend on {math}`\mathbf{q}` and
+{math}`\nu`, and can be taken before the eigenvectors are used. With the
+{math}`3\times 3` matrix
+{math}`\mathrm{B} = \hat{\mathbf{n}}\hat{\mathbf{n}}^\mathsf{T}`, the squared
+projection is written as
+
+```{math}
+|\hat{\mathbf{n}} \cdot \mathbf{e}_\nu(j,\mathbf{q})|^2 =
+\mathbf{e}_\nu(j,\mathbf{q})^\dagger \, \mathrm{B} \,
+\mathbf{e}_\nu(j,\mathbf{q}).
+```
+
+The average in the square brackets above is then
+
+```{math}
+\frac{1}{|\mathcal{P}|} \sum_{\mathrm{R}\in\mathcal{P}}
+\mathbf{e}_\nu(j'(\mathrm{R}),\mathbf{q})^\dagger \,
+\mathrm{R}^\mathsf{T} \mathrm{B} \mathrm{R} \,
+\mathbf{e}_\nu(j'(\mathrm{R}),\mathbf{q}).
+```
+
+Different rotations can have the same atom {math}`j'(\mathrm{R})`, and their
+terms have the same eigenvector. By collecting these terms, the average is
+written as a sum over the atoms {math}`j'`,
+
+```{math}
+\sum_{j'} \mathbf{e}_\nu(j',\mathbf{q})^\dagger \,
+\bar{\mathrm{B}}_{jj'} \, \mathbf{e}_\nu(j',\mathbf{q}), \qquad
+\bar{\mathrm{B}}_{jj'} = \frac{1}{|\mathcal{P}|}
+\sum_{\mathrm{R}\in\mathcal{P}} \delta_{j',\,j'(\mathrm{R})} \,
+\mathrm{R}^\mathsf{T} \mathrm{B} \mathrm{R},
+```
+
+where {math}`\delta_{j',\,j'(\mathrm{R})}` is 1 when the operation with the
+rotation {math}`\mathrm{R}` sends atom {math}`j'` to atom {math}`j`, and 0
+otherwise.
+
+For the PDOS summed over the three Cartesian directions, {math}`\mathrm{B}` is
+the identity matrix.
+
 (phonon_population)=
 
 ## Phonon population

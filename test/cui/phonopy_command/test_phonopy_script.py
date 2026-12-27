@@ -1086,6 +1086,41 @@ def test_pdos():
             os.chdir(original_cwd)
 
 
+@pytest.mark.parametrize("symmetrize_tetrahedra", [True, False])
+def test_pdos_symmetrize_tetrahedra(
+    symmetrize_tetrahedra: bool,
+    ph_zr3n4: Phonopy,
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Projected DOS is calculated from irreducible q-points with the tag."""
+    monkeypatch.chdir(tmp_path)
+    conf_file = tmp_path / "pdos.conf"
+    conf_file.write_text(
+        "PDOS = AUTO\nMESH = 5 5 5\nDOS_RANGE = 0 25 0.2\n"
+        f"SYMMETRIZE_TETRAHEDRA = .{symmetrize_tetrahedra}.\n"
+    )
+    argparse_control = _get_phonopy_args(
+        filename=cwd / ".." / ".." / "phonopy_params_Zr3N4.yaml",
+        conf_filename=conf_file,
+        load_phonopy_yaml=True,
+    )
+    with pytest.raises(SystemExit) as excinfo:
+        main(**argparse_control)
+    assert excinfo.value.code == 0
+
+    with open("mesh.yaml") as f:
+        num_qpoints = yaml.safe_load(f)["nqpoint"]
+    assert (num_qpoints < 5**3) is symmetrize_tetrahedra
+    pdos = np.loadtxt("projected_dos.dat")[:, 1:].T
+    map_atoms = ph_zr3n4.primitive_symmetry.get_map_atoms()
+    difference = np.abs(pdos - pdos[map_atoms]).max() / pdos.max()
+    if symmetrize_tetrahedra:
+        assert difference < 1e-6
+    else:
+        assert difference > 1e-3
+
+
 def test_irreps():
     """Test phonopy --irreps command."""
     with tempfile.TemporaryDirectory() as temp_dir:
