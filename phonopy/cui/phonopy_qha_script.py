@@ -10,6 +10,7 @@ from collections.abc import Sequence
 import numpy as np
 
 from phonopy import PhonopyQHA
+from phonopy.cui.plot_helper import require_matplotlib
 from phonopy.file_IO import read_efe, read_thermal_properties_yaml, read_v_e
 from phonopy.physical_units import get_physical_units
 
@@ -118,6 +119,9 @@ def main(**argparse_control: PhonopyQHAMockArgs) -> None:
         args = argparse_control["args"]
     else:
         args = get_options()
+
+    if args.is_graph_plot or args.is_graph_save:
+        require_matplotlib()
 
     if args.is_graph_save:
         import matplotlib

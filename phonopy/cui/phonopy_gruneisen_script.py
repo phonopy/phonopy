@@ -12,6 +12,7 @@ import numpy as np
 import phonopy
 from phonopy import PhonopyGruneisen
 from phonopy.cui.common_options import add_deprecated_alias
+from phonopy.cui.plot_helper import require_matplotlib
 from phonopy.cui.settings import fracval
 from phonopy.interface.calculator import (
     add_arguments_of_calculators,
@@ -272,6 +273,9 @@ def main(**argparse_control: PhonopyGruneisenMockArgs):
             "--mesh instead. It works the same."
         )
         print("")
+
+    if args.plot_graph:
+        require_matplotlib()
 
     if len(args.dirnames) != 3:
         sys.stderr.write(

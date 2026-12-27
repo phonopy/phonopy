@@ -161,6 +161,7 @@ def test_compare_eos_writes_the_comparison(
     disagreement would mean the comparison is not comparing what it claims.
 
     """
+    pytest.importorskip("matplotlib")
     monkeypatch.chdir(tmp_path)
     phonopys = [
         scaled_phonopy(ph_nacl, np.array([s, s, s])) for s in np.linspace(0.98, 1.03, 6)

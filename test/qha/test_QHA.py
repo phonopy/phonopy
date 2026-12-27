@@ -475,9 +475,7 @@ def test_write_gruneisen_temperature(qha_si: PhonopyQHA, tmp_path: Path) -> None
 
 def test_qha_plot_units(qha_si: PhonopyQHA) -> None:
     """y-axis labels of QHA plots carry units, and unit-annotated docstrings."""
-    import matplotlib
-
-    matplotlib.use("Agg")
+    pytest.importorskip("matplotlib")
 
     plt = qha_si.plot_gibbs_temperature()
     assert "(eV)" in plt.gca().get_ylabel()

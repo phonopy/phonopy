@@ -164,9 +164,7 @@ def test_writers_raise_without_data(qha_result_nacl: QHAResult, tmp_path: Path) 
 
 def test_plot_functions(qha_result_nacl: QHAResult) -> None:
     """All plot functions build a figure without error."""
-    import matplotlib
-
-    matplotlib.use("Agg")
+    pytest.importorskip("matplotlib")
 
     for func in (
         qha_plot.plot_qha,
@@ -186,9 +184,7 @@ def test_plot_functions(qha_result_nacl: QHAResult) -> None:
 
 def test_plots_raise_without_data(qha_result_nacl: QHAResult) -> None:
     """Plot functions raise RuntimeError when the required data are absent."""
-    import matplotlib
-
-    matplotlib.use("Agg")
+    pytest.importorskip("matplotlib")
 
     no_lattice = dataclasses.replace(qha_result_nacl, lattice=None)
     with pytest.raises(RuntimeError):

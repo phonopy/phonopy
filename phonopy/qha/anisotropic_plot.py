@@ -16,7 +16,6 @@ import pathlib
 from collections.abc import Sequence
 from typing import Any
 
-import matplotlib.pyplot as plt
 import numpy as np
 from numpy.typing import NDArray
 
@@ -52,6 +51,8 @@ def _styled(func):
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
+        import matplotlib.pyplot as plt
+
         with plt.rc_context(_STYLE):
             return func(*args, **kwargs)
 
@@ -77,6 +78,8 @@ def _band_colours(n_bands: int) -> list:
     on top.
 
     """
+    import matplotlib.pyplot as plt
+
     return [plt.get_cmap(_SEQUENTIAL)(v) for v in np.linspace(0.06, 0.62, n_bands)]
 
 
@@ -424,6 +427,8 @@ def plot_F_contours(
     the extension to write, png or pdf.
 
     """
+    import matplotlib.pyplot as plt
+
     fi = result.lattice_grid.free_axis_indices
     if len(fi) != 2:
         print(f"Skip contour map: {len(fi)} free lattice DOF (need 2).")
@@ -641,6 +646,8 @@ def plot_component_contours(
     )
     first, second = axis[fi[0]], axis[fi[1]]
 
+    import matplotlib.pyplot as plt
+
     written = []
     for fr, row in zip(frames, fitted, strict=True):
         eq = result.equilibrium_lattice_parameters[fr["i"]]
@@ -717,6 +724,8 @@ def plot_anisotropic_qha(result: AnisotropicQHAResult) -> Any:
     offset. Returns the Figure.
 
     """
+    import matplotlib.pyplot as plt
+
     t = result.temperatures
     lat = result.equilibrium_lattice_parameters
     fig, axs = plt.subplots(1, 3, figsize=(11, 3.5))

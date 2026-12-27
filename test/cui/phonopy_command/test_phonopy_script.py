@@ -775,6 +775,7 @@ def test_tdm_cif():
 )
 def test_band_h5py(hdf5_compression: str, with_eigenvectors: bool):
     """Test phonopy band structure output in HDF5 format."""
+    pytest.importorskip("matplotlib")
     with tempfile.TemporaryDirectory() as temp_dir:
         original_cwd = pathlib.Path.cwd()
         os.chdir(temp_dir)

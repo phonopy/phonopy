@@ -18,8 +18,9 @@
 
 import sys
 
-import matplotlib.pyplot as plt
 import numpy as np
+
+from phonopy.cui.plot_helper import require_matplotlib
 
 try:
     import yaml
@@ -100,6 +101,9 @@ def run():
     args = get_options()
 
     if not args.is_distance:
+        require_matplotlib()
+        import matplotlib.pyplot as plt
+
         if len(args.filename) == 0:
             filename = "thermal_displacements.yaml"
         else:
