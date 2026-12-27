@@ -110,7 +110,7 @@ ph = Phonopy(inph[0], supercell_matrix=dim, calculator="cp2k")
 scideal = ph.supercell
 displs = []
 
-scMap = ph.symmetry.get_map_atoms()
+scMap = ph.symmetry.map_atoms
 s2uMap = ph._primitive.p2p_map
 
 if args.nosym:
@@ -126,7 +126,7 @@ if args.nosym:
             displs.append({"number": atom, "displacement": displ})
             ph.dataset = {"natom": len(scideal), "first_atoms": displs}
 elif args.born:
-    for atom in Symmetry(scideal).get_independent_atoms():
+    for atom in Symmetry(scideal).independent_atoms:
         for i in range(3):
             displ = [0.0, 0.0, 0.0]
             displ[i] = args.ampl

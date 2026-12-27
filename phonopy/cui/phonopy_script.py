@@ -352,7 +352,7 @@ def _print_cells(phonon: Phonopy):
     primitive = phonon.primitive
     p2p_map = primitive.p2p_map
     mapping = np.array([p2p_map[x] for x in primitive.s2p_map], dtype="int64")
-    s_indep_atoms = phonon.symmetry.get_independent_atoms()
+    s_indep_atoms = phonon.symmetry.independent_atoms
     p_indep_atoms = mapping[s_indep_atoms]
     u2s_map = supercell.u2s_map
     print("-" * 30 + " primitive cell " + "-" * 30)
@@ -549,8 +549,8 @@ def _print_settings(
 
 def _get_pdos_indices(symmetry: Symmetry) -> list[list[int]]:
     """Return atomic indieces grouped by symmetry."""
-    mapping = symmetry.get_map_atoms()
-    return [list(np.where(mapping == i)[0]) for i in symmetry.get_independent_atoms()]
+    mapping = symmetry.map_atoms
+    return [list(np.where(mapping == i)[0]) for i in symmetry.independent_atoms]
 
 
 def _write_displacements_files_then_exit(
@@ -2512,7 +2512,7 @@ def main(**argparse_control: bool | PhonopyMockArgs):
             load_phonopy_yaml,
         )
         if phonon.unitcell.magnetic_moments is None:
-            print("Spacegroup: %s" % phonon.symmetry.get_international_table())
+            print("Spacegroup: %s" % phonon.symmetry.international_table)
         elif phonon.symmetry.dataset is not None:
             uni_number = phonon.symmetry.dataset.uni_number  # type: ignore
             msg_type = phonon.symmetry.dataset.msg_type  # type: ignore

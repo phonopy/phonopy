@@ -287,7 +287,7 @@ def test_projected_dos_symmetrize_tetrahedra(
     pdos = phonon.run_projected_dos(symmetrize_tetrahedra=True, **kwargs).projected_dos
     phonon.run_mesh([7, 7, 7], is_mesh_symmetry=False)
     dos_all_qpoints = phonon.run_total_dos(**kwargs).dos
-    map_atoms = phonon.primitive_symmetry.get_map_atoms()
+    map_atoms = phonon.primitive_symmetry.map_atoms
     np.testing.assert_allclose(pdos, pdos[map_atoms], atol=pdos.max() * 1e-10)
     np.testing.assert_allclose(
         pdos.sum(axis=0), dos_all_qpoints, atol=dos_all_qpoints.max() * 1e-6

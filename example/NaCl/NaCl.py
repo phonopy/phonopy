@@ -37,7 +37,7 @@ phonon = Phonopy(
 )
 
 symmetry = phonon.symmetry
-print("Space group: %s" % symmetry.get_international_table())
+print("Space group: %s" % symmetry.international_table)
 
 force_sets = parse_FORCE_SETS()
 phonon.dataset = force_sets

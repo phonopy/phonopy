@@ -253,7 +253,7 @@ if __name__ == "__main__":
     cell, (qlm_ctx,) = read_qlm(sys.argv[1])
     symmetry = Symmetry(cell)
 
-    print("# %s" % symmetry.get_international_table())
+    print("# %s" % symmetry.international_table)
     print(qlm_ctx.to_site_str(cell))
 
     print(to_site_str(cell))

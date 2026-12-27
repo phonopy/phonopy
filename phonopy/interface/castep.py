@@ -121,7 +121,7 @@ def read_castep(filename: str | os.PathLike) -> PhonopyAtoms:
         )
         print(
             "CASTEP-interface: Spacegroup without spin: %s"
-            % symmetry.get_international_table()
+            % symmetry.international_table
         )
 
         cell.magnetic_moments = magmoms

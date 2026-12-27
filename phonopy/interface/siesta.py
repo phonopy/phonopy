@@ -250,5 +250,5 @@ if __name__ == "__main__":
 
     cell = read_siesta(sys.argv[1])
     symmetry = Symmetry(cell)
-    print("# %s" % symmetry.get_international_table())
+    print("# %s" % symmetry.international_table)
     print(get_siesta_structure(cell))

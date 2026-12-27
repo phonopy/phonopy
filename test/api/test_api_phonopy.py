@@ -77,12 +77,10 @@ def test_replicate_distinguish_symbol_index():
         primitive_matrix="P",
         distinguish_symbol_index=True,
     )
-    assert len(np.unique(ph.symmetry.get_map_atoms())) == 4
+    assert len(np.unique(ph.symmetry.map_atoms)) == 4
 
     replica = ph.replicate()
-    np.testing.assert_array_equal(
-        replica.symmetry.get_map_atoms(), ph.symmetry.get_map_atoms()
-    )
+    np.testing.assert_array_equal(replica.symmetry.map_atoms, ph.symmetry.map_atoms)
 
 
 def test_hermitianize_dynamical_matrix_deprecated(ph_nacl: Phonopy):  # REMOVE-AT-V5

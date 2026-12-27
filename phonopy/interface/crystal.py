@@ -82,7 +82,7 @@ def read_crystal(filename: str | os.PathLike) -> tuple[PhonopyAtoms, list | None
         )
         print(
             "CRYSTAL-interface: Spacegroup without spin: %s"
-            % symmetry.get_international_table()
+            % symmetry.international_table
         )
 
         cell.magnetic_moments = magmoms
@@ -371,5 +371,5 @@ class CrystalIn:
 if __name__ == "__main__":
     cell, conv_numbers = read_crystal(sys.argv[1])
     symmetry = Symmetry(cell)
-    print("# %s" % symmetry.get_international_table())
+    print("# %s" % symmetry.international_table)
     print(get_crystal_structure(cell, conv_numbers))  # type: ignore[arg-type]

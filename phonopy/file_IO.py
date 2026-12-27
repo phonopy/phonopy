@@ -925,7 +925,7 @@ def get_born_parameters(
             )
         tensors.append(np.reshape([float(x) for x in line], (3, 3)))
 
-    independent_atoms = prim_symmetry.get_independent_atoms()
+    independent_atoms = prim_symmetry.independent_atoms
     borns = np.zeros((len(primitive), 3, 3), dtype="double", order="C")
     if len(tensors) == len(primitive):
         borns[:] = tensors
@@ -958,8 +958,8 @@ def _expand_borns(
 ) -> None:
     # Expand Born effective charges to all atoms in the primitive cell
     rotations = prim_symmetry.symmetry_operations["rotations"]
-    map_operations = prim_symmetry.get_map_operations()
-    map_atoms = prim_symmetry.get_map_atoms()
+    map_operations = prim_symmetry.map_operations
+    map_atoms = prim_symmetry.map_atoms
 
     for i in range(len(primitive)):
         # R_cart = L R L^-1
