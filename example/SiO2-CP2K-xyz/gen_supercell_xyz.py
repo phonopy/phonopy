@@ -10,7 +10,6 @@ import numpy as np
 
 from phonopy.api_phonopy import Phonopy
 from phonopy.interface.cp2k import read_cp2k
-from phonopy.interface.phonopy_yaml import PhonopyYaml
 from phonopy.structure.symmetry import Symmetry
 
 
@@ -107,7 +106,7 @@ natom = len(inph[0])
 basis = inph[0].cell
 cart = inph[0].positions
 cvol = inph[0].volume
-ph = Phonopy(inph[0], supercell_matrix=dim)
+ph = Phonopy(inph[0], supercell_matrix=dim, calculator="cp2k")
 scideal = ph.supercell
 displs = []
 
@@ -174,10 +173,4 @@ settings = {
     "dielectric_constant": True,
 }
 
-conf = {"DIM": args.dim}
-phyaml = PhonopyYaml(configuration=conf, calculator="cp2k", settings=settings)
-phyaml.set_phonon_info(ph)
-
-
-with open("phonopy_disp.yaml", "w") as fd:
-    fd.write(phyaml.__str__())
+ph.save("phonopy_disp.yaml", settings=settings)
