@@ -12,6 +12,7 @@ from phonopy.interface.siesta import (
     write_siesta,
     write_supercells_with_displacements,
 )
+from phonopy.physical_units import get_physical_units
 from phonopy.structure.atoms import PhonopyAtoms
 from phonopy.structure.cells import isclose
 
@@ -106,6 +107,17 @@ def test_read_siesta_cell(tmp_path):
     fpath = _write_tmp(_NACL_FDF, tmp_path, "NaCl.fdf")
     cell = read_siesta(fpath)
     expected = np.diag([5.64, 5.64, 5.64])
+    np.testing.assert_allclose(cell.cell, expected, atol=1e-10)
+
+
+def test_read_siesta_lattice_constant_after_number(tmp_path):
+    """LatticeConstant is read when the preceding line ends with a number."""
+    fdf = _NACL_FDF.replace(
+        "LatticeConstant 1.0 Bohr", "NumberOfAtoms 2\nLatticeConstant 2.0 Ang"
+    )
+    fpath = _write_tmp(fdf, tmp_path, "NaCl.fdf")
+    cell = read_siesta(fpath)
+    expected = np.diag([5.64, 5.64, 5.64]) * 2.0 / get_physical_units().Bohr
     np.testing.assert_allclose(cell.cell, expected, atol=1e-10)
 
 

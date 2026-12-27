@@ -163,9 +163,12 @@ class SiestaIn:
         - cell_parameters
         - atomic_species
 
+        A tag, its value, and its unit are searched for in one line, so that a
+        tag is not taken as the unit of the value in the preceding line.
+
         """
         for tag, value, unit in re.findall(
-            r"([\.A-Za-z]+)\s+%s\s+([A-Za-z]+)?" % self._num_regex, lines
+            r"([\.A-Za-z]+)[ \t]+%s(?:[ \t]+([A-Za-z]+))?" % self._num_regex, lines
         ):
             tag = tag.lower()
             unit = unit.lower()
