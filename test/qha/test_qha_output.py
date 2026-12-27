@@ -163,8 +163,8 @@ def test_writers_raise_without_data(qha_result_nacl: QHAResult, tmp_path: Path) 
 
 
 def test_plot_functions(qha_result_nacl: QHAResult) -> None:
-    """All plot functions build a figure without error."""
-    pytest.importorskip("matplotlib")
+    """All plot functions build and return a Figure."""
+    plt = pytest.importorskip("matplotlib.pyplot")
 
     for func in (
         qha_plot.plot_qha,
@@ -178,8 +178,9 @@ def test_plot_functions(qha_result_nacl: QHAResult) -> None:
         qha_plot.plot_lattice_parameters,
         qha_plot.plot_axial_thermal_expansion,
     ):
-        plt = func(qha_result_nacl)
-        plt.close("all")
+        fig = func(qha_result_nacl)
+        assert isinstance(fig, plt.Figure)
+        plt.close(fig)
 
 
 def test_plots_raise_without_data(qha_result_nacl: QHAResult) -> None:

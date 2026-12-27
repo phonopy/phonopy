@@ -565,6 +565,7 @@ def run_anisotropic_qha(
     phonopys: Sequence[Phonopy],
     temperatures: Sequence[float] | NDArray[np.double],
     internal_energies: Sequence[float] | NDArray[np.double] | None = None,
+    *,
     electronic_structures: Sequence[ElectronicStates] | None = None,
     electronic_free_energies: (
         Sequence[Sequence[float]] | NDArray[np.double] | None

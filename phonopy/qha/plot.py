@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Plotting functions for QHA results.
 
-All functions take a QHAResult as the first argument and return the
-matplotlib.pyplot module with the created figure active. matplotlib is
-imported inside the functions and no global rcParams are modified.
+All functions take a QHAResult as the first argument and return the created
+matplotlib Figure. The figure is made with matplotlib.pyplot, so that
+matplotlib.pyplot.show() displays it. matplotlib is imported inside the
+functions and no global rcParams are modified.
 
 QHAResult is in eV, angstrom and K throughout. Axes labelled in J/K/mol or
 GPa convert here, at the plotting boundary, as phonopy.qha.output does for
@@ -21,6 +22,8 @@ from phonopy.physical_units import get_physical_units
 from phonopy.qha.eos import get_eos
 
 if TYPE_CHECKING:
+    from matplotlib.figure import Figure
+
     from phonopy.qha.qha import QHAResult
 
 
@@ -29,8 +32,8 @@ def plot_qha(
     thin_number: int = 10,
     volume_temp_exp: tuple[Any, Any] | None = None,
     energy_plot_factor: float | None = None,
-) -> Any:
-    """Return pyplot with Helmholtz-volume, V(T) and thermal expansion."""
+) -> Figure:
+    """Return a Figure with Helmholtz-volume, V(T) and thermal expansion."""
     import matplotlib.pyplot as plt
 
     fig, axs = plt.subplots(1, 3, figsize=(11, 3.5))
@@ -40,7 +43,7 @@ def plot_qha(
     _draw_volume_temperature(axs[1], result, exp_data=volume_temp_exp)
     _draw_thermal_expansion(axs[2], result)
     fig.tight_layout()
-    return plt
+    return fig
 
 
 def plot_helmholtz_volume(
@@ -49,8 +52,8 @@ def plot_helmholtz_volume(
     energy_plot_factor: float | None = None,
     xlabel: str = r"Volume $(\AA^3)$",
     ylabel: str = "Free energy",
-) -> Any:
-    """Return pyplot of Helmholtz free energies vs volume at temperatures."""
+) -> Figure:
+    """Return a Figure of Helmholtz free energies vs volume at temperatures."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
@@ -62,50 +65,50 @@ def plot_helmholtz_volume(
         xlabel=xlabel,
         ylabel=ylabel,
     )
-    return plt
+    return fig
 
 
 def plot_volume_temperature(
     result: QHAResult, exp_data: tuple[Any, Any] | None = None
-) -> Any:
-    """Return pyplot of volume vs temperature."""
+) -> Figure:
+    """Return a Figure of volume vs temperature."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
     _draw_volume_temperature(ax, result, exp_data=exp_data)
-    return plt
+    return fig
 
 
-def plot_thermal_expansion(result: QHAResult) -> Any:
-    """Return pyplot of thermal expansion vs temperature."""
+def plot_thermal_expansion(result: QHAResult) -> Figure:
+    """Return a Figure of thermal expansion vs temperature."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
     _draw_thermal_expansion(ax, result)
-    return plt
+    return fig
 
 
 def plot_gibbs_temperature(
     result: QHAResult,
     xlabel: str = "Temperature (K)",
     ylabel: str = "Gibbs free energy (eV)",
-) -> Any:
-    """Return pyplot of Gibbs free energy vs temperature."""
+) -> Figure:
+    """Return a Figure of Gibbs free energy vs temperature."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
     _draw_temperature_curve(
         ax, result.temperatures, result.gibbs_free_energies, xlabel, ylabel
     )
-    return plt
+    return fig
 
 
 def plot_bulk_modulus_temperature(
     result: QHAResult,
     xlabel: str = "Temperature (K)",
     ylabel: str = "Bulk modulus (GPa)",
-) -> Any:
-    """Return pyplot of bulk modulus vs temperature."""
+) -> Figure:
+    """Return a Figure of bulk modulus vs temperature."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
@@ -116,15 +119,15 @@ def plot_bulk_modulus_temperature(
         xlabel,
         ylabel,
     )
-    return plt
+    return fig
 
 
 def plot_heat_capacity_P(
     result: QHAResult,
     Z: int = 1,
     exp_data: tuple[Any, Any] | None = None,
-) -> Any:
-    """Return pyplot of C_P vs temperature."""
+) -> Figure:
+    """Return a Figure of C_P vs temperature."""
     import matplotlib.pyplot as plt
 
     ev_to_jmol = get_physical_units().EvTokJmol * 1000.0
@@ -138,11 +141,11 @@ def plot_heat_capacity_P(
     )
     if exp_data:
         ax.plot(exp_data[0], exp_data[1], "ro")
-    return plt
+    return fig
 
 
-def plot_gruneisen_temperature(result: QHAResult) -> Any:
-    """Return pyplot of Gruneisen parameter vs temperature."""
+def plot_gruneisen_temperature(result: QHAResult) -> Figure:
+    """Return a Figure of Gruneisen parameter vs temperature."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots()
@@ -153,11 +156,11 @@ def plot_gruneisen_temperature(result: QHAResult) -> Any:
         "Temperature (K)",
         "Gruneisen parameter",
     )
-    return plt
+    return fig
 
 
-def plot_lattice_parameters(result: QHAResult) -> Any:
-    """Return pyplot of lattice parameters vs temperature."""
+def plot_lattice_parameters(result: QHAResult) -> Figure:
+    """Return a Figure of lattice parameters vs temperature."""
     import matplotlib.pyplot as plt
 
     if result.lattice is None:
@@ -170,11 +173,11 @@ def plot_lattice_parameters(result: QHAResult) -> Any:
     ax.set_xlabel("Temperature (K)")
     ax.set_ylabel(r"Lattice parameters $(\AA)$")
     ax.legend()
-    return plt
+    return fig
 
 
-def plot_axial_thermal_expansion(result: QHAResult) -> Any:
-    """Return pyplot of axial thermal expansion coefficients vs temperature."""
+def plot_axial_thermal_expansion(result: QHAResult) -> Figure:
+    """Return a Figure of axial thermal expansion coefficients vs temperature."""
     import matplotlib.pyplot as plt
 
     if result.lattice is None:
@@ -191,7 +194,7 @@ def plot_axial_thermal_expansion(result: QHAResult) -> Any:
     ax.set_xlabel("Temperature (K)")
     ax.set_ylabel(r"Thermal expansion $(\mathrm{K}^{-1})$")
     ax.legend()
-    return plt
+    return fig
 
 
 def _draw_helmholtz_volume(

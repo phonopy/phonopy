@@ -152,7 +152,7 @@ def write_entropy_temperature(
     """Write entropy vs temperature in file in J/K/mol."""
     ev_to_jmol = _ev_to_jmol()
     with open(filename, "w") as w:
-        for t, s in zip(result.temperatures, result.entropy_temperature, strict=True):
+        for t, s in zip(result.temperatures, result.entropies, strict=True):
             w.write("%20.15f %25.15f\n" % (t, s * ev_to_jmol))
 
 
@@ -161,7 +161,7 @@ def write_enthalpy_temperature(
 ) -> None:
     """Write enthalpy vs temperature in file."""
     with open(filename, "w") as w:
-        for t, h in zip(result.temperatures, result.enthalpy_temperature, strict=True):
+        for t, h in zip(result.temperatures, result.enthalpies, strict=True):
             w.write("%20.15f %25.15f\n" % (t, h))
 
 
@@ -177,7 +177,7 @@ def write_bulk_modulus_temperature(
 
 def write_heat_capacity_P(
     result: QHAResult,
-    filename: str | os.PathLike = "Cp-temperature.dat",
+    filename: str | os.PathLike = "Cp-temperature_polyfit.dat",
     filename_ev: str | os.PathLike = "entropy-volume.dat",
     filename_cvv: str | os.PathLike = "Cv-volume.dat",
     filename_dsdvt: str | os.PathLike = "dsdv-temperature.dat",
