@@ -392,9 +392,18 @@ In the second line, dielectric constant {math}`\epsilon` is specifed in
 Cartesian coordinates. The nine values correspond to the tensor elements of xx,
 xy, xz, yx, yy, yz, zx, zy, and zz.
 
-From the third line, Born effective charges {math}`Z` for the independent atoms
-in the **primitive cell** have to be written in Cartesian coordinates. The
-independent atoms can be found using the `-v` option. As shown below in the
+From the third line, Born effective charges {math}`Z` of all atoms in the
+**primitive cell** are written in Cartesian coordinates, one atom on each line,
+in the order of the atoms in the primitive cell. These values are used as they
+are written.
+
+Optionally, only Born effective charges of the symmetrically independent atoms
+in the primitive cell can be written. Those of the other atoms are made by the
+crystal symmetry, also when `SYMMETRY = .FALSE.` (`--nosym`) is specified. The
+`BORN` file written by `phonopy-vasp-born` has this form. The two forms are
+distinguished by the number of atoms in the file.
+
+The independent atoms can be found using the `-v` option. As shown below in the
 Al2O3 example, the independent atoms are marked by `*` in front of atomic
 positions:
 
@@ -477,9 +486,12 @@ Atomic positions (fractional):
 
 If VASP is used as the calculator for Born effective charge, and the hexagonal
 unit cell is used for the calculation, the Born effective charge tensors of
-atoms No. 1 and 13 have to be written in `BORN` file.
+atoms No. 1 and 13 are those of the independent atoms.
 
 ### Example
+
+The following is an example of the `BORN` file that has only the independent
+atoms.
 
 ```
  14.400

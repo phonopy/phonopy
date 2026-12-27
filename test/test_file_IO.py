@@ -16,6 +16,7 @@ import numpy as np
 import pytest
 
 import phonopy
+from phonopy.exception import BORNFileParseError
 from phonopy.file_IO import (
     check_force_constants_indices,
     collect_forces,
@@ -71,6 +72,53 @@ def test_parse_BORN_from_strings_nacl():
     epsilon = np.eye(3) * 2.43533967
     np.testing.assert_allclose(nac_params["born"], [z, -z], atol=1e-5)
     np.testing.assert_allclose(nac_params["dielectric"], epsilon, atol=1e-5)
+
+
+def _get_nacl_conventional_cell() -> PhonopyAtoms:
+    fcc = np.array([[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]])
+    return PhonopyAtoms(
+        symbols=["Na"] * 4 + ["Cl"] * 4,
+        cell=np.eye(3) * 5.69,
+        scaled_positions=np.vstack([fcc, fcc + 0.5]),
+    )
+
+
+def _get_BORN_text(charges: list[float]) -> str:
+    """Return BORN with one isotropic Born effective charge on each line."""
+    lines = ["14.4", "2 0 0 0 2 0 0 0 2"]
+    lines += [f"{z} 0 0 0 {z} 0 0 0 {z}" for z in charges]
+    return "\n".join(lines) + "\n"
+
+
+@pytest.mark.parametrize(
+    "charges,expected",
+    [
+        (
+            [1.0, 1.1, 1.2, 1.3, -1.0, -1.1, -1.2, -1.3],
+            [1.0, 1.1, 1.2, 1.3, -1.0, -1.1, -1.2, -1.3],
+        ),
+        ([1.0, -1.0], [1.0] * 4 + [-1.0] * 4),
+    ],
+)
+def test_parse_BORN_all_or_independent_atoms(
+    charges: list[float], expected: list[float]
+):
+    """BORN has the values of all atoms or those of independent atoms."""
+    nac_params = parse_BORN_from_strings(
+        _get_BORN_text(charges), _get_nacl_conventional_cell()
+    )
+    np.testing.assert_allclose(
+        nac_params["born"], np.multiply.outer(expected, np.eye(3)), atol=1e-12
+    )
+
+
+@pytest.mark.parametrize("num_lines", [0, 1, 3, 7, 9])
+def test_parse_BORN_wrong_number_of_atoms(num_lines: int):
+    """BORN with neither all atoms nor independent atoms is an error."""
+    with pytest.raises(BORNFileParseError, match=f"of {num_lines} atoms"):
+        parse_BORN_from_strings(
+            _get_BORN_text([1.0] * num_lines), _get_nacl_conventional_cell()
+        )
 
 
 def test_get_BORN_lines_roundtrip():
