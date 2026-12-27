@@ -461,13 +461,12 @@ written as a sum over the atoms {math}`j'`,
 \sum_{j'} \mathbf{e}_\nu(j',\mathbf{q})^\dagger \,
 \bar{\mathrm{B}}_{jj'} \, \mathbf{e}_\nu(j',\mathbf{q}), \qquad
 \bar{\mathrm{B}}_{jj'} = \frac{1}{|\mathcal{P}|}
-\sum_{\mathrm{R}\in\mathcal{P}} \delta_{j',\,j'(\mathrm{R})} \,
+\sum_{\mathrm{R}:\, j' \to j}
 \mathrm{R}^\mathsf{T} \mathrm{B} \mathrm{R},
 ```
 
-where {math}`\delta_{j',\,j'(\mathrm{R})}` is 1 when the operation with the
-rotation {math}`\mathrm{R}` sends atom {math}`j'` to atom {math}`j`, and 0
-otherwise.
+where the sum over {math}`\mathrm{R}:\, j' \to j` is taken only over the
+rotations of the operations that send atom {math}`j'` to atom {math}`j`.
 
 For the PDOS summed over the three Cartesian directions, {math}`\mathrm{B}` is
 the identity matrix.
