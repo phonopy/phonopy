@@ -7,6 +7,7 @@ import pytest
 from phonopy import Phonopy
 from phonopy.cui.phonopy_script import _get_pdos_indices
 from phonopy.phonon.dos import ProjectedDos
+from phonopy.phonon.mesh import MeshSymmetryFallbackWarning
 
 tp_str = """0.000000 100.000000 200.000000 300.000000 400.000000
 500.000000 600.000000 700.000000 800.000000 900.000000
@@ -220,14 +221,110 @@ def test_projected_dos_direction(ph_nacl_nofcsym: Phonopy):
     np.testing.assert_allclose(pdos_dir_x, pdos_xyz[0::3], atol=1e-10)
 
 
-def test_projected_dos_non_merge_site_weights(ph_nacl_nofcsym: Phonopy, monkeypatch):
+def _assert_projected_dos_from_ir_qpoints(phonon: Phonopy, mesh: list[int]) -> int:
+    """Assert that irreducible q-points and all q-points give the same PDOS.
+
+    The smearing method is used, because it does not depend on the choice of the
+    tetrahedra. The number of the irreducible q-points is returned.
+
+    """
+    phonon.run_mesh(mesh, is_mesh_symmetry=False, with_eigenvectors=True)
+    mesh_all = phonon.mesh
+    phonon.run_mesh(mesh, with_eigenvectors=True)
+    mesh_ir = phonon.mesh
+    assert len(mesh_ir.qpoints) < len(mesh_all.qpoints)
+    for kwargs in ({}, {"xyz_projection": True}, {"direction": [1, 2, 3]}):
+        pdos_all = _run_projected_dos(mesh_all, **kwargs)
+        pdos_ir = _run_projected_dos(mesh_ir, **kwargs)
+        np.testing.assert_allclose(pdos_ir, pdos_all, atol=pdos_all.max() * 1e-6)
+    return len(mesh_ir.qpoints)
+
+
+@pytest.mark.parametrize(
+    "fixture_name", ["ph_srtio3", "ph_tio2", "ph_tipn3", "ph_zr3n4"]
+)
+def test_projected_dos_from_ir_qpoints(
+    fixture_name: str, request: pytest.FixtureRequest
+):
+    """Irreducible q-points give the projected DOS of all q-points."""
+    _assert_projected_dos_from_ir_qpoints(
+        request.getfixturevalue(fixture_name), [5, 5, 5]
+    )
+
+
+def test_projected_dos_from_ir_qpoints_of_mesh_breaking_symmetry(ph_srtio3: Phonopy):
+    """Only time reversal reduces a mesh that is not symmetric.
+
+    The average over all the operations of the crystal would give a different
+    projected DOS.
+
+    """
+    with pytest.warns(MeshSymmetryFallbackWarning):
+        num_ir_qpoints = _assert_projected_dos_from_ir_qpoints(ph_srtio3, [3, 3, 5])
+    assert num_ir_qpoints == (3 * 3 * 5 + 1) // 2
+
+
+def test_projected_dos_from_ir_qpoints_magnetic(ph_nacl_nonac: Phonopy):
+    """Operations with time reversal of an antiferromagnetic crystal are used."""
+    unitcell = ph_nacl_nonac.unitcell.copy()
+    unitcell.magnetic_moments = [1, 1, -1, -1, 0, 0, 0, 0]
+    phonon = Phonopy(
+        unitcell, ph_nacl_nonac.supercell_matrix, primitive_matrix="P", log_level=0
+    )
+    phonon.force_constants = ph_nacl_nonac.force_constants
+    assert np.any(phonon.primitive_symmetry.dataset.time_reversals)
+    _assert_projected_dos_from_ir_qpoints(phonon, [3, 3, 3])
+
+
+@pytest.mark.parametrize("fixture_name", ["ph_srtio3", "ph_tipn3", "ph_zr3n4"])
+def test_projected_dos_symmetrize_tetrahedra(
+    fixture_name: str, request: pytest.FixtureRequest
+):
+    """Projected DOS is symmetric and its sum over atoms is the total DOS."""
+    phonon: Phonopy = request.getfixturevalue(fixture_name)
+    phonon.run_mesh([7, 7, 7], with_eigenvectors=True)
+    kwargs = {"freq_min": 0, "freq_max": 30, "freq_pitch": 0.2}
+    pdos = phonon.run_projected_dos(symmetrize_tetrahedra=True, **kwargs).projected_dos
+    phonon.run_mesh([7, 7, 7], is_mesh_symmetry=False)
+    dos_all_qpoints = phonon.run_total_dos(**kwargs).dos
+    map_atoms = phonon.primitive_symmetry.get_map_atoms()
+    np.testing.assert_allclose(pdos, pdos[map_atoms], atol=pdos.max() * 1e-10)
+    np.testing.assert_allclose(
+        pdos.sum(axis=0), dos_all_qpoints, atol=dos_all_qpoints.max() * 1e-6
+    )
+
+
+@pytest.mark.parametrize("symmetrize_tetrahedra", [True, False])
+def test_auto_dos_symmetrize_tetrahedra(symmetrize_tetrahedra: bool, ph_zr3n4: Phonopy):
+    """Parameter is passed, and chooses the q-points of the projected DOS."""
+    phonon = ph_zr3n4
+    phonon.auto_projected_dos(
+        mesh=[5, 5, 5], symmetrize_tetrahedra=symmetrize_tetrahedra
+    )
+    pdos = phonon.projected_dos.projected_dos
+    assert (len(phonon.mesh.qpoints) < 5**3) is symmetrize_tetrahedra
+    phonon.auto_total_dos(mesh=[5, 5, 5], symmetrize_tetrahedra=symmetrize_tetrahedra)
+    is_same = np.allclose(
+        pdos.sum(axis=0), phonon.total_dos.dos, atol=pdos.sum(axis=0).max() * 1e-6
+    )
+    # The total DOS is always calculated from the irreducible q-points. The sum of
+    # the projected DOS is equal to it only with the symmetrized tetrahedra.
+    assert is_same is symmetrize_tetrahedra
+
+
+@pytest.mark.parametrize("is_mesh_symmetry", [True, False])
+def test_projected_dos_non_merge_site_weights(
+    is_mesh_symmetry: bool, ph_nacl_nofcsym: Phonopy, monkeypatch
+):
     """Per-atom site-mixture weights scale each atom's PDOS by x_a.
 
     Regression guard for the mixture_weights handling in ``ProjectedDos.__init__``.
 
     """
     phonon = ph_nacl_nofcsym
-    phonon.run_mesh([5, 5, 5], is_mesh_symmetry=False, with_eigenvectors=True)
+    phonon.run_mesh(
+        [5, 5, 5], is_mesh_symmetry=is_mesh_symmetry, with_eigenvectors=True
+    )
     mesh = phonon.mesh
     natom = len(mesh.primitive)
 

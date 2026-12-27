@@ -12,6 +12,7 @@ from numpy.typing import NDArray
 
 from phonopy.phonon.mesh import Mesh
 from phonopy.phonon.spectrum import TetrahedronDOSAccumulator
+from phonopy.utils import similarity_transformation
 
 
 class TotalDosDict(TypedDict):
@@ -317,6 +318,19 @@ class ProjectedDos(Dos):
         With it True, the length is the number of atoms times 3, otherwise
         the number of atoms.
 
+    Notes
+    -----
+    The mesh can have only the irreducible q-points. Let a symmetry operation of
+    the crystal with the Cartesian rotation R send atom i onto atom a. The part
+    e_i of an eigenvector at q for atom i gives that at Rq for atom a by R e_i
+    times a phase factor. The squared projection onto a unit vector d is therefore
+
+        |d . e_a(Rq)|^2 = |(R^T d) . e_i(q)|^2,
+
+    in which the phase factor vanishes. The average of the right-hand side over
+    the operations that reduce the mesh to the irreducible q-points is the average
+    of the squared projection over the q-points equivalent to q.
+
     """
 
     def __init__(
@@ -328,8 +342,30 @@ class ProjectedDos(Dos):
         xyz_projection: bool = False,
         smearing_function: Literal["Normal", "Cauchy"] = "Normal",
         lang: Literal["C", "Rust"] = "Rust",
+        symmetrize_tetrahedra: bool = False,  # CHANGE-AT-V5: default True
     ) -> None:
-        """Init method."""
+        """Init method.
+
+        Parameters
+        ----------
+        mesh_object : Mesh
+            Mesh object with eigenvectors, at the irreducible q-points or at
+            all q-points. The squared projections are averaged over the
+            symmetry operations used to find the irreducible q-points. When
+            ``mesh_object`` was created with ``is_mesh_symmetry=False``, only
+            the identity is used.
+        sigma, use_tetrahedron_method, smearing_function, lang :
+            See ``Dos``.
+        direction : array_like, optional
+            Projection direction in Cartesian coordinates. Default is None (no
+            projection).
+        xyz_projection : bool, optional
+            Whether to project along Cartesian directions. Default is False.
+        symmetrize_tetrahedra : bool, optional
+            See ``TotalDos``. This has no effect when ``mesh_object`` was
+            created with ``is_mesh_symmetry=False``. Default is False.
+
+        """
         super().__init__(
             mesh_object,
             sigma=sigma,
@@ -337,34 +373,9 @@ class ProjectedDos(Dos):
             smearing_function=smearing_function,
             lang=lang,
         )
-        eigvecs = self._mesh_object.eigenvectors
-        if eigvecs is None:
-            raise ValueError("Mesh object does not have eigenvectors.")
+        self._symmetrize_tetrahedra = symmetrize_tetrahedra
         self._projected_dos = None
-
-        if xyz_projection:
-            self._eigvecs2 = np.abs(eigvecs) ** 2
-        else:
-            n_ir, n_comp, n_mode = eigvecs.shape
-            # Split the component axis [x1,y1,z1,x2,y2,z2,...] into (atom, xyz).
-            ev = eigvecs.reshape(n_ir, n_comp // 3, 3, n_mode)
-            if direction is None:
-                self._eigvecs2 = (np.abs(ev) ** 2).sum(axis=2)
-            else:
-                d = np.asarray(direction, dtype="double")
-                d = d / np.linalg.norm(d)
-                # Project each atom's xyz amplitude onto the direction (sum over
-                # the xyz axis j), then square.
-                proj = np.einsum("iajm,j->iam", ev, d)
-                self._eigvecs2 = np.abs(proj) ** 2
-
-        weights = self._mesh_object.primitive.mixture_weights
-        if weights is not None:
-            # Per-atom non-merge site-mixture concentration weight x_a scales
-            # each atom's PDOS linearly: |sqrt(x_a) e|^2 = x_a |e|^2. The xyz
-            # projection has 3 rows per atom.
-            row_weights = np.repeat(weights, 3) if xyz_projection else weights
-            self._eigvecs2 = self._eigvecs2 * row_weights[None, :, None]
+        self._eigvecs2 = self._get_squared_projections(direction, xyz_projection)
 
     @property
     def projected_dos(self) -> NDArray[np.double] | None:
@@ -439,6 +450,103 @@ class ProjectedDos(Dos):
             filename=filename,
         )
 
+    def _get_squared_projections(
+        self,
+        direction: Sequence[float] | NDArray[np.double] | None,
+        xyz_projection: bool,
+    ) -> NDArray[np.double]:
+        """Return squared projections averaged over the equivalent q-points.
+
+        A squared projection |d . e|^2 is the quadratic form e^dagger B e with
+        B = d d^T. The sum over the three Cartesian directions is that with
+        B = 1. With the site mixture that keeps the atoms of each species, the
+        weight x_a of atom a scales the projection linearly,
+        |sqrt(x_a) e|^2 = x_a |e|^2.
+
+        Returns
+        -------
+        ndarray
+            shape=(ir_grid_points, pdos, bands), dtype='double'
+
+        """
+        eigvecs = self._mesh_object.eigenvectors
+        if eigvecs is None:
+            raise ValueError("Mesh object does not have eigenvectors.")
+
+        if xyz_projection:
+            forms = np.array([np.diag(row) for row in np.eye(3)])
+        elif direction is None:
+            forms = np.eye(3).reshape(1, 3, 3)
+        else:
+            d = np.asarray(direction, dtype="double")
+            d = d / np.linalg.norm(d)
+            forms = np.outer(d, d).reshape(1, 3, 3)
+
+        num_q, _, num_band = eigvecs.shape
+        num_atom = len(self._mesh_object.primitive)
+        num_form = len(forms)
+        # Operation k sends atom i onto atom permutations[k, i].
+        rotations, permutations = self._get_mesh_symmetry_operations(num_atom)
+        averaged_forms = np.zeros((num_atom, num_atom, num_form, 3, 3), dtype="double")
+        for rotation, permutation in zip(rotations, permutations, strict=True):
+            averaged_forms[permutation, np.arange(num_atom)] += (
+                rotation.T @ forms @ rotation
+            ) / len(rotations)
+
+        # Split the component axis [x1,y1,z1,x2,y2,z2,...] into (atom, xyz).
+        ev = eigvecs.reshape(num_q, num_atom, 3, num_band)
+        projections = np.zeros((num_q, num_atom, num_form, num_band), dtype="double")
+        for i in range(num_atom):
+            ev2 = np.einsum("qjm,qkm->qjkm", ev[:, i].conj(), ev[:, i]).real
+            for a in np.unique(permutations[:, i]):
+                projections[:, a] += np.einsum(
+                    "njk,qjkm->qnm", averaged_forms[a, i], ev2
+                )
+
+        weights = self._mesh_object.primitive.mixture_weights
+        if weights is not None:
+            projections *= weights[None, :, None, None]
+        return projections.reshape(num_q, num_atom * num_form, num_band)
+
+    def _get_mesh_symmetry_operations(
+        self, num_atom: int
+    ) -> tuple[NDArray[np.double], NDArray[np.int64]]:
+        """Return the operations that reduce the mesh to the irreducible q-points.
+
+        These are the operations of the crystal that the grid uses. Only the
+        identity is used with ``is_mesh_symmetry=False`` and when the mesh does
+        not have the symmetry of the crystal.
+
+        ``BZGrid.rotations_cartesian`` also has -R for each rotation R when time
+        reversal is used. These are not included here, because R and -R give the
+        same squared projections, and -R has no permutation of the atoms when it
+        is not an operation of the crystal.
+
+        Returns
+        -------
+        rotations : ndarray
+            Rotations in Cartesian coordinates.
+            shape=(operations, 3, 3), dtype='double'
+        permutations : ndarray
+            Operation k sends atom i onto atom permutations[k, i].
+            shape=(operations, atoms), dtype='int64'
+
+        """
+        symmetry = self._mesh_object.primitive_symmetry
+        lattice = self._mesh_object.primitive.cell.T
+        rotations = np.array(
+            [
+                similarity_transformation(lattice, r)
+                for r in self._mesh_object.bz_grid.grid_symmetry_dataset.rotations
+            ],
+            dtype="double",
+        )
+        if symmetry is None or len(rotations) == 1:
+            permutations = np.arange(num_atom, dtype="int64").reshape(1, -1)
+        else:
+            permutations = symmetry.atomic_permutations
+        return rotations, permutations
+
     def _run_smearing_method(self) -> None:
         assert self._frequency_points is not None
         num_pdos = self._eigvecs2.shape[1]
@@ -453,30 +561,19 @@ class ProjectedDos(Dos):
                 ).sum()
 
     def _run_tetrahedron_method_dos(self) -> None:
-        """Calculate projected DOS by the tetrahedron method.
-
-        The tetrahedron weights are not averaged over the point group. The mesh
-        is made without the point-group operations, because projected DOS needs
-        all q-points, and the average would not change the weights.
-
-        """
-        # Projections cannot be copied over a star, so the mesh has to hold
-        # every grid point.
-        num_grid_points = int(np.prod(self._mesh_object.mesh_numbers))
-        if not np.array_equal(
-            self._mesh_object.ir_grid_points, np.arange(num_grid_points)
-        ):
-            raise RuntimeError("Mesh has to be run with is_mesh_symmetry=False.")
-        # eigvecs2 shape: (n_grid, num_pdos, n_band) -> (1, n_grid, n_band,
+        # eigvecs2 shape: (n_ir, num_pdos, n_band) -> (1, n_ir, n_band,
         # num_pdos) for TetrahedronDOSAccumulator.
         mode_property = self._eigvecs2.transpose(0, 2, 1)[None]
         res = TetrahedronDOSAccumulator(
             self._mesh_object.frequencies,
             self._mesh_object.bz_grid,
             mode_property=mode_property,
+            ir_grid_points=self._mesh_object.ir_grid_points,
+            ir_grid_weights=self._mesh_object.weights,
+            ir_grid_map=self._mesh_object.grid_mapping_table,
             sampling_points=self._frequency_points,
             lang=self._lang,
-            symmetrize_tetrahedra=False,
+            symmetrize_tetrahedra=self._symmetrize_tetrahedra,
         ).result
         # res.density shape: (1, n_sampling, num_pdos) -> (num_pdos, n_sampling).
         self._projected_dos = res.density[0].T

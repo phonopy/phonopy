@@ -2096,7 +2096,7 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
         if "dos" in params:
             settings.is_dos_mode = params["dos"]
 
-        # Average tetrahedron weights of total DOS over the point group
+        # Average tetrahedron weights of DOS over the point group
         if "symmetrize_tetrahedra" in params:
             settings.symmetrize_tetrahedra = params["symmetrize_tetrahedra"]
 
@@ -2118,12 +2118,14 @@ class PhonopyConfParser(ConfParser[PhonopySettings]):
         if "pdos" in params:
             settings.pdos_indices = params["pdos"]
             settings.is_eigenvectors = True
-            settings.is_mesh_symmetry = False
+            if not settings.symmetrize_tetrahedra:
+                settings.is_mesh_symmetry = False
 
         if "projection_direction" in params and not settings.xyz_projection:
             settings.projection_direction = params["projection_direction"]
             settings.is_eigenvectors = True
-            settings.is_mesh_symmetry = False
+            if not settings.symmetrize_tetrahedra:
+                settings.is_mesh_symmetry = False
 
         # Thermal properties
         if "tprop" in params:

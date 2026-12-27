@@ -1466,6 +1466,7 @@ def _run_projected_dos(
         use_tetrahedron_method=settings.is_tetrahedron_method,
         direction=p_direction,
         xyz_projection=settings.xyz_projection,
+        symmetrize_tetrahedra=settings.symmetrize_tetrahedra,
     )
     phonon.write_projected_dos()
     if plot_conf["plot_graph"] and run_mode != "band_mesh":
