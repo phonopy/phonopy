@@ -523,6 +523,8 @@ density of states.
 (mesh_tag)=
 ### `MESH` or `MESH_NUMBERS`
 
+% REMOVE-AT-V5: delete this paragraph.
+
 `MP` is a deprecated name of `MESH`, and it will be removed in v5.0.
 
 `MESH` numbers give uniform meshes in each axis. As the default behavior, the
@@ -774,6 +776,8 @@ have the same PDOS, and the sum of the PDOS over the atoms is the same as the
 total DOS. `mesh.yaml` and `mesh.hdf5` then have only the irreducible
 _q_-points. When `MESH_SYMMETRY = .FALSE.` is also given, PDOS is calculated
 from all _q_-points, and this tag does not change it.
+
+% REMOVE-AT-V5: delete the last sentence, on the C extension.
 
 This tag does not change the DOS by the smearing method ({ref}`sigma_tag`),
 except for small numerical differences in PDOS, which is calculated from the
@@ -1231,6 +1235,8 @@ Technical details are shown at {ref}`group_velocity`.
 (gv_delta_q_tag)=
 ### `GV_DELTA_Q`
 
+% REMOVE-AT-V5: delete this section.
+
 This tag is deprecated and will be removed in phonopy v5.  The analytical
 derivative, used by default, needs no step size.  In the Python API, the
 finite-difference path remains available through `q_length` of
@@ -1686,6 +1692,8 @@ how close their frequencies are.
 IRREPS = 0 0 0
 SYMMETRY_ADAPTED = .TRUE.
 ```
+
+% REMOVE-AT-V5: delete this paragraph.
 
 `IRREPS_SYMMETRY_ADAPTED` is a deprecated tag that does this only for `IRREPS`,
 and it will be removed in v5.0. Use `SYMMETRY_ADAPTED` instead.

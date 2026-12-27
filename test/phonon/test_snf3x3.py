@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 phonors = pytest.importorskip("phonors")
+# REMOVE-AT-V5: keep only the test of the Rust backend.
 recgrid_c = pytest.importorskip("phonopy._recgrid")
 
 FIXED_CASES: list[np.ndarray] = [
@@ -27,6 +28,7 @@ def _rust_snf(a: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     )
 
 
+# REMOVE-AT-V5
 def _c_snf(a: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     d = np.zeros(3, dtype="int64")
     p = np.zeros((3, 3), dtype="int64")
@@ -57,6 +59,7 @@ def test_snf3x3_rust_valid(a: np.ndarray) -> None:
     _assert_valid_snf(a, d, p, q)
 
 
+# REMOVE-AT-V5
 @pytest.mark.parametrize("a", FIXED_CASES)
 def test_snf3x3_rust_matches_c(a: np.ndarray) -> None:
     """Rust and C snf3x3 must return element-wise identical ``(d, p, q)``."""
@@ -67,6 +70,7 @@ def test_snf3x3_rust_matches_c(a: np.ndarray) -> None:
     np.testing.assert_array_equal(q_rs, q_c)
 
 
+# REMOVE-AT-V5
 def test_snf3x3_rust_random_matches_c() -> None:
     """Randomized cross-check: Rust and C snf3x3 agree on 200 random inputs."""
     rng = np.random.default_rng(0)

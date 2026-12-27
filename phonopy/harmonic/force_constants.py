@@ -385,6 +385,7 @@ def symmetrize_compact_force_constants(
             )
             return
 
+        # REMOVE-AT-V5
         import phonopy._phonopy as phonoc  # type: ignore
 
         log_dispatch(lang, "symmetrize_compact_force_constants")
@@ -470,6 +471,7 @@ def distribute_force_constants(
             map_syms,
         )
     else:
+        # REMOVE-AT-V5
         import phonopy._phonopy as phonoc  # type: ignore
 
         log_dispatch(lang, "distribute_force_constants")
@@ -820,6 +822,7 @@ def get_drift_force_constants(
                 log_dispatch(lang, "get_drift_force_constants")
                 transpose = phonors.transpose_compact_fc
             else:
+                # REMOVE-AT-V5
                 import phonopy._phonopy as phonoc  # type: ignore
 
                 log_dispatch(lang, "get_drift_force_constants")
@@ -977,6 +980,7 @@ def _symmetrize_full_force_constants(
             phonors.perm_trans_symmetrize_fc(force_constants, level)
             return
 
+        # REMOVE-AT-V5
         import phonopy._phonopy as phonoc  # type: ignore
 
         log_dispatch(lang, "symmetrize_force_constants")

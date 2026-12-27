@@ -11,7 +11,7 @@ from typing import Literal, TypedDict
 import numpy as np
 from numpy.typing import NDArray
 
-from phonopy._lang import c_use_openmp
+from phonopy._lang import c_use_openmp  # REMOVE-AT-V5
 from phonopy.harmonic.dynamical_matrix import (
     DynamicalMatrix,
     diagonalize_dynamical_matrices,
@@ -761,6 +761,7 @@ class Mesh(MeshBase):
                     lang=self._lang,
                 )
             )
+        # REMOVE-AT-V5: c_use_openmp() and the else branch.
         elif self._lang == "Rust" or c_use_openmp():
             frequencies, eigenvectors = get_phonons_at_qpoints(
                 self._dynamical_matrix,

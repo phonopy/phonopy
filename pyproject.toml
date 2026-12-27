@@ -86,7 +86,7 @@ exclude = [
     "test/phonon/test_irreps.py",
     "test/electron/test_electron.py",
     "phonopy/interface/cp2k.py",
-    "cmake-format.py"
+    "cmake-format.py" # REMOVE-AT-V5
 ]
 
 [tool.ruff.lint.pydocstyle]

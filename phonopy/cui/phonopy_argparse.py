@@ -580,6 +580,7 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
     add_option(parser, "--relax-atomic-positions", prog="phonopy")
     # REMOVE-AT-V5
     add_option(parser, "--rust", prog="phonopy")
+    # REMOVE-AT-V5
     add_option(parser, "--legacy-backend", prog="phonopy")
     parser.add_argument(
         "-s",
@@ -985,7 +986,7 @@ class PhonopyMockArgs:
     thermal_displacement_matrices_cif: float | None = None
     use_pypolymlp: bool | None = None
     use_rust: bool | None = None
-    use_legacy_backend: bool | None = None
+    use_legacy_backend: bool | None = None  # REMOVE-AT-V5
     write_dynamical_matrices: bool | None = None
     write_force_constants: bool | None = None
     writefc_format: str | None = None

@@ -214,6 +214,7 @@ OPTION_SPECS: dict[str, OptionSpec] = {
         default=None,
         help='hdf5 compression filter (default: "gzip"). "none" for no compression.',
     ),
+    # REMOVE-AT-V5: phono3py also uses this option: tell phono3py before removing it.
     "--legacy-backend": _spec(
         "--legacy-backend",
         dest="use_legacy_backend",

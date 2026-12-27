@@ -33,6 +33,7 @@ def log_dispatch(lang: str, name: str) -> None:
     _logger.debug("dispatch name=%s lang=%s", name, lang)
 
 
+# REMOVE-AT-V5
 def have_c_ext() -> bool:
     """Return True when the ``phonopy._phonopy`` C extension is importable."""
     try:
@@ -51,6 +52,7 @@ def have_phonors() -> bool:
     return True
 
 
+# REMOVE-AT-V5
 def c_use_openmp() -> bool:
     """Return ``phonoc.use_openmp()`` or ``False`` if C extension is absent."""
     try:
@@ -60,6 +62,7 @@ def c_use_openmp() -> bool:
     return bool(phonoc.use_openmp())
 
 
+# REMOVE-AT-V5
 def c_omp_max_threads() -> int:
     """Return ``phonoc.omp_max_threads()`` or ``0`` if C extension is absent."""
     try:
@@ -81,6 +84,7 @@ def rust_rayon_max_threads() -> int:
     return int(fn())
 
 
+# REMOVE-AT-V5
 _fallback_warned = False
 
 # REMOVE-AT-V5
@@ -90,6 +94,9 @@ LANG_C_DEPRECATION_MESSAGE = (
 )
 
 
+# REMOVE-AT-V5: The lang and use_openmp arguments and the calls of this function
+# have no markers.  They are found by
+#     grep -rnE '"C"|resolve_lang|use_openmp' phonopy
 def resolve_lang(lang: Literal["C", "Rust"]) -> Literal["C", "Rust"]:
     """Pick the best available backend, falling back from C to Rust.
 

@@ -3686,7 +3686,7 @@ class Phonopy:
             cutoff_frequency=cutoff_frequency,
             max_distance=max_distance,
             factor=self._unit_conversion_factor,
-            use_openmp=c_use_openmp(),
+            use_openmp=c_use_openmp(),  # REMOVE-AT-V5
             sampling_matrix=sampling_matrix,
             exclude_gamma_acoustic=exclude_gamma_acoustic,
         )
@@ -3874,7 +3874,7 @@ class Phonopy:
             ph.primitive,
             ph.supercell,
             is_full_fc=(fc_shape[0] == fc_shape[1]),
-            use_openmp=c_use_openmp(),
+            use_openmp=c_use_openmp(),  # REMOVE-AT-V5
             lang=self._lang,
         )
         ph_copy.run_qpoints(d2f.commensurate_points, with_dynamical_matrices=True)
@@ -4084,7 +4084,7 @@ class Phonopy:
             nac_params=nac_params,
             hermitianize=self._hermitianize_dynamical_matrix,  # REMOVE-AT-V5
             log_level=self._log_level,
-            use_openmp=c_use_openmp(),
+            use_openmp=c_use_openmp(),  # REMOVE-AT-V5
             lang=self._lang,
         )
 

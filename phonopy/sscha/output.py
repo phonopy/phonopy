@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Output of SSCHA calculations."""
 
+# REMOVE-AT-V5: delete this file with the --sscha option of the phonopy command.
+
 from __future__ import annotations
 
 import os

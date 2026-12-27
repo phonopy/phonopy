@@ -242,6 +242,9 @@ setting `PHONOPY_NO_C_EXT=1` at build time skipped it. In later
 releases, `pip install` does not build the C extension, and
 `PHONOPY_NO_C_EXT` is no longer used.
 
+% REMOVE-AT-V5: the section `install_c_extension` is deleted from install.md.
+% Remove the reference to it.
+
 To use `lang="C"` or `--legacy-backend`, build the C extension by hand
 as described in {ref}`install_c_extension`. Without the C extension,
 `lang="C"` falls back to Rust, and phonopy prints a notice once.

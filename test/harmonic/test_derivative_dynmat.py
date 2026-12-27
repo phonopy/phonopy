@@ -344,6 +344,7 @@ def test_run_at_qpoints_q_direction_is_used(ph_nacl_wang: Phonopy):
             np.testing.assert_allclose(ddms_y[i], ddms[i], rtol=0, atol=1e-12)
 
 
+# REMOVE-AT-V5
 @pytest.mark.parametrize(
     "fixture_name, q_direction",
     [
@@ -376,6 +377,7 @@ def test_run_at_qpoints_c(
     np.testing.assert_allclose(ddms_c, ddms_rust, rtol=0, atol=1e-12)
 
 
+# REMOVE-AT-V5
 def test_run_at_qpoints_c_gonze_lee(ph_nacl: Phonopy):
     """Test that the derivative with Gonze-Lee NAC is calculated by Rust.
 

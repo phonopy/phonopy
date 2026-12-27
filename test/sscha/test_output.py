@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Tests for the yaml output of SSCHA calculations."""
 
+# REMOVE-AT-V5: delete this file with phonopy/sscha/output.py.
+
 from __future__ import annotations
 
 import pathlib

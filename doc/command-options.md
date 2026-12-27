@@ -6,6 +6,9 @@ by those with dashes `-`. Those tag names are unchanged. Option names with
 underscores are still accepted with a warning, but will not be accepted in
 phonopy v5.
 
+% REMOVE-AT-V5: remove `--factor` and `--gv-delta-q` from the list, and the
+% sentence on underscores above.
+
 Some of command-line options are equivalent to respective setting tags:
 
 - `--alm` (`FC_CALCULATOR = ALM`) [{ref}`fc_calculator_alm_tag`]

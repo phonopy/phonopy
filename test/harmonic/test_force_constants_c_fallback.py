@@ -9,6 +9,8 @@ result as ``lang="Rust"``.  The C extension is hidden with
 
 """
 
+# REMOVE-AT-V5: delete this file with the C extension.
+
 from __future__ import annotations
 
 import sys

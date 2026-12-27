@@ -638,6 +638,7 @@ class BZGrid:
                 direct_rotations, bool(self._is_time_reversal)
             )
         else:
+            # REMOVE-AT-V5
             import phonopy._recgrid as recgrid  # type: ignore[import-untyped]
 
             rec_ops_buf = np.zeros((48, 3, 3), dtype="int64", order="C")
@@ -671,6 +672,7 @@ class BZGrid:
                 phonors.transform_rotations(rots, d_diag, q), dtype="int64"
             )
 
+        # REMOVE-AT-V5
         import phonopy._recgrid as recgrid  # type: ignore[import-untyped]
 
         rotations = np.zeros(rots.shape, dtype="int64", order="C")
@@ -964,6 +966,7 @@ class GridMatrix:
                 self._P[:] = p
                 self._Q[:] = q
             else:
+                # REMOVE-AT-V5
                 from phonopy import _recgrid as recgrid
 
                 D_diag = np.zeros(3, dtype="int64")
@@ -1148,6 +1151,7 @@ def get_grid_point_from_address(
             return gps[0]
         return gps
 
+    # REMOVE-AT-V5
     import phonopy._recgrid as recgrid  # type: ignore[import-untyped]
 
     if adrs_array.ndim == 1:
@@ -1515,6 +1519,7 @@ def _get_grid_points_by_bz_rotations_c(
     if resolve_lang(lang) == "Rust":
         import phonors as backend
     else:
+        # REMOVE-AT-V5
         import phonopy._recgrid as backend  # type: ignore[import-untyped,no-redef]
 
     addresses = np.ascontiguousarray(bz_grid.addresses, dtype="int64")
@@ -1611,6 +1616,7 @@ def _get_grid_address(
 
         return np.asarray(phonors.gr_grid_addresses(d_diag), dtype="int64")
 
+    # REMOVE-AT-V5
     import phonopy._recgrid as recgrid  # type: ignore[import-untyped]
 
     gr_grid_addresses = np.zeros((int(np.prod(d_diag)), 3), dtype="int64", order="C")
@@ -1764,6 +1770,7 @@ def relocate_BZ_grid_address(
         bzg2grg = np.asarray(bzg2grg, dtype="int64")
         return bz_grid_addresses, bz_map, bzg2grg
 
+    # REMOVE-AT-V5
     import phonopy._recgrid as recgrid  # type: ignore[import-untyped]
 
     num_grg = int(np.prod(d_diag))
@@ -1867,6 +1874,7 @@ def _get_ir_grid_map(
             return np.asarray(map_vec, dtype="int64")
         raise RuntimeError("_get_ir_grid_map failed to find ir-grid-points.")
 
+    # REMOVE-AT-V5
     import phonopy._recgrid as recgrid  # type: ignore[import-untyped]
 
     ir_grid_map = np.zeros(int(np.prod(d_diag)), dtype="int64")

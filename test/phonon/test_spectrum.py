@@ -178,6 +178,7 @@ def test_tetrahedron_dos_density_integral_normalisation(ph_nacl_nonac: Phonopy):
     np.testing.assert_allclose(res.cumulative[0, 0, 0], n_band, atol=1e-10)
 
 
+# REMOVE-AT-V5
 def test_tetrahedron_dos_lang_rust_matches_c(ph_nacl_nonac: Phonopy):
     """Rust backend matches C bit-for-bit when available."""
     pytest.importorskip("phonors")

@@ -92,6 +92,7 @@ def _get_tetrahedra_relative_grid_address(
         phonors.tetrahedra_relative_grid_address(relative_grid_address, lattice)
         return relative_grid_address
 
+    # REMOVE-AT-V5
     import phonopy._phonopy as phonoc  # type: ignore
 
     phonoc.tetrahedra_relative_grid_address(relative_grid_address, lattice)
@@ -252,6 +253,7 @@ def get_integration_weights(
 
         phonors.integration_weights_at_grid_points(*args)
     else:
+        # REMOVE-AT-V5
         import phonopy._phonopy as phonoc  # type: ignore
 
         phonoc.integration_weights_at_grid_points(*args)

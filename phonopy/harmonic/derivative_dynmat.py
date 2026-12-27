@@ -202,6 +202,7 @@ class DerivativeOfDynamicalMatrix:
         else:
             self._run_c(q, q_direction=q_direction)
 
+    # REMOVE-AT-V5
     def _run_c(
         self, q: NDArray[np.double], q_direction: NDArray[np.double] | None = None
     ) -> None:

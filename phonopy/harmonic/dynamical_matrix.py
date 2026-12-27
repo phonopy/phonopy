@@ -1112,6 +1112,7 @@ def get_dynamical_matrices_at_qpoints(
     )
 
 
+# REMOVE-AT-V5
 def get_dynamical_matrices_at_qpoints_c(
     dm: DynamicalMatrix | DynamicalMatrixWang | DynamicalMatrixGL,
     qpoints: NDArray[np.double],

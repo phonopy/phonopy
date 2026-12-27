@@ -2,6 +2,8 @@
 
 # Rust backend
 
+% REMOVE-AT-V5: rewrite this page without the C extension and `--rust`.
+
 The computationally heavy parts of phonopy (dynamical-matrix builders,
 reciprocal dipole-dipole, force-constant symmetrization, BZ-grid helpers,
 smallest-vector search, tetrahedron-method weights, ...) are implemented

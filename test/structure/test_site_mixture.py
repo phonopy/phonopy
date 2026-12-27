@@ -472,6 +472,7 @@ def _symmetric_fc(natom: int, seed: int) -> np.ndarray:
     return 0.5 * (fc + fc.transpose(1, 0, 3, 2))
 
 
+# REMOVE-AT-V5: the default value "C" of lang.
 def _phonon_from_cell(cell: PhonopyAtoms, lang: str = "C") -> Phonopy:
     """Build a 2x2x2 Phonopy with the unit cell as primitive, split scheme."""
     return Phonopy(
@@ -537,6 +538,7 @@ def test_normalization_masses_property_merge_cell():
     np.testing.assert_allclose(dm.primitive.masses, [np.mean(cell.masses)])
 
 
+# REMOVE-AT-V5: the parameter "C".
 @pytest.mark.parametrize("lang", ["C", "Rust"])
 def test_eq64_frequencies_depend_only_on_scaled_mass(lang):
     """Frequencies and group velocities are driven by x_i * M_i, not M_i.
