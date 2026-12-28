@@ -23,7 +23,10 @@ from numpy.typing import NDArray
 
 from phonopy.api_phonopy import Phonopy
 from phonopy.electron.states import ElectronicStates
-from phonopy.physical_units import get_physical_units
+from phonopy.physical_units import (
+    get_calculator_physical_units,
+    get_physical_units,
+)
 from phonopy.qha.anisotropic_dataset import check_cells_are_one_crystal
 from phonopy.qha.calc import (
     compute_volumetric_thermal_expansion,
@@ -719,8 +722,16 @@ def run_anisotropic_qha(
     )
     # Phonon thermal properties are normalized per primitive cell, so the
     # volumes the grid derives (and the input internal energies) refer to it.
+    # The cells are in the length unit of the calculator, which may be bohr.
     lattice_grid = LatticeGrid(
-        np.array([ph.unitcell.cell for ph in phonopys], dtype="double"),
+        np.array(
+            [
+                ph.unitcell.cell
+                * get_calculator_physical_units(ph.calculator).distance_to_A
+                for ph in phonopys
+            ],
+            dtype="double",
+        ),
         phonopys[0].primitive_matrix,
     )
     volumes = lattice_grid.primitive_volumes
@@ -1151,7 +1162,11 @@ def _validate_anisotropic_inputs(
             dtype="double",
         ) * primitive_cell_fractions(
             electronic_structures,
-            [ph.primitive.volume for ph in phonopys],
+            [
+                ph.primitive.volume
+                * get_calculator_physical_units(ph.calculator).distance_to_A ** 3
+                for ph in phonopys
+            ],
         )
     else:
         static_energies = np.array(internal_energies, dtype="double")

@@ -3,13 +3,14 @@
 
 from __future__ import annotations
 
+import dataclasses
 import pathlib
 from math import comb
 
 import numpy as np
 import pytest
 from numpy.typing import NDArray
-from qha_utils import MESH, internal_energies, scaled_phonopy
+from qha_utils import MESH, in_bohr, internal_energies, scaled_phonopy
 
 from phonopy import Phonopy, run_qha
 from phonopy.qha.anisotropic import FreeEnergySurfaceFit, run_anisotropic_qha
@@ -286,6 +287,42 @@ def test_run_anisotropic_cubic_matches_run_qha(ph_nacl: Phonopy) -> None:
     np.testing.assert_allclose(
         result.thermal_expansion, ref.thermal_expansion, rtol=1e-2
     )
+
+
+def test_run_anisotropic_converts_the_length_unit(ph_nacl: Phonopy) -> None:
+    """Cells in bohr give the same result as the same cells in angstrom.
+
+    The electronic states are on the unit cell in angstrom and carry the
+    static energies, so their scaling to the primitive cell is covered too.
+
+    """
+    phonopys = _tetragonal_phonopys(ph_nacl)
+    energies = _tetragonal_internal_energies(phonopys)
+    states = [
+        dataclasses.replace(
+            _dummy_states(ph.unitcell, scale=1.0 + 0.05 * i),
+            internal_energy=energy * len(ph.unitcell) / len(ph.primitive),
+        )
+        for i, (ph, energy) in enumerate(zip(phonopys, energies, strict=True))
+    ]
+
+    ref, result = (
+        run_anisotropic_qha(
+            cells,
+            TEMPERATURES,
+            electronic_structures=states,
+            mesh=MESH,
+            pressure=2,
+            polynomial_degree=2,
+        )
+        for cells in (phonopys, [in_bohr(ph) for ph in phonopys])
+    )
+    for name in (
+        "equilibrium_lattice_parameters",
+        "equilibrium_volumes",
+        "gibbs_free_energies",
+    ):
+        np.testing.assert_allclose(getattr(result, name), getattr(ref, name), rtol=1e-5)
 
 
 def test_run_anisotropic_requires_force_constants(ph_nacl: Phonopy) -> None:
