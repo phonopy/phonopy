@@ -200,22 +200,8 @@ static single point for each with the calculator. The static grid supplies
 % phonopy-strain-cells phonopy_disp.yaml --a 3.168 3.232 --c 5.148 5.252 --grid 5
 Wrote 25 strained unit cell(s) as unitcell-001 .. unitcell-025 in vasp format.
 Grid sampling: 5 x 5 over (a, c).
-  Main diagonal (5 cells), the --compare-eos volume path:
-    a  c   c/a
-    3.1680  5.1480   1.6250
-    3.1840  5.1740   1.6250
-    3.2000  5.2000   1.6250
-    3.2160  5.2260   1.6250
-    3.2320  5.2520   1.6250
 Provenance written to strain_cells.yaml
 ```
-
-The main diagonal of the grid, printed above with each cell's {math}`c/a`, is
-the volume path that `phonopy-anisotropic-qha --compare-eos` fits. Equal
-fractional ranges and equal counts keep {math}`c/a` constant along it, which is
-the cleanest input to the cross-check. Unequal ranges or counts still give a
-path, but {math}`c/a` then varies along it, and the fit mixes a change of shape
-into what it reads as a change of volume.
 
 The cells are written as strained **unit cells** `unitcell-NNN`. When
 `primitive_matrix` is not the identity, the primitive cell is a different cell,
@@ -272,9 +258,8 @@ For each grid point, on whichever of the two cells you chose:
    containing `vaspout.h5` or `vasprun.xml`). Any layout works -- the builder
    is given the paths explicitly -- but a name that sorts in the sampling order
    keeps the two grids easy to pass together, and no index file is needed.
-   Sorting in that order also matters for `--compare-eos`: the builder
-   recognizes a tensor grid only when the cells reach it in the order they
-   were generated, and records its shape for the main-diagonal volume path.
+   The builder records the shape of the tensor grid only when it receives the
+   cells in the order they were generated.
 
 Script 1 below lays out those directories. Edit the paths at the top of it and
 run it. It writes the POSCARs only; the rest of the VASP input -- `INCAR`,
@@ -388,7 +373,7 @@ Reading pre-computed forces for 25 grid point(s)
   grid 1 U=... eV n_disp=...
   ...
   grid 25 U=... eV n_disp=...
-Grid shape [5, 5] recorded for the main-diagonal path.
+Grid shape [5, 5] recorded.
 Wrote 25 grid point(s) to aniso_qha_dataset.hdf5
 ```
 
@@ -562,9 +547,8 @@ The layout, as written by `phonopy-anisotropic-qha-dataset` and read back by
 ```
 
 `grid_shape` is present only when the cells reached the builder as a tensor
-grid; `--compare-eos` needs it. `NNN` is the position in the `--static`
-list, and the analysis reads the lattice parameters from `lattice` rather than
-from that number.
+grid. `NNN` is the position in the `--static` list, and the analysis reads the
+lattice parameters from `lattice` rather than from that number.
 
 ## 4. Run the anisotropic QHA
 
@@ -572,7 +556,7 @@ Run the analysis directly on the intermediate dataset:
 
 ```bash
 % phonopy-anisotropic-qha aniso_qha_dataset.hdf5 --tmax 1000 --dt 10 \
-    --contour-temp 0 500 1000 --compare-eos
+    --contour-temp 0 500 1000
 ```
 
 `--tmax` and `--dt` are in K and set the temperature grid, here 0 to 1000 K in
@@ -624,15 +608,6 @@ draws: the polynomial coefficients, the centre and scale they are defined
 against, and the sampled cells with the value fitted at each. A contour map is
 a picture of ten numbers, and those ten numbers replot at any resolution and in
 any style, which a bitmap does not.
-
-`--compare-eos` adds a volume-path cross-check along the main diagonal of
-the grid. The diagonal comes from the grid shape the builder recorded, so the
-cross-check needs a `--grid` run in step 1 whose cells were gathered in order.
-Without a recorded shape the command skips the cross-check and lists the cells
-by volume with their {math}`c/a`, so that `--eos-index` can name a path by
-hand. Cells that share a {math}`c/a` differ in volume alone, and differing in
-volume alone is what a volume-path equation-of-state fit assumes. Any five or
-more such cells are printed as a ready-made `--eos-index` line.
 
 The electronic free energy {math}`F_\mathrm{el}` is added whenever the dataset
 carries the electronic states, and `--no-electronic` leaves it out. The
@@ -870,9 +845,7 @@ rather than silent. The format of the file is described in
 The file carries the temperatures it was computed on. The command compares
 them with the grid `--tmax` and `--dt` ask for and stops if they differ,
 instead of pairing the rows as they come. `--electronic-free-energies`
-replaces `--electronic`; passing both stops the command. It also skips
-`--compare-eos`, since the volume-path driver takes the electronic term as
-states and the two paths would then carry different physics.
+replaces `--electronic`; passing both stops the command.
 
 (anisotropic-qha-temperature-dependent)=
 ## 5. Variant: temperature-dependent force constants from per-grid-point MLPs

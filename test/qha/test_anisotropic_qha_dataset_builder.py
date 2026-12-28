@@ -111,8 +111,8 @@ def test_detect_grid_shape_rejects_a_reordered_grid():
     """The cells have to be stored in row-major order.
 
     The counts alone cannot tell: the same cells in another order still
-    multiply to the number of cells, while the main diagonal computed from
-    the shape would pick the wrong ones.
+    multiply to the number of cells, while the neighbors found from the
+    shape would be the wrong ones.
 
     """
     from phonopy.qha.anisotropic_dataset import detect_grid_shape
@@ -130,7 +130,7 @@ def test_detect_grid_shape_rejects_a_reordered_grid():
 
 
 def test_detect_grid_shape_requires_ascending_axes():
-    """Axes have to ascend so that the diagonal is a monotonic volume path."""
+    """A grid with a descending axis is not taken as a tensor grid."""
     from phonopy.qha.anisotropic_dataset import detect_grid_shape
 
     assert detect_grid_shape(_tensor_grid([3.2, 3.1, 3.0], [5.0, 5.1, 5.2])) is None

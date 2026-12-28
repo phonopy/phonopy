@@ -244,9 +244,6 @@ def test_cli_grid_sampling(tmp_path, monkeypatch, capsys) -> None:
     files = sorted(tmp_path.glob("unitcell-*"))
     assert len(files) == 25  # 5 x 5
     assert "Grid sampling: 5 x 5" in out
-    # The selected volume path is shown, with the c/a shape column.
-    assert "Main diagonal (5 cells)" in out
-    assert "c/a" in out
 
     manifest = yaml.safe_load((tmp_path / "strain_cells.yaml").read_text())
     assert manifest["parameters"]["grid_shape"] == [5, 5]
@@ -281,8 +278,6 @@ def test_cli_grid_rectangular(tmp_path, monkeypatch, capsys) -> None:
     out = capsys.readouterr().out
     assert len(sorted(tmp_path.glob("unitcell-*"))) == 30  # 5 x 6
     assert "Grid sampling: 5 x 6" in out
-    # The diagonal is min(5, 6) = 5 cells; the path is shown either way.
-    assert "Main diagonal (5 cells)" in out
     manifest = yaml.safe_load((tmp_path / "strain_cells.yaml").read_text())
     assert manifest["parameters"]["grid_shape"] == [5, 6]
     assert manifest["free_dof"] == ["a", "c"]

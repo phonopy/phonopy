@@ -11,7 +11,7 @@ import pytest
 from numpy.typing import NDArray
 from qha_utils import MESH, internal_energies, scaled_phonopy
 
-from phonopy import Phonopy
+from phonopy import Phonopy, run_qha
 from phonopy.qha.anisotropic import FreeEnergySurfaceFit, run_anisotropic_qha
 from phonopy.qha.calc import (
     generate_total_degree_exponents,
@@ -265,6 +265,26 @@ def test_run_anisotropic_cubic_one_dof(ph_nacl: Phonopy) -> None:
     alpha = result.axial_thermal_expansions
     np.testing.assert_allclose(
         3.0 * alpha[1:, 0], result.thermal_expansion[1:], rtol=1e-2
+    )
+
+
+def test_run_anisotropic_cubic_matches_run_qha(ph_nacl: Phonopy) -> None:
+    """A cubic crystal has one shape, so both QHA methods give one result."""
+    phonopys = [
+        scaled_phonopy(ph_nacl, np.array([s, s, s])) for s in np.linspace(0.98, 1.03, 6)
+    ]
+    energies = internal_energies(np.array([ph.primitive.volume for ph in phonopys]))
+
+    result = run_anisotropic_qha(
+        phonopys, TEMPERATURES, energies, mesh=MESH, polynomial_degree=4
+    )
+    ref = run_qha(phonopys, TEMPERATURES, energies, mesh=MESH)
+
+    np.testing.assert_allclose(
+        result.equilibrium_volumes, ref.equilibrium_volumes, rtol=1e-4
+    )
+    np.testing.assert_allclose(
+        result.thermal_expansion, ref.thermal_expansion, rtol=1e-2
     )
 
 

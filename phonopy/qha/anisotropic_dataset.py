@@ -213,9 +213,8 @@ class AnisoQHADataset:
     grid_shape : tuple of int, optional
         Number of sampled values along each free DOF, when the grid points
         form a tensor grid stored in row-major order. None when the sampling
-        was not a tensor grid, or when the shape was not recorded. Only
-        analyses that need the grid structure, such as the main-diagonal
-        volume path, read it.
+        was not a tensor grid, or when the shape was not recorded. It gives
+        the neighbors of a grid point.
     phonopy_version : str, optional
         Phonopy version that wrote the dataset.
 
@@ -265,11 +264,11 @@ def detect_grid_shape(
 ) -> tuple[int, ...] | None:
     """Return the shape of the tensor grid the cells form, or None.
 
-    The analysis takes the main-diagonal volume path from this shape, so it is
+    The neighbors of a grid point are found from this shape, so it is
     recorded only when the cells really are a tensor grid laid out in
     row-major order with ascending values along every axis. Anything else --
     randomly sampled cells, or grid cells gathered in another order -- gives
-    None, and the analysis then declines to guess a diagonal.
+    None.
 
     Parameters
     ----------
@@ -295,8 +294,6 @@ def detect_grid_shape(
         slices = np.moveaxis(grid[..., j], j, 0).reshape(counts[j], -1)
         if not np.allclose(slices, slices[:, :1]):
             return None
-        # Ascending, so that the diagonal runs from the smallest cell to the
-        # largest and the volume path it forms is monotonic.
         if not (np.diff(slices[:, 0]) > 0).all():
             return None
 
