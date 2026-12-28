@@ -172,6 +172,8 @@ The command for `example/Si-QHA` is as follows.
 ```
 
 `Si-QHA.py` in the same directory does this calculation with `run_qha`.
+`example/Cu-QHA` is an example with the electronic contribution. Its `README`
+shows the commands.
 
 | Option                            | Description                                                                                                                 |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
