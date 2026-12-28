@@ -859,7 +859,8 @@ write_free_energies_hdf5(
 
 `write_free_energies_hdf5` writes the phonon terms as well, and the file
 records which term it holds, so reading it back as another one is refused
-rather than silent.
+rather than silent. The format of the file is described in
+{ref}`phonopy_qha_electronic_free_energies`.
 
 ```bash
 % phonopy-anisotropic-qha aniso_qha_dataset.hdf5 --tmax 1000 --dt 10 \

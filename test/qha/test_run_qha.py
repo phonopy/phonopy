@@ -21,6 +21,7 @@ from phonopy import Phonopy, PhonopyQHA, run_qha  # REMOVE-AT-V6
 from phonopy.electron.kpoint_sum import compute_thermal_properties_by_kpoint_sum
 from phonopy.electron.states import ElectronicStates
 from phonopy.physical_units import get_physical_units
+from phonopy.qha.calc import compute_entropy_heat_capacity_from_free_energies
 from phonopy.qha.lattice import LatticeParametersFit
 from phonopy.qha.qha import QHAResult
 from phonopy.qha.thermal import compute_electronic_thermal_properties_from_states
@@ -360,6 +361,91 @@ def test_run_qha_adds_the_electronic_heat_capacity(
     cv_without = qha_result_nacl.heat_capacity_P.volume_cv[:, :, 1]
     assert np.all(c_el[1:-1] > 0)
     np.testing.assert_allclose(cv_with - cv_without, c_el[1:-1], rtol=1e-10)
+
+
+def test_run_qha_electronic_free_energies(nacl_qha_phonopys: list[Phonopy]) -> None:
+    """Free energies from the states give the same result as the states.
+
+    The entropies and the heat capacities are numerical derivatives here and
+    analytic with the states, so what depends on them agrees less closely.
+    Those quantities are compared from 100 K. Below it C_V, by which the
+    Gruneisen parameters are divided, is close to zero.
+
+    """
+    volumes = np.array([ph.primitive.volume for ph in nacl_qha_phonopys])
+    states = _electronic_structures(volumes)
+    temperatures = np.arange(0, 1001, 20.0)
+    electronic = compute_electronic_thermal_properties_from_states(
+        states, temperatures, primitive_volumes=None
+    )
+    fe_el = np.column_stack([p.free_energy for p in electronic])
+    kwargs = {"internal_energies": internal_energies(volumes), "mesh": MESH}
+    ref = run_qha(
+        nacl_qha_phonopys, temperatures, electronic_structures=states, **kwargs
+    )
+    result = run_qha(
+        nacl_qha_phonopys, temperatures, electronic_free_energies=fe_el, **kwargs
+    )
+    phonon_only = run_qha(nacl_qha_phonopys, temperatures, **kwargs)
+
+    np.testing.assert_allclose(
+        result.equilibrium_volumes, ref.equilibrium_volumes, rtol=0, atol=1e-10
+    )
+    warm = ref.temperatures >= 100
+    for values, ref_values, phonon_values in (
+        (result.entropies, ref.entropies, phonon_only.entropies),
+        (
+            result.gruneisen_parameters,
+            ref.gruneisen_parameters,
+            phonon_only.gruneisen_parameters,
+        ),
+        (
+            result.heat_capacity_P.heat_capacities,
+            ref.heat_capacity_P.heat_capacities,
+            phonon_only.heat_capacity_P.heat_capacities,
+        ),
+    ):
+        electronic_part = np.abs(ref_values - phonon_values)[warm].max()
+        error = np.abs(values - ref_values)[warm].max()
+        assert error < 0.01 * electronic_part
+
+
+def test_run_qha_electronic_free_energies_validation(
+    nacl_qha_phonopys: list[Phonopy],
+) -> None:
+    """Wrong shapes, static energies in the table and two inputs are refused."""
+    volumes = np.array([ph.primitive.volume for ph in nacl_qha_phonopys])
+    el_static = internal_energies(volumes)
+    fe_el = np.zeros((len(TEMPERATURES), len(volumes)))
+
+    def run(electronic_free_energies, **kwargs):
+        run_qha(
+            nacl_qha_phonopys,
+            TEMPERATURES,
+            internal_energies=el_static,
+            electronic_free_energies=electronic_free_energies,
+            mesh=MESH,
+            **kwargs,
+        )
+
+    with pytest.raises(ValueError, match="must have shape"):
+        run(fe_el.T)
+    with pytest.raises(ValueError, match="must be zero at 0 K"):
+        run(fe_el + el_static)
+    with pytest.raises(ValueError, match="one or the other"):
+        run(fe_el, electronic_structures=_electronic_structures(volumes))
+
+
+def test_entropy_heat_capacity_from_free_energies() -> None:
+    """F = -g T^2 / 2 gives S = C_V = g T at every point of an uneven grid."""
+    temperatures = np.array([0.0, 5.0, 20.0, 30.0, 70.0])
+    coefficients = np.array([1e-6, 3e-6])
+    expected = temperatures[:, None] * coefficients
+    entropy, heat_capacity = compute_entropy_heat_capacity_from_free_energies(
+        temperatures, -(temperatures[:, None] ** 2) * coefficients / 2
+    )
+    np.testing.assert_allclose(entropy, expected, rtol=0, atol=1e-15)
+    np.testing.assert_allclose(heat_capacity, expected, rtol=0, atol=1e-15)
 
 
 def test_run_qha_electronic_structures_validation(
