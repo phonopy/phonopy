@@ -42,7 +42,7 @@ flowchart TD
 
     XML --> ES["phonopy-vasp-efe --es"]
     ES --> H5(["electronic_states.hdf5"])
-    H5 --> RQ["run_qha<br/>(electronic_structures=...)"]
+    H5 --> RQ["phonopy-run-qha --electronic-states<br/>run_qha(electronic_structures=...)"]
     H5 --> API["compute_thermal_properties_by_tetrahedron"]
     API --> PROP(["F_el, S_el, C_el, mu, D(E_F)"])
 ```
@@ -67,7 +67,8 @@ capacity. See {ref}`phonopy_qha_electronic_free_energy`.
 `phonopy-vasp-efe --es` writes the electronic states of every crystal
 structure to `electronic_states.hdf5` instead. `run_qha` reads them as
 `electronic_structures` and adds the free energy, the entropy and the heat
-capacity of the electrons to those of the phonons. See
+capacity of the electrons to those of the phonons. The
+`--electronic-states` option of `phonopy-run-qha` does the same. See
 {ref}`phonopy_qha_electronic_structures`.
 
 The same file can be used without a quasi-harmonic calculation.

@@ -20,7 +20,10 @@ import spglib
 from numpy.typing import NDArray
 
 from phonopy.electron.states import ElectronicStates
-from phonopy.physical_units import get_physical_units
+from phonopy.physical_units import (
+    get_calculator_physical_units,
+    get_physical_units,
+)
 from phonopy.qha.calc import (
     compute_entropy_enthalpy_temperature,
     compute_entropy_heat_capacity_from_free_energies,
@@ -299,9 +302,14 @@ def run_qha(
     )
     # Phonon thermal properties are normalized per primitive cell, so the
     # volumes (and the input internal energies) refer to the primitive cell.
-    volumes = np.array([ph.primitive.volume for ph in phonopys], dtype="double")
-    lattice_lengths = np.array(
-        [np.linalg.norm(ph.unitcell.cell, axis=1) for ph in phonopys], dtype="double"
+    # The cells are in the length unit of the calculator, which may be bohr.
+    to_angstrom = np.array(
+        [get_calculator_physical_units(ph.calculator).distance_to_A for ph in phonopys]
+    )
+    volumes = np.array([ph.primitive.volume for ph in phonopys]) * to_angstrom**3
+    lattice_lengths = (
+        np.array([np.linalg.norm(ph.unitcell.cell, axis=1) for ph in phonopys])
+        * to_angstrom[:, None]
     )
 
     fe_phonon, entropy, cv = compute_thermal_properties(
@@ -472,7 +480,8 @@ def _validate_inputs(
         ):
             if electronic_states.volume is None:
                 continue
-            volume = ph.primitive.volume
+            to_angstrom = get_calculator_physical_units(ph.calculator).distance_to_A
+            volume = ph.primitive.volume * to_angstrom**3
             if abs(electronic_states.volume - volume) > 1e-4 * volume:
                 raise ValueError(
                     f"Volume of electronic_structures[{i}] "
