@@ -54,11 +54,20 @@ energy of the static lattice at each volume. The fitting to the equation of stat
 least five volumes. {ref}`workflow` shows how the calculations at the different
 volumes are combined.
 
-The `phonopy-qha` command reads the `thermal_properties.yaml` files and a file
-of volumes and total energies of the static lattice. The Python API `run_qha`
-({ref}`phonopy_qha_python_api`) takes one `Phonopy` instance per volume. It also
-calculates the lattice parameters of the unit cell of each instance as functions
-of temperature.
+The following can be used for the fitting and the calculation of the properties
+at constant pressure:
+
+- The `phonopy-run-qha` command ({ref}`phonopy_run_qha_command`) reads one
+  `phonopy_params.yaml` per volume and calculates the thermal properties itself.
+  It also calculates the lattice parameters of the unit cell as functions of
+  temperature.
+- The Python API `run_qha` ({ref}`phonopy_qha_python_api`) takes one `Phonopy`
+  instance per volume. `phonopy-run-qha` uses it.
+- The `phonopy-qha` command reads the `thermal_properties.yaml` files. It is
+  planned to be removed in v6.0.
+
+The commands also read a file of volumes and total energies of the static
+lattice.
 
 (phonopy_qha_electronic_free_energy)=
 
@@ -99,13 +108,14 @@ depends on which of the following is used:
 - `phonopy-qha --efe` reads `fe-v.dat` written by `phonopy-vasp-efe`. This file
   has {math}`U(V) + F_\mathrm{el}(T;\,V) - F_\mathrm{el}(0;\,V)` at each
   temperature and volume. See {ref}`phonopy_qha_efe_option`.
-- `run_qha` reads `electronic_states.hdf5` written by `phonopy-vasp-efe --es`.
+- `phonopy-run-qha --electronic-states` and `run_qha` read
+  `electronic_states.hdf5` written by `phonopy-vasp-efe --es`.
   This file has the electronic eigenvalues, and `run_qha` calculates the free
   energy, the entropy and the heat capacity of the electrons from them. See
   {ref}`phonopy_qha_electronic_structures`.
 
-`run_qha` also accepts electronic free energies calculated by another method,
-which may go beyond the approximation above. See
+`phonopy-run-qha` and `run_qha` also accept electronic free energies calculated
+by another method, which may go beyond the approximation above. See
 {ref}`phonopy_qha_electronic_free_energies`.
 
 `fe-v.dat` has only the free energies. For this reason, the quantities that
@@ -113,7 +123,7 @@ which may go beyond the approximation above. See
 do not include the electrons. The following table shows which results include
 the electronic contribution.
 
-| Result                                                | `phonopy-qha --efe`                         | `run_qha`                    |
+| Result                                                | `phonopy-qha --efe`                         | `phonopy-run-qha`, `run_qha` |
 | ----------------------------------------------------- | ------------------------------------------- | ---------------------------- |
 | {math}`V_0(T)`, {math}`\beta`, {math}`G`, {math}`B_T` | included                                    | included                     |
 | {math}`C_p` from {math}`-T\partial^2 G/\partial T^2`  | included (`Cp-temperature.dat`)             | not calculated               |
@@ -124,14 +134,76 @@ the electronic contribution.
 `phonopy-qha` will not be changed to include the electronic entropy and heat
 capacity, because the command is planned to be removed in a future version.
 When the electronic contribution to {math}`C_p` or to the Grüneisen parameter
-is needed, use `run_qha`. With `phonopy-qha --efe`, use `Cp-temperature.dat`
-for {math}`C_p`.
+is needed, use `phonopy-run-qha` or `run_qha`. With `phonopy-qha --efe`, use
+`Cp-temperature.dat` for {math}`C_p`.
+
+(phonopy_run_qha_command)=
+
+## The `phonopy-run-qha` command
+
+```{warning}
+This command is experimental. The options and the output files may change in
+future releases without the usual deprecation process.
+```
+
+`phonopy-run-qha` calculates the thermal properties at each volume from
+`phonopy_params.yaml` and runs the QHA. At least five volumes are needed.
+
+```
+% phonopy-run-qha e-v.dat phonopy_params.yaml-{00..10} --tmax 1000 -p
+```
+
+The first file has the volumes in {math}`\text{Angstrom}^3` and the total
+energies of the static lattice in eV, in the same format as that of
+`phonopy-qha` (see below). The values are those of the primitive cell of
+`phonopy_params.yaml`. The other files are the `phonopy_params.yaml` files in the
+order of the volumes in the first file. The command compares the volumes with
+those of the primitive cells and stops when they differ.
+
+Each `phonopy_params.yaml` has to contain the forces or the force constants. The
+parameters of the non-analytical term correction are used when the file contains
+them. `FORCE_SETS`, `FORCE_CONSTANTS`, `force_constants.hdf5` and `BORN` in the
+current directory are not read.
+
+| Option                            | Description                                                                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--tmax`, `--dt`                  | Highest temperature of the results and temperature step in K. The default values are 1000 and 10.                           |
+| `--mesh`                          | Length that determines the q-point mesh, see {ref}`mesh_tag`. The default value is 200.                                     |
+| `--no-exclude-gamma-acoustic`     | Do not exclude the three acoustic modes at {math}`\Gamma` from the thermal properties.                                      |
+| `--pressure`                      | Pressure in GPa.                                                                                                            |
+| `--eos`                           | Equation of state, `vinet` (default), `birch_murnaghan` or `murnaghan`.                                                     |
+| `--electronic-states FILE`        | Include the electronic contribution calculated from `electronic_states.hdf5`, see {ref}`phonopy_qha_electronic_structures`. |
+| `--electronic-free-energies FILE` | Include electronic free energies in an hdf5 file, see {ref}`phonopy_qha_electronic_free_energies`.                          |
+| `-p`                              | Show the main results in a figure.                                                                                          |
+| `-s`                              | Save the figures in pdf files.                                                                                              |
+
+`electronic_states.hdf5` contains the static energies. `e-v.dat` can therefore be
+omitted with `--electronic-states`. When `e-v.dat` is given, its energies are
+used. The `--electronic-window`, `--electronic-spacing` and
+`--symmetrize-tetrahedra` options are described in
+{ref}`electronic_thermal_properties_integration`.
+
+With `--electronic-free-energies`, the file has to contain the values at all
+temperatures of the calculation, which are from 0 K to one step above `--tmax`.
+When neither `--tmax` nor `--dt` is given, the temperatures in the file are used,
+and the results are obtained up to the second highest temperature.
+
+The output files are those of `phonopy-qha` listed in
+{ref}`phonopy_qha_output_files`, except that `Cp-temperature.*` is not written.
+{math}`C_p` is written in `Cp-temperature_polyfit.*`. The following files are
+written in addition:
+
+- Entropy (J/K/mol) and enthalpy (eV) at constant pressure vs {math}`T`
+  (`entropy-temperature.dat` and `enthalpy-temperature.dat`)
+- Lattice parameters (Angstrom) and their thermal expansion coefficients vs
+  {math}`T` (`lattice_parameters-temperature.*` and
+  `axial_thermal_expansion.*`), see {ref}`phonopy_qha_lattice_parameters`
 
 ## The `phonopy-qha` command
 
 ```{note}
-The `phonopy-qha` command is planned to be removed in a future version. For
-new calculations, use the Python API `run_qha` ({ref}`phonopy_qha_python_api`).
+The `phonopy-qha` command is planned to be removed in v6.0. For new
+calculations, use `phonopy-run-qha` ({ref}`phonopy_run_qha_command`).
 `phonopy-qha` does not include the electronic entropy and heat capacity; see
 {ref}`phonopy_qha_electronic_free_energy`.
 ```

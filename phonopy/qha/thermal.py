@@ -31,6 +31,7 @@ from phonopy.electron.tetrahedron import (
     compute_thermal_properties_by_tetrahedron,
     resolve_energy_window,
 )
+from phonopy.physical_units import get_calculator_physical_units
 
 
 def freeze_ndarray_fields(obj: Any) -> None:
@@ -95,9 +96,11 @@ def compute_thermal_properties(
         print("# Phonon thermal properties")
     for i, ph in enumerate(phonopys):
         if verbose:
+            to_angstrom = get_calculator_physical_units(ph.calculator).distance_to_A
+            volume = ph.primitive.volume * to_angstrom**3
             print(
                 "Computing phonon thermal properties "
-                f"(volume {i + 1}/{nvol}, V = {ph.primitive.volume:.4f} A^3)"
+                f"(volume {i + 1}/{nvol}, V = {volume:.4f} A^3)"
             )
         ph.run_mesh(mesh, is_gamma_center=is_gamma_center)
         tp = ph.run_thermal_properties(

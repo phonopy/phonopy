@@ -244,8 +244,10 @@ volume_temperature = result.equilibrium_volumes
 write_volume_temperature(result)
 ```
 
-The `phonopy-qha` command-line script is not affected; it keeps working
-on the legacy implementation until a successor is provided.
+The `phonopy-qha` command works in v5.x without change and is planned to be
+removed in v6.0 together with `PhonopyQHA`. Its successor is `phonopy-run-qha`,
+which reads `phonopy_params.yaml` instead of `thermal_properties.yaml`. See
+{ref}`phonopy_run_qha_command`.
 
 ## Deprecated utility method
 

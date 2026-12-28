@@ -20,7 +20,10 @@ from qha_utils import (
 from phonopy import Phonopy, PhonopyQHA, run_qha  # REMOVE-AT-V6
 from phonopy.electron.kpoint_sum import compute_thermal_properties_by_kpoint_sum
 from phonopy.electron.states import ElectronicStates
-from phonopy.physical_units import get_physical_units
+from phonopy.physical_units import (
+    get_calculator_physical_units,
+    get_physical_units,
+)
 from phonopy.qha.calc import compute_entropy_heat_capacity_from_free_energies
 from phonopy.qha.lattice import LatticeParametersFit
 from phonopy.qha.qha import QHAResult
@@ -361,6 +364,41 @@ def test_run_qha_adds_the_electronic_heat_capacity(
     cv_without = qha_result_nacl.heat_capacity_P.volume_cv[:, :, 1]
     assert np.all(c_el[1:-1] > 0)
     np.testing.assert_allclose(cv_with - cv_without, c_el[1:-1], rtol=1e-10)
+
+
+def test_run_qha_converts_the_length_unit(ph_nacl: Phonopy) -> None:
+    """Cells in bohr give the same result as the same cells in angstrom."""
+    vasp = get_calculator_physical_units("vasp")
+    qe = get_calculator_physical_units("qe")
+    phonopys = [
+        scaled_phonopy(ph_nacl, np.array([s, s, s])) for s in np.linspace(0.98, 1.03, 6)
+    ]
+    phonopys_qe = []
+    for ph in phonopys:
+        ph_qe = Phonopy(
+            PhonopyAtoms(
+                symbols=ph.unitcell.symbols,
+                cell=ph.unitcell.cell / qe.distance_to_A,
+                scaled_positions=ph.unitcell.scaled_positions,
+            ),
+            supercell_matrix=ph.supercell_matrix,
+            primitive_matrix=ph.primitive_matrix,
+            calculator="qe",
+        )
+        assert ph.force_constants is not None
+        ph_qe.force_constants = ph.force_constants * (vasp.factor / qe.factor) ** 2
+        phonopys_qe.append(ph_qe)
+    energies = internal_energies(np.array([ph.primitive.volume for ph in phonopys]))
+
+    ref = run_qha(phonopys, TEMPERATURES, energies, mesh=MESH, pressure=5)
+    result = run_qha(phonopys_qe, TEMPERATURES, energies, mesh=MESH, pressure=5)
+
+    for name in ("equilibrium_volumes", "bulk_moduli", "gibbs_free_energies"):
+        np.testing.assert_allclose(getattr(result, name), getattr(ref, name), rtol=1e-5)
+    assert result.lattice is not None and ref.lattice is not None
+    np.testing.assert_allclose(
+        result.lattice.lattice_parameters, ref.lattice.lattice_parameters, rtol=1e-5
+    )
 
 
 def test_run_qha_electronic_free_energies(nacl_qha_phonopys: list[Phonopy]) -> None:
