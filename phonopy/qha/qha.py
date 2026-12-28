@@ -23,6 +23,7 @@ from phonopy.electron.states import ElectronicStates
 from phonopy.physical_units import get_physical_units
 from phonopy.qha.calc import (
     compute_entropy_enthalpy_temperature,
+    compute_entropy_heat_capacity_from_free_energies,
     compute_gruneisen_parameters,
     compute_heat_capacity_p_polyfit,
     compute_volumetric_thermal_expansion,
@@ -46,8 +47,8 @@ class QHACpPolyfitData:
 
     All temperature-indexed arrays are aligned with QHAResult.temperatures
     (length N). Attributes with N - 1 entries correspond to
-    temperatures[1:]. When electronic structures are supplied to run_qha,
-    Cv and S include the electronic contributions.
+    temperatures[1:]. When electronic structures or electronic free energies
+    are supplied to run_qha, Cv and S include the electronic contributions.
 
     Attributes
     ----------
@@ -190,6 +191,9 @@ def run_qha(
     internal_energies: Sequence[float] | NDArray[np.double] | None = None,
     *,
     electronic_structures: Sequence[ElectronicStates] | None = None,
+    electronic_free_energies: (
+        Sequence[Sequence[float]] | NDArray[np.double] | None
+    ) = None,
     mesh: float | Sequence[int] | NDArray[np.int64] = 100.0,
     pressure: float | None = None,
     eos: str = "vinet",
@@ -231,9 +235,9 @@ def run_qha(
         electronic_structures are used (e.g., loaded from
         electronic_states.hdf5); an explicitly given array takes
         precedence. At least one of internal_energies and
-        electronic_structures is therefore required. Temperature
-        dependence of the electronic system is supported through
-        electronic_structures.
+        electronic_structures is therefore required. The temperature
+        dependence of the electronic system is given by
+        electronic_structures or electronic_free_energies.
     electronic_structures : Sequence[ElectronicStates], optional
         Electronic states (eigenvalues, k-point weights, number of
         electrons) at each volume point, computed for the primitive
@@ -244,6 +248,14 @@ def run_qha(
         phonopy.electron.kpoint_sum.ElectronFreeEnergy). The electronic
         entropies and heat capacities are obtained analytically; both
         enter C_P and the Gruneisen parameters.
+    electronic_free_energies : array_like, optional
+        Electronic free energies F_el(T, V) - F_el(0, V) in eV per primitive
+        cell, computed outside by any method. shape=(temperatures, volumes),
+        in the order of temperatures and phonopys. internal_energies is
+        required with them, and electronic_structures cannot be given
+        together. The electronic entropies and heat capacities are obtained
+        by numerical derivatives with respect to temperature; both enter C_P
+        and the Gruneisen parameters.
     mesh : float or array_like, optional
         Mesh numbers passed to Phonopy.run_mesh.
     pressure : float, optional
@@ -281,6 +293,7 @@ def run_qha(
         internal_energies,
         temperatures,
         electronic_structures,
+        electronic_free_energies,
         eos,
         lattice_fit_degree,
     )
@@ -322,6 +335,14 @@ def run_qha(
         el = el + np.column_stack([p.free_energy for p in electronic])
         entropy = entropy + np.column_stack([p.entropy for p in electronic])
         cv = cv + np.column_stack([p.heat_capacity for p in electronic])
+    elif electronic_free_energies is not None:
+        fe_el = np.array(electronic_free_energies, dtype="double")
+        entropy_el, cv_el = compute_entropy_heat_capacity_from_free_energies(
+            temps_in, fe_el
+        )
+        el = el + fe_el
+        entropy = entropy + entropy_el
+        cv = cv + cv_el
     if pressure is not None:
         el = el + volumes * pressure / units.EVAngstromToGPa
 
@@ -384,6 +405,7 @@ def _validate_inputs(
     internal_energies: Sequence[float] | NDArray[np.double] | None,
     temperatures: Sequence[float] | NDArray[np.double],
     electronic_structures: Sequence[ElectronicStates] | None,
+    electronic_free_energies: Sequence[Sequence[float]] | NDArray[np.double] | None,
     eos: str,
     lattice_fit_degree: int,
 ) -> tuple[NDArray[np.double], NDArray[np.double]]:
@@ -457,6 +479,24 @@ def _validate_inputs(
                     f"({electronic_states.volume}) does not match the "
                     f"primitive cell volume of phonopys[{i}] ({volume})."
                 )
+    if electronic_free_energies is not None:
+        if electronic_structures is not None:
+            raise ValueError(
+                "electronic_structures and electronic_free_energies are two ways "
+                "of giving the same term; give one or the other."
+            )
+        fe_el = np.array(electronic_free_energies, dtype="double")
+        if fe_el.shape != (len(temps_in), nvol):
+            raise ValueError(
+                f"electronic_free_energies must have shape {(len(temps_in), nvol)} "
+                f"(temperatures, Phonopy instances), but has {fe_el.shape}."
+            )
+        if temps_in[0] == 0 and np.abs(fe_el[0]).max() > 1e-5:
+            raise ValueError(
+                "electronic_free_energies must be zero at 0 K. Subtract the "
+                "values at 0 K, and give the static energies as "
+                "internal_energies."
+            )
     for i, ph in enumerate(phonopys):
         if ph.force_constants is None:
             raise RuntimeError(f"Force constants are not set in phonopys[{i}].")

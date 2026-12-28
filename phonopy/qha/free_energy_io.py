@@ -223,6 +223,9 @@ TYPES: dict[str, type[FreeEnergies]] = {
 }
 
 
+UNIT = "eV/primitive_cell"
+
+
 def write_free_energies_hdf5(
     free_energies: FreeEnergies,
     filename: str | os.PathLike = "free_energies.hdf5",
@@ -248,7 +251,7 @@ def write_free_energies_hdf5(
         w.attrs["creator"] = "phonopy"
         w.attrs["phonopy_version"] = __version__
         w.attrs["type"] = name
-        w.attrs["unit"] = "eV/primitive_cell"
+        w.attrs["unit"] = UNIT
         for field in dataclasses.fields(free_energies):
             values = getattr(free_energies, field.name)
             if values is not None:
@@ -260,15 +263,24 @@ def read_free_energies_hdf5(
 ) -> FreeEnergies:
     """Read free energies written by write_free_energies_hdf5.
 
-    They come back as the type that wrote them.
+    They come back as the type that wrote them. A file written by another
+    program needs the attribute "type" and the datasets of that type. The
+    attribute "unit" may be absent, and another unit than eV/primitive_cell
+    raises ValueError.
 
     """
     with h5py.File(filename, "r") as f:
-        name = str(f.attrs["type"]) if "type" in f.attrs else ""
+        name = _read_text_attribute(f, "type") or ""
         if name not in TYPES:
             raise ValueError(
                 f"{filename} records the free energy type {name!r}, which is "
                 f"not one of {', '.join(TYPES)}."
+            )
+        unit = _read_text_attribute(f, "unit")
+        if unit is not None and unit != UNIT:
+            raise ValueError(
+                f"{filename} records the unit {unit!r}, but the free energies "
+                f"must be in {UNIT}."
             )
         cls = TYPES[name]
         # Only what the type declares, so a file written when it had a field
@@ -287,6 +299,19 @@ def read_free_energies_hdf5(
             return cls(**stored)
         except TypeError as error:
             raise ValueError(f"{filename} is a {name}, but {error}") from error
+
+
+def _read_text_attribute(f: h5py.File, name: str) -> str | None:
+    """Return a text attribute of the file, or None when it is absent.
+
+    h5py returns bytes for the fixed-length strings that other programs may
+    write.
+
+    """
+    value = f.attrs.get(name)
+    if isinstance(value, bytes):
+        value = value.decode()
+    return None if value is None else str(value)
 
 
 def assemble_sscha_free_energies(

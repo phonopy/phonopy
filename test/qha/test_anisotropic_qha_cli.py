@@ -7,6 +7,7 @@ import dataclasses
 import pathlib
 import sys
 
+import h5py  # type: ignore[import-untyped]
 import numpy as np
 import pytest
 from numpy.typing import NDArray
@@ -243,6 +244,26 @@ def test_free_energies_round_trip(tmp_path: pathlib.Path) -> None:
     assert back.n_grid_points == 3
     np.testing.assert_allclose(back.temperatures, temperatures)
     np.testing.assert_allclose(back.lattice_lengths, lengths)
+
+
+def test_free_energies_written_by_another_program(tmp_path: pathlib.Path) -> None:
+    """A minimal file is read, also with fixed-length strings as attributes."""
+    from phonopy.qha.free_energy_io import (
+        ElectronicFreeEnergies,
+        read_free_energies_hdf5,
+    )
+
+    path = tmp_path / "fel.hdf5"
+    with h5py.File(path, "w") as f:
+        f.attrs["type"] = np.bytes_("ElectronicFreeEnergies")
+        f["temperatures"] = np.arange(0.0, 31.0, 10.0)
+        f["free_energies"] = np.zeros((4, 5))
+    assert isinstance(read_free_energies_hdf5(path), ElectronicFreeEnergies)
+
+    with h5py.File(path, "a") as f:
+        f.attrs["unit"] = "Ry"
+    with pytest.raises(ValueError, match="records the unit 'Ry'"):
+        read_free_energies_hdf5(path)
 
 
 def test_free_energies_checked_against_the_run(tmp_path: pathlib.Path) -> None:

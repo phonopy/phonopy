@@ -50,6 +50,54 @@ class CpPolyfitArrays:
     volume_entropy_parameters: list[NDArray[np.double]]
 
 
+def compute_entropy_heat_capacity_from_free_energies(
+    temperatures: NDArray[np.double], free_energies: NDArray[np.double]
+) -> tuple[NDArray[np.double], NDArray[np.double]]:
+    """Return S = -dF/dT and C_V = -T d2F/dT2 of tabulated free energies.
+
+    At each temperature T_i, the derivatives are those of the parabola that
+    passes through F at T_{i-1}, T_i and T_{i+1}:
+
+        dF/dT   = (h2 * s1 + h1 * s2) / (h1 + h2)
+        d2F/dT2 = 2 * (s2 - s1) / (h1 + h2)
+
+    where
+
+        h1 = T_i - T_{i-1},    s1 = (F_i - F_{i-1}) / h1,
+        h2 = T_{i+1} - T_i,    s2 = (F_{i+1} - F_i) / h2.
+
+    At the first and the last temperatures, the parabola passes through the
+    first three and the last three points, respectively.
+
+    The temperatures need not be equally spaced, but C_V is less accurate when
+    the spacing varies.
+
+    Parameters
+    ----------
+    temperatures : ndarray
+        Temperatures in K in strictly ascending order, at least 3 points.
+        shape=(temperatures,)
+    free_energies : ndarray
+        Free energies in eV at constant volume. shape=(temperatures, volumes)
+
+    Returns
+    -------
+    entropy : ndarray
+        Entropies in eV/K. shape=(temperatures, volumes)
+    heat_capacity : ndarray
+        Heat capacities at constant volume in eV/K.
+        shape=(temperatures, volumes)
+
+    """
+    entropy = -np.gradient(free_energies, temperatures, axis=0, edge_order=2)
+    steps = np.diff(temperatures)
+    slopes = np.diff(free_energies, axis=0) / steps[:, None]
+    curvatures = 2 * np.diff(slopes, axis=0) / (steps[:-1] + steps[1:])[:, None]
+    curvatures = np.concatenate([curvatures[:1], curvatures, curvatures[-1:]])
+    heat_capacity = -temperatures[:, None] * curvatures
+    return entropy, heat_capacity
+
+
 def compute_volumetric_thermal_expansion(
     temperatures: NDArray[np.double],
     equilibrium_volumes: NDArray[np.double],

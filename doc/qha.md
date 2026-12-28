@@ -104,6 +104,10 @@ depends on which of the following is used:
   energy, the entropy and the heat capacity of the electrons from them. See
   {ref}`phonopy_qha_electronic_structures`.
 
+`run_qha` also accepts electronic free energies calculated by another method,
+which may go beyond the approximation above. See
+{ref}`phonopy_qha_electronic_free_energies`.
+
 `fe-v.dat` has only the free energies. For this reason, the quantities that
 `phonopy-qha` calculates from the entropy and the heat capacity at each volume
 do not include the electrons. The following table shows which results include
@@ -395,15 +399,17 @@ Remarks:
 - `temperatures` must be strictly ascending. One temperature point is
   consumed by the numerical differentiations, so supply one more point than
   the temperature range of interest. All temperature-indexed arrays of
-  `QHAResult` share the same length.
+  `QHAResult` share the same length. Equally spaced temperatures are
+  recommended, because the numerical derivatives are less accurate when the
+  spacing varies.
 - `internal_energies` are the total energies of the static lattice
   {math}`U(V)` in eV with shape `(volumes,)`, calculated, e.g., by
   first-principles calculations or by machine learning potentials. All energies and volumes of
   `run_qha` refer to the primitive cell, to which the phonon thermal
   properties are normalized. Temperature dependence of the electronic
-  system is supported through `electronic_structures` (see
-  {ref}`phonopy_qha_electronic_structures`); temperature-dependent
-  free-energy arrays like `fe-v.dat` are not accepted.
+  system is given either by `electronic_structures` (see
+  {ref}`phonopy_qha_electronic_structures`) or by `electronic_free_energies`
+  (see {ref}`phonopy_qha_electronic_free_energies`).
 - `pressure` (GPa) and `eos` (`vinet`, `birch_murnaghan`, `murnaghan`) work
   as in `phonopy-qha`.
 - `QHAResult` is in eV, angstrom and K throughout. Entropies and heat
@@ -478,6 +484,62 @@ The approximation used for the electrons is described in
 Brillouin zone in {ref}`electronic_thermal_properties_integration`. The
 `electronic_window`, `electronic_spacing` and `symmetrize_tetrahedra`
 parameters of `run_qha` are passed to the tetrahedron method.
+
+(phonopy_qha_electronic_free_energies)=
+
+### Electronic free energies from another method
+
+Electronic free energies calculated outside phonopy are given to `run_qha` as
+`electronic_free_energies`. Any method can be used, for example one that
+includes electron correlation or magnetic excitations. The values are
+{math}`F_\mathrm{el}(T;\,V) - F_\mathrm{el}(0;\,V)` in eV per primitive cell,
+with shape `(temperatures, volumes)`. The volumes are in the order of
+`phonopys`. The static energies {math}`U(V)` are given separately as
+`internal_energies`.
+
+The values can be stored in an hdf5 file of the following format:
+
+| Name                        | Content                                                                                                    | Required |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
+| `type` (attribute)          | `ElectronicFreeEnergies`                                                                                   | yes      |
+| `temperatures` (dataset)    | Temperatures in K in ascending order, shape `(temperatures,)`                                              | yes      |
+| `free_energies` (dataset)   | {math}`F_\mathrm{el}(T;\,V) - F_\mathrm{el}(0;\,V)`, shape `(temperatures, volumes)`                       | yes      |
+| `unit` (attribute)          | `eV/primitive_cell`. A file with another unit is not read.                                                 | no       |
+| `lattice_lengths` (dataset) | Lengths of the lattice vectors of the unit cells in angstrom, shape `(volumes, 3)`. Not used by `run_qha`. | no       |
+
+The file can be written by any program. In Python, it is written by
+
+```python
+import h5py
+
+with h5py.File("fel.hdf5", "w") as f:
+    f.attrs["type"] = "ElectronicFreeEnergies"
+    f["temperatures"] = temperatures
+    f["free_energies"] = electronic_free_energies
+```
+
+and it is used as follows:
+
+```python
+from phonopy.qha.free_energy_io import read_free_energies_hdf5
+
+fel = read_free_energies_hdf5("fel.hdf5")
+result = run_qha(
+    phonopys,
+    fel.temperatures,
+    internal_energies=internal_energies,
+    electronic_free_energies=fel.free_energies,
+)
+```
+
+`run_qha` calculates the electronic entropy and heat capacity by numerical
+derivatives of the free energies with respect to temperature. Write the values
+in double precision, because rounded values give errors in the heat capacity
+when the temperature step is small. The derivatives are less accurate at low
+temperatures, where the entropy and the heat capacity are close to zero.
+
+The values in `fe-v.dat` contain {math}`U(V)`. To use them here, subtract the
+values at 0 K from the values at all temperatures.
 
 (phonopy_qha_lattice_parameters)=
 
@@ -573,10 +635,11 @@ and `QHAResult.heat_capacity_P.heat_capacities` are in eV/K where
 eV/angstrom^3 where `bulk_modulus_temperature` reported GPa. Code that
 prints or plots these values has to convert them.
 
-Behavioral differences: `run_qha` does not accept temperature-dependent
-electronic free-energy arrays (the `fe-v.dat` style input of the legacy
-API); supply `electronic_structures` instead (see
-{ref}`phonopy_qha_electronic_structures`). With the electronic
+Behavioral differences: `run_qha` does not accept `internal_energies` that
+depend on temperature (the `fe-v.dat` style input of the legacy API). Give the
+electronic contribution by `electronic_structures` (see
+{ref}`phonopy_qha_electronic_structures`) or by `electronic_free_energies` (see
+{ref}`phonopy_qha_electronic_free_energies`). With the electronic
 contributions included there, `QHAResult.gruneisen_parameters` and
 `heat_capacity_P` differ from the legacy behavior, where the Grüneisen
 parameters used the phonon-only {math}`C_V` and the polyfit {math}`C_p`
