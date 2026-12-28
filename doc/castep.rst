@@ -6,7 +6,7 @@ CASTEP & phonopy calculation
 Examples to use phonopy with CASTEP as the force calculator are found
 at ``example/NaCl-castep`` and ``example/Cr-castep``.
 
-The followings are the copies of ``README`` contents in these example
+The followings are the copies of ``README.md`` contents in these example
 directories.
 
 These are contriubted by `@ladyteam <https://github.com/ladyteam>`_.
