@@ -325,6 +325,36 @@ def test_run_anisotropic_converts_the_length_unit(ph_nacl: Phonopy) -> None:
         np.testing.assert_allclose(getattr(result, name), getattr(ref, name), rtol=1e-5)
 
 
+@pytest.mark.parametrize("options", [{}, {"symmetrize_tetrahedra": False}])
+def test_run_anisotropic_passes_symmetrize_tetrahedra(
+    ph_nacl: Phonopy, monkeypatch: pytest.MonkeyPatch, options: dict[str, bool]
+) -> None:
+    """symmetrize_tetrahedra arrives at the integration and is on by default."""
+    import phonopy.qha.anisotropic as anisotropic_module
+
+    seen = []
+    original = anisotropic_module.compute_electronic_thermal_properties_from_states
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs["symmetrize_tetrahedra"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(
+        anisotropic_module, "compute_electronic_thermal_properties_from_states", spy
+    )
+    phonopys = _tetragonal_phonopys(ph_nacl)
+    run_anisotropic_qha(
+        phonopys,
+        TEMPERATURES,
+        internal_energies=_tetragonal_internal_energies(phonopys),
+        electronic_structures=[_dummy_states(ph.unitcell) for ph in phonopys],
+        mesh=MESH,
+        polynomial_degree=2,
+        **options,
+    )
+    assert seen == [options.get("symmetrize_tetrahedra", True)]
+
+
 def test_run_anisotropic_requires_force_constants(ph_nacl: Phonopy) -> None:
     """A Phonopy without force constants raises RuntimeError."""
     phonopys = _tetragonal_phonopys(ph_nacl)

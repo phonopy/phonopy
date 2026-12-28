@@ -14,6 +14,7 @@ from qha_utils import internal_energies, scaled_phonopy
 
 import phonopy
 from phonopy import Phonopy, run_qha
+from phonopy.cui import phonopy_anisotropic_qha_script, phonopy_run_qha_script
 from phonopy.cui.phonopy_run_qha_script import _load_phonopy, main
 from phonopy.electron.states import ElectronicStates, write_electronic_states_hdf5
 
@@ -159,6 +160,17 @@ def test_figures_are_saved(run: Callable[..., None]) -> None:
     names = {path.stem for path in pathlib.Path().glob("*.pdf")}
     assert len(names) == 9
     assert all(pathlib.Path(f"{name}.dat").exists() for name in names)
+
+
+@pytest.mark.parametrize(
+    "script", [phonopy_run_qha_script, phonopy_anisotropic_qha_script]
+)
+def test_tetrahedra_are_symmetrized_by_default(script, monkeypatch) -> None:
+    """The QHA commands average the tetrahedron weights unless told not to."""
+    monkeypatch.setattr(sys, "argv", ["command", "file"])
+    assert script.get_options().symmetrize_tetrahedra is True
+    monkeypatch.setattr(sys, "argv", ["command", "file", "--no-symmetrize-tetrahedra"])
+    assert script.get_options().symmetrize_tetrahedra is False
 
 
 def test_load_phonopy_agrees_with_load(

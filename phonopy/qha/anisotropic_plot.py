@@ -571,6 +571,7 @@ def plot_component_contours(
     ) = None,
     image_format: str = "png",
     margin: float = 1.5,
+    symmetrize_tetrahedra: bool = True,
 ) -> list[str]:
     """Split the F(a, c) contour into its static, phonon and electronic parts.
 
@@ -584,6 +585,8 @@ def plot_component_contours(
     The electronic term comes either from electronic_structures, which are
     integrated here, or ready-made as electronic_free_energies with one row
     per temperature of the result; without either, the F_el panel is left out.
+    F_ph is the total minus the other terms, so symmetrize_tetrahedra has to be
+    the one given to run_anisotropic_qha.
 
     """
     fi = result.lattice_grid.free_axis_indices
@@ -600,6 +603,7 @@ def plot_component_contours(
             electronic_structures,
             result.temperatures,
             primitive_volumes=result.lattice_grid.primitive_volumes,
+            symmetrize_tetrahedra=symmetrize_tetrahedra,
         )
         fe_el_rel = np.column_stack([p.free_energy for p in electronic])
     else:

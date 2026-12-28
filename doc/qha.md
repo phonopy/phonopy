@@ -179,9 +179,10 @@ current directory are not read.
 
 `electronic_states.hdf5` contains the static energies. `e-v.dat` can therefore be
 omitted with `--electronic-states`. When `e-v.dat` is given, its energies are
-used. The `--electronic-window`, `--electronic-spacing` and
-`--symmetrize-tetrahedra` options are described in
-{ref}`electronic_thermal_properties_integration`.
+used. The `--electronic-window` and `--electronic-spacing` options are described
+in {ref}`electronic_thermal_properties_integration`. The
+`--symmetrize-tetrahedra` option is on by default, see
+{ref}`electronic_thermal_properties_symmetrize_tetrahedra`.
 
 With `--electronic-free-energies`, the file has to contain the values at all
 temperatures of the calculation, which are from 0 K to one step above `--tmax`.

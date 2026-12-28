@@ -587,8 +587,8 @@ the v4.x result after v5.0, use `--no-exclude-gamma-acoustic`, or set
 
 ## Changed default: averaged tetrahedra for the electronic free energy
 
-`phonopy-vasp-efe` and `phonopy-anisotropic-qha` integrate the
-electronic free energy F_el by the linear tetrahedron method. The
+`phonopy-vasp-efe` and `run_qha` integrate the electronic free energy
+F_el by the linear tetrahedron method. The
 method cuts each cell of the k-point grid into tetrahedra along one of
 its four diagonals, and this cut does not have the point-group symmetry
 of the crystal. F_el is summed over the irreducible k-points only, so
@@ -600,13 +600,18 @@ over the irreducible k-points gives the same F_el as a sum over all
 k-points. The option is off by default in v4.x and will be on by
 default in v5.0.
 
-To get the v5.0 result now, add `--symmetrize-tetrahedra` to either
-command:
+To get the v5.0 result now, add `--symmetrize-tetrahedra` to
+`phonopy-vasp-efe`:
 
 ```bash
 % phonopy-vasp-efe --symmetrize-tetrahedra vasprun.xml-{00..10}
-% phonopy-anisotropic-qha aniso_qha_dataset.hdf5 --symmetrize-tetrahedra
 ```
+
+`phonopy-run-qha`, `phonopy-anisotropic-qha` and `run_anisotropic_qha` have the
+option on by default already in v4.x. F_el in `fe-v.dat` of `phonopy-vasp-efe`
+without the option is therefore different from theirs. The difference is larger
+for a coarser k-point mesh. See
+{ref}`electronic_thermal_properties_symmetrize_tetrahedra`.
 
 From Python, pass `symmetrize_tetrahedra=True` to
 `phonopy.electron.tetrahedron.compute_thermal_properties_by_tetrahedron`
@@ -730,8 +735,9 @@ have no effect in v5.0 and a warning will be printed. They will be removed in
 v6.0. After updating to v5.0, delete them from the scripts and the
 configuration files.
 
-`phonopy-vasp-efe` and `phonopy-anisotropic-qha` do not have `--v5`. Add
-`--symmetrize-tetrahedra` to these commands.
+`phonopy-vasp-efe` does not have `--v5`. Add `--symmetrize-tetrahedra` to this
+command. `phonopy-run-qha` and `phonopy-anisotropic-qha` have the v5.0 defaults
+already.
 
 From Python, pass each parameter:
 

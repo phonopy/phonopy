@@ -129,7 +129,7 @@ def get_options() -> Namespace:
     parser.add_argument(
         "--symmetrize-tetrahedra",
         action=BooleanOptionalAction,
-        default=False,  # CHANGE-AT-V5: default True
+        default=True,
         help="average the tetrahedron weights of F_el over the point group, so "
         "that the sum over irreducible k-points equals the sum over all of "
         "them (default: %(default)s)",
