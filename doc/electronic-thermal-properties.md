@@ -296,11 +296,32 @@ occupied at every temperature, and the states above the window are empty.
 {math}`\mu_0`.
 ```
 
-The `symmetrize_tetrahedra` parameter averages the tetrahedron weights over
-the point group. The `--symmetrize-tetrahedra` option of `phonopy-vasp-efe`
-and the `symmetrize_tetrahedra` parameter of `run_qha` do the same. See
-{ref}`migration_v5` for this option and its default in the next major
-version.
+(electronic_thermal_properties_symmetrize_tetrahedra)=
+
+### Average of the tetrahedron weights over the point group
+
+The tetrahedron method divides each cell of the k-point mesh into tetrahedra
+along one of its diagonals. This division does not have the symmetry of the
+crystal, so the sum over the irreducible k-points is different from the sum
+over all k-points. The `symmetrize_tetrahedra` parameter averages the
+tetrahedron weights over the point group, and the two sums are then equal.
+
+The error due to the finite k-point mesh remains with this option. The
+convergence with respect to the mesh has to be checked in either case.
+
+The change made by the option is larger for a coarser mesh. The calculation
+takes about twice as long. For a dense mesh, for which the change is small, the
+option can be turned off to save time.
+
+| Command or function                          | Option                    | Default         |
+| -------------------------------------------- | ------------------------- | --------------- |
+| `phonopy-run-qha`, `phonopy-anisotropic-qha` | `--symmetrize-tetrahedra` | on              |
+| `run_anisotropic_qha`                        | `symmetrize_tetrahedra`   | on              |
+| `phonopy-vasp-efe`                           | `--symmetrize-tetrahedra` | off, on in v5.0 |
+| `run_qha`                                    | `symmetrize_tetrahedra`   | off, on in v5.0 |
+
+The commands accept `--no-symmetrize-tetrahedra` to turn it off. See
+{ref}`migration_v5` for the change of the default in v5.0.
 
 (electronic_thermal_properties_chemical_potential)=
 

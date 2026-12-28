@@ -582,6 +582,7 @@ def run_anisotropic_qha(
     verbose: bool = False,
     is_gamma_center: bool = False,
     exclude_gamma_acoustic: bool = True,
+    symmetrize_tetrahedra: bool = True,
 ) -> AnisotropicQHAResult:
     """Run an anisotropic quasi-harmonic approximation calculation.
 
@@ -672,6 +673,10 @@ def run_anisotropic_qha(
         Exclude the three acoustic modes at Gamma from the phonon thermal
         properties. See :meth:`Phonopy.run_thermal_properties`. Default is
         True.
+    symmetrize_tetrahedra : bool, optional
+        Average the tetrahedron weights over the point group when the
+        electronic free energies are calculated from electronic_structures.
+        See compute_thermal_properties_by_tetrahedron. Default is True.
     pressure : float, optional
         Pressure in GPa added to the free energy as a pV term, turning the
         minimized free energy into a Gibbs free energy.
@@ -752,6 +757,7 @@ def run_anisotropic_qha(
         pressure,
         is_gamma_center,
         exclude_gamma_acoustic,
+        symmetrize_tetrahedra,
         verbose,
     )
 
@@ -846,6 +852,7 @@ def _total_free_energies(
     pressure: float | None,
     is_gamma_center: bool,
     exclude_gamma_acoustic: bool,
+    symmetrize_tetrahedra: bool,
     verbose: bool,
 ) -> NDArray[np.double]:
     """Return the total free energy of each sample cell at each temperature.
@@ -879,7 +886,10 @@ def _total_free_energies(
         total = total + np.array(electronic_free_energies, dtype="double")
     elif electronic_structures is not None:
         electronic = compute_electronic_thermal_properties_from_states(
-            electronic_structures, temperatures, primitive_volumes=volumes
+            electronic_structures,
+            temperatures,
+            primitive_volumes=volumes,
+            symmetrize_tetrahedra=symmetrize_tetrahedra,
         )
         total = total + np.column_stack([p.free_energy for p in electronic])
 

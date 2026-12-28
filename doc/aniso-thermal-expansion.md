@@ -619,7 +619,8 @@ chosen for the
 total energy has. The `run_anisotropic_qha` API is looser and does fall back on
 the sum, one grid point at a time, so a script calling the API has to check the
 mesh for itself. The run prints the energy window and the grid spacing it
-integrated over.
+integrated over. The tetrahedron weights are averaged over the point group, see
+{ref}`electronic_thermal_properties_symmetrize_tetrahedra`.
 The result is written to `fel.hdf5`, which `--electronic-free-energies` takes
 back on a later run, since the integration is the same every time.
 
@@ -785,7 +786,7 @@ fe_el = np.column_stack(
     [
         # F_el(T) - F_el(0) in eV per primitive cell, one grid point at a time.
         compute_thermal_properties_by_tetrahedron(
-            point.electronic_states, temperatures
+            point.electronic_states, temperatures, symmetrize_tetrahedra=True
         ).free_energy
         for point in dataset.grid_points
     ]
