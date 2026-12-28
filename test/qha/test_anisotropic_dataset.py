@@ -92,8 +92,8 @@ def test_dataset_roundtrip(tmp_path):
 def test_dataset_grid_shape_roundtrip(tmp_path):
     """The grid shape survives the round trip, and is absent when not given.
 
-    The analysis takes the main-diagonal volume path from it, so a dataset
-    written without it has to read back as None rather than as a guess.
+    A dataset written without it has to read back as None rather than as a
+    guess.
 
     """
     points = (_grid_point(0, True), _grid_point(1, False))

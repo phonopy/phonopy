@@ -4,8 +4,7 @@
 The free lattice-length degrees of freedom are determined from the
 symmetry of the cell in the input phonopy(_disp).yaml. Run without ranges
 to inspect the free DOF, then give a range per free parameter to sample
-cells on a regular tensor grid with --grid, whose main diagonal is the
-isotropic volume path of the EOS cross-check. All lengths are in the native
+cells on a regular tensor grid with --grid. All lengths are in the native
 length unit of the input cell.
 
 """
@@ -64,8 +63,7 @@ def get_options() -> Namespace:
         metavar="N",
         help="number of points per free lattice DOF: one N (the same count on "
         "every free axis) or one N per free DOF. The cells are the tensor "
-        "product, and the main diagonal is the isotropic volume path for "
-        "phonopy-anisotropic-qha --compare-eos when the ranges are symmetric",
+        "product",
     )
     parser.add_argument(
         "--symprec", type=float, default=1e-5, help="symmetry tolerance (default: 1e-5)"
@@ -123,33 +121,6 @@ def _resolve_grid_counts(values: list[int], dof: LatticeDOF) -> dict[str, int]:
         f"Error: --grid takes one value or one per free DOF {list(dof.labels)}, "
         f"but got {len(values)} values."
     )
-
-
-def _print_diagonal_path(
-    dof: LatticeDOF, ranges: dict[str, tuple[float, float]], counts: dict[str, int]
-) -> None:
-    """Print the grid main diagonal -- the volume path --compare-eos uses.
-
-    The diagonal is the cell taken at the same rank on every free axis, so it
-    has ``min(counts)`` cells ordered by increasing volume. The free lengths and
-    their ratios to the first axis are listed so the cell shape along the path
-    (constant c/a or not) is visible: a constant-shape path needs equal counts
-    and equal fractional ranges, but a varying-shape path is still a valid, if
-    less clean, input to the Vinet cross-check.
-
-    """
-    axes = {label: np.linspace(*ranges[label], counts[label]) for label in dof.labels}
-    n_diag = min(counts[label] for label in dof.labels)
-    ref, others = dof.labels[0], dof.labels[1:]
-    ratio_header = "  ".join(f"{label}/{ref}" for label in others)
-    print(f"  Main diagonal ({n_diag} cells), the --compare-eos volume path:")
-    print(f"    {'  '.join(dof.labels)}   {ratio_header}".rstrip())
-    for i in range(n_diag):
-        lengths = "  ".join(f"{axes[label][i]:.4f}" for label in dof.labels)
-        ratios = "  ".join(f"{axes[label][i] / axes[ref][i]:.4f}" for label in others)
-        print(f"    {lengths}   {ratios}".rstrip())
-    if n_diag < 5:
-        print("    (fewer than 5 cells; --compare-eos needs at least 5.)")
 
 
 def _strained_primitive(
@@ -277,7 +248,6 @@ def main() -> None:
         )
     shape = " x ".join(str(grid_counts[label]) for label in dof.labels)
     print(f"Grid sampling: {shape} over ({', '.join(dof.labels)}).")
-    _print_diagonal_path(dof, ranges, grid_counts)
     print(f"Provenance written to {MANIFEST_FILENAME}")
 
 

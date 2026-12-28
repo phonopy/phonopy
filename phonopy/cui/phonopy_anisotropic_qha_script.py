@@ -11,7 +11,7 @@ or an MLP.
 Usage::
 
     phonopy-anisotropic-qha aniso_qha_dataset.hdf5 --tmax 1000 --dt 10 \
-        --contour-temp 0 500 1000 --compare-eos
+        --contour-temp 0 500 1000
 
 """
 
@@ -23,10 +23,9 @@ from collections.abc import Sequence
 import numpy as np
 from numpy.typing import NDArray
 
-from phonopy import Phonopy, run_anisotropic_qha, run_qha
+from phonopy import Phonopy, run_anisotropic_qha
 from phonopy.cui.plot_helper import require_matplotlib
 from phonopy.qha import anisotropic_output, anisotropic_plot
-from phonopy.qha.anisotropic import AnisotropicQHAResult
 from phonopy.qha.anisotropic_dataset import read_aniso_qha_dataset
 from phonopy.qha.free_energy_io import (
     ElectronicFreeEnergies,
@@ -38,61 +37,6 @@ from phonopy.qha.free_energy_io import (
     write_free_energies_hdf5,
 )
 from phonopy.qha.thermal import compute_electronic_thermal_properties_from_states
-
-
-def main_diagonal_positions(grid_shape: Sequence[int]) -> NDArray[np.int64]:
-    """Return the positions of the main-diagonal cells of a tensor grid.
-
-    The main diagonal is the set of cells with the same index along every free
-    axis. These span the volume range monotonically with one shape per volume,
-    so they form a clean 1D volume path a Vinet EOS can fit stably.
-
-    The grid points are stored in row-major order over the free DOF, so the
-    position of the cell (k, k, ...) is k times the sum of the axis strides.
-    A grid whose axes have unequal counts has as many diagonal cells as its
-    shortest axis.
-
-    """
-    strides = [int(np.prod(grid_shape[j + 1 :])) for j in range(len(grid_shape))]
-    return np.arange(min(grid_shape), dtype="int64") * sum(strides)
-
-
-def suggest_eos_cells(result: AnisotropicQHAResult, indices: Sequence[int]) -> None:
-    """Print the cells of the grid, and a volume path to compare along.
-
-    Called when the dataset records no grid shape and the user named no cells,
-    so that --eos-index can be filled in from what is actually there. The
-    cells are listed by volume, and cells that share a c/a are pointed out:
-    those have one shape, which is what a volume-path EOS fit assumes. A grid
-    sampled over equal fractional ranges has its main diagonal among them.
-
-    """
-    lengths = result.lattice_grid.lattice_lengths
-    order = np.argsort(lengths.prod(axis=1))
-    ratios = np.round(lengths[:, 2] / lengths[:, 0], 4)
-
-    print("# Cells by volume. --eos-index takes the indices of this column.")
-    print(f"  {'index':>6} {'a':>9} {'c':>9} {'c/a':>8}")
-    for k in order:
-        a, _, c = lengths[k]
-        # Grid points are numbered from 1 here and on the command line; the
-        # stored index is 0-origin.
-        print(f"  {indices[k] + 1:6d} {a:9.4f} {c:9.4f} {ratios[k]:8.4f}")
-
-    # The largest set of one shape, in volume order. Ties keep the first.
-    values, counts = np.unique(ratios[order], return_counts=True)
-    best = values[np.argmax(counts)]
-    same_shape = [indices[k] + 1 for k in order if ratios[k] == best]
-    if len(same_shape) >= 5:
-        print(
-            f"# {len(same_shape)} cells share c/a = {best:.4f}, "
-            f"a constant-shape volume path:"
-        )
-        print("#   --eos-index " + " ".join(str(i) for i in same_shape))
-    else:
-        print("# No five cells share a c/a, so no constant-shape path is")
-        print("# available. Naming cells of varying shape still runs, but the")
-        print("# comparison is then between two different paths.")
 
 
 def _read_free_energies(
@@ -156,115 +100,6 @@ def internal_energies_from_the_potential(
             f"the dataset."
         )
     return free_energies.reference_energies
-
-
-def compare_thermal_expansion_eos(
-    result: AnisotropicQHAResult,
-    phonopys: Sequence,
-    temperatures: NDArray[np.double],
-    internal_energies: Sequence[float] | NDArray[np.double],
-    electronic_structures: Sequence | None,
-    mesh: float,
-    positions: Sequence[int],
-    verbose: bool = False,
-    exclude_gamma_acoustic: bool = False,  # CHANGE-AT-V5: default True
-) -> None:
-    """Compare thermal expansion: anisotropic 2D fit vs Vinet volume-path QHA.
-
-    The Vinet path is run on the 1D subset of cells given by ``positions``,
-    which the caller picks: the main diagonal of the grid, or a set named by
-    hand with --eos-index. The
-    difference in alpha_a vs alpha_c between the two methods is the anisotropy
-    the fixed-shape volume path cannot capture. Writes
-    thermal_expansion_compare.dat and .png and prints the max and mean absolute
-    differences.
-
-    """
-    selected = list(positions)
-    if len(selected) < 5:
-        print(
-            f"Only {len(selected)} cells selected for the Vinet path; "
-            f"run_qha needs at least 5. Skipping the comparison."
-        )
-        return
-
-    sub_phonopys = [phonopys[k] for k in selected]
-    sub_energies = [internal_energies[k] for k in selected]
-    sub_electronic = (
-        None
-        if electronic_structures is None
-        else [electronic_structures[k] for k in selected]
-    )
-
-    print(f"# Vinet volume path over {len(selected)} diagonal cells")
-    for k in selected:
-        a, b, c = result.lattice_grid.lattice_lengths[k]
-        print(f"  pos {k:3d}  a={a:.4f} c={c:.4f} c/a={c / a:.4f}")
-
-    qha = run_qha(
-        sub_phonopys,
-        temperatures,
-        internal_energies=sub_energies,
-        electronic_structures=sub_electronic,
-        mesh=mesh,
-        eos="vinet",
-        verbose=verbose,
-        exclude_gamma_acoustic=exclude_gamma_acoustic,
-    )
-
-    t = result.temperatures
-    beta_a = result.thermal_expansion
-    alpha_a_a = result.axial_thermal_expansions[:, 0]
-    alpha_c_a = result.axial_thermal_expansions[:, 2]
-
-    beta_v = np.interp(t, qha.temperatures, qha.thermal_expansion)
-    # run_qha withholds lattice data for triclinic and monoclinic crystals,
-    # whose cell angles may depend on volume. The dataset this script reads is
-    # built by phonopy-anisotropic-qha-dataset, which rejects those crystal
-    # systems outright, so the comparison never meets one. When angle degrees
-    # of freedom are supported, this is where to decide what the axial
-    # comparison against a volume path should mean for them.
-    assert qha.lattice is not None
-    axial_v = qha.lattice.axial_thermal_expansions
-    alpha_a_v = np.interp(t, qha.temperatures, axial_v[:, 0])
-    alpha_c_v = np.interp(t, qha.temperatures, axial_v[:, 2])
-
-    labels = ("beta (volumetric)", "alpha_a", "alpha_c")
-    aniso = (beta_a, alpha_a_a, alpha_c_a)
-    vinet = (beta_v, alpha_a_v, alpha_c_v)
-
-    # savetxt comments every header line, so the second needs no marker here.
-    header = (
-        anisotropic_output.format_provenance(result)
-        + "\nT(K)  beta_aniso  beta_vinet  alpha_a_aniso  alpha_a_vinet  "
-        "alpha_c_aniso  alpha_c_vinet  (all 1/K)"
-    )
-    table = np.column_stack(
-        [t, beta_a, beta_v, alpha_a_a, alpha_a_v, alpha_c_a, alpha_c_v]
-    )
-    np.savetxt("thermal_expansion_compare.dat", table, header=header)
-
-    print("# Thermal expansion: anisotropic 2D fit vs Vinet volume-path QHA")
-    for name, ya, yv in zip(labels, aniso, vinet, strict=True):
-        diff = ya - yv
-        print(
-            f"  {name:18s} max|diff| = {np.nanmax(np.abs(diff)):.3e} /K, "
-            f"mean|diff| = {np.nanmean(np.abs(diff)):.3e} /K"
-        )
-
-    import matplotlib.pyplot as plt
-
-    fig, axes = plt.subplots(3, 1, figsize=(6, 9), sharex=True)
-    for ax, name, ya, yv in zip(axes, labels, aniso, vinet, strict=True):
-        ax.plot(t, ya * 1e6, "-", label="anisotropic 2D")
-        ax.plot(t, yv * 1e6, "--", label="Vinet diagonal path")
-        ax.set_ylabel(f"{name} (1e-6/K)")
-        ax.legend()
-    axes[-1].set_xlabel("Temperature (K)")
-    fig.tight_layout()
-    fig.savefig("thermal_expansion_compare.png")
-    plt.close(fig)
-    print("Wrote thermal_expansion_compare.dat and thermal_expansion_compare.png")
 
 
 def _provenance(args: Namespace) -> list[str]:
@@ -426,19 +261,6 @@ def get_options() -> Namespace:
         default="png",
         help="image format of the figures written (default: png)",
     )
-    parser.add_argument(
-        "--compare-eos",
-        action="store_true",
-        help="also run a Vinet volume-path QHA on the main diagonal and "
-        "compare the thermal expansion",
-    )
-    parser.add_argument(
-        "--eos-index",
-        type=int,
-        nargs="*",
-        help="grid points for the Vinet volume path, numbered from 1; "
-        "default: main diagonal",
-    )
     return parser.parse_args()
 
 
@@ -461,7 +283,6 @@ def main() -> None:
             f"--phonon-free-energies; see the anisotropic QHA documentation."
         )
     require_matplotlib()
-    indices = [point.index for point in dataset.grid_points]
 
     # Read before the force constants are built, so a mismatched file is
     # reported in a second rather than after the solver has run.
@@ -636,39 +457,6 @@ def main() -> None:
         )
         if written:
             print("Wrote " + ", ".join(written))
-
-    if args.compare_eos and phonon_free_energies is not None:
-        print("Skip the EOS cross-check: the volume-path driver computes")
-        print("F_ph from force constants, which this run does not have.")
-    elif args.compare_eos and args.electronic_free_energies:
-        print("Skip the EOS cross-check: the volume-path driver takes the")
-        print("electronic term as states, and F_el was given ready-made, so")
-        print("the two paths would not carry the same physics. Run with")
-        print("--electronic instead to compare them.")
-    elif args.compare_eos:
-        positions: list[int] | None = None
-        if args.eos_index:
-            positions = [indices.index(i - 1) for i in args.eos_index]
-        elif dataset.grid_shape is not None:
-            positions = list(main_diagonal_positions(dataset.grid_shape))
-        else:
-            print("The dataset records no grid shape, so it has no main")
-            print("diagonal to take: its cells were either sampled randomly,")
-            print("or gathered in an order the builder could not read as a")
-            print("grid. Name the cells of a volume path with --eos-index.")
-            suggest_eos_cells(result, indices)
-        if positions is not None:
-            compare_thermal_expansion_eos(
-                result,
-                phonopys,
-                temperatures,
-                internal_energies,
-                electronic_structures,
-                args.mesh,
-                positions,
-                verbose=True,
-                exclude_gamma_acoustic=args.exclude_gamma_acoustic,
-            )
 
 
 if __name__ == "__main__":

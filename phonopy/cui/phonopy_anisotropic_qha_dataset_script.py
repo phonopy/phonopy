@@ -580,7 +580,7 @@ def main() -> None:
     if grid_shape is None:
         print("The cells do not form an ordered tensor grid; no grid shape is stored.")
     else:
-        print(f"Grid shape {list(grid_shape)} recorded for the main-diagonal path.")
+        print(f"Grid shape {list(grid_shape)} recorded.")
     write_aniso_qha_dataset(dataset, args.output)
     print(f"Wrote {len(points)} grid point(s) to {args.output}")
 

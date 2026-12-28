@@ -224,12 +224,6 @@ def grid_strained_cells(
     target length, so cell angles and fractional atomic positions are
     preserved.
 
-    On this grid the cells whose rank is equal along every free axis form the
-    main diagonal, a monotone 1D volume path. When every free DOF spans the
-    same fractional strain with the same count -- e.g. symmetric +/- p percent
-    ranges and equal counts -- that diagonal has constant cell shape and is the
-    isotropic volume path a Vinet EOS cross-check fits.
-
     Parameters
     ----------
     cell : PhonopyAtoms
