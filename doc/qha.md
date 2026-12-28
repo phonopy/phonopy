@@ -165,6 +165,14 @@ parameters of the non-analytical term correction are used when the file contains
 them. `FORCE_SETS`, `FORCE_CONSTANTS`, `force_constants.hdf5` and `BORN` in the
 current directory are not read.
 
+The command for `example/Si-QHA` is as follows.
+
+```
+% phonopy-run-qha e-v.dat phonopy_params.yaml-{-{5..1},{0..5}} -p
+```
+
+`Si-QHA.py` in the same directory does this calculation with `run_qha`.
+
 | Option                            | Description                                                                                                                 |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `--tmax`, `--dt`                  | Highest temperature of the results and temperature step in K. The default values are 1000 and 10.                           |
