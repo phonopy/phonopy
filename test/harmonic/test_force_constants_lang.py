@@ -35,6 +35,7 @@ from phonopy.harmonic.force_constants import (
     symmetrize_compact_force_constants,
     symmetrize_force_constants,
 )
+from phonopy.structure.atoms import PhonopyAtoms
 
 pytest.importorskip("phonors")
 pytest.importorskip("phonopy._phonopy")
@@ -101,6 +102,34 @@ def test_perm_trans_symmetrize_compact_fc_matches(
     symmetrize_compact_force_constants(fc_c, primitive, level=level, lang="C")
     symmetrize_compact_force_constants(fc_rust, primitive, level=level, lang="Rust")
     np.testing.assert_array_equal(fc_c, fc_rust)
+
+
+@pytest.mark.parametrize("dim", [2, 3])
+def test_symmetrize_random_compact_fc_matches(dim: int):
+    """Drift and symmetrization of random compact fc match between C and Rust.
+
+    In the 2x1x1 supercell, a block of compact fc between atoms half a lattice
+    vector apart is its own counterpart in the transpose. In NaCl, this block is
+    already symmetric except for rounding errors, so random numbers are used.
+    The results are compared with a tolerance, because C divides the drift by
+    the number of atoms and Rust multiplies it by the inverse.
+
+    """
+    cell = PhonopyAtoms(
+        symbols=["Na", "Cl"],
+        cell=[[3.9, 0.1, 0], [0.3, 4.1, 0.2], [0.1, 0.5, 4.4]],
+        scaled_positions=[[0, 0, 0], [0.47, 0.52, 0.55]],
+    )
+    primitive = Phonopy(cell, [dim, 1, 1], primitive_matrix=np.eye(3)).primitive
+    rng = np.random.default_rng(seed=7)
+    fc_c = rng.normal(size=(len(cell), len(cell) * dim, 3, 3))
+    fc_rust = fc_c.copy()
+    res_c = get_drift_force_constants(fc_c, primitive=primitive, lang="C")
+    res_rust = get_drift_force_constants(fc_rust, primitive=primitive, lang="Rust")
+    assert res_c == res_rust
+    symmetrize_compact_force_constants(fc_c, primitive, lang="C")
+    symmetrize_compact_force_constants(fc_rust, primitive, lang="Rust")
+    np.testing.assert_allclose(fc_c, fc_rust, rtol=0, atol=1e-12)
 
 
 def test_phonopy_symmetrize_force_constants_compact_lang_rust_matches_c():
