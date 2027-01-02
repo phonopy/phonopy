@@ -582,61 +582,43 @@ void phpy_perm_trans_symmetrize_compact_fc(
     set_translational_symmetry_compact_fc(fc, p2s, n_satom, n_patom);
 }
 
+/* The counterpart of the element (k, l) of the block (i_p, j) is the element */
+/* (l, k) of the block (j_p, i_trans). The two elements are swapped if */
+/* is_transpose is not 0, otherwise they are replaced by their average. */
+/* The loops visit each pair of elements twice, once from each element. The */
+/* pair is handled only when m < n, where m and n are the addresses of the */
+/* visited element and its counterpart, because swapping twice would restore */
+/* the elements. This also holds for a block that is its own counterpart. */
+/* Such a block is found if j is the atom of i_p itself, or if the two atoms */
+/* are half a lattice vector of the supercell apart. */
 void phpy_set_index_permutation_symmetry_compact_fc(
     double *fc, const int64_t p2s[], const int64_t s2pp[],
     const int64_t nsym_list[], const int64_t perms[], const int64_t n_satom,
     const int64_t n_patom, const int64_t is_transpose) {
     int64_t i, j, k, l, m, n, i_p, j_p, i_trans;
     double fc_elem;
-    char *done;
 
-    done = NULL;
-    done = (char *)malloc(sizeof(char) * (size_t)n_satom * (size_t)n_patom);
-    for (i = 0; i < n_satom * n_patom; i++) {
-        done[i] = 0;
-    }
-
-    for (j = 0; j < n_satom; j++) {
-        j_p = s2pp[j];
-        for (i_p = 0; i_p < n_patom; i_p++) {
-            i = p2s[i_p];
-            if (i == j) { /* diagnoal part */
-                for (k = 0; k < 3; k++) {
-                    for (l = 0; l < 3; l++) {
-                        if (l > k) {
-                            m = i_p * n_satom * 9 + i * 9 + k * 3 + l;
-                            n = i_p * n_satom * 9 + i * 9 + l * 3 + k;
-                            if (is_transpose) {
-                                fc_elem = fc[m];
-                                fc[m] = fc[n];
-                                fc[n] = fc_elem;
-                            } else {
-                                fc[m] = (fc[m] + fc[n]) / 2;
-                                fc[n] = fc[m];
-                            }
-                        }
-                    }
-                }
-            }
-            if (!done[i_p * n_satom + j]) {
-                /* (j, i) -- nsym_list[j] --> (j', i') */
-                /* nsym_list[j] translates j to j' where j' is in */
-                /* primitive cell. The same translation sends i to i' */
-                /* where i' is not necessarily to be in primitive cell. */
-                /* Thus, i' = perms[nsym_list[j] * n_satom + i] */
-                i_trans = perms[nsym_list[j] * n_satom + i];
-                done[i_p * n_satom + j] = 1;
-                done[j_p * n_satom + i_trans] = 1;
-                for (k = 0; k < 3; k++) {
-                    for (l = 0; l < 3; l++) {
-                        m = i_p * n_satom * 9 + j * 9 + k * 3 + l;
-                        n = j_p * n_satom * 9 + i_trans * 9 + l * 3 + k;
+    for (i_p = 0; i_p < n_patom; i_p++) {
+        i = p2s[i_p];
+        for (j = 0; j < n_satom; j++) {
+            /* (j, i) -- nsym_list[j] --> (j', i') */
+            /* nsym_list[j] translates j to j' where j' is in */
+            /* primitive cell. The same translation sends i to i' */
+            /* where i' is not necessarily to be in primitive cell. */
+            /* Thus, i' = perms[nsym_list[j] * n_satom + i] */
+            j_p = s2pp[j];
+            i_trans = perms[nsym_list[j] * n_satom + i];
+            for (k = 0; k < 3; k++) {
+                for (l = 0; l < 3; l++) {
+                    m = (i_p * n_satom + j) * 9 + k * 3 + l;
+                    n = (j_p * n_satom + i_trans) * 9 + l * 3 + k;
+                    if (m < n) {
                         if (is_transpose) {
                             fc_elem = fc[m];
                             fc[m] = fc[n];
                             fc[n] = fc_elem;
                         } else {
-                            fc[m] = (fc[n] + fc[m]) / 2;
+                            fc[m] = (fc[m] + fc[n]) / 2;
                             fc[n] = fc[m];
                         }
                     }
@@ -644,9 +626,6 @@ void phpy_set_index_permutation_symmetry_compact_fc(
             }
         }
     }
-
-    free(done);
-    done = NULL;
 }
 
 int64_t phpy_use_openmp(void) {

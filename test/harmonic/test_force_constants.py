@@ -8,6 +8,7 @@ from phonopy import Phonopy
 from phonopy.harmonic.force_constants import (
     compact_fc_to_full_fc,
     cutoff_force_constants,
+    get_drift_force_constants,
     get_fc_index_maps,
     rearrange_force_constants_array,
     symmetrize_compact_force_constants,
@@ -268,6 +269,40 @@ def test_symmetrize_force_constants_with_compact_fc(
 
     symmetrize_force_constants(fc, level=level, primitive=primitive)
     np.testing.assert_array_equal(fc, fc_ref)
+
+
+@pytest.mark.parametrize("dim", [2, 3])
+def test_symmetrize_compact_force_constants_matches_full(dim: int):
+    """Test that compact and full force constants are symmetrized equally.
+
+    In the 2x1x1 supercell, the two atoms of the same element are half a lattice
+    vector of the supercell apart. Their block of compact force constants is its
+    own counterpart in the transpose. The 3x1x1 supercell has no such atoms.
+    Random force constants are used, because this block is already symmetric in
+    crystals of high symmetry such as NaCl.
+
+    """
+    cell = PhonopyAtoms(
+        symbols=["Na", "Cl"],
+        cell=[[3.9, 0.1, 0], [0.3, 4.1, 0.2], [0.1, 0.5, 4.4]],
+        scaled_positions=[[0, 0, 0], [0.47, 0.52, 0.55]],
+    )
+    primitive = Phonopy(cell, [dim, 1, 1], primitive_matrix=np.eye(3)).primitive
+    rng = np.random.default_rng(seed=7)
+    fc = rng.normal(size=(len(cell), len(cell) * dim, 3, 3))
+    full_fc = compact_fc_to_full_fc(primitive, fc)
+
+    drift = get_drift_force_constants(fc, primitive=primitive)
+    full_drift = get_drift_force_constants(full_fc)
+    assert np.abs(full_drift[:2]).min() > 0.1
+    np.testing.assert_allclose(drift[:2], full_drift[:2], rtol=0, atol=1e-12)
+
+    symmetrize_compact_force_constants(fc, primitive)
+    symmetrize_force_constants(full_fc)
+    np.testing.assert_allclose(fc.sum(axis=1), 0, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(
+        compact_fc_to_full_fc(primitive, fc), full_fc, rtol=0, atol=1e-12
+    )
 
 
 def test_symmetrize_force_constants_with_compact_fc_without_primitive(
